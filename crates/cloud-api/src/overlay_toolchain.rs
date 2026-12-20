@@ -23,7 +23,10 @@ pub async fn validate(source: &str, behavior: &Value) -> Result<(), &'static str
     if source.len() > MAX_TEMPLATE_BYTES {
         return Err("invalidTemplate");
     }
-    let _permit = PROCESSES.try_acquire().map_err(|_| "compilerUnavailable")?;
+    let _permit = timeout(DEADLINE, PROCESSES.acquire())
+        .await
+        .map_err(|_| "compilerUnavailable")?
+        .map_err(|_| "compilerUnavailable")?;
     let path = std::env::var_os("REMAKE_TOOLCHAIN_BIN")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from("/usr/local/bin/tiktools-toolchain"));
