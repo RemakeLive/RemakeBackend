@@ -184,7 +184,7 @@ fn check_behavior(behavior: &Value) -> Result<(), &'static str> {
 }
 
 /// Validates a widget backup without touching the database.
-pub fn check(document: &Value) -> Result<Checked, &'static str> {
+pub async fn check(document: &Value) -> Result<Checked, &'static str> {
     let text = serde_json::to_vec(document).map_err(|_| "invalidDocument")?;
     if text.len() > MAX_DOCUMENT_BYTES {
         return Err("documentTooLarge");
@@ -214,15 +214,8 @@ pub fn check(document: &Value) -> Result<Checked, &'static str> {
         return Err("invalidTemplate");
     }
     check_behavior(&document["behavior"])?;
-    // Full template validation through the shared desktop compiler crate:
-    // vize parse, expression restrictions and utility CSS compilation.
-    // Artifacts are discarded; execution happens only on the desktop.
-    tiktools_widget_template::compile_template(
-        template,
-        &document["behavior"],
-        "[data-widget-doc=\"backup\"]",
-    )
-    .map_err(|_| "invalidTemplate")?;
+    // Validate with the pinned toolchain process; never run the compiled widget.
+    crate::overlay_toolchain::validate(template, &document["behavior"]).await?;
     Ok(Checked {
         assets: BTreeSet::new(),
         capabilities: BTreeSet::new(),
@@ -236,7 +229,7 @@ pub fn check(document: &Value) -> Result<Checked, &'static str> {
 pub fn document_has_script(document: &Value) -> bool {
     document["template"]
         .as_str()
-        .is_some_and(tiktools_widget_template::template_has_script)
+        .is_some_and(tiktools_toolchain_contract::template_has_script)
 }
 
 /// Display kind for list summaries: the legacy `kind` field when present,
@@ -272,7 +265,10 @@ struct ReviseOverlay {
     expected_revision: i64,
 }
 
-fn refusal(rid: &RequestId, _reason: &'static str) -> V3Error {
+fn refusal(rid: &RequestId, reason: &'static str) -> V3Error {
+    if reason == "compilerUnavailable" {
+        return V3Error::new(rid, Kind::TemporaryFailure);
+    }
     // The reason is stable for clients but never echoes document content.
     V3Error::new(rid, Kind::InvalidRequest)
 }
@@ -304,7 +300,9 @@ pub async fn create(
     let owner = &user.user.id;
     throttle(&state, &rid, owner, "overlay-write", 60).await?;
     let request: CreateOverlay = parse_body(&rid, &body, MAX_DOCUMENT_BYTES + 1024)?;
-    let checked = check(&request.document).map_err(|r| refusal(&rid, r))?;
+    let checked = check(&request.document)
+        .await
+        .map_err(|r| refusal(&rid, r))?;
     let id = Uuid::new_v4();
     let slug = format!("ov-{}", id.simple());
     let title = document_title(&request.document);
@@ -365,7 +363,9 @@ pub async fn revise(
     throttle(&state, &rid, owner, "overlay-write", 60).await?;
     let overlay = parse_uuid(&rid, &id)?;
     let request: ReviseOverlay = parse_body(&rid, &body, MAX_DOCUMENT_BYTES + 1024)?;
-    let checked = check(&request.document).map_err(|r| refusal(&rid, r))?;
+    let checked = check(&request.document)
+        .await
+        .map_err(|r| refusal(&rid, r))?;
     let limits = crate::plans::limits_for_repo(state.plans.as_ref(), owner).await;
     let next = state
         .overlays
@@ -924,7 +924,9 @@ pub async fn fork_published(
             .await
             .map_err(|error| overlay_error(&rid, error))?,
     };
-    let checked = check(&source.document).map_err(|r| refusal(&rid, r))?;
+    let checked = check(&source.document)
+        .await
+        .map_err(|r| refusal(&rid, r))?;
     let new_id = Uuid::new_v4();
     let slug = format!("ov-{}", new_id.simple());
     let title = document_title(&source.document);
@@ -969,38 +971,38 @@ mod tests {
         })
     }
 
-    #[test]
-    fn accepts_a_widget_backup() {
-        let checked = check(&backup()).unwrap();
+    #[tokio::test]
+    async fn accepts_a_widget_backup() {
+        let checked = check(&backup()).await.unwrap();
         assert!(checked.assets.is_empty());
         assert!(checked.capabilities.is_empty());
         assert_eq!(document_kind(&backup()), "gift");
     }
 
-    #[test]
-    fn refuses_unknown_keys_and_missing_fields() {
+    #[tokio::test]
+    async fn refuses_unknown_keys_and_missing_fields() {
         let mut doc = backup();
         doc["script"] = json!("alert(1)");
-        assert_eq!(check(&doc), Err("unknownKey"));
+        assert_eq!(check(&doc).await, Err("unknownKey"));
         let mut doc = backup();
         doc.as_object_mut().unwrap().remove("template");
-        assert_eq!(check(&doc), Err("invalidDocument"));
+        assert_eq!(check(&doc).await, Err("invalidDocument"));
     }
 
-    #[test]
-    fn refuses_bad_behaviors_and_script_templates() {
+    #[tokio::test]
+    async fn refuses_bad_behaviors_and_script_templates() {
         let mut doc = backup();
         doc["behavior"]["type"] = json!("eval");
-        assert_eq!(check(&doc), Err("invalidBehavior"));
+        assert_eq!(check(&doc).await, Err("invalidBehavior"));
         let mut doc = backup();
         doc["behavior"] = json!({"type": "alert", "event": "poke", "visibleMs": 10});
-        assert_eq!(check(&doc), Err("invalidBehavior"));
+        assert_eq!(check(&doc).await, Err("invalidBehavior"));
         let mut doc = backup();
         doc["behavior"] = json!({"type": "chat-list", "limit": 9999});
-        assert_eq!(check(&doc), Err("invalidBehavior"));
+        assert_eq!(check(&doc).await, Err("invalidBehavior"));
         let mut doc = backup();
         doc["template"] = json!("<template><p>x</p></template><script>alert(1)</script>");
-        assert_eq!(check(&doc), Err("invalidTemplate"));
+        assert_eq!(check(&doc).await, Err("invalidTemplate"));
         // Plain <script>, external references and disallowed imports stay
         // refused by the shared compiler even though `<script setup>` over
         // allowlisted packages (`vue`, `animejs`) is a valid backup.
@@ -1008,32 +1010,32 @@ mod tests {
         doc["template"] = json!(
             "<script setup>import fs from \"node:fs\";</script><template><p>{{ name }}</p></template>"
         );
-        assert_eq!(check(&doc), Err("invalidTemplate"));
+        assert_eq!(check(&doc).await, Err("invalidTemplate"));
         let mut doc = backup();
         doc["template"] = json!("not a template");
-        assert_eq!(check(&doc), Err("invalidTemplate"));
+        assert_eq!(check(&doc).await, Err("invalidTemplate"));
     }
 
-    #[test]
-    fn accepts_a_scripted_backup_and_labels_it() {
+    #[tokio::test]
+    async fn accepts_a_scripted_backup_and_labels_it() {
         // The shape of every built-in starter widget: script setup over
         // allowlisted imports, handlers/calls over script-defined names.
         let mut doc = backup();
         doc["template"] = json!(
             "<script setup lang=\"ts\">import { ref } from \"vue\"; const label = ref(\"hi\"); function inc(): void { label.value += \"!\"; }</script><template><button @click=\"inc()\">{{ label }} {{ name }}</button></template>"
         );
-        check(&doc).unwrap();
+        check(&doc).await.unwrap();
         assert!(document_has_script(&doc));
         assert!(!document_has_script(&backup()));
     }
 
-    #[test]
-    fn titles_follow_the_same_rules_as_before() {
+    #[tokio::test]
+    async fn titles_follow_the_same_rules_as_before() {
         let mut doc = backup();
         doc["title"] = json!("   ");
-        assert_eq!(check(&doc), Err("invalidTitle"));
+        assert_eq!(check(&doc).await, Err("invalidTitle"));
         let mut doc = backup();
         doc["title"] = json!("a\u{0}b");
-        assert_eq!(check(&doc), Err("invalidTitle"));
+        assert_eq!(check(&doc).await, Err("invalidTitle"));
     }
 }

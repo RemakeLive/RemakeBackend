@@ -22,7 +22,11 @@ RUN CARGO_PROFILE_RELEASE_LTO=thin CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 \
 # Includes PostgreSQL 18 pg_dump/pg_restore for explicit offline backups. The
 # database server is not started by this image.
 FROM postgres:18-bookworm
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates clamav-daemon && rm -rf /var/lib/apt/lists/* \
+COPY scripts/install-widget-toolchain.sh /tmp/install-widget-toolchain.sh
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl clamav-daemon \
+    && bash /tmp/install-widget-toolchain.sh /usr/local/bin/tiktools-toolchain \
+    && rm -f /tmp/install-widget-toolchain.sh \
+    && rm -rf /var/lib/apt/lists/* \
     && useradd --system --uid 10001 --create-home cloud
 COPY --from=backend /src/target/release/cloud-api /usr/local/bin/cloud-api
 COPY --from=admin /src/web/admin/dist /opt/cloud-admin

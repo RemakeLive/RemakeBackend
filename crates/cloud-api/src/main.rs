@@ -20,6 +20,7 @@ mod media;
 mod moderation;
 mod notifications;
 mod overlays;
+mod overlay_toolchain;
 mod packages;
 mod paging;
 mod plans;
