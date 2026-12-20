@@ -275,6 +275,7 @@ mod tests {
             manifest,
             entry: Some(entry),
             output: package.clone(),
+            runtime_files: Vec::new(),
             target: None,
         })
         .unwrap();
@@ -313,6 +314,7 @@ mod tests {
             manifest,
             entry: Some(entry),
             output: package.clone(),
+            runtime_files: Vec::new(),
             target: None,
         })
         .unwrap();
