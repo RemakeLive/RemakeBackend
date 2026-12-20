@@ -7,8 +7,8 @@ the same origin. `/health/ready` checks the database schema.
 
 ## Repositories
 
-- The canonical repository is `nglmercer/RemakeBackend`. Changes land there
-  through pull requests.
+- Changes land in the canonical RemakeBackend repository through pull
+  requests. That repository is separate from the Railway deployment fork.
 - The Railway project `robust-charisma` deploys the `RemakeBackend` service from
   a fork, `hernan-lc/RemakeBackend`. A change reaches Railway only after it is
   merged into the branch that service builds.
