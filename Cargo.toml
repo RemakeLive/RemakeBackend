@@ -5,11 +5,11 @@ members = ["crates/cloud-api", "crates/cloud-persistence", "crates/cloud-contrac
 [workspace.dependencies]
 # Git-pinned dependencies: the rev is the contract — declare once here so a
 # bump can never drift between members.
-tiktools-plugin-api = { git = "https://github.com/nglmercer/TikTools-app.git", rev = "b24ddbe7c6dbf5c42b875c25f1c7cc5725e9f677" }
-tiktools-widget-template = { git = "https://github.com/nglmercer/TikTools-app.git", rev = "34b823e5159a0b0048814758f6bbb75deaaf7906" }
-tiktools-plugin-package = { git = "https://github.com/nglmercer/TikTools-app.git", rev = "b24ddbe7c6dbf5c42b875c25f1c7cc5725e9f677" }
-tiktools-plugin-registry = { git = "https://github.com/nglmercer/TikTools-app.git", rev = "b24ddbe7c6dbf5c42b875c25f1c7cc5725e9f677" }
-tiktools-plugin-installer = { git = "https://github.com/nglmercer/TikTools-app.git", rev = "b24ddbe7c6dbf5c42b875c25f1c7cc5725e9f677" }
+tiktools-plugin-api = { git = "https://github.com/RemakeLive/tiktools-plugin-sdk.git", rev = "88363b3eaad85ac45036e93b1074e9748df134b7" }
+tiktools-toolchain-contract = { git = "https://github.com/RemakeLive/tiktools-toolchain", rev = "a6240a55e34f78763828a7880db988505bcfe357" }
+tiktools-plugin-package = { git = "https://github.com/RemakeLive/tiktools-plugin-runtime", rev = "0e86bb1ecaadd4bc0b10b8c55860bee570ed79d5" }
+tiktools-plugin-registry = { git = "https://github.com/RemakeLive/tiktools-plugin-runtime", rev = "0e86bb1ecaadd4bc0b10b8c55860bee570ed79d5" }
+tiktools-plugin-installer = { git = "https://github.com/RemakeLive/tiktools-plugin-runtime", rev = "0e86bb1ecaadd4bc0b10b8c55860bee570ed79d5" }
 # The in-backend TikTok signer (crates/cloud-api/src/signer.rs) reuses the
 # same pinned tiktok-signer crates the desktop embeds, so signing is
 # byte-identical everywhere. Bump deliberately with the desktop pin.
@@ -38,7 +38,7 @@ sha2 = "0.11"
 sqlx = { version = "0.9", default-features = false }
 tempfile = "3"
 thiserror = "2"
-tokio = "1"
+tokio = "1.54.2"
 toml = "1.2"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }

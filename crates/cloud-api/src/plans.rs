@@ -270,6 +270,10 @@ mod tests {
         assert!(json.get("usage").is_some());
         assert!(json.get("updatedAt").is_none());
         assert!(json.get("userId").is_none());
+        let client_view: cloud_client::AccountPlan = serde_json::from_value(json).unwrap();
+        assert_eq!(client_view.plan, view.plan);
+        assert_eq!(client_view.limits.max_records, view.limits.max_records);
+        assert_eq!(client_view.usage.records, view.usage.records);
     }
 }
 
@@ -283,9 +287,10 @@ mod usage_tests {
     async fn usage_counts_the_owners_assets_and_ignores_other_accounts() {
         let _env = crate::test_support::integration_env().await;
         let database = crate::test_support::migrated_url();
-        let pool = sqlx::PgPool::connect(&database).await.unwrap();
-        let owner = format!("plan-usage-{}", uuid::Uuid::new_v4());
-        let other = format!("plan-usage-other-{}", uuid::Uuid::new_v4());
+        let (ctx, pool) =
+            crate::test_support::auth_context(&database, "https://cloud.example.test").await;
+        let (owner, _) = crate::test_support::sign_up_user(&ctx, "Asset owner").await;
+        let (other, _) = crate::test_support::sign_up_user(&ctx, "Other asset owner").await;
         let zero = PlanUsage {
             records: 0,
             record_bytes: 0,
@@ -297,6 +302,8 @@ mod usage_tests {
             backup_bytes: 0,
         };
         assert_eq!(usage_for(&pool, &owner).await.unwrap(), zero);
+        let unknown = format!("plan-usage-unknown-{}", uuid::Uuid::new_v4());
+        assert_eq!(usage_for(&pool, &unknown).await.unwrap(), zero);
 
         for (user, size) in [(&owner, 5_i32), (&other, 7_i32)] {
             sqlx::query(

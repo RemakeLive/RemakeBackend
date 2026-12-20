@@ -19,6 +19,7 @@ mod login_code;
 mod media;
 mod moderation;
 mod notifications;
+mod overlay_toolchain;
 mod overlays;
 mod packages;
 mod paging;
@@ -188,8 +189,12 @@ fn postgres_repositories(pool: &PgPool) -> BackendRepositories {
         temporary_log_approval_store: Arc::new(SqlxTemporaryLogApprovalRepository::new(
             pool.clone(),
         )),
-        signer_keys: Arc::new(cloud_persistence::SqlxSignerKeyRepository::new(pool.clone())),
-        notifications: Arc::new(cloud_persistence::SqlxNotificationRepository::new(pool.clone())),
+        signer_keys: Arc::new(cloud_persistence::SqlxSignerKeyRepository::new(
+            pool.clone(),
+        )),
+        notifications: Arc::new(cloud_persistence::SqlxNotificationRepository::new(
+            pool.clone(),
+        )),
     }
 }
 

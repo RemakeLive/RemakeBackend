@@ -683,7 +683,14 @@ mod tests {
     #[test]
     fn kinds_default_to_all_and_reject_unknown() {
         let rid = RequestId("r".into());
-        assert_eq!(parse_kinds(&rid, None).unwrap().len(), 3);
-        assert!(parse_kinds(&rid, Some(&"overlay".to_string())).is_err());
+        assert_eq!(
+            parse_kinds(&rid, None).unwrap(),
+            ["plugin", "profile", "template", "overlay"]
+        );
+        assert_eq!(
+            parse_kinds(&rid, Some(&"overlay".into())).unwrap(),
+            ["overlay"]
+        );
+        assert!(parse_kinds(&rid, Some(&"unknown".into())).is_err());
     }
 }

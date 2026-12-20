@@ -6082,6 +6082,7 @@ async fn integrity_worker_verifies_exact_version_and_fences_retries() {
         entry: Some(entry),
         output: package.clone(),
         target: None,
+        runtime_files: Vec::new(),
     })
     .unwrap();
     let key = SigningKey::generate(
@@ -7080,6 +7081,7 @@ async fn publication_preparer_rechecks_trust_and_fences_stale_workers() {
         entry: Some(entry.clone()),
         output: package.clone(),
         target: None,
+        runtime_files: Vec::new(),
     })
     .unwrap();
     let key = SigningKey::generate(
@@ -7098,6 +7100,7 @@ async fn publication_preparer_rechecks_trust_and_fences_stale_workers() {
         entry: Some(entry.clone()),
         output: second_package.clone(),
         target: None,
+        runtime_files: Vec::new(),
     })
     .unwrap();
     sign_archive(&second_package, &key).unwrap();

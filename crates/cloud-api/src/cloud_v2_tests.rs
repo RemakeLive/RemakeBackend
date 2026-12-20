@@ -140,8 +140,7 @@ async fn json_body(response: Response) -> Value {
     }
 }
 
-/// Run the actual application SDK from the other checkout against this
-/// fixture, without a build-time path dependency on that checkout. The
+/// Run the shared SDK test executable against this PostgreSQL-backed fixture. The
 /// executable is an ignored test binary built by the caller; credentials are
 /// passed only through a pipe and never placed in argv or environment.
 #[tokio::test]
@@ -150,10 +149,8 @@ async fn actual_app_sdk_epoch_contract_against_postgres() {
     use std::{path::Path, process::Stdio, time::Duration};
     use tokio::io::AsyncWriteExt;
 
-    // This binary lives in another checkout and is optional: the same contract
-    // is covered by the local integration suite. An ignored-suite run without
-    // it must not fail the whole job; an explicitly supplied but invalid path
-    // still fails loudly below.
+    // The dedicated CI step supplies the binary explicitly. A developer can also
+    // provide a previous desktop SDK executable to check compatibility.
     let Some(binary) = std::env::var_os("CLOUD_V2_APP_SDK_TEST_BIN") else {
         eprintln!(
             "skipping: set CLOUD_V2_APP_SDK_TEST_BIN to the SDK test binary to run this contract"

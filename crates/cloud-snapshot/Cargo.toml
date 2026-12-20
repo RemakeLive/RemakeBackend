@@ -17,3 +17,4 @@ url = { workspace = true }
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["macros", "rt-multi-thread", "net", "io-util"] }
+reqwest = { workspace = true, features = ["rustls"] }

@@ -2212,7 +2212,14 @@ async fn overlays_list_history_delete_pins_quotas_and_stay_out_of_the_v2_library
     keys.sort();
     assert_eq!(
         keys,
-        ["document", "hasScript", "id", "revision", "schemaVersion", "status"]
+        [
+            "document",
+            "hasScript",
+            "id",
+            "revision",
+            "schemaVersion",
+            "status"
+        ]
     );
 
     // Overlays never show up in, and cannot be changed through, the v2 library.
@@ -2794,10 +2801,18 @@ async fn overlay_review_flow_publishes_scripted_overlay_over_http() {
     // Queue is reviewer-gated; the author queue read works (has the role)
     // but deciding their own overlay is refused even then.
     // Reviewers were notified about the submission (fan-out excludes author).
-    let (status, _, notes) = call(&f, Some(reviewer), "GET", "/api/v1/me/notifications", None).await;
+    let (status, _, notes) =
+        call(&f, Some(reviewer), "GET", "/api/v1/me/notifications", None).await;
     assert_eq!(status, StatusCode::OK, "{notes}");
     assert_eq!(notes["items"][0]["kind"], "overlay.submitted");
-    let (status, _, queue) = call(&f, Some(reviewer), "GET", "/api/v3/moderation/overlays", None).await;
+    let (status, _, queue) = call(
+        &f,
+        Some(reviewer),
+        "GET",
+        "/api/v3/moderation/overlays",
+        None,
+    )
+    .await;
     assert_eq!(status, StatusCode::OK, "{queue}");
     let items = queue["items"].as_array().unwrap();
     assert_eq!(items.len(), 1);
@@ -2825,14 +2840,26 @@ async fn overlay_review_flow_publishes_scripted_overlay_over_http() {
     // The author was notified about the approval.
     let (status, _, notes) = call(&f, Some(author), "GET", "/api/v1/me/notifications", None).await;
     assert_eq!(status, StatusCode::OK, "{notes}");
-    assert!(notes["items"].as_array().unwrap().iter().any(|n| n["kind"] == "overlay.approved"));
+    assert!(notes["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|n| n["kind"] == "overlay.approved"));
 
     // Now public, anonymously.
-    let (status, _, current) = call(&f, None, "GET", &format!("/api/v3/catalog/overlays/{id}"), None).await;
+    let (status, _, current) = call(
+        &f,
+        None,
+        "GET",
+        &format!("/api/v3/catalog/overlays/{id}"),
+        None,
+    )
+    .await;
     assert_eq!(status, StatusCode::OK, "{current}");
     assert_eq!(current["hasScript"], true);
     assert_eq!(current["revision"], 1);
-    let (status, _, catalog) = call(&f, None, "GET", "/api/v3/catalog/items?kind=overlay", None).await;
+    let (status, _, catalog) =
+        call(&f, None, "GET", "/api/v3/catalog/items?kind=overlay", None).await;
     assert_eq!(status, StatusCode::OK, "{catalog}");
     let catalog_items = catalog["items"].as_array().unwrap();
     assert_eq!(catalog_items.len(), 1);
@@ -2851,7 +2878,14 @@ async fn overlay_review_flow_publishes_scripted_overlay_over_http() {
     assert_eq!(status, StatusCode::CREATED, "{forked}");
     let fork_id = forked["id"].as_str().unwrap().to_owned();
     assert_ne!(fork_id, id);
-    let (status, _, own) = call(&f, Some(other), "GET", &format!("/api/v3/overlays/{fork_id}"), None).await;
+    let (status, _, own) = call(
+        &f,
+        Some(other),
+        "GET",
+        &format!("/api/v3/overlays/{fork_id}"),
+        None,
+    )
+    .await;
     assert_eq!(status, StatusCode::OK, "{own}");
     assert_eq!(own["hasScript"], true);
 
@@ -2866,7 +2900,14 @@ async fn overlay_review_flow_publishes_scripted_overlay_over_http() {
     .await;
     assert_eq!(status, StatusCode::CREATED, "{package}");
     let package_id = package["id"].as_str().unwrap();
-    let (status, _, preflight) = call(&f, Some(other), "GET", &format!("/api/v3/packages/{package_id}/preflight"), None).await;
+    let (status, _, preflight) = call(
+        &f,
+        Some(other),
+        "GET",
+        &format!("/api/v3/packages/{package_id}/preflight"),
+        None,
+    )
+    .await;
     assert_eq!(status, StatusCode::OK, "{preflight}");
     assert_eq!(preflight["items"][0]["hasScript"], true);
     assert_eq!(preflight["items"][0]["permissions"], "scriptReviewRequired");
@@ -2882,8 +2923,22 @@ async fn overlay_review_flow_publishes_scripted_overlay_over_http() {
     )
     .await;
     assert_eq!(status, StatusCode::OK);
-    let (status, _, _) = call(&f, None, "GET", &format!("/api/v3/catalog/overlays/{id}"), None).await;
+    let (status, _, _) = call(
+        &f,
+        None,
+        "GET",
+        &format!("/api/v3/catalog/overlays/{id}"),
+        None,
+    )
+    .await;
     assert_eq!(status, StatusCode::NOT_FOUND);
-    let (status, _, _) = call(&f, Some(other), "GET", &format!("/api/v3/packages/{package_id}/preflight"), None).await;
+    let (status, _, _) = call(
+        &f,
+        Some(other),
+        "GET",
+        &format!("/api/v3/packages/{package_id}/preflight"),
+        None,
+    )
+    .await;
     assert_eq!(status, StatusCode::OK);
 }
