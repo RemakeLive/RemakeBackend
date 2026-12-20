@@ -22,6 +22,7 @@ jobs:
       - run: cargo check -p cloud-client --all-features --locked
   test:
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     env:
       # Same setting as `remake-dev test`: negligible scrypt parameters in test
       # auth contexts. Hashes still verify with production parameters.
@@ -72,55 +73,15 @@ jobs:
       - run: cargo fmt --all -- --check
       - run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
       - name: Install the pinned widget toolchain
+        id: rust_ready
         run: |
           bash scripts/install-widget-toolchain.sh "$RUNNER_TEMP/tiktools-toolchain"
           echo "REMAKE_TOOLCHAIN_BIN=$RUNNER_TEMP/tiktools-toolchain" >> "$GITHUB_ENV"
-      - run: cargo test --workspace --locked
-      - run: cargo test -p cloud-client --all-features --locked
-      - run: cargo test --workspace --locked -- --ignored --skip google_jwks_live_refresh_smoke --skip staging_official_packages_install_with_pinned_client --skip real_clamav_scans_staging_packages --skip actual_app_sdk_epoch_contract_against_postgres --skip real_backend_epoch_contract
-        env:
-          CLOUD_TEST_DATABASE_URL: postgres://cloud:test-only@127.0.0.1:5432/cloud_test
-      - name: Verify the shared desktop SDK against PostgreSQL
-        env:
-          CLOUD_TEST_DATABASE_URL: postgres://cloud:test-only@127.0.0.1:5432/cloud_test
-        run: |
-          set -euo pipefail
-          executable=$(cargo test --locked -p cloud-client --test real_backend_epoch --no-run --message-format=json |
-            jq -er 'select(.reason == "compiler-artifact" and .target.name == "real_backend_epoch") | .executable // empty')
-          test -x "$executable"
-          CLOUD_V2_APP_SDK_TEST_BIN="$executable" cargo test --locked -p cloud-api \
-            cloud_v2_tests::actual_app_sdk_epoch_contract_against_postgres -- --ignored --exact
-  admin-web:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    services:
-      postgres:
-        image: malisper/pgrust:v0.4-beta
-        env:
-          POSTGRES_USER: cloud
-          POSTGRES_PASSWORD: test-only
-          POSTGRES_DB: cloud_admin_e2e
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U cloud -d cloud_admin_e2e"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-    env:
-      DATABASE_URL: postgres://cloud:test-only@127.0.0.1:5432/cloud_admin_e2e
-      CLOUD_ADMIN_E2E_DATABASE_URL: postgres://cloud:test-only@127.0.0.1:5432/cloud_admin_e2e
-      AUTH_SECRET: admin-e2e-only-disposable-auth-secret-2026
-      APP_ORIGIN: http://127.0.0.1:5183
-      ADMIN_URL: http://127.0.0.1:5183
-    steps:
-      - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
         with:
           node-version: '22.23.4'
           cache: npm
           cache-dependency-path: web/admin/package-lock.json
-      - uses: dtolnay/rust-toolchain@stable
       - name: Install admin dependencies
         working-directory: web/admin
         run: npm ci --ignore-scripts
@@ -135,17 +96,45 @@ jobs:
       - name: Install Chromium and system dependencies
         working-directory: web/admin
         run: npx playwright install --with-deps chromium
-      - name: Install the pinned widget toolchain
+      - name: Build the ordinary API in the Rust job's Cargo target
+        run: cargo build --locked -p cloud-api
+      - name: Migrate the disposable admin database
+        env:
+          PGHOST: 127.0.0.1
+          PGUSER: cloud
+          PGPASSWORD: test-only
+          DATABASE_URL: postgres://cloud:test-only@127.0.0.1:5432/cloud_admin_e2e
+          AUTH_SECRET: admin-e2e-only-disposable-auth-secret-2026
+          APP_ORIGIN: http://127.0.0.1:5183
+          CLOUD_TEST_FAST_HASH: ''
         run: |
-          bash scripts/install-widget-toolchain.sh "$RUNNER_TEMP/tiktools-toolchain"
-          echo "REMAKE_TOOLCHAIN_BIN=$RUNNER_TEMP/tiktools-toolchain" >> "$GITHUB_ENV"
-      - name: Build the ordinary API and migrate the disposable database
-        run: |
-          cargo build --locked -p cloud-api
+          createdb --maintenance-db=cloud_test cloud_admin_e2e
           target/debug/cloud-api migrate
       - name: Test the built admin UI with real cookie authentication and Origin enforcement
         working-directory: web/admin
+        env:
+          CLOUD_ADMIN_E2E_DATABASE_URL: postgres://cloud:test-only@127.0.0.1:5432/cloud_admin_e2e
+          ADMIN_URL: http://127.0.0.1:5183
         run: npm run e2e
+      - if: ${{ !cancelled() && steps.rust_ready.outcome == 'success' }}
+        run: cargo test --workspace --locked
+      - if: ${{ !cancelled() && steps.rust_ready.outcome == 'success' }}
+        run: cargo test -p cloud-client --all-features --locked
+      - if: ${{ !cancelled() && steps.rust_ready.outcome == 'success' }}
+        run: cargo test --workspace --locked -- --ignored --skip google_jwks_live_refresh_smoke --skip staging_official_packages_install_with_pinned_client --skip real_clamav_scans_staging_packages --skip actual_app_sdk_epoch_contract_against_postgres --skip real_backend_epoch_contract
+        env:
+          CLOUD_TEST_DATABASE_URL: postgres://cloud:test-only@127.0.0.1:5432/cloud_test
+      - name: Verify the shared desktop SDK against PostgreSQL
+        if: ${{ !cancelled() && steps.rust_ready.outcome == 'success' }}
+        env:
+          CLOUD_TEST_DATABASE_URL: postgres://cloud:test-only@127.0.0.1:5432/cloud_test
+        run: |
+          set -euo pipefail
+          executable=$(cargo test --locked -p cloud-client --test real_backend_epoch --no-run --message-format=json |
+            jq -er 'select(.reason == "compiler-artifact" and .target.name == "real_backend_epoch") | .executable // empty')
+          test -x "$executable"
+          CLOUD_V2_APP_SDK_TEST_BIN="$executable" cargo test --locked -p cloud-api \
+            cloud_v2_tests::actual_app_sdk_epoch_contract_against_postgres -- --ignored --exact
       - uses: actions/upload-artifact@v6
         if: failure()
         with:
