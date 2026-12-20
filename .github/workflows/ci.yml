@@ -80,6 +80,16 @@ jobs:
       - run: cargo test --workspace --locked -- --ignored --skip google_jwks_live_refresh_smoke --skip staging_official_packages_install_with_pinned_client --skip real_clamav_scans_staging_packages --skip actual_app_sdk_epoch_contract_against_postgres
         env:
           CLOUD_TEST_DATABASE_URL: postgres://cloud:test-only@127.0.0.1:5432/cloud_test
+      - name: Verify the shared desktop SDK against PostgreSQL
+        env:
+          CLOUD_TEST_DATABASE_URL: postgres://cloud:test-only@127.0.0.1:5432/cloud_test
+        run: |
+          set -euo pipefail
+          executable=$(cargo test --locked -p cloud-client --test real_backend_epoch --no-run --message-format=json |
+            jq -er 'select(.reason == "compiler-artifact" and .target.name == "real_backend_epoch") | .executable // empty')
+          test -x "$executable"
+          CLOUD_V2_APP_SDK_TEST_BIN="$executable" cargo test --locked -p cloud-api \
+            cloud_v2_tests::actual_app_sdk_epoch_contract_against_postgres -- --ignored --exact
   admin-web:
     runs-on: ubuntu-24.04
     timeout-minutes: 30

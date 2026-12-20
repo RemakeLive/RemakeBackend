@@ -13,13 +13,17 @@ use serde_json::{json, Value};
 use uuid::Uuid;
 mod bounded_catalog;
 mod capabilities;
+mod catalog_v3;
 mod validation;
+mod write_epoch;
 pub use bounded_catalog::{
     CatalogAdvisory, CatalogPageCapabilities, CatalogSummary, CatalogSummaryPage, CatalogVersion,
     CatalogVersionPage,
 };
 pub use capabilities::WorkspaceSyncCapabilities;
+use catalog_v3::{valid_item_id_v3, valid_v3_cursor, validate_item_v3, validate_items_v3};
 use validation::*;
+pub use write_epoch::WorkspaceWriteEpoch;
 
 const MAX_V2_RESPONSE: usize = 32 * 1024 * 1024;
 /// Anonymous discovery bound to the operator-provisioned instance origin.
@@ -121,6 +125,59 @@ impl CloudCatalog {
             .get(&format!("api/v2/catalog/plugins/{id}"), &params)
             .await?;
         validate_plugin(&value, id, generation, target)?;
+        Ok(value)
+    }
+    /// Unified catalog page (`/api/v3/catalog/items`). Anonymous, keyset paged.
+    pub async fn items_v3(
+        &self,
+        query: &str,
+        kind: Option<&str>,
+        target: Option<&str>,
+        cursor: Option<&str>,
+        limit: u32,
+    ) -> Result<Value, SyncError> {
+        if query.len() > 100
+            || kind.is_some_and(|k| !matches!(k, "plugin" | "template" | "profile"))
+            || target.is_some_and(|target| !valid_target(target))
+            || cursor.is_some_and(|c| !valid_v3_cursor(c))
+            || !(1..=50).contains(&limit)
+        {
+            return Err(SyncError::Configuration);
+        }
+        let mut params = vec![("q", query.to_string()), ("limit", limit.to_string())];
+        if let Some(kind) = kind {
+            params.push(("kind", kind.into()));
+        }
+        if let Some(target) = target {
+            params.push(("target", target.into()));
+        }
+        if let Some(cursor) = cursor {
+            params.push(("cursor", cursor.into()));
+        }
+        let value = self.get("api/v3/catalog/items", &params).await?;
+        validate_items_v3(&value)?;
+        Ok(value)
+    }
+    /// One unified catalog item (`/api/v3/catalog/items/{kind}/{id}`).
+    pub async fn item_v3(
+        &self,
+        kind: &str,
+        id: &str,
+        target: Option<&str>,
+    ) -> Result<Value, SyncError> {
+        if !matches!(kind, "plugin" | "template" | "profile")
+            || !valid_item_id_v3(id)
+            || target.is_some_and(|target| !valid_target(target))
+        {
+            return Err(SyncError::Configuration);
+        }
+        let params: Vec<(&str, String)> = target
+            .map(|target| vec![("target", target.to_string())])
+            .unwrap_or_default();
+        let value = self
+            .get(&format!("api/v3/catalog/items/{kind}/{id}"), &params)
+            .await?;
+        validate_item_v3(&value)?;
         Ok(value)
     }
     pub async fn documents(
@@ -247,6 +304,29 @@ impl Session {
         value: Value,
         base_revision: Option<i64>,
     ) -> Result<WorkspaceRecord, SyncError> {
+        self.put_record_checked(collection, key, value, base_revision, None)
+            .await
+    }
+    pub async fn workspace_delete(
+        &self,
+        collection: &str,
+        key: &str,
+        base_revision: i64,
+    ) -> Result<WorkspaceRecord, SyncError> {
+        self.delete_record_checked(collection, key, base_revision, None)
+            .await
+    }
+    /// Single copy of the conditional PUT and of the checks on its response,
+    /// shared by the plain and the epoch-fenced writers so a fix cannot land
+    /// in only one of them. `epoch` is the already-rendered fence header.
+    async fn put_record_checked(
+        &self,
+        collection: &str,
+        key: &str,
+        value: Value,
+        base_revision: Option<i64>,
+        epoch: Option<(&'static str, String)>,
+    ) -> Result<WorkspaceRecord, SyncError> {
         if !portable::validate(collection, key, &value) || base_revision.is_some_and(|n| n < 1) {
             return Err(SyncError::Configuration);
         }
@@ -256,6 +336,9 @@ impl Session {
                 &format!("api/v2/sync/collections/{collection}/{key}"),
             )?
             .json(&value);
+        if let Some((name, number)) = epoch {
+            request = request.header(name, number);
+        }
         request = if let Some(n) = base_revision {
             request.header(IF_MATCH, format!("\"{n}\""))
         } else {
@@ -280,20 +363,26 @@ impl Session {
         }
         Ok(record)
     }
-    pub async fn workspace_delete(
+    /// Single copy of the conditional DELETE and of its response checks; see
+    /// [`Self::put_record_checked`].
+    async fn delete_record_checked(
         &self,
         collection: &str,
         key: &str,
         base_revision: i64,
+        epoch: Option<(&'static str, String)>,
     ) -> Result<WorkspaceRecord, SyncError> {
         if !portable::valid_key(collection, key) || base_revision < 1 {
             return Err(SyncError::Configuration);
         }
-        let response = self
-            .request(
-                Method::DELETE,
-                &format!("api/v2/sync/collections/{collection}/{key}"),
-            )?
+        let mut request = self.request(
+            Method::DELETE,
+            &format!("api/v2/sync/collections/{collection}/{key}"),
+        )?;
+        if let Some((name, number)) = epoch {
+            request = request.header(name, number);
+        }
+        let response = request
             .header(IF_MATCH, format!("\"{base_revision}\""))
             .send()
             .await

@@ -1,5 +1,5 @@
 //! Anonymous, bounded discovery of the v2 workspace contract.
-use super::*;
+use super::{decode_with_limit, portable, CloudCatalog, SyncError};
 use serde::Deserialize;
 
 /// Validated limits from the configured Cloud instance. This does not grant
@@ -9,6 +9,11 @@ pub struct WorkspaceSyncCapabilities {
     pub max_records: u32,
     pub max_bytes: u32,
     pub max_document_bytes: u32,
+    /// True only when the configured instance advertises the exact fixed
+    /// write-barrier contract understood by this SDK.
+    pub write_epoch_barrier: bool,
+    /// True only if the irreversible account-wide enforcement endpoint is advertised.
+    pub write_epoch_enforcement: bool,
     /// The server announced the credential-free `variables` collection
     /// (`sync.optionalCollections`). Unknown optional collections are ignored.
     pub variables: bool,
@@ -37,6 +42,21 @@ struct SyncDocument {
     conflict_status: u16,
     expired_cursor_status: u16,
     preconditions_required: bool,
+    #[serde(default)]
+    write_epoch_barrier: Option<WriteEpochBarrierDocument>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct WriteEpochBarrierDocument {
+    epoch_path: String,
+    barrier_path: String,
+    header: String,
+    stale_status: u16,
+    #[serde(default)]
+    require_epoch_path: Option<String>,
+    #[serde(default)]
+    missing_epoch_status: Option<u16>,
 }
 
 impl CloudCatalog {
@@ -75,6 +95,20 @@ impl CloudCatalog {
             || sync.conflict_status != 409
             || sync.expired_cursor_status != 410
             || !sync.preconditions_required
+            || sync.write_epoch_barrier.as_ref().is_some_and(|barrier| {
+                barrier.epoch_path != "/api/v2/sync/write-epoch"
+                    || barrier.barrier_path != "/api/v2/sync/write-barrier"
+                    || barrier.header != "X-Workspace-Write-Epoch"
+                    || barrier.stale_status != 412
+                    || !matches!(
+                        (&barrier.require_epoch_path, barrier.missing_epoch_status),
+                        (None, None) | (Some(_), Some(428))
+                    )
+                    || barrier
+                        .require_epoch_path
+                        .as_deref()
+                        .is_some_and(|path| path != "/api/v2/sync/require-write-epoch")
+            })
         {
             return Err(SyncError::Protocol);
         }
@@ -82,6 +116,11 @@ impl CloudCatalog {
             max_records: sync.max_records,
             max_bytes: sync.max_bytes,
             max_document_bytes: sync.max_document_bytes,
+            write_epoch_barrier: sync.write_epoch_barrier.is_some(),
+            write_epoch_enforcement: sync
+                .write_epoch_barrier
+                .as_ref()
+                .is_some_and(|barrier| barrier.require_epoch_path.is_some()),
             variables: sync
                 .optional_collections
                 .iter()

@@ -58,6 +58,7 @@ percent-encoding = "2"
 secrecy = "0.10"
 
 [dev-dependencies]
+reqwest = { workspace = true, features = ["rustls"] }
 iroh = { version = "=1.5.0", default-features = false, features = ["tls-ring", "test-utils"] }
 cloud-peer-relay = { path = "../cloud-peer-relay" }
 tokio-tungstenite = "0.30"
