@@ -14,3 +14,6 @@ zip = { workspace = true, features = ["deflate"] }
 
 [dev-dependencies]
 serde_json = { workspace = true }
+tiktools-plugin-registry = { workspace = true }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "net", "io-util"] }
+reqwest = { workspace = true, features = ["rustls"] }

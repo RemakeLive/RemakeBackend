@@ -1715,11 +1715,14 @@ dependencies = [
 name = "cloud-verifier"
 version = "0.1.0"
 dependencies = [
+ "reqwest",
  "serde_json",
  "tempfile",
  "thiserror 2.0.21",
  "tiktools-plugin-api",
  "tiktools-plugin-package",
+ "tiktools-plugin-registry",
+ "tokio",
  "zip",
 ]
 

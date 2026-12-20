@@ -149,24 +149,25 @@ jobs:
       - uses: actions/checkout@v6
       - uses: actions/checkout@v6
         with:
-          repository: nglmercer/TikTools-app
-          ref: 983a375c5b702681a791061ca863cea9c542528d
-          path: tiktools-upstream
+          repository: RemakeLive/tiktools-plugin-runtime
+          ref: 0e86bb1ecaadd4bc0b10b8c55860bee570ed79d5
+          path: plugin-runtime
+          persist-credentials: false
       - uses: dtolnay/rust-toolchain@stable
-      - name: Verify upstream registry client and signing CLI
-        working-directory: tiktools-upstream
+      - name: Test registry search, cache and trust
+        working-directory: plugin-runtime
         run: |
           cargo test --locked -p tiktools-plugin-registry signed_registry_round_trip_with_search_download_and_cache
           cargo test --locked -p tiktools-plugin-registry tampered_documents_and_unknown_roots_are_rejected
-          cargo test --locked -p tiktools-plugin-devkit scaffold_pack_sign_and_publish_to_a_static_registry
-      - name: Set up Node for the fixture scripts
-        uses: actions/setup-node@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: '22.23.4'
-      - name: Build disposable registry fixture
-        run: node scripts/build-registry-fixture.ts tiktools-upstream "$RUNNER_TEMP/registry-fixture"
-      - name: Verify generated fixture with pinned TikTools client
-        run: node scripts/verify-registry-fixture.ts tiktools-upstream "$RUNNER_TEMP/registry-fixture" "$RUNNER_TEMP/registry-fixture.root-pin.json"
+      - name: Build disposable registry fixture with the pinned prebuilt CLI
+        run: |
+          bash scripts/install-registry-fixture-cli.sh "$RUNNER_TEMP/tiktools-plugin"
+          node scripts/build-registry-fixture.ts "$RUNNER_TEMP/tiktools-plugin" "$RUNNER_TEMP/registry-fixture"
+      - name: Verify generated fixture with the pinned registry client
+        run: node scripts/verify-registry-fixture.ts "$RUNNER_TEMP/registry-fixture" "$RUNNER_TEMP/registry-fixture.root-pin.json"
       - name: Verify fixture with Cloud package verifier
         run: cargo run --locked -p cloud-verifier --example verify_fixture -- "$RUNNER_TEMP/registry-fixture"
       - uses: actions/upload-artifact@v6
