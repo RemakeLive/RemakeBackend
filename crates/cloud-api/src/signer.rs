@@ -881,5 +881,3 @@ mod tests {
         assert_eq!(parse_cursor("nope"), None);
     }
 }
-
-
