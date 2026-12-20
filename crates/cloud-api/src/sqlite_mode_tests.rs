@@ -1260,6 +1260,7 @@ fn sqlite_signed_package(
         entry: Some(entry_path),
         output: package_path.clone(),
         target: None,
+        runtime_files: Vec::new(),
     })
     .unwrap();
     sign_archive(&package_path, signing).unwrap();
