@@ -216,12 +216,18 @@ mod tests {
     }
 
     #[test]
-    fn a_listening_port_is_reported_busy_and_a_free_one_is_not() {
-        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
-        let port = listener.local_addr().unwrap().port();
-        assert!(port_in_use("127.0.0.1", port));
-        drop(listener);
+    fn only_a_listening_port_is_reported_busy() {
+        use socket2::{Domain, Socket, Type};
+
+        // Reserve the same port through both assertions. An unbound ephemeral
+        // port can be reused by another test or by the probe's own TCP socket.
+        let socket = Socket::new(Domain::IPV4, Type::STREAM, None).unwrap();
+        let addr: SocketAddr = ([127, 0, 0, 1], 0).into();
+        socket.bind(&addr.into()).unwrap();
+        let port = socket.local_addr().unwrap().as_socket().unwrap().port();
         assert!(!port_in_use("127.0.0.1", port));
+        socket.listen(1).unwrap();
+        assert!(port_in_use("127.0.0.1", port));
     }
 
     #[test]

@@ -19,4 +19,5 @@ tokio = { workspace = true, features = ["rt-multi-thread", "macros", "time", "ne
 sqlx = { workspace = true, features = ["runtime-tokio", "tls-rustls-ring", "postgres", "uuid", "chrono", "json"] }
 
 [dev-dependencies]
+socket2 = "0.6"
 tempfile = { workspace = true }
