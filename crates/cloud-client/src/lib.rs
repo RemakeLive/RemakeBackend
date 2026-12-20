@@ -11,6 +11,8 @@ mod keychain;
 #[cfg(feature = "os-keychain")]
 pub use keychain::{Keychain, KeychainError};
 mod login;
+mod plan;
+pub use plan::{AccountPlan, PlanLimits, PlanUsage};
 mod store;
 mod workspace;
 pub use cloud_contracts::{WorkspaceChanges, WorkspaceRecord, WorkspaceSnapshot};

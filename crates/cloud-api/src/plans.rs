@@ -270,6 +270,10 @@ mod tests {
         assert!(json.get("usage").is_some());
         assert!(json.get("updatedAt").is_none());
         assert!(json.get("userId").is_none());
+        let client_view: cloud_client::AccountPlan = serde_json::from_value(json).unwrap();
+        assert_eq!(client_view.plan, view.plan);
+        assert_eq!(client_view.limits.max_records, view.limits.max_records);
+        assert_eq!(client_view.usage.records, view.usage.records);
     }
 }
 
