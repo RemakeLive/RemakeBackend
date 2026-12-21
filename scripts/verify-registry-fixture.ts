@@ -6,17 +6,20 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const [fixture, pin] = process.argv.slice(2);
-if (process.argv.length !== 4 || !fixture || !pin) {
-  console.error('usage: verify-registry-fixture.ts <fixture directory> <root pin file>');
+const args = process.argv.slice(2);
+const forge = args[0] === '--forge';
+if (forge) args.shift();
+const [fixture, pin] = args;
+if (args.length !== 2 || !fixture || !pin) {
+  console.error('usage: verify-registry-fixture.ts [--forge] <fixture directory> <root pin file>');
   process.exit(2);
 }
 const work = mkdtempSync(join(tmpdir(), 'registry-verify-'));
 try {
   const scratch = join(work, 'scratch');
   mkdirSync(scratch);
-  const result = spawnSync('cargo', [
-    'run', '--locked', '-p', 'cloud-verifier', '--example', 'verify_registry_client',
+  const result = spawnSync(forge ? 'forge' : 'cargo', [
+    'run', ...(forge ? ['--no-store', '--no-llvm-fallback'] : []), '--locked', '-p', 'cloud-verifier', '--example', 'verify_registry_client',
     '--', resolve(fixture), resolve(pin), scratch,
   ], { cwd: fileURLToPath(new URL('..', import.meta.url)), stdio: 'inherit' });
   process.exitCode = result.status ?? 1;
