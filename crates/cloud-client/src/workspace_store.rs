@@ -48,6 +48,13 @@ impl Drop for WorkspaceStateGuard {
     }
 }
 
+fn is_lock_contended(error: &io::Error) -> bool {
+    error.kind() == io::ErrorKind::WouldBlock
+        || fs2::lock_contended_error()
+            .raw_os_error()
+            .is_some_and(|code| error.raw_os_error() == Some(code))
+}
+
 fn private_directory(path: &Path) -> Result<(), StoreError> {
     let mut builder = fs::DirBuilder::new();
     builder.recursive(true);
@@ -142,7 +149,7 @@ impl WorkspaceStore {
         let file = self.lock_file("workspace-operation.lock")?;
         match FileExt::try_lock_exclusive(&file) {
             Ok(()) => Ok(Some(WorkspaceOperationGuard { _file: file })),
-            Err(error) if error.kind() == io::ErrorKind::WouldBlock => Ok(None),
+            Err(error) if is_lock_contended(&error) => Ok(None),
             Err(error) => Err(error.into()),
         }
     }
@@ -192,7 +199,7 @@ impl WorkspaceStore {
         let file = self.lock_file("workspace-state.lock").map_err(E::from)?;
         match FileExt::try_lock_exclusive(&file) {
             Ok(()) => {}
-            Err(error) if error.kind() == io::ErrorKind::WouldBlock => return Ok(None),
+            Err(error) if is_lock_contended(&error) => return Ok(None),
             Err(error) => return Err(E::from(StoreError::Io(error))),
         }
         let _guard = WorkspaceStateGuard(file);

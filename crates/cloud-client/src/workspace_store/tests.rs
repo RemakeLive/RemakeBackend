@@ -261,6 +261,8 @@ fn operation_lock_serializes_network_work_but_not_state_staging_and_is_identity_
     let second = WorkspaceStore::open(&store_root, "https://cloud.example", "account").unwrap();
     let foreign = WorkspaceStore::open(&store_root, "https://cloud.example", "other").unwrap();
     let guard = first.try_operation_lock().unwrap().unwrap();
+    // Solaris fcntl locks only contend across processes (covered below).
+    #[cfg(not(target_os = "solaris"))]
     assert!(second.try_operation_lock().unwrap().is_none());
     let independent = foreign.try_operation_lock().unwrap().unwrap();
     let mut state = state("account");
@@ -270,6 +272,48 @@ fn operation_lock_serializes_network_work_but_not_state_staging_and_is_identity_
     drop(guard);
     assert!(second.try_operation_lock().unwrap().is_some());
     drop(independent);
+}
+
+#[test]
+fn workspace_locks_contend_across_processes() {
+    const CHILD_ROOT: &str = "CLOUD_CLIENT_LOCK_TEST_ROOT";
+    if let Some(path) = std::env::var_os(CHILD_ROOT) {
+        let store_root = PathBuf::from(path);
+        let reader = WorkspaceStore::open(&store_root, "https://cloud.example", "account").unwrap();
+        assert!(reader.try_operation_lock().unwrap().is_none());
+        let busy = reader
+            .try_with_locked_snapshot::<(), StoreError>(|_| panic!("reader called with busy lock"))
+            .unwrap();
+        assert!(busy.is_none());
+        // A libtest filter matching zero tests also exits successfully.
+        File::create(store_root.join("contention-checked")).unwrap();
+        return;
+    }
+
+    let root = tempfile::tempdir().unwrap();
+    let store_root = private_test_path(root.path());
+    let writer = WorkspaceStore::open(&store_root, "https://cloud.example", "account").unwrap();
+    let operation = writer.try_operation_lock().unwrap().unwrap();
+    let guard = writer.lock().unwrap();
+    let status = std::process::Command::new(std::env::current_exe().unwrap())
+        .args([
+            "--exact",
+            "workspace_store::tests::workspace_locks_contend_across_processes",
+        ])
+        .env(CHILD_ROOT, &store_root)
+        .status()
+        .unwrap();
+    assert!(status.success());
+    assert!(store_root.join("contention-checked").is_file());
+
+    drop(guard);
+    drop(operation);
+    let reader = WorkspaceStore::open(&store_root, "https://cloud.example", "account").unwrap();
+    assert!(reader.try_operation_lock().unwrap().is_some());
+    let snapshot = reader
+        .try_with_locked_snapshot::<bool, StoreError>(|snapshot| Ok(snapshot.is_none()))
+        .unwrap();
+    assert_eq!(snapshot, Some(true));
 }
 
 #[test]
