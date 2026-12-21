@@ -273,6 +273,25 @@ fn operation_lock_serializes_network_work_but_not_state_staging_and_is_identity_
 }
 
 #[test]
+fn snapshot_reports_a_busy_state_lock_without_calling_the_reader() {
+    let root = tempfile::tempdir().unwrap();
+    let store_root = private_test_path(root.path());
+    let writer = WorkspaceStore::open(&store_root, "https://cloud.example", "account").unwrap();
+    let reader = WorkspaceStore::open(&store_root, "https://cloud.example", "account").unwrap();
+    let guard = writer.lock().unwrap();
+    let busy = reader
+        .try_with_locked_snapshot::<(), StoreError>(|_| panic!("reader called with busy lock"))
+        .unwrap();
+    assert!(busy.is_none());
+
+    drop(guard);
+    let snapshot = reader
+        .try_with_locked_snapshot::<bool, StoreError>(|snapshot| Ok(snapshot.is_none()))
+        .unwrap();
+    assert_eq!(snapshot, Some(true));
+}
+
+#[test]
 fn invalid_unknown_format_deep_or_oversized_files_fail_without_replacement() {
     let root = tempfile::tempdir().unwrap();
     let store_root = private_test_path(root.path());
