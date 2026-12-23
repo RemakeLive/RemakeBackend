@@ -83,3 +83,4 @@ Convenciones:
 
 - [MIGRACION-TYPESCRIPT-BUN.md](10-migracion-typescript/MIGRACION-TYPESCRIPT-BUN.md) — Rama paralela TS/Bun: decisiones, slices en orden, sidecars Rust y criterio de corte. Código en [`apps/cloud-api`](../apps/cloud-api/README.md).
 - [AUDITORIA-487.md](10-migracion-typescript/AUDITORIA-487.md) — Matriz casilla por casilla del issue #487 de TikTools-app contra la réplica Bun: qué está cubierto, qué es de la app y qué superficies quedan fuera.
+- [ACEPTACION-NATIVA-487.md](10-migracion-typescript/ACEPTACION-NATIVA-487.md) — Runbook paso a paso para ejecutar la aceptación nativa del #487 (app + OBS) contra el clon Bun, con el seeding firmado listo.
