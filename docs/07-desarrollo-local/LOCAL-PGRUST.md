@@ -1,6 +1,10 @@
 # Local development with `remake-dev` (pgrust, no Docker)
 
 > Sección 07 · Desarrollo local — [Índice de docs](../README.md)
+>
+> **Superseded:** Turso/SQLite es ahora la única base por defecto y el
+> submódulo pgrust fue eliminado de este repo. Este documento queda como
+> referencia histórica del engine legacy explícito de `devtools`.
 
 `remake-dev` is one native CLI (crates `devtools` and `devtools-core`) that replaces
 `scripts/dev-admin.sh` and the old `pgrust-local` launcher. It installs a local

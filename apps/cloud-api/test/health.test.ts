@@ -32,7 +32,18 @@ describe("health", () => {
 
 describe("config", () => {
   test("defaults to loopback:3000 and a local sqlite file without env", () => {
-    expect(parseConfig({})).toEqual({ host: "127.0.0.1", port: 3000, databaseUrl: "sqlite:cloud.db" });
+    expect(parseConfig({})).toEqual({
+      host: "127.0.0.1",
+      port: 3000,
+      databaseUrl: "file:cloud.db",
+      tursoAuthToken: undefined,
+    });
+  });
+
+  test("libsql url requires TURSO_AUTH_TOKEN and accepts it when set", () => {
+    expect(() => parseConfig({ DATABASE_URL: "libsql://db-org.turso.io" })).toThrow("TURSO_AUTH_TOKEN");
+    const cfg = parseConfig({ DATABASE_URL: "libsql://db-org.turso.io", TURSO_AUTH_TOKEN: "t" });
+    expect(cfg.tursoAuthToken).toBe("t");
   });
 
   test("PORT alone binds all interfaces, like the Rust config", () => {
@@ -45,7 +56,6 @@ describe("config", () => {
     expect(() => parseConfig({ PORT: "abc" })).toThrow("invalid PORT");
     expect(() => parseConfig({ PORT: "0" })).toThrow("invalid PORT");
     expect(() => parseConfig({ DATABASE_URL: "mysql://localhost/db" })).toThrow("DATABASE_URL");
-    expect(() => parseConfig({ DATABASE_URL: "postgres://localhost/db" })).toThrow("only sqlite");
-    expect(() => parseConfig({ DATABASE_URL: "libsql://example.turso.io" })).toThrow("only sqlite");
+    expect(() => parseConfig({ DATABASE_URL: "postgres://localhost/db" })).toThrow("only Turso/SQLite");
   });
 });

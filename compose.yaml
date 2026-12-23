@@ -1,43 +1,5 @@
-services:
-  postgres:
-    # Control database for local development and compatibility comparisons.
-    # pgrust is available as the optional `pgrust` profile below instead of
-    # being implicitly hidden behind the service name `postgres`.
-    image: postgres:18-bookworm
-    environment:
-      POSTGRES_USER: cloud
-      POSTGRES_PASSWORD: local-only-password
-      POSTGRES_DB: cloud
-      POSTGRES_INITDB_ARGS: --encoding=UTF8 --no-locale
-    ports:
-      - "127.0.0.1:5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U cloud -d cloud"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
-
-  pgrust:
-    # Experimental compatibility target. It intentionally uses a separate
-    # volume and host port so it can run beside the PostgreSQL control.
-    image: malisper/pgrust:v0.4-beta
-    profiles: ["pgrust"]
-    environment:
-      POSTGRES_USER: cloud
-      POSTGRES_PASSWORD: local-only-password
-      POSTGRES_DB: cloud
-    ports:
-      - "127.0.0.1:5433:5432"
-    volumes:
-      - pgrust_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U cloud -d cloud"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
-
-volumes:
-  postgres_data:
-  pgrust_data:
+# No local database service: the default (and only) database is Turso/SQLite.
+# Set DATABASE_URL=libsql://<db>-<org>.turso.io and TURSO_AUTH_TOKEN in the
+# environment of the api/relay processes (see .env.example), or use a local
+# file:cloud.db SQLite database. Postgres and pgrust services were removed.
+services: {}

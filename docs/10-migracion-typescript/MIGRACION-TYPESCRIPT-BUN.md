@@ -18,7 +18,7 @@ binario Rust interno, sin HTTP propio, invocado por el proceso Bun.
 - Runtime: Bun (dev con `--watch`, tests con `bun test`, server con
   `Bun.serve` vía Hono para no atar el código a una sola API).
 - HTTP: Hono. Portable a Node si Bun dejara de servir para producción.
-- DB: SQLite con `bun:sqlite` (built-in de Bun, cero dependencias de
+- DB: SQLite con libsql (`@libsql/client`) (built-in de Bun, cero dependencias de
   runtime para el driver) + Drizzle como ORM. El schema Drizzle
   (`src/db/schema.ts`) es la fuente de verdad y se arma portando los
   `CREATE TABLE` de los módulos `sqlite_*` de `cloud-persistence`, con el

@@ -1,6 +1,9 @@
 # pgrust evaluation harness
 
 > Sección 07 · Desarrollo local — [Índice de docs](../README.md)
+>
+> **Superseded:** ver la nota en [LOCAL-PGRUST.md](LOCAL-PGRUST.md). El
+> harness se conserva como referencia histórica.
 
 This document is the working matrix for deciding whether pgrust can be used for
 anything beyond local development. It is intentionally evidence-first: every

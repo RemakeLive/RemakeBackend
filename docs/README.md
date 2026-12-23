@@ -63,9 +63,9 @@ Convenciones:
 
 ## 07 · Desarrollo local
 
-- [LOCAL-PGRUST.md](07-desarrollo-local/LOCAL-PGRUST.md) — Base local sin Docker vía el submódulo pgrust pinneado (`remake-dev`).
+- [LOCAL-PGRUST.md](07-desarrollo-local/LOCAL-PGRUST.md) — Histórico (superseded): base local pgrust vía submódulo, hoy eliminado; el default es Turso/SQLite.
 - [LOCAL-TESTING.md](07-desarrollo-local/LOCAL-TESTING.md) — Tests locales sin servicios externos.
-- [PGRUST-EVALUATION.md](07-desarrollo-local/PGRUST-EVALUATION.md) — Harness de evaluación de compatibilidad de pgrust.
+- [PGRUST-EVALUATION.md](07-desarrollo-local/PGRUST-EVALUATION.md) — Histórico (superseded): harness de evaluación de compatibilidad de pgrust.
 
 ## 08 · Admin web
 

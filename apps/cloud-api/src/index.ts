@@ -3,7 +3,7 @@ import { parseConfig } from "./config";
 import { createReadiness } from "./db";
 
 const config = parseConfig(process.env);
-const readiness = createReadiness(config.databaseUrl);
+const readiness = createReadiness(config.databaseUrl, config.tursoAuthToken);
 const app = createApp(readiness);
 
 const server = Bun.serve({ hostname: config.host, port: config.port, fetch: app.fetch });

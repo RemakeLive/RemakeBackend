@@ -35,7 +35,7 @@ pub struct DatabaseConfig {
 impl Default for DatabaseConfig {
     fn default() -> Self {
         Self {
-            engine: "pgrust".into(),
+            engine: "turso".into(),
             host: "127.0.0.1".into(),
             port: 55432,
             database: "remake_dev".into(),
@@ -245,17 +245,19 @@ impl DevEnvironment {
 impl DevConfig {
     pub fn validate(&self) -> Result<()> {
         let db = &self.database;
-        if db.engine != "pgrust" {
-            bail!(
-                "unsupported database.engine `{}` (only `pgrust` is managed)",
-                db.engine
-            );
-        }
         if db.auto_build {
             bail!(
-                "database.auto_build = true is not supported: pgrust is only built by \
-                 `remake-dev db install` or `remake-dev db upgrade`"
+                "database.auto_build = true is not supported: nothing is built locally; \
+                 Turso/SQLite is the default database"
             );
+        }
+        match db.engine.as_str() {
+            // Default path: no local server binary is managed at all.
+            "turso" | "sqlite" => return Ok(()),
+            // Legacy opt-in only: the managed-binary machinery below stays for
+            // explicit pgrust setups; it is no longer the default.
+            "pgrust" => {}
+            other => bail!("unsupported database.engine `{other}` (use `turso` or `sqlite`)"),
         }
         if db.host != "127.0.0.1" && db.host != "localhost" {
             bail!("database.host must be 127.0.0.1 or localhost; the managed server only listens on loopback");
@@ -367,6 +369,38 @@ fn unquote(input: &str) -> Result<String> {
 /// Parse the backend's `DATABASE_URL`. Only loopback hosts are accepted: this tool starts
 /// and stops a local server, it never talks to a remote one.
 pub fn parse_database_url(value: &str) -> Result<Connection> {
+    let value = value.trim();
+    // Turso/SQLite URLs (the default): no local server, no postgres shape.
+    if let Some(rest) = value.strip_prefix("libsql://") {
+        let (host, path) = match rest.split_once('/') {
+            Some((h, p)) => (h, p.trim_matches('/')),
+            None => (rest, ""),
+        };
+        let host = host.split(':').next().unwrap_or(host);
+        return Ok(Connection {
+            host: host.to_string(),
+            port: 443,
+            user: "turso".into(),
+            password: String::new(),
+            database: if path.is_empty() {
+                host.to_string()
+            } else {
+                path.to_string()
+            },
+        });
+    }
+    if let Some(path) = value
+        .strip_prefix("sqlite:")
+        .or_else(|| value.strip_prefix("file:"))
+    {
+        return Ok(Connection {
+            host: "localhost".into(),
+            port: 0,
+            user: "sqlite".into(),
+            password: String::new(),
+            database: path.to_string(),
+        });
+    }
     const LOCAL: &str =
         "the local pgrust tools require a postgres:// URL on localhost or 127.0.0.1";
     const SHAPE: &str = "DATABASE_URL needs a username, password and database name";
@@ -469,6 +503,7 @@ mod tests {
     fn config_defaults_follow_the_plan_and_reject_auto_build() {
         let cfg = DevConfig::default();
         cfg.validate().unwrap();
+        assert_eq!(cfg.database.engine, "turso");
         assert_eq!(cfg.database.port, 55432);
         assert!(!cfg.database.auto_build);
         let mut bad = DevConfig::default();
@@ -479,6 +514,7 @@ mod tests {
             .to_string()
             .contains("auto_build"));
         let mut same = DevConfig::default();
+        same.database.engine = "pgrust".into();
         same.database.test_database = same.database.database.clone();
         assert!(same.validate().is_err());
     }

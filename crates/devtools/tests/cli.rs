@@ -87,14 +87,14 @@ fn a_run_with_no_tests_is_skipped_never_passed() {
 #[test]
 fn report_is_versioned_json_and_does_not_invent_results() {
     let dir = workspace("#[cfg(test)] mod t { #[test] fn a() {} }");
-    // Before any run: not_run, nothing installed.
+    // Before any run: not_run. Turso/SQLite is external, so it needs no install.
     let fresh = json(&remake(dir.path(), &["report", "--format", "json"]));
     assert_eq!(fresh["schema_version"], 1);
     assert_eq!(fresh["project"], "RemakeBackend");
     assert_eq!(fresh["tests"]["status"], "not_run");
     assert_eq!(fresh["tests"]["passed"], 0);
     assert_eq!(fresh["build"]["status"], "not_run");
-    assert_eq!(fresh["database"]["installed"], false);
+    assert_eq!(fresh["database"]["installed"], true);
     // After a real run the report carries it.
     remake(dir.path(), &["--json", "test"]);
     let after = json(&remake(dir.path(), &["report"]));
@@ -105,28 +105,32 @@ fn report_is_versioned_json_and_does_not_invent_results() {
 }
 
 #[test]
-fn db_up_without_an_install_explains_how_to_install_and_fails() {
+fn db_up_with_the_turso_default_needs_no_install() {
     let dir = workspace("pub fn x() {}");
     let out = remake(dir.path(), &["db", "up"]);
-    assert_eq!(out.status.code(), Some(1));
-    let err = String::from_utf8_lossy(&out.stderr);
-    assert!(err.contains("db install"), "{err}");
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
 
 #[test]
-fn doctor_fails_when_pgrust_is_missing_and_says_so_in_json() {
+fn doctor_with_the_turso_default_needs_no_local_binary() {
     let dir = workspace("pub fn x() {}");
     let out = remake(dir.path(), &["--json", "doctor"]);
-    assert_eq!(out.status.code(), Some(1));
     let v = json(&out);
-    assert_eq!(v["ok"], false);
-    let binary = v["checks"]
-        .as_array()
-        .unwrap()
+    let checks = v["checks"].as_array().unwrap();
+    assert!(
+        checks.iter().all(|c| c["name"] != "pgrust-binary"),
+        "no local binary is required for the turso default: {checks:?}"
+    );
+    let external = checks
         .iter()
-        .find(|c| c["name"] == "pgrust-binary")
+        .find(|c| c["name"] == "database-external")
         .unwrap();
-    assert_eq!(binary["level"], "fail");
+    assert_eq!(external["level"], "ok");
 }
 
 #[test]

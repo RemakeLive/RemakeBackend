@@ -175,8 +175,11 @@ async fn blocking<T: Send + 'static>(f: impl FnOnce() -> Result<T> + Send + 'sta
 pub async fn run(env: &DevEnvironment, opts: &DevOptions) -> Result<()> {
     // 1. pgrust: reuse the running instance or start the installed binary. Never builds.
     env.require_credentials()?;
-    if opts.no_db {
-        println!("--no-db: using the database at DATABASE_URL as is");
+    if opts.no_db || env.config.database.engine != "pgrust" {
+        println!(
+            "using the database at DATABASE_URL as is ({} engine)",
+            env.config.database.engine
+        );
     } else {
         let db = DatabaseManager::new(env.clone());
         let up = db.up().await?;

@@ -42,7 +42,7 @@ fn emit<T: Serialize>(as_json: bool, value: &T, human: impl FnOnce() -> String) 
 
 fn status_line(s: &DatabaseStatus) -> String {
     format!(
-        "pgrust: {}\n  installed: {}{}\n  port: {}\n  pid: {}\n  healthy: {}\n  server: {}\n  data: {} ({})\n  binary: {}",
+        "database: {}\n  installed: {}{}\n  port: {}\n  pid: {}\n  healthy: {}\n  server: {}\n  data: {} ({})\n  binary: {}",
         if s.running { "running" } else { "stopped" },
         s.installed,
         s.installed_version
@@ -313,7 +313,7 @@ async fn run(cli: Cli) -> Result<i32> {
                     let up = db.up().await?;
                     emit(json, &up, || {
                         format!(
-                            "{}\n{}\nlog: {}\nDATABASE_URL=postgres://{}:<password>@{}:{}/{}",
+                            "{}\n{}\nlog: {}\n{}",
                             if up.reused {
                                 "reused the running instance"
                             } else {
@@ -321,10 +321,14 @@ async fn run(cli: Cli) -> Result<i32> {
                             },
                             status_line(&up.status),
                             up.log_file.display(),
-                            env.conn.user,
-                            env.conn.host,
-                            env.conn.port,
-                            env.conn.database
+                            if env.config.database.engine == "pgrust" {
+                                format!(
+                                    "DATABASE_URL=postgres://{}:<password>@{}:{}/{}",
+                                    env.conn.user, env.conn.host, env.conn.port, env.conn.database
+                                )
+                            } else {
+                                "external Turso/SQLite database; nothing was started".into()
+                            }
                         )
                     })?;
                 }

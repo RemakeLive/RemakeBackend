@@ -1,5 +1,5 @@
 [database]
-engine = "pgrust"
+engine = "turso"  # Turso/SQLite is the only engine; DATABASE_URL in env/.env is authoritative
 host = "127.0.0.1"
 port = 55432
 database = "remake_dev"

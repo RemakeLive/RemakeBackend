@@ -164,7 +164,30 @@ impl DatabaseManager {
         self.env.data_dir().join("PG_VERSION").is_file()
     }
 
+    fn external_engine(&self) -> bool {
+        matches!(self.env.config.database.engine.as_str(), "turso" | "sqlite")
+    }
+
+    fn external_status(&self) -> DatabaseStatus {
+        DatabaseStatus {
+            installed: true,
+            running: true,
+            pid: None,
+            port: self.conn().port,
+            binary_path: PathBuf::new(),
+            data_dir: self.env.data_dir(),
+            data_initialized: true,
+            healthy: None,
+            server_version: Some(self.env.config.database.engine.clone()),
+            installed_version: None,
+            database: self.conn().database.clone(),
+        }
+    }
+
     pub async fn status(&self) -> Result<DatabaseStatus> {
+        if self.external_engine() {
+            return Ok(self.external_status());
+        }
         let installed = self.bin.is_installed();
         let pid = if installed { self.managed_pid() } else { None };
         let (healthy, server_version) = if pid.is_some() {
@@ -197,6 +220,9 @@ impl DatabaseManager {
 
     /// A real SQL round trip, and proof that the server is pgrust.
     pub async fn health_check(&self) -> Result<String> {
+        if self.external_engine() {
+            return Ok(format!("{} (external)", self.env.config.database.engine));
+        }
         let version = health::server_version(self.conn()).await?;
         health::require_pgrust_identity(&version)?;
         Ok(version)
@@ -259,6 +285,14 @@ impl DatabaseManager {
     /// Start the installed server, or reuse the healthy managed one. Never runs cargo.
     pub async fn up(&self) -> Result<UpOutcome> {
         self.env.require_credentials()?;
+        if self.external_engine() {
+            return Ok(UpOutcome {
+                status: self.external_status(),
+                reused: true,
+                database_created: false,
+                log_file: self.env.log_file(),
+            });
+        }
         // 1. The binary must be installed and match its manifest.
         let manifest = self.bin.verify(false)?;
         self.env.ensure_dirs()?;
@@ -434,6 +468,12 @@ impl DatabaseManager {
     /// Recreate the isolated test database. This is the only destructive database operation
     /// the tools offer, and it cannot name the development database.
     pub async fn reset_test_database(&self, yes: bool) -> Result<String> {
+        if self.external_engine() {
+            bail!(
+                "test database reset needs a managed local server; with Turso/SQLite use a \
+                 disposable database or local file instead"
+            );
+        }
         self.env.require_credentials()?;
         let name = reset_target(&self.env.config.database, &self.conn().database, yes)?;
         if self.managed_pid().is_none() {
@@ -461,6 +501,12 @@ impl DatabaseManager {
     /// Install (or, with `upgrade`, replace) pgrust. Building from source is the only path
     /// that runs cargo, and it runs here and nowhere else.
     pub fn install(&self, opts: &InstallOptions) -> Result<InstallOutcome> {
+        if self.external_engine() {
+            bail!(
+                "nothing to install: Turso/SQLite is the default database; set \
+                 DATABASE_URL=libsql://<db>-<org>.turso.io and TURSO_AUTH_TOKEN"
+            );
+        }
         let existing = self.bin.verify(false).ok();
         if opts.upgrade && existing.is_none() {
             bail!("nothing to upgrade: pgrust is not installed. Run `remake-dev db install`");

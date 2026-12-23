@@ -38,9 +38,11 @@ pub fn meta() -> InstallMeta {
 
 pub fn env_in(root: &Path, port: u16) -> DevEnvironment {
     let url = format!("postgres://cloud:pw@127.0.0.1:{port}/cloud");
+    let mut config = DevConfig::default();
+    config.database.engine = "pgrust".into();
     DevEnvironment {
         root: root.to_path_buf(),
-        config: DevConfig::default(),
+        config,
         conn: parse_database_url(&url).unwrap(),
         conn_source: "test".into(),
     }

@@ -1,63 +1,54 @@
-import { Database } from "bun:sqlite";
-import { drizzle } from "drizzle-orm/bun-sqlite";
+import { createClient, type Client } from "@libsql/client";
+import { drizzle, type LibSQLDatabase } from "drizzle-orm/libsql";
 import { withTimeout } from "./timeout";
-export { withTimeout };
 
 export interface Readiness {
   ready: () => Promise<boolean>;
   close: () => Promise<void>;
 }
 
-/** `sqlite:cloud.db` and `sqlite:///abs/path.db`; `sqlite::memory:` also works. */
-export function sqlitePathFromUrl(url: string): string {
-  if (url === "sqlite::memory:") return ":memory:";
-  if (url.startsWith("sqlite:///")) return url.slice("sqlite://".length);
-  if (url.startsWith("sqlite://")) return url.slice("sqlite://".length);
-  if (url.startsWith("sqlite:")) return url.slice("sqlite:".length);
-  throw new Error("only sqlite DATABASE_URL is supported");
+/**
+ * Turso (libsql) is the only database. `libsql://…turso.io` in production
+ * (authToken from TURSO_AUTH_TOKEN), `file:<path>` or `sqlite:<path>` for a
+ * local SQLite file in development — same SQL dialect, no server to run.
+ */
+export function tursoUrlFromDatabaseUrl(url: string): string {
+  if (url.startsWith("sqlite:")) return `file:${url.slice("sqlite:".length)}`;
+  return url;
 }
 
-export function createDb(databaseUrl: string) {
-  const client = new Database(sqlitePathFromUrl(databaseUrl), { create: true });
-  client.exec("PRAGMA journal_mode = WAL");
-  client.exec("PRAGMA foreign_keys = ON");
+export function createDb(databaseUrl: string, authToken?: string): { client: Client; db: LibSQLDatabase } {
+  const client = createClient({ url: tursoUrlFromDatabaseUrl(databaseUrl), authToken });
   return { client, db: drizzle(client) };
 }
 
-/**
- * Mirrors the SQLite branch of crates/cloud-api/src/readiness.rs: the
- * 0020 migration is applied and the auth tables exist. Per-table column
- * checks land with each domain slice.
- */
-export function checkSqliteReadiness(client: Database): boolean {
+export async function checkReadiness(client: Client): Promise<boolean> {
   try {
-    const applied = client
-      .query("SELECT EXISTS(SELECT 1 FROM cloud_sqlite_migrations WHERE name = ?)")
-      .get("0020_library_digest_repairs") as Record<string, number> | null;
-    const tableCount = (name: string) =>
-      (
-        client
-          .query("SELECT count(*) AS n FROM sqlite_master WHERE type = 'table' AND name = ?")
-          .get(name) as { n: number } | null
-      )?.n;
-    return applied !== null && Object.values(applied)[0] === 1 && tableCount("user") === 1 && tableCount("_better_auth_kv") === 1;
+    const applied = await client.execute({
+      sql: "SELECT EXISTS(SELECT 1 FROM cloud_sqlite_migrations WHERE name = ?) AS ok",
+      args: ["0020_library_digest_repairs"],
+    });
+    if (applied.rows[0]?.ok !== 1) return false;
+    const tables = await client.execute({
+      sql: "SELECT count(*) AS n FROM sqlite_master WHERE type = 'table' AND name IN ('user', '_better_auth_kv')",
+      args: [],
+    });
+    return tables.rows[0]?.n === 2;
   } catch {
     return false;
   }
 }
 
-export function createReadiness(databaseUrl: string): Readiness {
-  let client: Database | null = null;
-  try {
-    client = new Database(sqlitePathFromUrl(databaseUrl), { readonly: true });
-  } catch {
-    client = null;
-  }
+/**
+ * Mirrors the SQLite branch of crates/cloud-api/src/readiness.rs. The client
+ * connects lazily, so constructing readiness never touches the network.
+ */
+export function createReadiness(databaseUrl: string, authToken?: string): Readiness {
+  const client = createClient({ url: tursoUrlFromDatabaseUrl(databaseUrl), authToken });
   return {
-    ready: async () => client !== null && checkSqliteReadiness(client),
-    close: async () => {
-      client?.close();
-      client = null;
-    },
+    ready: () => checkReadiness(client),
+    close: async () => client.close(),
   };
 }
+
+export { withTimeout };

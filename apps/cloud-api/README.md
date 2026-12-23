@@ -16,7 +16,7 @@ bun run typecheck
 ```
 
 Por defecto escucha en `127.0.0.1:3000`; con `PORT` definido escucha en
-`0.0.0.0:$PORT`, igual que el config Rust. La base es SQLite (`bun:sqlite` +
+`0.0.0.0:$PORT`, igual que el config Rust. La base es SQLite (libsql (`@libsql/client`) +
 Drizzle como ORM) y es el único motor: `DATABASE_URL=sqlite:cloud.db` por
 defecto, sin Postgres. Postgres/libsql se rechazan al arrancar.
 

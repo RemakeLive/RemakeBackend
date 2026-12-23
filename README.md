@@ -21,15 +21,13 @@ esta rama además trae la migración a TypeScript/Bun en
   exigen; la imagen Docker y CI usan 1.100). Mínimos verificados con
   `cargo +1.100.0 check --workspace --locked`; CI repite los checks del
   workspace y de `cloud-client` en ese toolchain.
-- **Una base compatible con PostgreSQL.** En desarrollo local se usa pgrust
-  (ver §2); una PostgreSQL 18 limpia también pasa las smoke tests de
-  migración y de autorización de uploads. La suite completa no está validada
-  en todos los proveedores. Para una base administrada se recomienda
-  [Neon](https://neon.tech) (PostgreSQL serverless): variables libpq
-  estándar (`PGHOST`, `PGDATABASE`, `PGUSER`, `PGPASSWORD`) y las mismas
-  migraciones explícitas. Neon es compatible, no un objetivo validado:
-  corré las smoke tests de migración contra una rama descartable antes de
-  apoyarte en él.
+- **Turso (SQLite) es la única base por defecto.** En la nube:
+  `DATABASE_URL=libsql://<db>-<org>.turso.io` más `TURSO_AUTH_TOKEN`. En
+  desarrollo local no hace falta servidor: `DATABASE_URL=file:cloud.db`
+  (SQLite local, mismo dialecto). El backend Rust acepta ambos esquemas
+  (`libsql://`, `sqlite:`/`file:`) y migra el store local al arrancar; una
+  URL `postgres://` todavía se acepta en el código Rust, pero ya no es el
+  camino por defecto ni el soportado (ver §2).
 - **Better Auth** pinneado a `c6940517155ff9a123221789b1efc89ef48cb19c` con
   solo features `axum` y `sqlx`; retención de tokens de proveedor
   deshabilitada. Las credenciales de Google son opcionales y van juntas. El
@@ -40,25 +38,23 @@ esta rama además trae la migración a TypeScript/Bun en
 
 ## 2. Arranque rápido (desarrollo local)
 
-Con Docker (PostgreSQL 18 de control en `127.0.0.1:5432`):
+La base es Turso/SQLite: sin Docker ni servidor local. Para desarrollo,
+`file:cloud.db` viene por defecto en `.env.example`; para la nube, creá una
+base en Turso y cargá `DATABASE_URL=libsql://…` + `TURSO_AUTH_TOKEN`.
 
 ```sh
-docker compose up -d
 cp .env.example .env            # completar valores privados
 export $(grep -v '^#' .env | xargs)
 cargo run -p cloud-api -- migrate   # migraciones de Better Auth + Cloud
 cargo run -p cloud-api
 ```
 
-Sin Docker en Linux/macOS: `cargo run -p devtools -- db install` una sola
-vez y después `cargo run -p devtools -- db up` — el CLI `remake-dev`
-instala pgrust una vez y después solo lo ejecuta. Ver la
-[guía de desarrollo local](docs/07-desarrollo-local/LOCAL-PGRUST.md).
-
-Para evaluación lado a lado de motores,
-`docker compose --profile pgrust up -d` suma el servicio experimental
-pgrust en `127.0.0.1:5433` con volumen propio; `postgres` sigue siendo el
-control PostgreSQL 18 en el puerto 5432.
+El CLI `remake-dev` ya no gestiona un servidor local: con el engine
+`turso` por defecto en `devtools.toml`, sus comandos `db up/install`
+operan sobre el `DATABASE_URL` externo (Turso o archivo SQLite). El motor
+pgrust quedó como ruta legacy explícita y su submódulo fue eliminado; ver
+la nota de superseded en la
+[guía histórica de desarrollo local](docs/07-desarrollo-local/LOCAL-PGRUST.md).
 
 Con object storage y ClamAV configurados, `cargo run -p cloud-api -- run-workers`
 corre en un proceso supervisado separado la verificación continua y la
@@ -134,7 +130,8 @@ cargo remake test --all           # unitarios + integración, suite local por de
 cargo test --workspace --locked   # sin servicios externos
 ```
 
-Tests de base de datos contra un PostgreSQL (o pgrust) descartable:
+Tests de integración contra una PostgreSQL 18 local descartable (solo la
+matriz de CI; el default de runtime es Turso/SQLite):
 
 ```sh
 CLOUD_TEST_DATABASE_URL=postgres://user@127.0.0.1:5432/cloud_test cargo test --workspace --locked -- --include-ignored --skip google_jwks_live_refresh_smoke --skip staging_official_packages_install_with_pinned_client --skip real_clamav_scans_staging_packages --skip actual_app_sdk_epoch_contract_against_postgres

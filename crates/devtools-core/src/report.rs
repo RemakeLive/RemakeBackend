@@ -87,31 +87,43 @@ pub async fn doctor(env: &DevEnvironment) -> DoctorReport {
         },
     ));
 
-    // pgrust install.
-    match bin.verify(true) {
-        Ok(m) => checks.push(check(
-            "pgrust-binary",
+    // Database binary: only the legacy pgrust engine manages a local binary.
+    // Turso/SQLite (the default) is external and needs none.
+    if env.config.database.engine != "pgrust" {
+        checks.push(check(
+            "database-external",
             Level::Ok,
             format!(
-                "{} (sha256 {}…, {})",
-                m.version,
-                &m.binary_sha256[..12.min(m.binary_sha256.len())],
-                m.source_type
+                "{} database via DATABASE_URL (no local server binary)",
+                env.config.database.engine
             ),
-        )),
-        Err(e) => checks.push(check("pgrust-binary", Level::Fail, format!("{e:#}"))),
-    }
-    if bin.is_installed() {
-        let support = bin.initdb_path().is_file() && bin.share_dir().is_dir();
-        checks.push(check(
-            "pgrust-support-files",
-            if support { Level::Ok } else { Level::Fail },
-            if support {
-                "initdb and share/ are installed beside the server"
-            } else {
-                "initdb or share/ is missing"
-            },
         ));
+    } else {
+        match bin.verify(true) {
+            Ok(m) => checks.push(check(
+                "pgrust-binary",
+                Level::Ok,
+                format!(
+                    "{} (sha256 {}…, {})",
+                    m.version,
+                    &m.binary_sha256[..12.min(m.binary_sha256.len())],
+                    m.source_type
+                ),
+            )),
+            Err(e) => checks.push(check("pgrust-binary", Level::Fail, format!("{e:#}"))),
+        }
+        if bin.is_installed() {
+            let support = bin.initdb_path().is_file() && bin.share_dir().is_dir();
+            checks.push(check(
+                "pgrust-support-files",
+                if support { Level::Ok } else { Level::Fail },
+                if support {
+                    "initdb and share/ are installed beside the server"
+                } else {
+                    "initdb or share/ is missing"
+                },
+            ));
+        }
     }
 
     // Data directory and permissions.
