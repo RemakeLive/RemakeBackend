@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/cloud-api", "crates/cloud-persistence", "crates/cloud-contracts", "crates/cloud-verifier", "crates/cloud-client", "crates/cloud-storage", "crates/cloud-snapshot", "crates/devtools-core", "crates/devtools", "crates/cloud-peer-relay"]
+members = ["crates/cloud-api", "crates/cloud-persistence", "crates/cloud-contracts", "crates/cloud-verifier", "crates/cloud-client", "crates/cloud-storage", "crates/cloud-snapshot", "crates/devtools-core", "crates/devtools", "crates/cloud-peer-relay", "crates/signer-sidecar"]
 
 [workspace.dependencies]
 # Git-pinned dependencies: the rev is the contract — declare once here so a

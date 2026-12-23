@@ -34,6 +34,13 @@ binario Rust interno, sin HTTP propio, invocado por el proceso Bun.
 
 ## 2. Slices, en orden
 
+Estado al 2026-12-23: slices 0–1 hechos. DB Turso/libsql por defecto
+(`libsql://`+token o `file:` local), schema Drizzle espejo de los stores
+SQLite de Rust, y el contrato de sync v2 replicado con su e2e real
+(`real_backend_epoch_contract` del SDK Rust en verde contra Bun+SQLite).
+Pendiente: auth email/password, catálogo, library/backups (issue #487 de
+TikTools-app), storage y workers.
+
 0. **Skeleton** (este cambio): `apps/cloud-api` con config, envelope de error
    v3 (`code`, `requestId`, `messageKey`, `retryable`, `x-request-id`), y
    `/health/live` + `/health/ready` compatibles con Rust.

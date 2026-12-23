@@ -25,15 +25,15 @@ export function createDb(databaseUrl: string, authToken?: string): { client: Cli
 export async function checkReadiness(client: Client): Promise<boolean> {
   try {
     const applied = await client.execute({
-      sql: "SELECT EXISTS(SELECT 1 FROM cloud_sqlite_migrations WHERE name = ?) AS ok",
-      args: ["0020_library_digest_repairs"],
+      sql: "SELECT EXISTS(SELECT 1 FROM cloud_sqlite_migrations WHERE name = '0002_workspace') AS ok",
+      args: [],
     });
     if (applied.rows[0]?.ok !== 1) return false;
     const tables = await client.execute({
-      sql: "SELECT count(*) AS n FROM sqlite_master WHERE type = 'table' AND name IN ('user', '_better_auth_kv')",
+      sql: "SELECT count(*) AS n FROM sqlite_master WHERE type = 'table' AND name IN ('users','sessions','cloud_workspace_cursors','cloud_workspace_records','cloud_workspace_changes','cloud_library_documents','cloud_library_versions','cloud_backups','cloud_account_roles')",
       args: [],
     });
-    return tables.rows[0]?.n === 2;
+    return tables.rows[0]?.n === 9;
   } catch {
     return false;
   }

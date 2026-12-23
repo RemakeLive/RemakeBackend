@@ -7180,6 +7180,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "signer-sidecar"
+version = "0.1.0"
+dependencies = [
+ "base64 0.23.1",
+ "serde",
+ "serde_json",
+ "tiktools-plugin-package",
+]
+
+[[package]]
 name = "simd-adler32"
 version = "0.3.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
