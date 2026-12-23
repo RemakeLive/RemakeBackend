@@ -8,7 +8,7 @@ cookie sessions only; the backend (`cloud-api`) authorizes every call.
 Run `npm run demo` and open `http://127.0.0.1:5173/app`. This explicit,
 development-only mode uses fictional in-memory data and intercepts every API
 request. Normal builds and authentication are unchanged. See the
-[demo guide, screenshots and redesign proposal](../../docs/demo/README.md).
+[demo guide, screenshots and redesign proposal](../../docs/08-admin-web/demo/README.md).
 
 ## Run
 
@@ -20,7 +20,7 @@ cargo run -p devtools -- db install   # once: builds pgrust and installs it unde
 cargo run -p devtools -- dev --ui     # starts or reuses pgrust, migrates, runs API and UI
 ```
 
-`dev` starts the Docker-free [local pgrust](../../docs/LOCAL-PGRUST.md) (or reuses the one already
+`dev` starts the Docker-free [local pgrust](../../docs/07-desarrollo-local/LOCAL-PGRUST.md) (or reuses the one already
 running), applies migrations and runs the API and the UI, restarting only the API when its code
 changes. Database data persists between runs; it is not temporary. A random local auth secret is
 saved in the gitignored `.local-dev` directory so sessions survive restarts. To use an existing
@@ -104,7 +104,7 @@ authentication. Normally a different Cloud administrator who is not a publisher 
 must approve the namespace and its keys; an explicitly enabled temporary log-code
 operator override is also available. Before approving a key, compare the
 full SHA-256 fingerprint displayed in the portal and review page using a trusted
-channel. See [Publisher approval](../../docs/PUBLISHER-APPROVAL.md).
+channel. See [Publisher approval](../../docs/03-identidad/PUBLISHER-APPROVAL.md).
 
 ## Checks
 

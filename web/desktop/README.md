@@ -20,7 +20,7 @@ no inline scripts, no external resources, system fonts only.
 ## Local demo
 
 Run `npm run demo` after dependency installation. See the
-[demo guide](../../docs/demo/README.md) for the consent URL, fictional credentials
+[demo guide](../../docs/08-admin-web/demo/README.md) for the consent URL, fictional credentials
 and limitations. The final desktop handoff is intentionally unavailable.
 
 ## Access-flow browser checks

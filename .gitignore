@@ -5,6 +5,9 @@
 /web/admin/dist
 /web/admin/test-results
 /web/desktop/node_modules
+/apps/cloud-api/node_modules
 *.tsbuildinfo
 /node_modules
 /.devtools/
+/apps/cloud-api/*.db*
+/cloud.db*

@@ -1,0 +1,21 @@
+{
+  "name": "@remake/cloud-api",
+  "private": true,
+  "version": "0.1.0",
+  "description": "RemakeBackend cloud-api in TypeScript/Bun (migration branch; Rust backend remains in crates/).",
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch src/index.ts",
+    "start": "bun src/index.ts",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.4",
+    "hono": "^4.12.27"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.3.14",
+    "typescript": "~5.9.2"
+  }
+}

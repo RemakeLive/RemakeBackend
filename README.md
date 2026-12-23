@@ -1,157 +1,172 @@
 # TikTools Cloud
 
-TikTools cloud backend for identity, signed plugin publication, reviewed
-templates/profiles and optional workspace sync. **Not production-ready:**
-production trust, scanner operations, deployment and release gates still need
-validation. Desktop v2 integration is a separate authorized step.
-Per-surface status and limits are in the [feature matrix](docs/FEATURE-MATRIX.md);
-verified evidence in [implementation status](docs/IMPLEMENTATION-STATUS.md).
-The current cloud redesign and v2 API are in [CLOUD-REDESIGN.md](docs/CLOUD-REDESIGN.md) and [CLOUD-API-V2.md](docs/CLOUD-API-V2.md).
-The original plan, specification, and roadmap are [here](docs/PLAN.md),
-[here](docs/SPECS.md), and [here](docs/ROADMAP.md). All design docs are
-indexed in [docs/README.md](docs/README.md).
+Backend cloud de TikTools: identidad, publicación firmada de plugins,
+plantillas/perfiles revisados y sync de workspace opcional.
 
-## Requirements
+**Estado: no listo para producción.** La confianza de producción, la
+operación de escaneo, el despliegue y los gates de release todavía necesitan
+validación. La integración desktop v2 es un paso autorizado separado.
+El estado por superficie está en la
+[matriz de features](docs/09-estado-auditoria/FEATURE-MATRIX.md) y la evidencia
+verificada en el
+[estado de implementación](docs/09-estado-auditoria/IMPLEMENTATION-STATUS.md).
+Toda la documentación está ordenada en [docs/README.md](docs/README.md);
+esta rama además trae la migración a TypeScript/Bun en
+[apps/cloud-api](apps/cloud-api/README.md) (ver
+[MIGRACION-TYPESCRIPT-BUN.md](docs/10-migracion-typescript/MIGRACION-TYPESCRIPT-BUN.md)).
 
-- Rust 1.100 or newer (the pinned TikTools widget-template/vize crates
-  require it; the Docker image and CI use 1.100). Minimums are verified
-  with `cargo +1.100.0 check --workspace --locked`; CI repeats the
-  workspace and `cloud-client` checks on that toolchain.
-- A PostgreSQL-compatible database. Local development uses pgrust; a fresh
-  PostgreSQL 18 database also passes the migration and upload-authorization
-  smoke tests. The complete suite has not yet been validated on every provider.
-  For a managed database we recommend [Neon](https://neon.tech), serverless
-  PostgreSQL — point the standard libpq variables (`PGHOST`, `PGDATABASE`,
-  `PGUSER`, `PGPASSWORD`) at a Neon project and run the same explicit
-  migrations. Neon is PostgreSQL-compatible rather than a validated target,
-  so run the migration smoke tests against a disposable branch before relying
-  on it.
-- Better Auth is pinned to `c6940517155ff9a123221789b1efc89ef48cb19c`
-  with only `axum` and `sqlx` features; provider token retention is not
-  enabled. Google credentials are optional and must be set together. Google
-  JWKS loads at startup using the library's refresh policy (defaults: one
-  hour refresh, 24-hour max stale, one-minute minimum retry; invalid
-  settings stop startup). Production setup and independent security review
-  remain necessary.
+## 1. Requisitos
 
-## Quickstart (local development)
+- **Rust 1.100 o superior** (los crates pinneados de widget-template/vize lo
+  exigen; la imagen Docker y CI usan 1.100). Mínimos verificados con
+  `cargo +1.100.0 check --workspace --locked`; CI repite los checks del
+  workspace y de `cloud-client` en ese toolchain.
+- **Una base compatible con PostgreSQL.** En desarrollo local se usa pgrust
+  (ver §2); una PostgreSQL 18 limpia también pasa las smoke tests de
+  migración y de autorización de uploads. La suite completa no está validada
+  en todos los proveedores. Para una base administrada se recomienda
+  [Neon](https://neon.tech) (PostgreSQL serverless): variables libpq
+  estándar (`PGHOST`, `PGDATABASE`, `PGUSER`, `PGPASSWORD`) y las mismas
+  migraciones explícitas. Neon es compatible, no un objetivo validado:
+  corré las smoke tests de migración contra una rama descartable antes de
+  apoyarte en él.
+- **Better Auth** pinneado a `c6940517155ff9a123221789b1efc89ef48cb19c` con
+  solo features `axum` y `sqlx`; retención de tokens de proveedor
+  deshabilitada. Las credenciales de Google son opcionales y van juntas. El
+  JWKS de Google se carga al inicio con la política de refresh de la
+  librería (default: refresh 1 h, stale máximo 24 h, reintento mínimo 1 min;
+  valores inválidos detienen el arranque). Setup de producción y revisión
+  de seguridad independiente siguen pendientes.
+
+## 2. Arranque rápido (desarrollo local)
+
+Con Docker (PostgreSQL 18 de control en `127.0.0.1:5432`):
 
 ```sh
-docker compose up -d            # provides only the PostgreSQL 18 control database
-cp .env.example .env            # then fill in private values
+docker compose up -d
+cp .env.example .env            # completar valores privados
 export $(grep -v '^#' .env | xargs)
-cargo run -p cloud-api -- migrate   # Better Auth + versioned Cloud migrations
+cargo run -p cloud-api -- migrate   # migraciones de Better Auth + Cloud
 cargo run -p cloud-api
 ```
 
-For side-by-side engine evaluation, `docker compose --profile pgrust up -d`
-also starts the experimental pgrust service on `127.0.0.1:5433` with a separate
-volume. The `postgres` service remains the PostgreSQL 18 control on port 5432.
+Sin Docker en Linux/macOS: `cargo run -p devtools -- db install` una sola
+vez y después `cargo run -p devtools -- db up` — el CLI `remake-dev`
+instala pgrust una vez y después solo lo ejecuta. Ver la
+[guía de desarrollo local](docs/07-desarrollo-local/LOCAL-PGRUST.md).
 
-With object storage and ClamAV configured, run `cargo run -p cloud-api --
-run-workers` in a separate supervised process to continuously verify and
-prepare plugin publications. Signing and generation promotion remain explicit
-operator operations. See [Cloud API v2](docs/CLOUD-API-V2.md) for the complete
-single-instance contract and subsequent Desktop integration boundary.
+Para evaluación lado a lado de motores,
+`docker compose --profile pgrust up -d` suma el servicio experimental
+pgrust en `127.0.0.1:5433` con volumen propio; `postgres` sigue siendo el
+control PostgreSQL 18 en el puerto 5432.
 
-Without Docker on Linux/macOS: `cargo run -p devtools -- db install` once, then
-`cargo run -p devtools -- db up` — the `remake-dev` CLI installs pgrust a single time and then only
-runs it. See the [local development guide](docs/LOCAL-PGRUST.md).
+Con object storage y ClamAV configurados, `cargo run -p cloud-api -- run-workers`
+corre en un proceso supervisado separado la verificación continua y la
+preparación de publicaciones. La firma y la promoción de generaciones
+siguen siendo operaciones explícitas del operador. Contrato completo en la
+[API v2](docs/02-api/CLOUD-API-V2.md).
 
-Migrations are explicit and never run on server startup. Back up the
-database before migrating; there is no automatic rollback, so restore the
-backup to roll back. Never use example credentials outside local
-development, and never log database URLs, auth secrets, cookies, or OAuth
-credentials.
+Las migraciones son explícitas y nunca corren al arrancar el servidor.
+Hacé backup antes de migrar; no hay rollback automático: se restaura el
+backup. Nunca uses credenciales de ejemplo fuera de desarrollo local ni
+loguees URLs de base, secretos de auth, cookies o credenciales OAuth.
 
-Health and identity:
+Para Railway staging (imagen multistage y hosting same-origin del admin),
+ver [RAILWAY-STAGING.md](docs/06-datos-operacion/RAILWAY-STAGING.md). El
+sistema de publicación sigue siendo staging-only hasta verificar sus gates.
 
-- `GET /health/live` — process liveness.
-- `GET /health/ready` — database access, Cloud migration versions and
-  checksums, required auth/Cloud columns. Returns 503 when the database is
-  unavailable, a migration is missing/failed/changed/unknown, or required
-  columns/CRUD permissions are absent. It does not prove indexes,
-  constraints, data, providers, or operations healthy, and newer migrations
-  make an older binary unready — account for that when rolling versions.
-- `GET /api/v1/me` — requires a Better Auth session cookie. Auth routes
-  live under `/api/auth/*`.
+## 3. Superficie de la API
 
-## What the API covers
-
-- **Publishers** — `POST /api/v1/publishers` requests a pending namespace
-  (grants no publishing or signing authority); `GET /api/v1/publishers`
-  lists your own. Owners manage members via
+- **Publishers** — `POST /api/v1/publishers` pide un namespace pendiente
+  (sin autoridad de publicación ni de firma); `GET /api/v1/publishers` lista
+  los propios. El owner administra miembros con
   `PUT/DELETE /api/v1/publishers/{id}/members/{user_id}` (`admin`,
-  `publisher`, `viewer`); only the owner changes membership, ownership
-  transfers by recipient-accepted expiring offer, and a non-owner can leave.
-  Membership never bypasses pending status or grants signing keys.
-  Approval and Cloud role management: [publisher approval](docs/PUBLISHER-APPROVAL.md).
-- **Uploads and releases** — S3 or single-instance private-volume quarantine uploads ([object storage](docs/OBJECT-STORAGE.md)),
-  integrity verification with ClamAV ([package verification](docs/PACKAGE-VERIFICATION.md),
-  [release verification](docs/RELEASE-VERIFICATION.md)). Uploaded objects
-  can be reviewed and prepared for signed registry publication.
-- **Moderation** — independent review decisions, release yanks, and
-  security advisories ([moderation](docs/MODERATION.md)). Publisher keys
-  enroll via challenge-based proof of possession with session-bound step-up
-  ([publisher keys](docs/PUBLISHER-KEYS.md)).
-- **Registry** — signed generation publication, serving and rollback, plus a
-  v2 product catalog over the published inventory. Operators provision trust
-  material; disposable fixtures never establish official trust
-  ([registry operations](docs/REGISTRY-OPERATIONS.md)).
-- **Templates and profiles** — private versioned library, independent review,
-  public discovery and withdrawal ([v2 API](docs/CLOUD-API-V2.md)).
-- **Sync and desktop** — v1 plugin selections remain compatible; separate v2
-  workspace sync covers templates, profiles, portable settings and preferences.
-  Desktop v2 integration is a separate authorized step. Native sign-in remains
-  experimental ([desktop authentication](docs/DESKTOP-AUTH.md)).
-- **Admin web app** — `web/admin` (login, review dashboard, moderation,
-  publisher portal) with read-only admin APIs ([admin web plan](docs/ADMIN-WEB-PLAN.md),
-  [deployment hardening](docs/ADMIN-WEB-DEPLOYMENT.md)).
+  `publisher`, `viewer`); solo el owner cambia membresía, la propiedad se
+  transfiere por oferta aceptada y con vencimiento, y un no-owner puede
+  irse. La membresía nunca saltea el estado pendiente ni otorga claves de
+  firma. Detalle: [aprobación de publishers](docs/03-identidad/PUBLISHER-APPROVAL.md).
+- **Uploads y releases** — uploads de cuarentena a S3 o a volumen privado
+  de instancia única ([object storage](docs/04-publicacion/OBJECT-STORAGE.md)),
+  verificación de integridad con ClamAV
+  ([package verification](docs/04-publicacion/PACKAGE-VERIFICATION.md),
+  [release verification](docs/04-publicacion/RELEASE-VERIFICATION.md)). Lo
+  subido se revisa y se prepara para publicación firmada en el registry.
+- **Moderación** — decisiones de revisión independientes, yanks de releases
+  y advisories de seguridad ([moderation](docs/04-publicacion/MODERATION.md)).
+  Las claves de publisher se enrolan por prueba de posesión basada en
+  challenge con step-up atado a la sesión
+  ([publisher keys](docs/04-publicacion/PUBLISHER-KEYS.md)).
+- **Registry** — publicación firmada de generaciones, serving y rollback,
+  más un catálogo v2 sobre el inventario publicado. El operador provisiona
+  el material de confianza; los fixtures descartables nunca establecen
+  confianza oficial ([registry operations](docs/04-publicacion/REGISTRY-OPERATIONS.md)).
+- **Templates y perfiles** — library privada versionada, revisión
+  independiente, descubrimiento público y retiro
+  ([API v2](docs/02-api/CLOUD-API-V2.md)).
+- **Sync y desktop** — las selecciones de plugins v1 siguen compatibles; el
+  sync v2 separado cubre templates, perfiles, settings portables y
+  preferencias. La integración desktop v2 es un paso autorizado separado y
+  el sign-in nativo sigue experimental
+  ([desktop authentication](docs/03-identidad/DESKTOP-AUTH.md)).
+- **Admin web** — `web/admin` (login, dashboard de revisión, moderación,
+  portal de publishers) con APIs de admin read-only
+  ([plan](docs/08-admin-web/ADMIN-WEB-PLAN.md),
+  [deployment](docs/08-admin-web/ADMIN-WEB-DEPLOYMENT.md)).
 
-## Optional Docker-free database
+### Salud e identidad
 
-For local Linux/macOS development without Docker, use the `remake-dev` CLI (`cargo run -p devtools -- db up`) after configuring `.env`. See the [local development guide](docs/LOCAL-PGRUST.md) for installation, the isolated test database, security limits and shutdown.
+- `GET /health/live` — liveness del proceso.
+- `GET /health/ready` — acceso a la DB, versiones y checksums de migraciones
+  Cloud, columnas requeridas de auth/Cloud. Devuelve 503 si la DB no
+  está, falta/falló/cambió una migración, o faltan columnas o permisos
+  CRUD. No prueba índices, constraints, datos, proveedores ni operación;
+  migraciones más nuevas dejan un binario viejo en not-ready — tenelo en
+  cuenta al desplegar versiones.
+- `GET /api/v1/me` — requiere cookie de sesión de Better Auth. Las rutas de
+  auth viven bajo `/api/auth/*`.
 
-For Railway staging, the repository includes a multi-stage image and same-origin
-admin hosting. See [Railway staging](docs/RAILWAY-STAGING.md) for configuration,
-migration and current storage limitations. The publication system remains
-staging-only until its production gates have been verified.
+## 4. Tests
 
-## Tests
-
-Local, no Docker and no external services: see [docs/LOCAL-TESTING.md](docs/LOCAL-TESTING.md).
+Sin Docker ni servicios externos: [LOCAL-TESTING.md](docs/07-desarrollo-local/LOCAL-TESTING.md).
 
 ```sh
-cargo remake test --all           # unit + integration, the default local suite
+cargo remake test --all           # unitarios + integración, suite local por defecto
+cargo test --workspace --locked   # sin servicios externos
 ```
 
-```sh
-cargo test --workspace --locked   # no external services needed
-```
-
-For the database tests, point `CLOUD_TEST_DATABASE_URL` at a disposable
-PostgreSQL (or pgrust) server and run them in parallel:
+Tests de base de datos contra un PostgreSQL (o pgrust) descartable:
 
 ```sh
 CLOUD_TEST_DATABASE_URL=postgres://user@127.0.0.1:5432/cloud_test cargo test --workspace --locked -- --include-ignored --skip google_jwks_live_refresh_smoke --skip staging_official_packages_install_with_pinned_client --skip real_clamav_scans_staging_packages --skip actual_app_sdk_epoch_contract_against_postgres
 ```
 
-or let `cargo run -p devtools -- test --integration` provision everything.
-`--test-threads=1` is no longer needed: every test gets a private database,
-cloned from a template that already holds all migrations (`CREATE DATABASE …
-TEMPLATE …`, dropped when the test ends). The role needs `CREATEDB`. The
-template is rebuilt by itself when the migrations, `Cargo.lock` or the template
-builder (`crates/cloud-api/src/test_support.rs`) change, and clones left behind
-by a killed run are swept on the next one. Set `CLOUD_TEST_ISOLATE=0` to use
-the database in the URL directly instead (shared, so run with
-`--test-threads=1`). `CLOUD_TEST_FAST_HASH=1` (set by `remake-dev test`, off by default) switches the
-fixtures to negligible scrypt parameters and cuts the suite by about a third; CI keeps
-the real ones. Password hashing is compiled with optimizations in the dev
-profile (`[profile.dev.package.scrypt]` and friends); without it a debug build
-spends seconds on every sign-up.
+o con `cargo run -p devtools -- test --integration`, que provisiona todo.
+`--test-threads=1` ya no hace falta: cada test recibe una base privada
+clonada desde una plantilla ya migrada (`CREATE DATABASE … TEMPLATE …`,
+borrada al terminar) y el rol necesita `CREATEDB`. La plantilla se
+reconstruye cuando cambian las migraciones, `Cargo.lock` o el builder.
+`CLOUD_TEST_ISOLATE=0` usa la base de la URL tal cual (compartida: correr
+con `--test-threads=1`). `CLOUD_TEST_FAST_HASH=1` (lo pone `remake-dev test`,
+apagado por defecto) baja los parámetros de scrypt en fixtures y recorta la
+suite cerca de un tercio; CI mantiene los reales. El hashing se compila
+optimizado en el perfil dev (`[profile.dev.package.scrypt]` y amigos); sin
+eso, un build debug tarda segundos por sign-up.
 
-The tests apply Better Auth migrations and insert fixture records — never
-point them at production. CI provisions a separate pgrust service. The
-fixture is not a substitute for a real Google or desktop end-to-end test.
-The skipped network and staging tests require separate services and inputs;
-see [Railway staging](docs/RAILWAY-STAGING.md) for the staging tests.
+Los tests aplican migraciones de Better Auth e insertan fixtures: nunca
+contra producción. CI provisiona un servicio pgrust separado. El fixture no
+reemplaza un e2e real de Google o desktop; los tests de red/staging salteados
+requieren servicios e inputs separados (ver
+[RAILWAY-STAGING.md](docs/06-datos-operacion/RAILWAY-STAGING.md)).
+
+Tests del server TS/Bun de esta rama:
+
+```sh
+cd apps/cloud-api && bun test && bun run typecheck
+```
+
+## 5. Documentación
+
+Índice completo y orden de lectura en [docs/README.md](docs/README.md):
+01 producto y plan · 02 API · 03 identidad y cuentas · 04 publicación y
+registry · 05 sync · 06 datos y operación · 07 desarrollo local ·
+08 admin web · 09 estado y auditorías · 10 migración TypeScript/Bun.
