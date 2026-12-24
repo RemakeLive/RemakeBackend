@@ -452,3 +452,124 @@ test("asset_quota_is_freed_by_delete_and_writes_are_rate_limited", async () => {
   });
   f.local.close();
 });
+test("named_backups_are_listed_and_counted_in_plan_usage", async () => {
+  const f = await assetFixture();
+  const { id, cookie } = await f.signup(0);
+  const path = "/api/v2/me/backups";
+  const empty = await f.send(path, "GET", cookie);
+  expect(empty.status).toBe(200);
+  expect(await empty.json()).toEqual({ items: [] });
+  const created = await f.send(
+    path,
+    "POST",
+    cookie,
+    JSON.stringify({ name: "Before update" }),
+  );
+  expect(created.status).toBe(200);
+  const m = (await created.json()) as { name: string; id: string };
+  expect(m.name).toBe("Before update");
+  expect(typeof m.id).toBe("string");
+  expect(
+    ((await (await f.send(path, "GET", cookie)).json()) as { items: unknown[] })
+      .items,
+  ).toHaveLength(1);
+  const u = view(f.local, id).usage;
+  expect(u.backups).toBe(1);
+  expect(u.backupBytes).toBeGreaterThan(0);
+  f.local.close();
+});
+test("usage_counts_the_owners_assets_and_ignores_other_accounts", async () => {
+  const f = await assetFixture();
+  const a = await f.signup(0),
+    b = await f.signup(0);
+  const zero = {
+    records: 0,
+    recordBytes: 0,
+    assets: 0,
+    assetBytes: 0,
+    overlays: 0,
+    overlayBytes: 0,
+    backups: 0,
+    backupBytes: 0,
+  };
+  for (const id of [a.id, crypto.randomUUID()])
+    expect(view(f.local, id).usage).toEqual(zero);
+  for (const [owner, size] of [
+    [a.id, 5],
+    [b.id, 7],
+  ] as const) {
+    f.local.run(
+      "INSERT INTO cloud_assets VALUES(?,?,?,'image/png',1,1,?,?,NULL,?)",
+      [
+        crypto.randomUUID(),
+        owner,
+        "f".repeat(64),
+        size,
+        Buffer.alloc(size),
+        new Date().toISOString(),
+      ],
+    );
+  }
+  expect(view(f.local, a.id).usage).toEqual({
+    ...zero,
+    assets: 1,
+    assetBytes: 5,
+  });
+  f.local.close();
+});
+test("admin_plan_assignment_checks_the_role_inside_the_unit_of_work", async () => {
+  const f = await assetFixture();
+  const member = await f.signup(0),
+    admin = await f.signup(0),
+    target = await f.signup(0);
+  f.local.run("INSERT INTO cloud_account_roles VALUES(?,'admin')", [admin.id]);
+  expect(() => assign(f.local, member.id, target.id, "pro")).toThrow(
+    "forbidden",
+  );
+  expect(
+    f.local
+      .query("SELECT plan FROM cloud_account_plan WHERE user_id=?")
+      .get(target.id),
+  ).toBeNull();
+  for (const plan of ["pro", "max"]) {
+    expect(
+      (
+        await f.send(
+          "/api/v1/admin/account-plan",
+          "POST",
+          admin.cookie,
+          JSON.stringify({ userId: target.id, plan }),
+        )
+      ).status,
+    ).toBe(204);
+  }
+  expect(planFor(f.local, target.id)).toBe("max");
+  f.local.close();
+});
+test("local public surface and disabled integrations", async () => {
+  for (const path of [
+    "/app",
+    "/login",
+    "/logout",
+    "/403",
+    "/auth/callback",
+    "/desktop/login",
+    "/desktop/login.js",
+    "/desktop/login.css",
+    "/health/live",
+    "/api/v2/capabilities",
+  ])
+    expect((await request(path)).status).toBe(200);
+  expect(
+    await (await request("/api/v3/integrations/providers")).json(),
+  ).toEqual({ apiVersion: 3, providers: [] });
+  expect(
+    (
+      await request(
+        "/api/v3/integrations/connections/demo/operations/demo",
+        "POST",
+      )
+    ).status,
+  ).toBe(501);
+  expect((await request("/api/auth/get-session")).status).toBe(200);
+});
