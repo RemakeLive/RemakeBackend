@@ -1,0 +1,16 @@
+[workspace]
+
+[package]
+name = "migration-provider"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+prebind = { git = "https://github.com/RemakeLive/prebind", rev = "a2a5f38cea76cf24376676974bcfa05b383ba429" }
+# SQLx explicitly excludes its expansion API from semver. Match the server lock.
+sqlx-core = { version = "=0.9.1", default-features = false, features = ["migrate"] }
+sqlx-macros-core = { version = "=0.9.1", default-features = false, features = ["migrate"] }
+
+[profile.dev]
+debug = false

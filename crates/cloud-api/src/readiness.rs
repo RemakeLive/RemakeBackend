@@ -5,7 +5,12 @@ use cloud_persistence::sqlite_driver::query_scalar as sqlite_query_scalar;
 use sqlx::migrate::Migrator;
 use std::time::Duration;
 
+#[cfg(feature = "inline-migrations")]
 pub static MIGRATOR: Migrator = sqlx::migrate!("../../migrations");
+#[cfg(all(feature = "prebind-migrations", not(feature = "inline-migrations")))]
+pub static MIGRATOR: Migrator = include!(concat!(env!("OUT_DIR"), "/migrator.rs"));
+#[cfg(not(any(feature = "inline-migrations", feature = "prebind-migrations")))]
+compile_error!("select inline-migrations or prebind-migrations");
 
 pub async fn ready(State(state): State<AppState>) -> StatusCode {
     match tokio::time::timeout(Duration::from_secs(3), check(&state)).await {
@@ -394,4 +399,25 @@ async fn check(state: &AppState) -> bool {
     let result =
         cloud_persistence::required_columns_accessible(&state.pool, &tables, &columns).await;
     result.unwrap_or(false)
+}
+
+#[test]
+fn embedded_migrations_match_sqlx_resolver() {
+    let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../migrations");
+    let resolved = sqlx::migrate::resolve_blocking(&directory).unwrap();
+    assert!(!resolved.is_empty());
+    assert_eq!(MIGRATOR.iter().len(), resolved.len());
+    for (embedded, (expected, path)) in MIGRATOR.iter().zip(resolved) {
+        assert_eq!(embedded.version, expected.version, "{path:?}");
+        assert_eq!(embedded.description, expected.description, "{path:?}");
+        assert_eq!(embedded.migration_type, expected.migration_type, "{path:?}");
+        assert_eq!(embedded.sql.as_str(), expected.sql.as_str(), "{path:?}");
+        assert_eq!(embedded.checksum, expected.checksum, "{path:?}");
+        assert_eq!(embedded.no_tx, expected.no_tx, "{path:?}");
+    }
+    assert_eq!(MIGRATOR.table_name, Migrator::DEFAULT.table_name);
+    assert_eq!(MIGRATOR.create_schemas, Migrator::DEFAULT.create_schemas);
+    assert_eq!(MIGRATOR.locking, Migrator::DEFAULT.locking);
+    assert_eq!(MIGRATOR.ignore_missing, Migrator::DEFAULT.ignore_missing);
+    assert_eq!(MIGRATOR.no_tx, Migrator::DEFAULT.no_tx);
 }

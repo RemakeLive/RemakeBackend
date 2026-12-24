@@ -1,0 +1,2263 @@
+lane,unit,name,version,target,features,seconds,frontend,codegen
+inline,101,cloud-persistence,0.1.0,,,37.3,35.09,2.21
+inline,99,cloud-api,0.1.0," cloud-api ""bin""",,23.24,,
+inline,35,aws-sdk-s3,1.161.0,,default-https-client rt-tokio,19.53,16.46,3.07
+inline,32,aws-lc-sys,0.47.0, build-script (run),prebuilt-nasm,19.01,,
+inline,67,better-auth,0.1.0,,axum full libsql sqlx,9.2,7.76,1.44
+inline,423,rquickjs-sys,0.14.0, build-script (run),,8.23,,
+inline,463,sea-orm,2.0.4,,chrono macros postgres-array runtime-tokio runtime-tokio-rustls sea-query-sqlx serde_json sqlx sqlx-core sqlx-dep sqlx-postgres uuid with-chrono with-json with-uuid,6.66,5.93,0.73
+inline,293,libsql,0.10.0,,core default hrana libsql-sys parser remote replication serde stream sync tls,6.45,3.96,2.49
+inline,41,aws-smithy-http-client,1.5.3,,__rustls default-client rustls-aws-lc,4.62,2.57,2.05
+inline,295,libsql-ffi,0.10.0, build-script (run),,4.33,,
+inline,562,tokio,1.54.2,,bytes default fs full io-std io-util libc macros mio net parking_lot process rt rt-multi-thread signal signal-hook-registry socket2 sync time tokio-macros,3.91,3.0,0.91
+inline,524,sqlx-postgres,0.9.1,,chrono json migrate offline uuid,3.64,2.33,1.31
+inline,523,sqlx-postgres,0.9.1,,any chrono json migrate offline uuid,3.49,2.28,1.21
+inline,438,rustls,0.23.46,,aws-lc-rs aws_lc_rs default log logging prefer-post-quantum ring std tls12,3.31,2.16,1.15
+inline,563,tokio,1.54.2,,bytes default fs io-util libc mio net rt socket2 sync time,3.2,2.53,0.67
+inline,532,syn,3.0.10,,clone-impls default derive extra-traits fold full parsing printing proc-macro visit visit-mut,3.03,2.2,0.83
+inline,218,h2,0.4.20,,,2.95,2.37,0.58
+inline,70,bindgen,0.66.1,,default logging prettyplease runtime which-rustfmt,2.87,1.88,0.99
+inline,531,syn,2.0.119,,clone-impls default derive extra-traits full parsing printing proc-macro visit visit-mut,2.78,1.99,0.79
+inline,439,rustls,0.23.46,,ring std tls12,2.73,1.71,1.02
+inline,248,hyper,0.14.32,,client default full h2 http1 http2 runtime server socket2 stream tcp,2.6,2.23,0.37
+inline,550,tiktools-plugin-api,4.7.0,,,2.53,1.73,0.8
+inline,464,sea-orm-macros,2.0.4,,async bae derive postgres-array sqlx-postgres strum with-json,2.51,,
+inline,217,h2,0.3.27,,,2.49,2.0,0.49
+inline,44,aws-smithy-runtime,1.16.4,,client default-https-client,2.48,1.77,0.71
+inline,648,zlib-rs,0.6.8,,rust-allocator std,2.44,2.21,0.23
+inline,130,crypto-bigint,0.7.11,,alloc getrandom hybrid-array rand_core subtle zeroize,2.39,1.98,0.41
+inline,634,zerocopy,0.8.64,,derive simd zerocopy-derive,2.35,2.29,0.06
+inline,348,p521,0.14.0,,alloc arithmetic default digest ecdsa ecdsa-core getrandom pem pkcs8 precomputed-tables sha512 std,2.31,2.21,0.1
+inline,410,regex-automata,0.4.19,,alloc dfa-onepass hybrid meta nfa-backtrack nfa-pikevm nfa-thompson perf-inline perf-literal perf-literal-multisubstring perf-literal-substring std syntax unicode unicode-age unicode-bool unicode-case unicode-gencat unicode-perl unicode-script unicode-segment unicode-word-boundary,2.23,1.56,0.67
+inline,56,axum,0.8.9,,default form http1 json matched-path original-uri query tokio tower-log tracing,2.17,1.95,0.22
+inline,414,reqwest,0.13.5,,__rustls __rustls-aws-lc-rs __tls cookies form gzip json query rustls rustls-no-provider,2.08,0.89,1.19
+inline,53,axum,0.6.20,,,1.98,1.88,0.1
+inline,435,rustls,0.22.4,,log logging ring tls12,1.94,1.34,0.6
+inline,201,futures-util,0.3.34,,alloc async-await async-await-macro channel default futures-channel futures-io futures-macro futures-sink io memchr sink slab std,1.89,1.82,0.07
+inline,572,tonic,0.11.0,,channel codegen default prost transport,1.89,1.02,0.87
+inline,518,sqlx-core,0.9.1,,_rt-tokio _tls-rustls _tls-rustls-ring-webpki any chrono crc default json migrate offline rustls serde serde_json sha2 tokio tokio-stream uuid webpki-roots,1.86,1.48,0.38
+inline,517,sqlx-core,0.9.1,,_rt-tokio _tls-rustls _tls-rustls-ring-webpki any chrono crc default json migrate offline rustls serde serde_json sha2 tokio tokio-stream uuid webpki-roots,1.81,1.41,0.4
+inline,483,serde_derive,1.0.229,,default,1.75,,
+inline,521,sqlx-mysql,0.9.1,,any chrono json migrate offline serde uuid,1.71,1.04,0.67
+inline,628,x509-cert,0.3.1,,builder default hazmat pem signature std,1.71,1.42,0.29
+inline,619,webauthn-rs-core,0.6.2,,default,1.64,1.11,0.53
+inline,347,p384,0.14.0,,alloc arithmetic default digest ecdsa ecdsa-core getrandom pem pkcs8 precomputed-tables sha2 sha384 std,1.6,1.52,0.08
+inline,557,time,0.3.55,,alloc default formatting macros parsing std,1.57,1.42,0.15
+inline,96,clang-sys,1.9.1,,clang_3_5 clang_3_6 clang_3_7 clang_3_8 clang_3_9 clang_4_0 clang_5_0 clang_6_0 libloading runtime,1.55,0.9,0.65
+inline,522,sqlx-mysql,0.9.1,,chrono json migrate offline serde uuid,1.5,0.98,0.52
+inline,412,regex-syntax,0.8.12,,default std unicode unicode-age unicode-bool unicode-case unicode-gencat unicode-perl unicode-script unicode-segment,1.47,0.96,0.51
+inline,147,darling_core,0.24.1,,strsim suggestions,1.47,0.78,0.69
+inline,303,libsql_replication,0.10.0,,,1.45,1.26,0.19
+inline,477,serde_core,1.0.229,,alloc default rc result std,1.37,1.32,0.05
+inline,202,futures-util,0.3.34,,alloc futures-io futures-sink io memchr sink slab std,1.37,1.3,0.07
+inline,465,sea-query,1.0.2,,backend-mysql backend-postgres backend-sqlite chrono hashable-value ordered-float postgres-array sea-orm sea-query-derive serde_json thread-safe uuid with-chrono with-json with-uuid,1.35,1.05,0.3
+inline,409,regex-automata,0.4.19,,alloc dfa-build dfa-search nfa-thompson std syntax,1.35,0.93,0.42
+inline,553,tiktools-plugin-registry,4.7.0,,,1.28,0.77,0.51
+inline,418,ring,0.17.14, build-script (run),alloc default dev_urandom_fallback,1.27,,
+inline,478,serde_core,1.0.229,,alloc rc result std,1.25,1.2,0.05
+inline,416,ring,0.17.14,,alloc default dev_urandom_fallback,1.24,0.93,0.31
+inline,146,darling_core,0.20.11,,,1.24,0.68,0.56
+inline,249,hyper,1.12.0,,client default http1 http2 server,1.17,0.93,0.24
+inline,429,rustix,0.38.44,,alloc fs libc-extra-traits std,1.17,1.05,0.12
+inline,647,zip,9.8.1,,_deflate-any deflate deflate-flate2 deflate-flate2-zlib-rs deflate-zopfli,1.17,0.89,0.28
+inline,629,x509-parser,0.18.1,,default,1.15,0.61,0.54
+inline,122,crc-fast,1.10.0,,alloc default digest ffi panic-handler std,1.14,,
+inline,499,sha2,0.11.1,,alloc default oid zeroize,1.13,0.36,0.77
+inline,432,rustix,1.1.6,,alloc default fs std,1.13,1.02,0.11
+inline,45,aws-smithy-runtime-api,1.22.0,,client default http-1x http-auth,1.11,0.76,0.35
+inline,299,libsql-sqlite3-parser,0.13.0,,YYNOERRORRECOVERY default,1.09,0.77,0.32
+inline,327,nom,7.1.3,,alloc std,1.08,1.02,0.06
+inline,417,ring,0.17.14,,alloc default dev_urandom_fallback,1.06,0.78,0.28
+inline,88,cc,1.11.3,,parallel,1.05,0.66,0.39
+inline,498,sha2,0.11.1,,,1.03,0.33,0.7
+inline,253,hyper-util,0.1.21,,client client-legacy client-proxy default http1 http2 server service tokio,1.02,0.88,0.14
+inline,413,regex-syntax,0.8.12,,std,1.02,0.67,0.35
+inline,34,aws-runtime,1.10.4,,event-stream http-1x,1.02,0.66,0.36
+inline,109,const-oid,0.10.3,,db,1.01,0.99,0.02
+inline,520,sqlx-macros-core,0.9.1,,_rt-tokio _tls-rustls-ring-webpki chrono default derive json macros migrate mysql postgres sqlx-mysql sqlx-postgres thiserror tokio uuid,0.96,0.64,0.32
+inline,421,rquickjs-core,0.14.0,,std,0.96,0.77,0.19
+inline,493,serde_with,3.25.0,,alloc base64 default macros std,0.91,0.88,0.03
+inline,151,der,0.8.3,,alloc derive flagset oid pem std zeroize,0.88,0.65,0.23
+inline,57,axum-core,0.3.4,,,0.87,0.82,0.05
+inline,28,aws-lc-rs,1.19.0,,aws-lc-sys prebuilt-nasm,0.86,0.68,0.18
+inline,9,aho-corasick,1.1.5,,perf-literal std,0.84,0.49,0.35
+inline,552,tiktools-plugin-package,4.7.0,,,0.84,0.38,0.46
+inline,638,zerocopy-derive,0.8.64,,,0.83,,
+inline,554,tiktools-plugin-sdk,4.7.0,,default http-client-no-provider,0.82,0.53,0.29
+inline,68,better-auth-core,0.1.0,,,0.82,0.54,0.28
+inline,289,libc,0.2.191,,default std,0.8,0.78,0.02
+inline,485,serde_json,1.0.157,,alloc default float_roundtrip raw_value std,0.8,0.58,0.22
+inline,587,tracing-subscriber,0.3.23,,alloc ansi default env-filter fmt matchers nu-ansi-term once_cell registry sharded-slab smallvec std thread_local tracing tracing-log,0.8,0.55,0.25
+inline,48,aws-smithy-types,1.9.4,,byte-stream-poll-next http-body-1-x rt-tokio,0.76,0.49,0.27
+inline,280,itertools,0.12.1,,use_alloc,0.76,0.73,0.03
+inline,326,nom,7.1.3,,alloc default std,0.76,0.72,0.04
+inline,285,jsonwebtoken,12.0.0,,default rust_crypto use_pem,0.74,0.53,0.21
+inline,329,num-bigint,0.4.8,,default std,0.73,0.58,0.15
+inline,458,schemars,1.2.3,,default derive schemars_derive std,0.72,0.48,0.24
+inline,47,aws-smithy-schema,1.2.0,,,0.72,0.46,0.26
+inline,16,asn1-rs,0.7.2,,datetime default std time,0.72,0.56,0.16
+inline,282,itertools,0.14.0,,default use_alloc use_std,0.72,0.7,0.02
+inline,60,axum-core,0.5.6,,tracing,0.72,0.64,0.08
+inline,281,itertools,0.14.0,,default use_alloc use_std,0.72,0.7,0.02
+inline,297,libsql-hrana,0.10.0,,,0.71,0.64,0.07
+inline,93,chrono,0.4.45,,alloc clock iana-time-zone now std winapi windows-link,0.7,0.55,0.15
+inline,486,serde_json,1.0.157,,default raw_value std,0.69,0.55,0.14
+inline,595,typenum,1.20.1,,const-generics,0.68,0.66,0.02
+inline,256,icu_locale_core,2.4.0,,zerovec,0.68,0.43,0.25
+inline,262,icu_properties,2.4.0,,compiled_data,0.68,0.55,0.13
+inline,459,schemars_derive,1.2.3,,,0.68,,
+inline,33,aws-lc-sys,0.47.0, build-script,prebuilt-nasm,0.67,,
+inline,135,crypto-primes,0.7.2,,,0.67,0.65,0.02
+inline,92,chrono,0.4.45,,alloc clock default iana-time-zone js-sys now oldtime serde std wasm-bindgen wasmbind winapi windows-link,0.66,0.5,0.16
+inline,640,zerofrom-derive,0.1.8,,,0.65,,
+inline,559,time-macros,0.2.32,,formatting parsing,0.65,,
+inline,154,deranged,0.5.9,,default,0.65,0.64,0.01
+inline,548,thiserror-impl,2.0.21,,,0.63,,
+inline,389,prost-derive,0.12.6,,,0.63,,
+inline,157,derive_more-impl,2.1.1,,debug default,0.63,,
+inline,519,sqlx-macros,0.9.1,,_rt-tokio _tls-rustls-ring-webpki chrono default derive json macros migrate mysql postgres uuid,0.62,,
+inline,583,tracing-attributes,0.1.31,,,0.61,,
+inline,346,p256,0.14.0,,alloc arithmetic default digest ecdh ecdsa ecdsa-core getrandom pem pkcs8 precomputed-tables sha2 sha256 std,0.61,0.53,0.08
+inline,134,crypto-glue,0.2.2,,alloc default,0.61,0.38,0.23
+inline,632,yoke-derive,0.8.4,,,0.6,,
+inline,646,zerovec-derive,0.11.7,,,0.58,,
+inline,298,libsql-rusqlite,0.10.0,,column_decltype functions hooks libsql-experimental limits load_extension modern_sqlite trace,0.58,0.45,0.13
+inline,140,curve25519-dalek,5.0.0,,alloc digest precomputed-tables rand_core zeroize,0.58,0.43,0.15
+inline,620,webauthn-rs-proto,0.6.2,,default origin,0.57,0.54,0.03
+inline,132,crypto-common,0.2.2,,,0.56,0.39,0.17
+inline,235,http,0.2.12,,,0.56,0.44,0.12
+inline,574,tower,0.4.13,,__common balance buffer default discover futures-core futures-util indexmap limit load log make pin-project pin-project-lite rand ready-cache slab timeout tokio tokio-util tracing util,0.56,0.53,0.03
+inline,155,derive-where,1.7.0,,,0.56,,
+inline,594,typed-path,0.13.0,,,0.54,0.43,0.11
+inline,133,crypto-common,0.2.2,,getrandom rand_core,0.53,0.38,0.15
+inline,236,http,1.5.0,,default std,0.52,0.4,0.12
+inline,425,rsa,0.10.0,,default encoding getrandom pkcs1v15 std,0.52,0.36,0.16
+inline,547,thiserror-impl,1.0.69,,,0.49,,
+inline,494,serde_with_macros,3.25.0,,,0.48,,
+inline,452,rustls-webpki,0.103.17,,alloc ring std,0.47,0.28,0.19
+inline,42,aws-smithy-json,0.65.1,,,0.47,0.26,0.21
+inline,411,regex-lite,0.1.9,,default std string,0.46,0.3,0.16
+inline,153,der_derive,0.8.0,,,0.45,,
+inline,102,cloud-snapshot,0.1.0,,,0.44,0.15,0.29
+inline,571,tokio-util,0.7.20,,codec default io io-util libc,0.43,0.36,0.07
+inline,397,rand,0.10.4,,alloc default std std_rng sys_rng thread_rng,0.43,0.38,0.05
+inline,380,prettyplease,0.2.37,,,0.43,0.26,0.17
+inline,369,pin-project-internal,1.2.0,,,0.43,,
+inline,333,num-traits,0.2.19,,std,0.42,0.39,0.03
+inline,36,aws-sigv4,1.6.6,,default http1 sign-eventstream sign-http,0.42,0.23,0.19
+inline,49,aws-smithy-xml,0.64.1,,,0.42,0.22,0.2
+inline,578,tower-http,0.7.1,,default fs futures-core futures-util httpdate mime mime_guess set-status tokio-util,0.42,0.29,0.13
+inline,473,serde,1.0.229,,alloc default derive rc serde_derive std,0.41,0.38,0.03
+inline,593,tungstenite,0.30.0,,__rustls-tls data-encoding handshake http httparse rustls rustls-pki-types sha1,0.41,0.27,0.14
+inline,385,proc-macro2,1.0.107,,default proc-macro,0.39,0.28,0.11
+inline,451,rustls-webpki,0.103.17,,alloc aws-lc-rs ring std,0.39,0.23,0.16
+inline,103,cloud-storage,0.1.0,,,0.39,0.29,0.1
+inline,608,url,2.5.9,,default serde std,0.38,0.25,0.13
+inline,197,futures-macro,0.3.34,,,0.37,,
+inline,576,tower-http,0.4.4,,cors default set-header tower trace tracing util,0.37,0.32,0.05
+inline,22,async-trait,0.1.92,,,0.36,,
+inline,484,serde_derive_internals,0.30.0,,,0.36,0.18,0.18
+inline,577,tower-http,0.6.11,,decompression-gzip follow-redirect futures-core futures-util tokio-util tower,0.36,0.32,0.04
+inline,466,sea-query-derive,1.0.0,,darling default heck sea-query thiserror,0.36,,
+inline,590,ttl-sign-core,0.1.0,,,0.36,0.21,0.15
+inline,506,simple_asn1,0.6.4,,,0.36,0.14,0.22
+inline,83,bytes,1.12.2,,default serde std,0.35,0.31,0.04
+inline,472,serde,1.0.229,,alloc default derive rc serde_derive std,0.35,0.34,0.01
+inline,461,scrypt,0.12.0,,password-hash phc,0.35,0.08,0.27
+inline,222,hashbrown,0.16.1,,allocator-api2 default default-hasher equivalent inline-more raw-entry,0.35,0.33,0.02
+inline,395,rand,0.8.8,,alloc default getrandom libc rand_chacha small_rng std std_rng,0.35,0.32,0.03
+inline,617,webauthn-attestation-ca,0.6.2,,,0.35,0.2,0.15
+inline,645,zerovec,0.11.9,,derive yoke,0.34,0.32,0.02
+inline,84,bytes,1.12.2,,default std,0.34,0.29,0.05
+inline,396,rand,0.8.8,,small_rng,0.34,0.27,0.07
+inline,100,cloud-contracts,0.1.0,,,0.34,0.14,0.2
+inline,500,sharded-slab,0.1.7,,,0.34,0.29,0.05
+inline,332,num-traits,0.2.19,,default i128 std,0.33,0.31,0.02
+inline,223,hashbrown,0.17.2,,,0.33,0.31,0.02
+inline,113,cookie,0.18.2,,percent-encode percent-encoding,0.33,0.15,0.18
+inline,467,sea-query-sqlx,0.9.1,,postgres-array sqlx sqlx-postgres with-chrono with-json with-uuid,0.33,0.14,0.19
+inline,318,memchr,2.8.3,,alloc default std,0.32,0.24,0.08
+inline,161,displaydoc,0.2.7,,default std,0.32,,
+inline,276,indexmap,2.14.2,,default std,0.32,0.31,0.01
+inline,324,miniz_oxide,0.9.1,,default simd simd-adler32 with-alloc,0.32,0.22,0.1
+inline,127,crossbeam-utils,0.8.23,,std,0.32,0.26,0.06
+inline,609,url,2.5.9,,default std,0.32,0.22,0.1
+inline,17,asn1-rs-derive,0.6.0,,,0.32,,
+inline,268,idna,1.1.0,,alloc compiled_data default std,0.31,0.15,0.16
+inline,224,hashbrown,0.17.2,,allocator-api2 default default-hasher equivalent inline-more raw-entry,0.3,0.29,0.01
+inline,602,unicode-normalization,0.1.26,,default std,0.3,0.27,0.03
+inline,31,aws-lc-sys,0.47.0,,prebuilt-nasm,0.3,0.27,0.03
+inline,450,rustls-webpki,0.102.8,,alloc ring std,0.3,0.2,0.1
+inline,637,zerocopy-derive,0.7.35,,,0.3,,
+inline,150,data-encoding,2.11.1,,alloc default std,0.3,0.14,0.16
+inline,257,icu_normalizer,2.4.0,,compiled_data,0.29,0.2,0.09
+inline,275,indexmap,2.14.2,,default std,0.29,0.28,0.01
+inline,652,zopfli,0.8.4,,default gzip std zlib,0.29,0.2,0.09
+inline,476,serde_cbor_2,0.13.0,,default std,0.29,0.23,0.06
+inline,3,aes,0.9.4,,,0.28,0.24,0.04
+inline,585,tracing-core,0.1.36,,once_cell std,0.28,0.21,0.07
+inline,398,rand,0.10.4,,alloc std std_rng sys_rng thread_rng,0.28,0.24,0.04
+inline,535,synstructure,0.13.2,,default proc-macro,0.28,0.15,0.13
+inline,300,libsql-sqlite3-parser,0.13.0, build-script (run),YYNOERRORRECOVERY default,0.28,,
+inline,152,der-parser,10.0.0,,bigint default num-bigint std,0.28,0.22,0.06
+inline,221,hashbrown,0.14.5,,ahash allocator-api2 default inline-more,0.27,0.26,0.01
+inline,247,hybrid-array,0.4.15,,alloc serde subtle zeroize,0.26,0.24,0.02
+inline,255,icu_collections,2.4.0,,,0.26,0.18,0.08
+inline,204,generic-array,0.14.7,,more_lengths,0.26,0.24,0.02
+inline,269,idna,1.1.0,,alloc compiled_data std,0.26,0.13,0.13
+inline,568,tokio-stream,0.1.19,,default fs time,0.26,0.24,0.02
+inline,89,cexpr,0.6.0,,,0.26,0.17,0.09
+inline,633,zerocopy,0.7.35,,byteorder default derive zerocopy-derive,0.26,0.24,0.02
+inline,291,libc,0.2.191, build-script,default std,0.25,,
+inline,246,hybrid-array,0.4.15,,,0.25,0.25,0.0
+inline,372,pkcs5,0.8.1,,alloc pbes2 rand_core,0.25,0.16,0.09
+inline,575,tower,0.5.3,,futures-core futures-util log make pin-project-lite retry sync_wrapper timeout tokio tracing util,0.25,0.23,0.02
+inline,379,ppv-lite86,0.2.21,,simd std,0.25,0.24,0.01
+inline,569,tokio-stream,0.1.19,,default fs time,0.25,0.24,0.01
+inline,116,cookie_store,0.22.1,,default public_suffix serde serde_json,0.25,0.18,0.07
+inline,296,libsql-ffi,0.10.0, build-script,,0.25,,
+inline,565,tokio-macros,2.7.2,,,0.24,,
+inline,448,rustls-pki-types,1.16.0,,alloc default std,0.24,0.17,0.07
+inline,220,hashbrown,0.12.3,,raw,0.24,0.23,0.01
+inline,50,aws-types,1.7.0,,,0.24,0.17,0.07
+inline,584,tracing-core,0.1.36,,default once_cell std,0.23,0.15,0.08
+inline,536,synstructure,0.14.0,,default proc-macro,0.23,0.12,0.11
+inline,447,rustls-pki-types,1.16.0,,alloc default std,0.23,0.17,0.06
+inline,166,ecdsa,0.17.0,,algorithm alloc default der digest getrandom pem pkcs8 spki std,0.23,0.21,0.02
+inline,258,icu_normalizer,2.4.0,,compiled_data,0.22,0.14,0.08
+inline,182,flate2,1.1.11,,any_impl any_zlib default miniz_oxide runtime_detection rust_backend zlib-rs,0.22,0.18,0.04
+inline,408,regex,1.13.2,,default perf perf-backtrack perf-cache perf-dfa perf-inline perf-literal perf-onepass std unicode unicode-age unicode-bool unicode-case unicode-gencat unicode-perl unicode-script unicode-segment,0.22,0.18,0.04
+inline,600,unicode-bidi,0.3.18,,default hardcoded-data std,0.22,0.15,0.07
+inline,162,document-features,0.2.12,,default,0.22,,
+inline,573,tonic-web,0.11.0,,,0.22,0.18,0.04
+inline,104,cloud-verifier,0.1.0,,,0.22,0.09,0.13
+inline,387,proc-macro2,1.0.107, build-script,default proc-macro,0.21,,
+inline,419,ring,0.17.14, build-script,alloc default dev_urandom_fallback,0.21,,
+inline,374,pkg-config,0.3.34,,,0.21,0.11,0.1
+inline,169,either,1.19.0,,default serde std use_std,0.21,0.2,0.01
+inline,64,base64,0.23.1,,alloc default simd-unsafe std,0.21,0.17,0.04
+inline,453,rustversion,1.0.23,,,0.21,,
+inline,195,futures-intrusive,0.5.0,,alloc default parking_lot std,0.21,0.18,0.03
+inline,307,litrs,1.0.1,,,0.21,0.14,0.07
+inline,2,aes,0.8.4,,,0.21,0.18,0.03
+inline,143,curve25519-dalek-derive,0.1.1,,,0.21,,
+inline,475,serde,1.0.229, build-script,alloc default derive rc serde_derive std,0.2,,
+inline,513,socket2,0.6.5,,all,0.2,0.13,0.07
+inline,325,mio,1.2.5,,net os-ext os-poll,0.2,0.15,0.05
+inline,105,cmake,0.1.58,,,0.2,0.11,0.09
+inline,612,uuid,1.29.3,,default rng serde sha1 std v4 v5,0.2,0.16,0.04
+inline,171,elliptic-curve,0.14.3,,alloc arithmetic default digest ecdh ff getrandom group pem pkcs8 sec1 std,0.2,0.19,0.01
+inline,561,tinyvec,1.13.3,,alloc default,0.2,0.19,0.01
+inline,407,ref-cast-impl,1.0.27,,,0.2,,
+inline,613,uuid,1.29.3,,default std,0.2,0.16,0.04
+inline,21,async-stream-impl,0.3.6,,,0.2,,
+inline,15,argon2,0.6.0,,alloc default getrandom password-hash,0.2,0.13,0.07
+inline,618,webauthn-rs,0.6.2,,attestation conditional-ui danger-allow-state-serialisation default,0.2,0.17,0.03
+inline,394,quote,1.0.47, build-script,default proc-macro,0.19,,
+inline,643,zeroize_derive,1.5.0,,,0.19,,
+inline,279,ipnet,2.12.2,,default std,0.19,0.11,0.08
+inline,304,linux-raw-sys,0.4.15,,elf errno general ioctl no_std,0.19,0.17,0.02
+inline,384,primeorder,0.14.0,,alloc basepoint-table std,0.19,0.18,0.01
+inline,344,ordered-float,4.6.0,,,0.19,0.17,0.02
+inline,462,sea-bae,0.2.2,,,0.19,,
+inline,589,ttl-live-discovery,0.1.0,,,0.19,0.13,0.06
+inline,38,aws-smithy-checksums,0.65.1,,,0.19,0.1,0.09
+inline,350,parking_lot,0.12.5,,default,0.18,0.11,0.07
+inline,641,zeroize,1.9.2,,alloc default,0.18,0.16,0.02
+inline,294,libsql-ffi,0.10.0,,,0.18,0.16,0.02
+inline,302,libsql-sys,0.10.0,,api default rusqlite wal,0.18,0.15,0.03
+inline,43,aws-smithy-observability,0.3.1,,,0.18,0.11,0.07
+inline,591,ttl-sign-embedded,0.1.0,,,0.18,0.11,0.07
+inline,649,zmij,1.0.23,,,0.17,0.14,0.03
+inline,615,vsimd,0.8.0,,alloc detect std,0.17,0.16,0.01
+inline,373,pkcs8,0.11.0,,alloc encryption pem pkcs5 std,0.17,0.1,0.07
+inline,349,parking,2.2.1,,,0.17,0.14,0.03
+inline,194,futures-intrusive,0.5.0,,alloc default parking_lot std,0.17,0.15,0.02
+inline,604,unicode-segmentation,1.13.3,,,0.17,0.15,0.02
+inline,40,aws-smithy-http,0.64.3,,aws-smithy-eventstream event-stream,0.17,0.14,0.03
+inline,225,hashlink,0.8.4,,,0.17,0.16,0.01
+inline,69,bincode,1.3.3,,,0.17,0.15,0.02
+inline,537,tempfile,3.27.0,,default getrandom,0.17,0.1,0.07
+inline,491,serde_path_to_error,0.1.20,,,0.17,0.16,0.01
+inline,481,serde_core,1.0.229, build-script,alloc default rc result std,0.16,,
+inline,26,autocfg,1.5.1,,,0.16,0.07,0.09
+inline,65,base64-simd,0.8.0,,alloc default detect std,0.16,0.1,0.06
+inline,215,glob,0.3.4,,,0.16,0.1,0.06
+inline,512,socket2,0.5.10,,all,0.16,0.11,0.05
+inline,272,indexmap,1.9.3,,,0.16,0.15,0.01
+inline,526,stringprep,0.1.5,,,0.16,0.08,0.08
+inline,203,generic-array,0.14.7,,,0.16,0.13,0.03
+inline,305,linux-raw-sys,0.12.1,,auxvec elf errno general ioctl no_std,0.16,0.14,0.02
+inline,314,matchit,0.8.4,,default,0.16,0.12,0.04
+inline,442,rustls,0.23.46, build-script,aws-lc-rs aws_lc_rs default log logging prefer-post-quantum ring std tls12,0.15,,
+inline,511,smallvec,1.16.6,,const_generics serde,0.15,0.14,0.01
+inline,163,dotenvy,0.15.7,,,0.15,0.08,0.07
+inline,624,which,4.4.2,,,0.15,0.08,0.07
+inline,62,base64,0.21.7,,alloc default std,0.15,0.12,0.03
+inline,11,anyhow,1.0.104,,default std,0.15,0.09,0.06
+inline,625,whoami,2.1.3,,std,0.15,0.1,0.05
+inline,388,prost,0.12.6,,default derive std,0.15,0.14,0.01
+inline,371,pkcs1,0.8.0,,alloc pem std zeroize,0.15,0.13,0.02
+inline,301,libsql-sqlite3-parser,0.13.0, build-script,YYNOERRORRECOVERY default,0.15,,
+inline,176,fallible-iterator,0.3.0,,alloc default,0.15,0.15,0.0
+inline,375,pluralizer,0.5.0,,,0.15,0.07,0.08
+inline,284,jobserver,0.1.35,,,0.14,0.08,0.06
+inline,631,yoke,0.8.4,,derive zerofrom,0.14,0.12,0.02
+inline,644,zerotrie,0.2.5,,yoke zerofrom,0.14,0.12,0.02
+inline,66,base64ct,1.8.3,,alloc,0.14,0.12,0.02
+inline,455,rustversion,1.0.23, build-script,,0.14,,
+inline,636,zerocopy,0.8.64, build-script,derive simd zerocopy-derive,0.14,,
+inline,362,phc,0.6.1,,alloc getrandom,0.14,0.09,0.05
+inline,46,aws-smithy-runtime-api-macros,1.2.0,,,0.14,,
+inline,226,hashlink,0.11.1,,,0.14,0.13,0.01
+inline,471,semver,1.0.28,,default std,0.14,0.1,0.04
+inline,468,sec1,0.8.1,,alloc ctutils default der pem point std subtle zeroize,0.14,0.1,0.04
+inline,19,async-compression,0.4.54,,gzip tokio,0.14,0.12,0.02
+inline,175,fallible-iterator,0.2.0,,default std,0.14,0.13,0.01
+inline,322,mime_guess,2.0.5, build-script,,0.14,,
+inline,555,tiktools-plugin-store,4.7.0,,,0.14,0.1,0.04
+inline,630,xmlparser,0.13.6,,default std,0.14,0.11,0.03
+inline,556,tiktools-toolchain-contract,4.7.0,,,0.14,0.11,0.03
+inline,10,allocator-api2,0.2.21,,alloc,0.13,0.12,0.01
+inline,266,icu_provider,2.4.0,,baked,0.13,0.11,0.02
+inline,244,httparse,1.10.1, build-script,default std,0.13,,
+inline,546,thiserror,2.0.21, build-script,std,0.13,,
+inline,63,base64,0.22.1,,alloc,0.13,0.09,0.04
+inline,427,rustc_version,0.4.1,,,0.13,0.07,0.06
+inline,351,parking_lot,0.12.5,,default,0.13,0.08,0.05
+inline,72,bindgen,0.66.1, build-script,default logging prettyplease runtime which-rustfmt,0.13,,
+inline,107,compression-codecs,0.4.49,,flate2 gzip memchr,0.13,0.09,0.04
+inline,399,rand_chacha,0.3.1,,std,0.13,0.08,0.05
+inline,567,tokio-rustls,0.26.6,,aws-lc-rs aws_lc_rs logging ring tls12,0.13,0.11,0.02
+inline,331,num-integer,0.1.47,,i128 std,0.13,0.1,0.03
+inline,39,aws-smithy-eventstream,0.61.6,,,0.13,0.09,0.04
+inline,340,oid-registry,0.8.1, build-script,crypto default kdf nist_algs pkcs1 pkcs12 pkcs7 pkcs9 registry x509 x962,0.13,,
+inline,27,aws-credential-types,1.3.1,,,0.13,0.09,0.04
+inline,250,hyper-rustls,0.25.0,,acceptor default http1 log logging native-tokio ring rustls-native-certs tls12 tokio-runtime webpki-roots,0.13,0.1,0.03
+inline,614,version_check,0.9.5,,,0.12,0.06,0.06
+inline,582,tracing,0.1.44,,attributes default log std tracing-attributes,0.12,0.09,0.03
+inline,239,http-body-util,0.1.5,,default,0.12,0.11,0.01
+inline,242,httparse,1.10.1,,default std,0.12,0.09,0.03
+inline,323,minimal-lexical,0.2.1,,std,0.12,0.09,0.03
+inline,98,clang-sys,1.9.1, build-script,clang_3_5 clang_3_6 clang_3_7 clang_3_8 clang_3_9 clang_4_0 clang_5_0 clang_6_0 libloading runtime,0.12,,
+inline,431,rustix,0.38.44, build-script,alloc fs libc-extra-traits std,0.12,,
+inline,149,darling_macro,0.24.1,,,0.12,,
+inline,540,thiserror,1.0.69, build-script,,0.12,,
+inline,18,asn1-rs-impl,0.2.0,,,0.12,,
+inline,76,blake2,0.11.0,,,0.12,0.08,0.04
+inline,434,rustix,1.1.6, build-script,alloc default fs std,0.12,,
+inline,516,sqlx,0.9.1,,_rt-tokio any chrono derive json macros migrate mysql postgres runtime-tokio sqlx-macros sqlx-mysql sqlx-postgres tls-rustls tls-rustls-ring tls-rustls-ring-webpki uuid,0.12,0.08,0.04
+inline,338,oid-registry,0.8.1,,crypto default kdf nist_algs pkcs1 pkcs12 pkcs7 pkcs9 registry x509 x962,0.12,0.09,0.03
+inline,219,half,2.7.1,,,0.12,0.11,0.01
+inline,400,rand_chacha,0.10.0,,default std,0.12,0.08,0.04
+inline,328,nu-ansi-term,0.50.3,,default std,0.12,0.09,0.03
+inline,570,tokio-tungstenite,0.30.0,,__rustls-tls connect default handshake rustls rustls-pki-types rustls-tls-webpki-roots stream tokio-rustls webpki-roots,0.12,0.11,0.01
+inline,592,ttl-sign-headless,0.1.0,,,0.12,0.1,0.02
+inline,545,thiserror,2.0.21, build-script,default std,0.11,,
+inline,188,fs_extra,1.3.0,,,0.11,0.1,0.01
+inline,95,cipher,0.5.2,,alloc block-buffer block-padding stream-wrapper,0.11,0.1,0.01
+inline,505,simd-adler32,0.3.10,,std,0.11,0.07,0.04
+inline,85,bytes-utils,0.1.4,,default std,0.11,0.1,0.01
+inline,496,sha1,0.11.0,,alloc default oid,0.11,0.07,0.04
+inline,138,ctutils,0.4.8,,,0.11,0.1,0.01
+inline,129,crossbeam-utils,0.8.23, build-script,std,0.11,,
+inline,445,rustls-native-certs,0.8.5,,,0.11,0.06,0.05
+inline,37,aws-smithy-async,1.3.1,,rt-tokio,0.11,0.1,0.01
+inline,174,event-listener,5.4.2,,default parking std,0.11,0.1,0.01
+inline,237,http-body,0.4.6,,,0.11,0.1,0.01
+inline,353,parking_lot_core,0.9.12,,,0.11,0.09,0.02
+inline,406,ref-cast,1.0.27, build-script,,0.11,,
+inline,581,tracing,0.1.44,,attributes default log std tracing-attributes,0.11,0.09,0.02
+inline,527,strsim,0.11.1,,,0.11,0.06,0.05
+inline,251,hyper-rustls,0.27.10,,aws-lc-rs http1 http2 native-tokio rustls-native-certs tls12,0.11,0.07,0.04
+inline,495,sha1,0.11.0,,,0.11,0.08,0.03
+inline,470,semver,1.0.28,,default serde std,0.11,0.08,0.03
+inline,148,darling_macro,0.20.11,,,0.11,,
+inline,94,cipher,0.4.4,,block-padding,0.11,0.1,0.01
+inline,424,rquickjs-sys,0.14.0, build-script,,0.11,,
+inline,359,pem,4.0.0,,default std,0.11,0.07,0.04
+inline,320,mime_guess,2.0.5,,,0.11,0.07,0.04
+inline,510,smallvec,1.16.6,,const_generics const_new serde,0.1,0.09,0.01
+inline,482,serde_core,1.0.229, build-script,alloc rc result std,0.1,,
+inline,30,aws-lc-rs,1.19.0, build-script,aws-lc-sys prebuilt-nasm,0.1,,
+inline,125,crc32fast,1.5.5, build-script,default std,0.1,,
+inline,170,either,1.19.0,,default serde std use_std,0.1,0.09,0.01
+inline,360,pem-rfc7468,1.0.0,,alloc,0.1,0.06,0.04
+inline,91,chacha20,0.10.2,,rng,0.1,0.08,0.02
+inline,229,hex,0.4.3,,alloc default std,0.1,0.09,0.01
+inline,383,primefield,0.14.0,,,0.1,0.08,0.02
+inline,13,anyhow,1.0.104, build-script,default std,0.1,,
+inline,492,serde_urlencoded,0.7.1,,,0.1,0.09,0.01
+inline,81,bumpalo,3.20.4,,default,0.1,0.09,0.01
+inline,313,matchit,0.7.3,,default,0.1,0.08,0.02
+inline,142,curve25519-dalek,5.0.0, build-script,alloc digest precomputed-tables rand_core zeroize,0.1,,
+inline,167,ed25519,3.0.0,,alloc pem pkcs8,0.1,0.07,0.03
+inline,14,arc-swap,1.9.5,,,0.1,0.09,0.01
+inline,308,lock_api,0.4.14,,atomic_usize default,0.09,0.08,0.01
+inline,180,find-msvc-tools,0.1.15,,,0.09,0.06,0.03
+inline,503,signal-hook-registry,1.4.8,,,0.09,0.06,0.03
+inline,352,parking_lot_core,0.9.12,,,0.09,0.08,0.01
+inline,560,tinystr,0.8.5,,zerovec,0.09,0.08,0.01
+inline,611,utf_types,1.0.0,,,0.09,0.08,0.01
+inline,627,writeable,0.6.4,,,0.09,0.08,0.01
+inline,261,icu_normalizer_data,2.4.0, build-script,,0.09,,
+inline,378,powerfmt,0.2.1,,,0.09,0.08,0.01
+inline,75,bitflags,2.13.2,,serde serde_core std,0.09,0.06,0.03
+inline,376,polyval,0.7.3,,hazmat,0.09,0.07,0.02
+inline,319,mime,0.3.18,,,0.09,0.07,0.02
+inline,490,serde_json,1.0.157, build-script,default raw_value std,0.09,,
+inline,626,wnaf,0.14.1,,,0.09,0.08,0.01
+inline,191,futures-channel,0.3.34,,alloc futures-sink sink std,0.09,0.07,0.02
+inline,551,tiktools-plugin-macros,4.7.0,,,0.09,,
+inline,168,ed25519-dalek,3.0.0,,alloc default fast pem pkcs8 rand_core signature zeroize,0.09,0.07,0.02
+inline,586,tracing-log,0.2.0,,log-tracer std,0.09,0.06,0.03
+inline,392,quote,1.0.47,,default proc-macro,0.08,0.06,0.02
+inline,139,ctutils,0.4.8,,subtle,0.08,0.08,0.0
+inline,190,futures-channel,0.3.34,,alloc default futures-sink sink std,0.08,0.07,0.01
+inline,651,zmij,1.0.23, build-script,,0.08,,
+inline,306,litemap,0.8.3,,,0.08,0.07,0.01
+inline,265,icu_properties_data,2.4.0, build-script,,0.08,,
+inline,489,serde_json,1.0.157, build-script,alloc default float_roundtrip raw_value std,0.08,,
+inline,233,hmac,0.13.0,,zeroize,0.08,0.07,0.01
+inline,245,httpdate,1.0.3,,,0.08,0.05,0.03
+inline,123,crc32fast,1.5.5,,default std,0.08,0.06,0.02
+inline,515,spki,0.8.1,,alloc digest fingerprint pem sha2 std,0.08,0.07,0.01
+inline,74,bitflags,2.13.2,,serde serde_core std,0.08,0.06,0.02
+inline,136,ctr,0.10.1,,,0.08,0.07,0.01
+inline,254,iana-time-zone,0.1.65,,fallback,0.08,0.05,0.03
+inline,77,block-buffer,0.12.1,,,0.08,0.07,0.01
+inline,82,byteorder,1.5.0,,std,0.08,0.07,0.01
+inline,337,num-traits,0.2.19, build-script,std,0.08,,
+inline,120,crc,3.4.0,,,0.08,0.06,0.02
+inline,598,uncased,0.9.10, build-script,alloc default,0.08,,
+inline,507,siphasher,1.0.4,,default std,0.08,0.06,0.02
+inline,108,compression-core,0.4.34,,,0.08,0.06,0.02
+inline,8,ahash,0.8.15, build-script,,0.08,,
+inline,603,unicode-properties,0.1.5,,default emoji general-category,0.08,0.07,0.01
+inline,232,hmac,0.13.0,,,0.08,0.06,0.02
+inline,59,axum-core,0.3.4, build-script,,0.08,,
+inline,6,ahash,0.8.15,,,0.08,0.06,0.02
+inline,178,fastrand,2.5.0,,alloc default std,0.08,0.07,0.01
+inline,52,aws-types,1.7.0, build-script,,0.08,,
+inline,444,rustls-native-certs,0.7.3,,,0.08,0.05,0.03
+inline,549,thread_local,1.1.10,,,0.08,0.07,0.01
+inline,601,unicode-ident,1.0.27,,,0.07,0.05,0.02
+inline,213,getrandom,0.4.3, build-script,std sys_rng,0.07,,
+inline,341,once_cell,1.21.4,,alloc default race std,0.07,0.06,0.01
+inline,106,cmov,0.5.4,,,0.07,0.06,0.01
+inline,355,parking_lot_core,0.9.12, build-script,,0.07,,
+inline,310,log,0.4.35,,alloc std,0.07,0.05,0.02
+inline,642,zeroize,1.9.2,,alloc default derive serde zeroize_derive,0.07,0.06,0.01
+inline,210,getrandom,0.2.17,,std,0.07,0.06,0.01
+inline,160,digest,0.11.3,,alloc block-api default mac oid rand_core zeroize,0.07,0.06,0.01
+inline,336,num-traits,0.2.19, build-script,default i128 std,0.07,,
+inline,558,time-core,0.1.9,,,0.07,0.07,0.0
+inline,343,openssl-probe,0.2.2,,,0.07,0.05,0.02
+inline,159,digest,0.11.3,,alloc block-api default mac,0.07,0.06,0.01
+inline,126,crossbeam-queue,0.3.14,,alloc default std,0.07,0.06,0.01
+inline,209,getrandom,0.2.17,,,0.07,0.06,0.01
+inline,61,base16ct,1.0.0,,alloc,0.07,0.04,0.03
+inline,443,rustls,0.23.46, build-script,ring std tls12,0.07,,
+inline,402,rand_core,0.6.4,,alloc getrandom std,0.07,0.06,0.01
+inline,292,libloading,0.8.9,,,0.07,0.06,0.01
+inline,449,rustls-platform-verifier,0.7.1,,,0.07,0.05,0.02
+inline,228,heck,0.5.0,,,0.07,0.05,0.02
+inline,437,rustls,0.22.4, build-script,log logging ring tls12,0.07,,
+inline,367,phf_shared,0.11.3,,std uncased,0.07,0.05,0.02
+inline,566,tokio-rustls,0.25.0,,logging tls12,0.07,0.07,0.0
+inline,193,futures-executor,0.3.34,,std,0.07,0.05,0.02
+inline,241,http-range-header,0.4.2,,,0.07,0.04,0.03
+inline,386,proc-macro2,1.0.107, build-script (run),default proc-macro,0.06,,
+inline,211,getrandom,0.4.3,,std sys_rng,0.06,0.05,0.01
+inline,283,itoa,1.0.19,,,0.06,0.05,0.01
+inline,502,shlex,2.0.1,,default std,0.06,0.05,0.01
+inline,361,percent-encoding,2.3.2,,alloc default std,0.06,0.05,0.01
+inline,184,foldhash,0.2.0,,,0.06,0.05,0.01
+inline,263,icu_properties_data,2.4.0,,,0.06,0.05,0.01
+inline,278,inout,0.2.6,,block-padding,0.06,0.05,0.01
+inline,579,tower-layer,0.3.3,,,0.06,0.05,0.01
+inline,456,ryu,1.0.23,,,0.06,0.05,0.01
+inline,616,want,0.3.2,,,0.06,0.04,0.02
+inline,208,generic-array,0.14.7, build-script,more_lengths,0.06,,
+inline,497,sha1_smol,1.0.1,,,0.06,0.04,0.02
+inline,356,password-hash,0.6.1,,alloc getrandom phc,0.06,0.04,0.02
+inline,309,log,0.4.35,,,0.06,0.05,0.01
+inline,457,salsa20,0.11.0,,,0.06,0.05,0.01
+inline,504,signature,3.0.0,,alloc digest rand_core,0.06,0.04,0.02
+inline,216,group,0.14.0,,alloc,0.06,0.05,0.01
+inline,382,prettyplease,0.2.37, build-script,,0.06,,
+inline,115,cookie,0.18.2, build-script,percent-encode percent-encoding,0.06,,
+inline,274,indexmap,1.9.3, build-script,,0.06,,
+inline,509,slab,0.4.12,,std,0.06,0.06,0.0
+inline,207,generic-array,0.14.7, build-script,,0.06,,
+inline,316,md-5,0.11.0,,alloc default oid,0.06,0.05,0.01
+inline,401,rand_core,0.6.4,,,0.06,0.05,0.01
+inline,366,phf_shared,0.11.3,,default std uncased,0.06,0.05,0.01
+inline,315,md-5,0.11.0,,,0.06,0.04,0.02
+inline,112,constant_time_eq,0.6.1, build-script,default std,0.06,,
+inline,55,axum,0.6.20, build-script,,0.06,,
+inline,428,rusticata-macros,4.1.0,,,0.06,0.05,0.01
+inline,365,phf_generator,0.11.3,,,0.06,0.03,0.03
+inline,252,hyper-timeout,0.4.1,,,0.06,0.05,0.01
+inline,110,constant_time_eq,0.6.1,,default std,0.06,0.04,0.02
+inline,137,cts,0.7.0,,,0.06,0.06,0.0
+inline,317,md5,0.8.1,,default std,0.06,0.04,0.02
+inline,240,http-range-header,0.3.1,,,0.06,0.04,0.02
+inline,514,spin,0.10.1,,mutex once rwlock spin_mutex,0.06,0.05,0.01
+inline,599,unicase,2.10.0,,,0.06,0.05,0.01
+inline,422,rquickjs-sys,0.14.0,,,0.06,0.05,0.01
+inline,311,lru,0.18.5,,default hashbrown,0.06,0.05,0.01
+inline,469,secrecy,0.10.3,,,0.06,0.05,0.01
+inline,530,subtle,2.6.1,,const-generics default i128 std,0.05,0.05,0.0
+inline,403,rand_core,0.10.1,,,0.05,0.05,0.0
+inline,196,futures-io,0.3.34,,default std,0.05,0.04,0.01
+inline,200,futures-task,0.3.34,,alloc std,0.05,0.04,0.01
+inline,508,slab,0.4.12,,default std,0.05,0.05,0.0
+inline,639,zerofrom,0.1.8,,derive,0.05,0.04,0.01
+inline,78,block-buffer,0.12.1,,zeroize,0.05,0.05,0.0
+inline,610,utf8_iter,1.1.0,,,0.05,0.04,0.01
+inline,330,num-conv,0.2.2,,,0.05,0.05,0.0
+inline,238,http-body,1.1.0,,,0.05,0.04,0.01
+inline,185,form_urlencoded,1.2.3,,alloc default std,0.05,0.04,0.01
+inline,25,atomic-waker,1.1.2,,,0.05,0.04,0.01
+inline,4,aes-gcm,0.11.1,,aes alloc default getrandom,0.05,0.05,0.0
+inline,335,num-traits,0.2.19, build-script (run),std,0.05,,
+inline,186,form_urlencoded,1.2.3,,alloc std,0.05,0.04,0.01
+inline,529,subtle,2.6.1,,,0.05,0.04,0.01
+inline,501,shlex,1.3.0,,default std,0.05,0.04,0.01
+inline,227,heck,0.4.1,,default,0.05,0.04,0.01
+inline,177,fallible-streaming-iterator,0.1.9,,,0.05,0.04,0.01
+inline,5,aes-kw,0.3.1,,default oid,0.05,0.05,0.0
+inline,446,rustls-pemfile,2.2.0,,default std,0.05,0.04,0.01
+inline,342,openssl-probe,0.1.6,,,0.05,0.03,0.02
+inline,363,phf,0.11.3,,default std uncased,0.05,0.04,0.01
+inline,187,fs2,0.4.3,,,0.05,0.03,0.02
+inline,192,futures-core,0.3.34,,alloc default std,0.04,0.03,0.01
+inline,173,errno,0.3.15,,default std,0.04,0.03,0.01
+inline,334,num-traits,0.2.19, build-script (run),default i128 std,0.04,,
+inline,80,block-padding,0.4.2,,,0.04,0.03,0.01
+inline,270,idna_adapter,1.2.2,,compiled_data,0.04,0.03,0.01
+inline,181,flagset,0.4.7,,,0.04,0.04,0.0
+inline,606,universal-hash,0.6.1,,,0.04,0.03,0.01
+inline,214,ghash,0.6.0,,,0.04,0.04,0.0
+inline,1,aead,0.6.1,,alloc getrandom rand_core,0.04,0.04,0.0
+inline,357,pbkdf2,0.13.0,,default hmac,0.04,0.03,0.01
+inline,87,cbc,0.2.1,,block-padding default,0.04,0.04,0.0
+inline,231,hkdf,0.13.0,,,0.04,0.03,0.01
+inline,0,adler2,2.0.1,,,0.04,0.03,0.01
+inline,179,ff,0.14.0,,alloc,0.04,0.04,0.0
+inline,121,crc-catalog,2.5.0,,,0.04,0.04,0.0
+inline,271,idna_adapter,1.2.2,,compiled_data,0.04,0.04,0.0
+inline,623,webpki-roots,1.0.12,,,0.04,0.03,0.01
+inline,596,uncased,0.9.10,,alloc default,0.04,0.04,0.0
+inline,234,home,0.5.12,,,0.04,0.03,0.01
+inline,622,webpki-roots,1.0.12,,,0.04,0.03,0.01
+inline,415,rfc6979,0.6.0,,,0.04,0.03,0.01
+inline,391,publicsuffix,2.3.0,,default idna punycode,0.04,0.04,0.0
+inline,24,atoi,2.0.0,,default std,0.04,0.03,0.01
+inline,79,block-padding,0.3.3,,,0.04,0.04,0.0
+inline,20,async-stream,0.3.6,,,0.04,0.04,0.0
+inline,277,inout,0.1.4,,block-padding,0.04,0.03,0.01
+inline,564,tokio-io-timeout,1.2.1,,,0.04,0.04,0.0
+inline,533,sync_wrapper,0.1.2,,,0.04,0.02,0.02
+inline,364,phf_codegen,0.11.3,,,0.04,0.03,0.01
+inline,23,atoi,2.0.0,,default std,0.04,0.03,0.01
+inline,286,kbkdf,0.1.0-rc.1,,,0.04,0.03,0.01
+inline,86,cbc,0.1.2,,block-padding default,0.04,0.03,0.01
+inline,199,futures-sink,0.3.34,,alloc default std,0.03,0.03,0.0
+inline,525,stable_deref_trait,1.2.1,,,0.03,0.02,0.01
+inline,607,untrusted,0.9.0,,,0.03,0.03,0.0
+inline,377,potential_utf,0.1.6,,zerovec,0.03,0.02,0.01
+inline,259,icu_normalizer_data,2.4.0,,,0.03,0.02,0.01
+inline,164,dunce,1.0.5,,,0.03,0.02,0.01
+inline,543,thiserror,2.0.21, build-script (run),default std,0.03,,
+inline,541,thiserror,2.0.21,,default std,0.03,0.02,0.01
+inline,588,try-lock,0.2.5,,,0.03,0.02,0.01
+inline,267,ident_case,1.0.1,,,0.03,0.02,0.01
+inline,345,outref,0.5.2,,,0.03,0.02,0.01
+inline,544,thiserror,2.0.21, build-script (run),std,0.03,,
+inline,542,thiserror,2.0.21,,std,0.03,0.02,0.01
+inline,131,crypto-common,0.1.7,,,0.03,0.03,0.0
+inline,198,futures-sink,0.3.34,,,0.03,0.02,0.01
+inline,12,anyhow,1.0.104, build-script (run),default std,0.03,,
+inline,273,indexmap,1.9.3, build-script (run),,0.03,,
+inline,288,lazycell,1.3.0,,,0.03,0.02,0.01
+inline,426,rustc-hash,1.1.0,,default std,0.03,0.02,0.01
+inline,390,psl-types,2.0.11,,,0.03,0.03,0.0
+inline,404,ref-cast,1.0.27,,,0.03,0.02,0.01
+inline,165,dyn-clone,1.0.20,,,0.03,0.03,0.0
+inline,230,hkdf,0.13.0,,,0.03,0.02,0.01
+inline,145,darling,0.24.1,,default suggestions,0.03,0.03,0.0
+inline,433,rustix,1.1.6, build-script (run),alloc default fs std,0.03,,
+inline,158,digest,0.10.7,,alloc,0.03,0.03,0.0
+inline,605,unicode-xid,0.2.6,,default,0.03,0.02,0.01
+inline,156,derive_more,2.1.1,,debug default std,0.03,0.03,0.0
+inline,528,strum,0.28.0,,,0.03,0.02,0.01
+inline,420,rquickjs,0.14.0,,default std,0.03,0.03,0.0
+inline,312,matchers,0.2.0,,,0.03,0.03,0.0
+inline,393,quote,1.0.47, build-script (run),default proc-macro,0.02,,
+inline,474,serde,1.0.229, build-script (run),alloc default derive rc serde_derive std,0.02,,
+inline,90,cfg-if,1.0.5,,,0.02,0.01,0.01
+inline,479,serde_core,1.0.229, build-script (run),alloc default rc result std,0.02,,
+inline,370,pin-project-lite,0.2.18,,,0.02,0.02,0.0
+inline,460,scopeguard,1.2.0,,,0.02,0.02,0.0
+inline,119,cpufeatures,0.3.1,,,0.02,0.02,0.0
+inline,172,equivalent,1.0.3,,,0.02,0.02,0.0
+inline,183,fnv,1.0.7,,default std,0.02,0.02,0.0
+inline,580,tower-service,0.3.3,,,0.02,0.02,0.0
+inline,117,cpubits,0.1.1,,,0.02,0.02,0.0
+inline,454,rustversion,1.0.23, build-script (run),,0.02,,
+inline,635,zerocopy,0.8.64, build-script (run),derive simd zerocopy-derive,0.02,,
+inline,534,sync_wrapper,1.0.2,,futures futures-core,0.02,0.02,0.0
+inline,287,lazy_static,1.5.1,,,0.02,0.02,0.0
+inline,430,rustix,0.38.44, build-script (run),alloc fs libc-extra-traits std,0.02,,
+inline,597,uncased,0.9.10, build-script (run),alloc default,0.02,,
+inline,405,ref-cast,1.0.27, build-script (run),,0.02,,
+inline,358,peeking_take_while,0.1.2,,,0.02,0.02,0.0
+inline,7,ahash,0.8.15, build-script (run),,0.02,,
+inline,205,generic-array,0.14.7, build-script (run),,0.02,,
+inline,368,pin-project,1.2.0,,,0.02,0.02,0.0
+inline,539,thiserror,1.0.69, build-script (run),,0.02,,
+inline,73,bitflags,1.3.2,,default,0.02,0.02,0.0
+inline,538,thiserror,1.0.69,,,0.02,0.02,0.0
+inline,144,darling,0.20.11,,,0.02,0.02,0.0
+inline,621,webpki-roots,0.26.11,,,0.02,0.02,0.0
+inline,118,cpufeatures,0.2.17,,,0.02,0.02,0.0
+inline,189,futures,0.3.34,,alloc async-await default executor futures-executor std,0.02,0.02,0.0
+inline,290,libc,0.2.191, build-script (run),default std,0.01,,
+inline,212,getrandom,0.4.3, build-script (run),std sys_rng,0.01,,
+inline,354,parking_lot_core,0.9.12, build-script (run),,0.01,,
+inline,480,serde_core,1.0.229, build-script (run),alloc rc result std,0.01,,
+inline,650,zmij,1.0.23, build-script (run),,0.01,,
+inline,264,icu_properties_data,2.4.0, build-script (run),,0.01,,
+inline,487,serde_json,1.0.157, build-script (run),alloc default float_roundtrip raw_value std,0.01,,
+inline,243,httparse,1.10.1, build-script (run),default std,0.01,,
+inline,124,crc32fast,1.5.5, build-script (run),default std,0.01,,
+inline,206,generic-array,0.14.7, build-script (run),more_lengths,0.01,,
+inline,128,crossbeam-utils,0.8.23, build-script (run),std,0.01,,
+inline,381,prettyplease,0.2.37, build-script (run),,0.01,,
+inline,97,clang-sys,1.9.1, build-script (run),clang_3_5 clang_3_6 clang_3_7 clang_3_8 clang_3_9 clang_4_0 clang_5_0 clang_6_0 libloading runtime,0.01,,
+inline,488,serde_json,1.0.157, build-script (run),default raw_value std,0.01,,
+inline,441,rustls,0.23.46, build-script (run),ring std tls12,0.01,,
+inline,71,bindgen,0.66.1, build-script (run),default logging prettyplease runtime which-rustfmt,0.01,,
+inline,114,cookie,0.18.2, build-script (run),percent-encode percent-encoding,0.01,,
+inline,29,aws-lc-rs,1.19.0, build-script (run),aws-lc-sys prebuilt-nasm,0.01,,
+inline,58,axum-core,0.3.4, build-script (run),,0.01,,
+inline,54,axum,0.6.20, build-script (run),,0.01,,
+inline,111,constant_time_eq,0.6.1, build-script (run),default std,0.01,,
+inline,436,rustls,0.22.4, build-script (run),log logging ring tls12,0.01,,
+inline,339,oid-registry,0.8.1, build-script (run),crypto default kdf nist_algs pkcs1 pkcs12 pkcs7 pkcs9 registry x509 x962,0.01,,
+inline,141,curve25519-dalek,5.0.0, build-script (run),alloc digest precomputed-tables rand_core zeroize,0.01,,
+inline,51,aws-types,1.7.0, build-script (run),,0.01,,
+inline,321,mime_guess,2.0.5, build-script (run),,0.01,,
+inline,260,icu_normalizer_data,2.4.0, build-script (run),,0.0,,
+inline,440,rustls,0.23.46, build-script (run),aws-lc-rs aws_lc_rs default log logging prefer-post-quantum ring std tls12,0.0,,
+migrations,98,cloud-persistence,0.1.0,,,36.17,34.22,1.95
+migrations,94,cloud-api,0.1.0," cloud-api ""bin""",prebind-migrations,24.36,,
+migrations,34,aws-sdk-s3,1.161.0,,default-https-client rt-tokio,18.82,15.73,3.09
+migrations,31,aws-lc-sys,0.47.0, build-script (run),prebuilt-nasm,17.81,,
+migrations,66,better-auth,0.1.0,,axum full libsql sqlx,8.75,7.13,1.62
+migrations,393,rquickjs-sys,0.14.0, build-script (run),,8.42,,
+migrations,428,sea-orm,2.0.4,,chrono macros postgres-array runtime-tokio runtime-tokio-rustls sea-query-sqlx serde_json sqlx sqlx-core sqlx-dep sqlx-postgres uuid with-chrono with-json with-uuid,6.25,5.58,0.67
+migrations,269,libsql,0.10.0,,core default hrana libsql-sys parser remote replication serde stream sync tls,6.12,4.16,1.96
+migrations,40,aws-smithy-http-client,1.5.3,,__rustls default-client rustls-aws-lc,4.59,2.46,2.13
+migrations,271,libsql-ffi,0.10.0, build-script (run),,4.36,,
+migrations,480,syn,3.0.10,,clone-impls default derive extra-traits fold full parsing printing proc-macro visit visit-mut,3.71,2.81,0.9
+migrations,510,tokio,1.54.2,,bytes default fs full io-std io-util libc macros mio net parking_lot process rt rt-multi-thread signal signal-hook-registry socket2 sync time tokio-macros,3.59,2.82,0.77
+migrations,408,rustls,0.23.46,,aws-lc-rs aws_lc_rs default log logging prefer-post-quantum ring std tls12,3.42,2.29,1.13
+migrations,473,sqlx-postgres,0.9.1,,any chrono json migrate uuid,3.42,2.21,1.21
+migrations,479,syn,2.0.119,,clone-impls default derive extra-traits full parsing printing proc-macro visit visit-mut,3.25,2.34,0.91
+migrations,69,bindgen,0.66.1,,default logging prettyplease runtime which-rustfmt,3.2,1.99,1.21
+migrations,202,h2,0.4.20,,,3.07,2.53,0.54
+migrations,229,hyper,0.14.32,,client default full h2 http1 http2 runtime server socket2 stream tcp,2.71,2.25,0.46
+migrations,201,h2,0.3.27,,,2.49,2.01,0.48
+migrations,575,zerocopy,0.8.64,,derive simd zerocopy-derive,2.45,2.39,0.06
+migrations,43,aws-smithy-runtime,1.16.4,,client default-https-client,2.44,1.71,0.73
+migrations,429,sea-orm-macros,2.0.4,,async bae derive postgres-array sqlx-postgres strum with-json,2.44,,
+migrations,498,tiktools-plugin-api,4.7.0,,,2.41,1.65,0.76
+migrations,321,p521,0.14.0,,alloc arithmetic default digest ecdsa ecdsa-core getrandom pem pkcs8 precomputed-tables sha512 std,2.39,2.3,0.09
+migrations,588,zlib-rs,0.6.8,,rust-allocator std,2.19,2.01,0.18
+migrations,127,crypto-bigint,0.7.11,,alloc getrandom hybrid-array rand_core subtle zeroize,2.06,1.65,0.41
+migrations,518,tonic,0.11.0,,channel codegen default prost transport,2.04,1.1,0.94
+migrations,381,regex-automata,0.4.19,,alloc dfa-onepass hybrid meta nfa-backtrack nfa-pikevm nfa-thompson perf-inline perf-literal perf-literal-multisubstring perf-literal-substring std syntax unicode unicode-age unicode-bool unicode-case unicode-gencat unicode-perl unicode-script unicode-segment unicode-word-boundary,2.02,1.46,0.56
+migrations,385,reqwest,0.13.5,,__rustls __rustls-aws-lc-rs __tls cookies form gzip json query rustls rustls-no-provider,2.02,0.96,1.06
+migrations,405,rustls,0.22.4,,log logging ring tls12,1.96,1.29,0.67
+migrations,55,axum,0.8.9,,default form http1 json matched-path original-uri query tokio tower-log tracing,1.96,1.75,0.21
+migrations,52,axum,0.6.20,,,1.86,1.75,0.11
+migrations,320,p384,0.14.0,,alloc arithmetic default digest ecdsa ecdsa-core getrandom pem pkcs8 precomputed-tables sha2 sha384 std,1.85,1.76,0.09
+migrations,471,sqlx-core,0.9.1,,_rt-tokio _tls-rustls _tls-rustls-ring-webpki any chrono crc default json migrate rustls serde serde_json sha2 tokio tokio-stream uuid webpki-roots,1.79,1.41,0.38
+migrations,142,darling_core,0.24.1,,strsim suggestions,1.77,1.03,0.74
+migrations,561,webauthn-rs-core,0.6.2,,default,1.75,1.26,0.49
+migrations,472,sqlx-mysql,0.9.1,,any chrono json migrate serde uuid,1.69,1.1,0.59
+migrations,569,x509-cert,0.3.1,,builder default hazmat pem signature std,1.69,1.42,0.27
+migrations,190,futures-util,0.3.34,,alloc async-await async-await-macro channel default futures-channel futures-io futures-macro futures-sink io memchr sink slab std,1.65,1.57,0.08
+migrations,441,serde_core,1.0.229,,alloc default rc result std,1.62,1.58,0.04
+migrations,91,clang-sys,1.9.1,,clang_3_5 clang_3_6 clang_3_7 clang_3_8 clang_3_9 clang_4_0 clang_5_0 clang_6_0 libloading runtime,1.55,0.84,0.71
+migrations,444,serde_derive,1.0.229,,default,1.54,,
+migrations,380,regex-automata,0.4.19,,alloc dfa-build dfa-search nfa-thompson std syntax,1.5,1.04,0.46
+migrations,141,darling_core,0.20.11,,,1.45,0.78,0.67
+migrations,279,libsql_replication,0.10.0,,,1.43,1.25,0.18
+migrations,383,regex-syntax,0.8.12,,default std unicode unicode-age unicode-bool unicode-case unicode-gencat unicode-perl unicode-script unicode-segment,1.42,0.88,0.54
+migrations,430,sea-query,1.0.2,,backend-mysql backend-postgres backend-sqlite chrono hashable-value ordered-float postgres-array sea-orm sea-query-derive serde_json thread-safe uuid with-chrono with-json with-uuid,1.42,1.11,0.31
+migrations,505,time,0.3.55,,alloc default formatting macros parsing std,1.38,1.18,0.2
+migrations,501,tiktools-plugin-registry,4.7.0,,,1.38,1.0,0.38
+migrations,587,zip,9.8.1,,_deflate-any deflate deflate-flate2 deflate-flate2-zlib-rs deflate-zopfli,1.25,0.97,0.28
+migrations,446,serde_json,1.0.157,,alloc default float_roundtrip raw_value std,1.16,0.94,0.22
+migrations,33,aws-runtime,1.10.4,,event-stream http-1x,1.14,0.64,0.5
+migrations,388,ring,0.17.14, build-script (run),alloc default dev_urandom_fallback,1.12,,
+migrations,570,x509-parser,0.18.1,,default,1.11,0.6,0.51
+migrations,106,const-oid,0.10.3,,db,1.07,1.04,0.03
+migrations,399,rustix,0.38.44,,alloc fs libc-extra-traits std,1.07,0.94,0.13
+migrations,84,cc,1.11.3,,parallel,1.03,0.59,0.44
+migrations,391,rquickjs-core,0.14.0,,std,1.03,0.87,0.16
+migrations,455,sha2,0.11.1,,alloc default oid zeroize,1.01,0.4,0.61
+migrations,234,hyper-util,0.1.21,,client client-legacy client-proxy default http1 http2 server service tokio,1.01,0.88,0.13
+migrations,387,ring,0.17.14,,alloc default dev_urandom_fallback,1.0,0.69,0.31
+migrations,500,tiktools-plugin-package,4.7.0,,,0.99,0.41,0.58
+migrations,265,libc,0.2.191,,default std,0.98,0.95,0.03
+migrations,451,serde_with,3.25.0,,alloc base64 default macros std,0.98,0.94,0.04
+migrations,27,aws-lc-rs,1.19.0,,aws-lc-sys prebuilt-nasm,0.97,0.78,0.19
+migrations,384,regex-syntax,0.8.12,,std,0.97,0.58,0.39
+migrations,261,jsonwebtoken,12.0.0,,default rust_crypto use_pem,0.96,0.64,0.32
+migrations,579,zerocopy-derive,0.8.64,,,0.95,,
+migrations,531,tracing-subscriber,0.3.23,,alloc ansi default env-filter fmt matchers nu-ansi-term once_cell registry sharded-slab smallvec std thread_local tracing tracing-log,0.95,0.65,0.3
+migrations,230,hyper,1.12.0,,client default http1 http2 server,0.94,0.73,0.21
+migrations,44,aws-smithy-runtime-api,1.22.0,,client default http-1x http-auth,0.92,0.65,0.27
+migrations,274,libsql-rusqlite,0.10.0,,column_decltype functions hooks libsql-experimental limits load_extension modern_sqlite trace,0.92,0.74,0.18
+migrations,275,libsql-sqlite3-parser,0.13.0,,YYNOERRORRECOVERY default,0.92,0.56,0.36
+migrations,32,aws-lc-sys,0.47.0, build-script,prebuilt-nasm,0.89,,
+migrations,538,typed-path,0.13.0,,,0.89,0.71,0.18
+migrations,119,crc-fast,1.10.0,,alloc default digest ffi panic-handler std,0.88,,
+migrations,402,rustix,1.1.6,,alloc default fs std,0.86,0.75,0.11
+migrations,303,nom,7.1.3,,alloc std,0.84,0.8,0.04
+migrations,56,axum-core,0.3.4,,,0.84,0.8,0.04
+migrations,9,aho-corasick,1.1.5,,perf-literal std,0.8,0.47,0.33
+migrations,305,num-bigint,0.4.8,,default std,0.79,0.63,0.16
+migrations,302,nom,7.1.3,,alloc default std,0.78,0.74,0.04
+migrations,539,typenum,1.20.1,,const-generics,0.77,0.74,0.03
+migrations,507,time-macros,0.2.32,,formatting parsing,0.77,,
+migrations,424,schemars_derive,1.2.3,,,0.77,,
+migrations,520,tower,0.4.13,,__common balance buffer default discover futures-core futures-util indexmap limit load log make pin-project pin-project-lite rand ready-cache slab timeout tokio tokio-util tracing util,0.76,0.72,0.04
+migrations,16,asn1-rs,0.7.2,,datetime default std time,0.76,0.53,0.23
+migrations,146,der,0.8.3,,alloc derive flagset oid pem std zeroize,0.75,0.6,0.15
+migrations,351,prebind-lite,0.1.0,,micro,0.74,0.36,0.38
+migrations,319,p256,0.14.0,,alloc arithmetic default digest ecdh ecdsa ecdsa-core getrandom pem pkcs8 precomputed-tables sha2 sha256 std,0.73,0.64,0.09
+migrations,258,itertools,0.14.0,,default use_alloc use_std,0.73,0.7,0.03
+migrations,502,tiktools-plugin-sdk,4.7.0,,default http-client-no-provider,0.73,0.4,0.33
+migrations,495,thiserror-impl,1.0.69,,,0.72,,
+migrations,88,chrono,0.4.45,,alloc clock default iana-time-zone js-sys now oldtime serde std wasm-bindgen wasmbind winapi windows-link,0.71,0.54,0.17
+migrations,135,curve25519-dalek,5.0.0,,alloc digest precomputed-tables rand_core zeroize,0.71,0.49,0.22
+migrations,242,icu_properties,2.4.0,,compiled_data,0.7,0.6,0.1
+migrations,552,url,2.5.9,,default serde std,0.7,0.51,0.19
+migrations,237,icu_locale_core,2.4.0,,zerovec,0.69,0.52,0.17
+migrations,47,aws-smithy-types,1.9.4,,byte-stream-poll-next http-body-1-x rt-tokio,0.69,0.43,0.26
+migrations,46,aws-smithy-schema,1.2.0,,,0.69,0.45,0.24
+migrations,130,crypto-glue,0.2.2,,alloc default,0.69,0.38,0.31
+migrations,59,axum-core,0.5.6,,tracing,0.69,0.63,0.06
+migrations,273,libsql-hrana,0.10.0,,,0.68,0.62,0.06
+migrations,257,itertools,0.12.1,,use_alloc,0.67,0.64,0.03
+migrations,131,crypto-primes,0.7.2,,,0.65,0.63,0.02
+migrations,586,zerovec-derive,0.11.7,,,0.64,,
+migrations,423,schemars,1.2.3,,default derive schemars_derive std,0.63,0.4,0.23
+migrations,361,prost-derive,0.12.6,,,0.63,,
+migrations,528,tracing-attributes,0.1.31,,,0.59,,
+migrations,581,zerofrom-derive,0.1.8,,,0.58,,
+migrations,80,bytes,1.12.2,,default serde std,0.58,0.52,0.06
+migrations,149,deranged,0.5.9,,default,0.57,0.54,0.03
+migrations,340,pin-project-internal,1.2.0,,,0.56,,
+migrations,573,yoke-derive,0.8.4,,,0.55,,
+migrations,152,derive_more-impl,2.1.1,,debug default,0.55,,
+migrations,218,http,1.5.0,,default std,0.54,0.42,0.12
+migrations,496,thiserror-impl,2.0.21,,,0.54,,
+migrations,217,http,0.2.12,,,0.54,0.41,0.13
+migrations,562,webauthn-rs-proto,0.6.2,,default origin,0.54,0.51,0.03
+migrations,150,derive-where,1.7.0,,,0.54,,
+migrations,67,better-auth-core,0.1.0,,,0.52,0.36,0.16
+migrations,417,rustls-webpki,0.103.17,,alloc aws-lc-rs ring std,0.51,0.32,0.19
+migrations,452,serde_with_macros,3.25.0,,,0.51,,
+migrations,148,der_derive,0.8.0,,,0.5,,
+migrations,445,serde_derive_internals,0.30.0,,,0.5,0.28,0.22
+migrations,522,tower-http,0.4.4,,cors default set-header tower trace tracing util,0.5,0.43,0.07
+migrations,129,crypto-common,0.2.2,,getrandom rand_core,0.48,0.36,0.12
+migrations,395,rsa,0.10.0,,default encoding getrandom pkcs1v15 std,0.48,0.3,0.18
+migrations,367,rand,0.8.8,,alloc default getrandom libc rand_chacha small_rng std std_rng,0.46,0.43,0.03
+migrations,41,aws-smithy-json,0.65.1,,,0.46,0.3,0.16
+migrations,418,rustversion,1.0.23,,,0.45,,
+migrations,537,tungstenite,0.30.0,,__rustls-tls data-encoding handshake http httparse rustls rustls-pki-types sha1,0.45,0.31,0.14
+migrations,267,libc,0.2.191, build-script,default std,0.44,,
+migrations,272,libsql-ffi,0.10.0, build-script,,0.44,,
+migrations,145,data-encoding,2.11.1,,alloc default std,0.44,0.16,0.28
+migrations,382,regex-lite,0.1.9,,default std string,0.43,0.27,0.16
+migrations,99,cloud-snapshot,0.1.0,,,0.43,0.2,0.23
+migrations,100,cloud-storage,0.1.0,,,0.43,0.33,0.1
+migrations,524,tower-http,0.7.1,,default fs futures-core futures-util httpdate mime mime_guess set-status tokio-util,0.42,0.3,0.12
+migrations,294,memchr,2.8.3,,alloc std,0.4,0.32,0.08
+migrations,369,rand,0.10.4,,alloc default std std_rng sys_rng thread_rng,0.39,0.34,0.05
+migrations,22,async-trait,0.1.92,,,0.39,,
+migrations,48,aws-smithy-xml,0.64.1,,,0.39,0.21,0.18
+migrations,95,cloud-api,0.1.0, build-script,prebind-migrations,0.39,,
+migrations,357,proc-macro2,1.0.107,,default proc-macro,0.38,0.24,0.14
+migrations,352,prettyplease,0.2.37,,,0.38,0.24,0.14
+migrations,416,rustls-webpki,0.102.8,,alloc ring std,0.38,0.23,0.15
+migrations,559,webauthn-attestation-ca,0.6.2,,,0.38,0.23,0.15
+migrations,35,aws-sigv4,1.6.6,,default http1 sign-eventstream sign-http,0.38,0.23,0.15
+migrations,359,proc-macro2,1.0.107, build-script,default proc-macro,0.37,,
+migrations,534,ttl-sign-core,0.1.0,,,0.37,0.24,0.13
+migrations,187,futures-macro,0.3.34,,,0.35,,
+migrations,350,ppv-lite86,0.2.21,,simd std,0.35,0.33,0.02
+migrations,578,zerocopy-derive,0.7.35,,,0.35,,
+migrations,574,zerocopy,0.7.35,,byteorder default derive zerocopy-derive,0.35,0.34,0.01
+migrations,366,quote,1.0.47, build-script,default proc-macro,0.33,,
+migrations,207,hashbrown,0.17.2,,allocator-api2 default default-hasher equivalent inline-more raw-entry,0.33,0.31,0.02
+migrations,577,zerocopy,0.8.64, build-script,derive simd zerocopy-derive,0.33,,
+migrations,521,tower,0.5.3,,futures-core futures-util log make pin-project-lite retry sync_wrapper timeout tokio tracing util,0.33,0.3,0.03
+migrations,293,memchr,2.8.3,,alloc default std,0.32,0.24,0.08
+migrations,517,tokio-util,0.7.20,,codec default io io-util libc,0.32,0.26,0.06
+migrations,356,primeorder,0.14.0,,alloc basepoint-table std,0.32,0.31,0.01
+migrations,110,cookie,0.18.2,,percent-encode percent-encoding,0.32,0.14,0.18
+migrations,147,der-parser,10.0.0,,bigint default num-bigint std,0.32,0.24,0.08
+migrations,432,sea-query-sqlx,0.9.1,,postgres-array sqlx sqlx-postgres with-chrono with-json with-uuid,0.32,0.11,0.21
+migrations,155,displaydoc,0.2.7,,default std,0.31,,
+migrations,253,indexmap,2.14.2,,default std,0.31,0.3,0.01
+migrations,248,idna,1.1.0,,alloc compiled_data default std,0.31,0.14,0.17
+migrations,426,scrypt,0.12.0,,password-hash phc,0.31,0.08,0.23
+migrations,17,asn1-rs-derive,0.6.0,,,0.31,,
+migrations,431,sea-query-derive,1.0.0,,darling default heck sea-query thiserror,0.31,,
+migrations,462,simple_asn1,0.6.4,,,0.31,0.13,0.18
+migrations,97,cloud-contracts,0.1.0,,,0.31,0.15,0.16
+migrations,512,tokio-macros,2.7.2,,,0.3,,
+migrations,484,synstructure,0.14.0,,default proc-macro,0.3,0.15,0.15
+migrations,308,num-traits,0.2.19,,default i128 std,0.3,0.28,0.02
+migrations,300,miniz_oxide,0.9.1,,default simd simd-adler32 with-alloc,0.3,0.22,0.08
+migrations,85,cexpr,0.6.0,,,0.3,0.18,0.12
+migrations,15,argon2,0.6.0,,alloc default getrandom password-hash,0.3,0.21,0.09
+migrations,437,serde,1.0.229,,alloc default derive rc serde_derive std,0.29,0.25,0.04
+migrations,585,zerovec,0.11.9,,derive yoke,0.29,0.26,0.03
+migrations,206,hashbrown,0.16.1,,allocator-api2 default default-hasher equivalent inline-more raw-entry,0.29,0.28,0.01
+migrations,529,tracing-core,0.1.36,,default once_cell std,0.28,0.2,0.08
+migrations,548,unicode-segmentation,1.13.3,,,0.28,0.22,0.06
+migrations,582,zeroize,1.9.2,,alloc default derive serde zeroize_derive,0.27,0.24,0.03
+migrations,228,hybrid-array,0.4.15,,alloc serde subtle zeroize,0.27,0.25,0.02
+migrations,113,cookie_store,0.22.1,,default public_suffix serde serde_json,0.27,0.19,0.08
+migrations,276,libsql-sqlite3-parser,0.13.0, build-script (run),YYNOERRORRECOVERY default,0.27,,
+migrations,440,serde_cbor_2,0.13.0,,default std,0.27,0.22,0.05
+migrations,545,unicode-ident,1.0.27,,,0.26,0.24,0.02
+migrations,343,pkcs5,0.8.1,,alloc pbes2 rand_core,0.26,0.18,0.08
+migrations,30,aws-lc-sys,0.47.0,,prebuilt-nasm,0.26,0.23,0.03
+migrations,160,ecdsa,0.17.0,,algorithm alloc default der digest getrandom pem pkcs8 spki std,0.26,0.24,0.02
+migrations,205,hashbrown,0.14.5,,ahash allocator-api2 default inline-more,0.26,0.24,0.02
+migrations,544,unicode-bidi,0.3.18,,default hardcoded-data std,0.26,0.18,0.08
+migrations,592,zopfli,0.8.4,,default gzip std zlib,0.26,0.17,0.09
+migrations,583,zeroize_derive,1.5.0,,,0.25,,
+migrations,64,base64-simd,0.8.0,,alloc default detect std,0.25,0.2,0.05
+migrations,523,tower-http,0.6.11,,decompression-gzip follow-redirect futures-core futures-util tokio-util tower,0.25,0.21,0.04
+migrations,483,synstructure,0.13.2,,default proc-macro,0.25,0.14,0.11
+migrations,427,sea-bae,0.2.2,,,0.25,,
+migrations,286,log,0.4.35,,alloc std,0.24,0.07,0.17
+migrations,345,pkg-config,0.3.34,,,0.24,0.13,0.11
+migrations,73,bitflags,2.13.2,,std,0.24,0.21,0.03
+migrations,236,icu_collections,2.4.0,,,0.24,0.18,0.06
+migrations,238,icu_normalizer,2.4.0,,compiled_data,0.24,0.17,0.07
+migrations,204,hashbrown,0.12.3,,raw,0.24,0.23,0.01
+migrations,485,tempfile,3.27.0,,default getrandom,0.24,0.17,0.07
+migrations,282,litemap,0.8.3,,,0.23,0.2,0.03
+migrations,191,generic-array,0.14.7,,more_lengths,0.23,0.22,0.01
+migrations,3,aes,0.9.4,,,0.23,0.19,0.04
+migrations,283,litrs,1.0.1,,,0.23,0.15,0.08
+migrations,124,crossbeam-utils,0.8.23,,std,0.23,0.2,0.03
+migrations,278,libsql-sys,0.10.0,,api default rusqlite wal,0.23,0.2,0.03
+migrations,533,ttl-live-discovery,0.1.0,,,0.23,0.17,0.06
+migrations,101,cloud-verifier,0.1.0,,,0.23,0.1,0.13
+migrations,535,ttl-sign-embedded,0.1.0,,,0.23,0.14,0.09
+migrations,467,socket2,0.6.5,,all,0.22,0.16,0.06
+migrations,301,mio,1.2.5,,net os-ext os-poll,0.22,0.16,0.06
+migrations,368,rand,0.8.8,,small_rng,0.22,0.2,0.02
+migrations,144,darling_macro,0.24.1,,,0.22,,
+migrations,2,aes,0.8.4,,,0.22,0.18,0.04
+migrations,138,curve25519-dalek-derive,0.1.1,,,0.22,,
+migrations,456,sharded-slab,0.1.7,,,0.22,0.21,0.01
+migrations,10,allocator-api2,0.2.21,,alloc,0.21,0.19,0.02
+migrations,175,flate2,1.1.11,,any_impl any_zlib default miniz_oxide runtime_detection rust_backend zlib-rs,0.21,0.18,0.03
+migrations,164,elliptic-curve,0.14.3,,alloc arithmetic default digest ecdh ff getrandom group pem pkcs8 sec1 std,0.21,0.2,0.01
+migrations,156,document-features,0.2.12,,default,0.21,,
+migrations,185,futures-intrusive,0.5.0,,alloc default parking_lot std,0.21,0.18,0.03
+migrations,493,thiserror,2.0.21, build-script,,0.21,,
+migrations,49,aws-types,1.7.0,,,0.21,0.15,0.06
+migrations,183,futures-core,0.3.34,,alloc default std,0.2,0.18,0.02
+migrations,580,zerofrom,0.1.8,,derive,0.2,0.19,0.01
+migrations,557,vsimd,0.8.0,,alloc detect std,0.2,0.18,0.02
+migrations,256,ipnet,2.12.2,,default std,0.2,0.12,0.08
+migrations,379,regex,1.13.2,,default perf perf-backtrack perf-cache perf-dfa perf-inline perf-literal perf-onepass std unicode unicode-age unicode-bool unicode-case unicode-gencat unicode-perl unicode-script unicode-segment,0.2,0.15,0.05
+migrations,466,socket2,0.5.10,,all,0.2,0.14,0.06
+migrations,546,unicode-normalization,0.1.26,,default std,0.2,0.18,0.02
+migrations,404,rustix,1.1.6, build-script,alloc default fs std,0.2,,
+migrations,37,aws-smithy-checksums,0.65.1,,,0.2,0.11,0.09
+migrations,560,webauthn-rs,0.6.2,,attestation conditional-ui danger-allow-state-serialisation default,0.2,0.16,0.04
+migrations,389,ring,0.17.14, build-script,alloc default dev_urandom_fallback,0.19,,
+migrations,414,rustls-pki-types,1.16.0,,alloc default std,0.19,0.15,0.04
+migrations,515,tokio-stream,0.1.19,,default fs time,0.19,0.18,0.01
+migrations,42,aws-smithy-observability,0.3.1,,,0.19,0.14,0.05
+migrations,519,tonic-web,0.11.0,,,0.19,0.15,0.04
+migrations,260,jobserver,0.1.35,,,0.18,0.12,0.06
+migrations,25,autocfg,1.5.1,,,0.18,0.1,0.08
+migrations,63,base64,0.23.1,,alloc default simd-unsafe std,0.18,0.14,0.04
+migrations,555,uuid,1.29.3,,default rng serde sha1 std v4 v5,0.18,0.15,0.03
+migrations,460,signature,3.0.0,,alloc digest rand_core,0.18,0.17,0.01
+migrations,566,whoami,2.1.3,,std,0.18,0.1,0.08
+migrations,277,libsql-sqlite3-parser,0.13.0, build-script,YYNOERRORRECOVERY default,0.18,,
+migrations,68,bincode,1.3.3,,,0.18,0.16,0.02
+migrations,304,nu-ansi-term,0.50.3,,default std,0.18,0.1,0.08
+migrations,333,phc,0.6.1,,alloc getrandom,0.17,0.11,0.06
+migrations,377,ref-cast,1.0.27, build-script,,0.17,,
+migrations,378,ref-cast-impl,1.0.27,,,0.17,,
+migrations,250,indexmap,1.9.3,,,0.17,0.16,0.01
+migrations,6,ahash,0.8.15,,,0.17,0.14,0.03
+migrations,21,async-stream-impl,0.3.6,,,0.17,,
+migrations,39,aws-smithy-http,0.64.3,,aws-smithy-eventstream event-stream,0.17,0.13,0.04
+migrations,168,fallible-iterator,0.2.0,,default std,0.17,0.16,0.01
+migrations,26,aws-credential-types,1.3.1,,,0.17,0.11,0.06
+migrations,346,pluralizer,0.5.0,,,0.17,0.09,0.08
+migrations,443,serde_core,1.0.229, build-script,alloc default rc result std,0.16,,
+migrations,324,parking_lot_core,0.9.12,,,0.16,0.13,0.03
+migrations,323,parking_lot,0.12.5,,default,0.16,0.1,0.06
+migrations,180,fs_extra,1.3.0,,,0.16,0.13,0.03
+migrations,199,glob,0.3.4,,,0.16,0.09,0.07
+migrations,509,tinyvec,1.13.3,,alloc default,0.16,0.15,0.01
+migrations,74,blake2,0.11.0,,,0.16,0.1,0.06
+migrations,311,oid-registry,0.8.1,,crypto default kdf nist_algs pkcs1 pkcs12 pkcs7 pkcs9 registry x509 x962,0.16,0.1,0.06
+migrations,298,mime_guess,2.0.5, build-script,,0.16,,
+migrations,503,tiktools-plugin-store,4.7.0,,,0.16,0.11,0.05
+migrations,296,mime_guess,2.0.5,,,0.16,0.13,0.03
+migrations,102,cmake,0.1.58,,,0.15,0.09,0.06
+migrations,494,thiserror,2.0.21, build-script,default std,0.15,,
+migrations,568,writeable,0.6.4,,,0.15,0.12,0.03
+migrations,584,zerotrie,0.2.5,,yoke zerofrom,0.15,0.12,0.03
+migrations,246,icu_provider,2.4.0,,baked,0.15,0.12,0.03
+migrations,280,linux-raw-sys,0.4.15,,elf errno general ioctl no_std,0.15,0.13,0.02
+migrations,11,anyhow,1.0.104,,default std,0.15,0.09,0.06
+migrations,360,prost,0.12.6,,default derive std,0.15,0.13,0.02
+migrations,157,dotenvy,0.15.7,,,0.15,0.09,0.06
+migrations,143,darling_macro,0.20.11,,,0.15,,
+migrations,475,stringprep,0.1.5,,,0.15,0.07,0.08
+migrations,313,oid-registry,0.8.1, build-script,crypto default kdf nist_algs pkcs1 pkcs12 pkcs7 pkcs9 registry x509 x962,0.15,,
+migrations,281,linux-raw-sys,0.12.1,,auxvec elf errno general ioctl no_std,0.15,0.13,0.02
+migrations,371,rand_chacha,0.10.0,,default std,0.15,0.09,0.06
+migrations,571,xmlparser,0.13.6,,default std,0.15,0.1,0.05
+migrations,449,serde_path_to_error,0.1.20,,,0.15,0.13,0.02
+migrations,197,getrandom,0.4.3, build-script,std sys_rng,0.14,,
+migrations,344,pkcs8,0.11.0,,alloc encryption pem pkcs5 std,0.14,0.09,0.05
+migrations,401,rustix,0.38.44, build-script,alloc fs libc-extra-traits std,0.14,,
+migrations,370,rand_chacha,0.3.1,,std,0.14,0.09,0.05
+migrations,289,matchit,0.7.3,,default,0.14,0.09,0.05
+migrations,222,http-range-header,0.3.1,,,0.14,0.07,0.07
+migrations,169,fallible-iterator,0.3.0,,alloc default,0.14,0.14,0.0
+migrations,290,matchit,0.8.4,,default,0.14,0.1,0.04
+migrations,439,serde,1.0.229, build-script,alloc default derive rc serde_derive std,0.13,,
+migrations,556,version_check,0.9.5,,,0.13,0.07,0.06
+migrations,420,rustversion,1.0.23, build-script,,0.13,,
+migrations,331,pem-rfc7468,1.0.0,,alloc,0.13,0.08,0.05
+migrations,299,minimal-lexical,0.2.1,,std,0.13,0.11,0.02
+migrations,45,aws-smithy-runtime-api-macros,1.2.0,,,0.13,,
+migrations,436,semver,1.0.28,,default std,0.13,0.1,0.03
+migrations,61,base64,0.21.7,,alloc default std,0.13,0.1,0.03
+migrations,19,async-compression,0.4.54,,gzip tokio,0.13,0.11,0.02
+migrations,209,hashlink,0.11.1,,,0.13,0.12,0.01
+migrations,307,num-integer,0.1.47,,i128 std,0.13,0.1,0.03
+migrations,407,rustls,0.22.4, build-script,log logging ring tls12,0.13,,
+migrations,171,fastrand,2.5.0,,alloc default std,0.13,0.11,0.02
+migrations,203,half,2.7.1,,,0.13,0.11,0.02
+migrations,223,http-range-header,0.4.2,,,0.13,0.09,0.04
+migrations,516,tokio-tungstenite,0.30.0,,__rustls-tls connect default handshake rustls rustls-pki-types rustls-tls-webpki-roots stream tokio-rustls webpki-roots,0.13,0.12,0.01
+migrations,536,ttl-sign-headless,0.1.0,,,0.13,0.11,0.02
+migrations,504,tiktools-toolchain-contract,4.7.0,,,0.13,0.1,0.03
+migrations,163,either,1.19.0,,default std use_std,0.12,0.1,0.02
+migrations,349,powerfmt,0.2.1,,,0.12,0.11,0.01
+migrations,589,zmij,1.0.23,,,0.12,0.1,0.02
+migrations,221,http-body-util,0.1.5,,default,0.12,0.1,0.02
+migrations,224,httparse,1.10.1,,default std,0.12,0.09,0.03
+migrations,65,base64ct,1.8.3,,alloc,0.12,0.1,0.02
+migrations,90,cipher,0.5.2,,alloc block-buffer block-padding stream-wrapper,0.12,0.11,0.01
+migrations,87,chacha20,0.10.2,,rng,0.12,0.1,0.02
+migrations,453,sha1,0.11.0,,alloc default oid,0.12,0.08,0.04
+migrations,412,rustls-native-certs,0.8.5,,,0.12,0.06,0.06
+migrations,93,clang-sys,1.9.1, build-script,clang_3_5 clang_3_6 clang_3_7 clang_3_8 clang_3_9 clang_4_0 clang_5_0 clang_6_0 libloading runtime,0.12,,
+migrations,433,sec1,0.8.1,,alloc ctutils default der pem point std subtle zeroize,0.12,0.08,0.04
+migrations,476,strsim,0.11.1,,,0.12,0.07,0.05
+migrations,435,semver,1.0.28,,default serde std,0.12,0.09,0.03
+migrations,38,aws-smithy-eventstream,0.61.6,,,0.12,0.08,0.04
+migrations,18,asn1-rs-impl,0.2.0,,,0.12,,
+migrations,208,hashlink,0.8.4,,,0.12,0.12,0.0
+migrations,394,rquickjs-sys,0.14.0, build-script,,0.12,,
+migrations,470,sqlx,0.9.1,,_rt-tokio any chrono json migrate mysql postgres runtime-tokio sqlx-mysql sqlx-postgres tls-rustls tls-rustls-ring tls-rustls-ring-webpki uuid,0.12,0.08,0.04
+migrations,231,hyper-rustls,0.25.0,,acceptor default http1 log logging native-tokio ring rustls-native-certs tls12 tokio-runtime webpki-roots,0.12,0.09,0.03
+migrations,364,quote,1.0.47,,default proc-macro,0.11,0.09,0.02
+migrations,134,ctutils,0.4.8,,subtle,0.11,0.1,0.01
+migrations,459,signal-hook-registry,1.4.8,,,0.11,0.08,0.03
+migrations,508,tinystr,0.8.5,,zerovec,0.11,0.09,0.02
+migrations,554,utf_types,1.0.0,,,0.11,0.1,0.01
+migrations,226,httparse,1.10.1, build-script,default std,0.11,,
+migrations,397,rustc_version,0.4.1,,,0.11,0.07,0.04
+migrations,13,anyhow,1.0.104, build-script,default std,0.11,,
+migrations,514,tokio-rustls,0.26.6,,aws-lc-rs aws_lc_rs logging ring tls12,0.11,0.1,0.01
+migrations,62,base64,0.22.1,,alloc,0.11,0.07,0.04
+migrations,232,hyper-rustls,0.27.10,,aws-lc-rs http1 http2 native-tokio rustls-native-certs tls12,0.11,0.08,0.03
+migrations,342,pkcs1,0.8.0,,alloc pem std zeroize,0.11,0.09,0.02
+migrations,499,tiktools-plugin-macros,4.7.0,,,0.11,,
+migrations,330,pem,4.0.0,,default std,0.11,0.06,0.05
+migrations,358,proc-macro2,1.0.107, build-script (run),default proc-macro,0.1,,
+migrations,326,parking_lot_core,0.9.12, build-script,,0.1,,
+migrations,103,cmov,0.5.4,,,0.1,0.09,0.01
+migrations,284,lock_api,0.4.14,,atomic_usize default,0.1,0.1,0.0
+migrations,173,find-msvc-tools,0.1.15,,,0.1,0.06,0.04
+migrations,527,tracing,0.1.44,,attributes default log std tracing-attributes,0.1,0.08,0.02
+migrations,506,time-core,0.1.9,,,0.1,0.09,0.01
+migrations,241,icu_normalizer_data,2.4.0, build-script,,0.1,,
+migrations,122,crc32fast,1.5.5, build-script,default std,0.1,,
+migrations,81,bytes-utils,0.1.4,,default std,0.1,0.09,0.01
+migrations,36,aws-smithy-async,1.3.1,,rt-tokio,0.1,0.09,0.01
+migrations,212,hex,0.4.3,,alloc default std,0.1,0.08,0.02
+migrations,450,serde_urlencoded,0.7.1,,,0.1,0.09,0.01
+migrations,488,thiserror,1.0.69, build-script,,0.1,,
+migrations,78,bumpalo,3.20.4,,default,0.1,0.08,0.02
+migrations,317,ordered-float,4.6.0,,,0.1,0.09,0.01
+migrations,14,arc-swap,1.9.5,,,0.1,0.09,0.01
+migrations,465,smallvec,1.16.6,,const_generics const_new,0.09,0.08,0.01
+migrations,166,errno,0.3.15,,default std,0.09,0.04,0.05
+migrations,182,futures-channel,0.3.34,,alloc default futures-sink sink std,0.09,0.08,0.01
+migrations,591,zmij,1.0.23, build-script,,0.09,,
+migrations,29,aws-lc-rs,1.19.0, build-script,aws-lc-sys prebuilt-nasm,0.09,,
+migrations,347,polyval,0.7.3,,hazmat,0.09,0.07,0.02
+migrations,461,simd-adler32,0.3.10,,std,0.09,0.06,0.03
+migrations,354,prettyplease,0.2.37, build-script,,0.09,,
+migrations,295,mime,0.3.18,,,0.09,0.06,0.03
+migrations,126,crossbeam-utils,0.8.23, build-script,std,0.09,,
+migrations,71,bindgen,0.66.1, build-script,default logging prettyplease runtime which-rustfmt,0.09,,
+migrations,565,which,4.4.2,,,0.09,0.06,0.03
+migrations,167,event-listener,5.4.2,,default parking std,0.09,0.08,0.01
+migrations,270,libsql-ffi,0.10.0,,,0.09,0.08,0.01
+migrations,161,ed25519,3.0.0,,alloc pem pkcs8,0.09,0.07,0.02
+migrations,162,ed25519-dalek,3.0.0,,alloc default fast pem pkcs8 rand_core signature zeroize,0.09,0.07,0.02
+migrations,195,getrandom,0.4.3,,std sys_rng,0.08,0.06,0.02
+migrations,314,once_cell,1.21.4,,alloc default race std,0.08,0.07,0.01
+migrations,572,yoke,0.8.4,,derive zerofrom,0.08,0.07,0.01
+migrations,448,serde_json,1.0.157, build-script,alloc default float_roundtrip raw_value std,0.08,,
+migrations,245,icu_properties_data,2.4.0, build-script,,0.08,,
+migrations,227,httpdate,1.0.3,,,0.08,0.06,0.02
+migrations,120,crc32fast,1.5.5,,default std,0.08,0.05,0.03
+migrations,193,generic-array,0.14.7, build-script,more_lengths,0.08,,
+migrations,454,sha1_smol,1.0.1,,,0.08,0.05,0.03
+migrations,469,spki,0.8.1,,alloc digest fingerprint pem sha2 std,0.08,0.07,0.01
+migrations,219,http-body,0.4.6,,,0.08,0.07,0.01
+migrations,355,primefield,0.14.0,,,0.08,0.07,0.01
+migrations,79,byteorder,1.5.0,,std,0.08,0.07,0.01
+migrations,104,compression-codecs,0.4.49,,flate2 gzip memchr,0.08,0.06,0.02
+migrations,8,ahash,0.8.15, build-script,,0.08,,
+migrations,547,unicode-properties,0.1.5,,default emoji general-category,0.08,0.07,0.01
+migrations,89,cipher,0.4.4,,block-padding,0.08,0.08,0.0
+migrations,137,curve25519-dalek,5.0.0, build-script,alloc digest precomputed-tables rand_core zeroize,0.08,,
+migrations,5,aes-kw,0.3.1,,default oid,0.08,0.07,0.01
+migrations,411,rustls-native-certs,0.7.3,,,0.08,0.04,0.04
+migrations,184,futures-executor,0.3.34,,std,0.08,0.05,0.03
+migrations,530,tracing-log,0.2.0,,log-tracer std,0.08,0.05,0.03
+migrations,497,thread_local,1.1.10,,,0.08,0.06,0.02
+migrations,96,cloud-api,0.1.0, build-script (run),prebind-migrations,0.08,,
+migrations,478,subtle,2.6.1,,const-generics default i128 std,0.07,0.07,0.0
+migrations,374,rand_core,0.10.1,,,0.07,0.06,0.01
+migrations,458,shlex,2.0.1,,default std,0.07,0.05,0.02
+migrations,194,getrandom,0.2.17,,std,0.07,0.06,0.01
+migrations,332,percent-encoding,2.3.2,,alloc default std,0.07,0.05,0.02
+migrations,310,num-traits,0.2.19, build-script,default i128 std,0.07,,
+migrations,75,block-buffer,0.12.1,,zeroize,0.07,0.06,0.01
+migrations,154,digest,0.11.3,,alloc block-api default mac oid rand_core zeroize,0.07,0.07,0.0
+migrations,214,hmac,0.13.0,,zeroize,0.07,0.06,0.01
+migrations,243,icu_properties_data,2.4.0,,,0.07,0.05,0.02
+migrations,255,inout,0.2.6,,block-padding,0.07,0.06,0.01
+migrations,421,ryu,1.0.23,,,0.07,0.05,0.02
+migrations,410,rustls,0.23.46, build-script,aws-lc-rs aws_lc_rs default log logging prefer-post-quantum ring std tls12,0.07,,
+migrations,132,ctr,0.10.1,,,0.07,0.06,0.01
+migrations,542,uncased,0.9.10, build-script,alloc default,0.07,,
+migrations,373,rand_core,0.6.4,,alloc getrandom std,0.07,0.06,0.01
+migrations,112,cookie,0.18.2, build-script,percent-encode percent-encoding,0.07,,
+migrations,235,iana-time-zone,0.1.65,,fallback,0.07,0.04,0.03
+migrations,463,siphasher,1.0.4,,default std,0.07,0.06,0.01
+migrations,117,crc,3.4.0,,,0.07,0.06,0.01
+migrations,337,phf_shared,0.11.3,,default std uncased,0.07,0.06,0.01
+migrations,109,constant_time_eq,0.6.1, build-script,default std,0.07,,
+migrations,210,heck,0.4.1,,default,0.07,0.05,0.02
+migrations,51,aws-types,1.7.0, build-script,,0.07,,
+migrations,133,cts,0.7.0,,,0.07,0.07,0.0
+migrations,292,md5,0.8.1,,default std,0.07,0.05,0.02
+migrations,513,tokio-rustls,0.25.0,,logging tls12,0.07,0.07,0.0
+migrations,543,unicase,2.10.0,,,0.07,0.05,0.02
+migrations,392,rquickjs-sys,0.14.0,,,0.07,0.06,0.01
+migrations,211,heck,0.5.0,,,0.07,0.04,0.03
+migrations,259,itoa,1.0.19,,,0.06,0.05,0.01
+migrations,464,slab,0.4.12,,default std,0.06,0.05,0.01
+migrations,186,futures-io,0.3.34,,default std,0.06,0.04,0.02
+migrations,189,futures-task,0.3.34,,alloc std,0.06,0.05,0.01
+migrations,220,http-body,1.1.0,,,0.06,0.04,0.02
+migrations,553,utf8_iter,1.1.0,,,0.06,0.06,0.0
+migrations,178,form_urlencoded,1.2.3,,alloc default std,0.06,0.04,0.02
+migrations,525,tower-layer,0.3.3,,,0.06,0.05,0.01
+migrations,327,password-hash,0.6.1,,alloc getrandom phc,0.06,0.03,0.03
+migrations,200,group,0.14.0,,alloc,0.06,0.05,0.01
+migrations,252,indexmap,1.9.3, build-script,,0.06,,
+migrations,268,libloading,0.8.9,,,0.06,0.05,0.01
+migrations,567,wnaf,0.14.1,,,0.06,0.05,0.01
+migrations,285,log,0.4.35,,,0.06,0.04,0.02
+migrations,457,shlex,1.3.0,,default std,0.06,0.04,0.02
+migrations,58,axum-core,0.3.4, build-script,,0.06,,
+migrations,291,md-5,0.11.0,,alloc default oid,0.06,0.05,0.01
+migrations,372,rand_core,0.6.4,,,0.06,0.04,0.02
+migrations,123,crossbeam-queue,0.3.14,,alloc default std,0.06,0.05,0.01
+migrations,54,axum,0.6.20, build-script,,0.06,,
+migrations,415,rustls-platform-verifier,0.7.1,,,0.06,0.05,0.01
+migrations,398,rusticata-macros,4.1.0,,,0.06,0.04,0.02
+migrations,336,phf_generator,0.11.3,,,0.06,0.04,0.02
+migrations,511,tokio-io-timeout,1.2.1,,,0.06,0.04,0.02
+migrations,233,hyper-timeout,0.4.1,,,0.06,0.06,0.0
+migrations,338,phf_shared,0.11.3,,std uncased,0.06,0.05,0.01
+migrations,413,rustls-pemfile,2.2.0,,default std,0.06,0.04,0.02
+migrations,215,hmac-sha256,1.1.17,,,0.06,0.04,0.02
+migrations,287,lru,0.18.5,,default hashbrown,0.06,0.06,0.0
+migrations,177,foldhash,0.2.0,,,0.05,0.04,0.01
+migrations,348,potential_utf,0.1.6,,zerovec,0.05,0.04,0.01
+migrations,77,block-padding,0.4.2,,,0.05,0.04,0.01
+migrations,558,want,0.3.2,,,0.05,0.04,0.01
+migrations,422,salsa20,0.11.0,,,0.05,0.05,0.0
+migrations,4,aes-gcm,0.11.1,,aes alloc default getrandom,0.05,0.04,0.01
+migrations,316,openssl-probe,0.2.2,,,0.05,0.03,0.02
+migrations,60,base16ct,1.0.0,,alloc,0.05,0.04,0.01
+migrations,540,uncased,0.9.10,,alloc default,0.05,0.04,0.01
+migrations,363,publicsuffix,2.3.0,,default idna punycode,0.05,0.04,0.01
+migrations,322,parking,2.2.1,,,0.05,0.03,0.02
+migrations,107,constant_time_eq,0.6.1,,default std,0.05,0.04,0.01
+migrations,170,fallible-streaming-iterator,0.1.9,,,0.05,0.05,0.0
+migrations,334,phf,0.11.3,,default std uncased,0.05,0.04,0.01
+migrations,153,digest,0.10.7,,alloc,0.05,0.05,0.0
+migrations,468,spin,0.10.1,,mutex once rwlock spin_mutex,0.05,0.05,0.0
+migrations,179,fs2,0.4.3,,,0.05,0.04,0.01
+migrations,188,futures-sink,0.3.34,,alloc default std,0.04,0.03,0.01
+migrations,176,fnv,1.0.7,,default std,0.04,0.03,0.01
+migrations,309,num-traits,0.2.19, build-script (run),default i128 std,0.04,,
+migrations,306,num-conv,0.2.2,,,0.04,0.04,0.0
+migrations,551,untrusted,0.9.0,,,0.04,0.03,0.01
+migrations,526,tower-service,0.3.3,,,0.04,0.03,0.01
+migrations,490,thiserror,2.0.21,,default std,0.04,0.04,0.0
+migrations,174,flagset,0.4.7,,,0.04,0.03,0.01
+migrations,1,aead,0.6.1,,alloc getrandom rand_core,0.04,0.04,0.0
+migrations,328,pbkdf2,0.13.0,,default hmac,0.04,0.03,0.01
+migrations,83,cbc,0.2.1,,block-padding default,0.04,0.04,0.0
+migrations,213,hkdf,0.13.0,,,0.04,0.03,0.01
+migrations,0,adler2,2.0.1,,,0.04,0.03,0.01
+migrations,172,ff,0.14.0,,alloc,0.04,0.04,0.0
+migrations,564,webpki-roots,1.0.12,,,0.04,0.03,0.01
+migrations,105,compression-core,0.4.34,,,0.04,0.04,0.0
+migrations,386,rfc6979,0.6.0,,,0.04,0.03,0.01
+migrations,7,ahash,0.8.15, build-script (run),,0.04,,
+migrations,76,block-padding,0.3.3,,,0.04,0.03,0.01
+migrations,20,async-stream,0.3.6,,,0.04,0.03,0.01
+migrations,254,inout,0.1.4,,block-padding,0.04,0.04,0.0
+migrations,335,phf_codegen,0.11.3,,,0.04,0.03,0.01
+migrations,23,atoi,2.0.0,,default std,0.04,0.03,0.01
+migrations,262,kbkdf,0.1.0-rc.1,,,0.04,0.03,0.01
+migrations,315,openssl-probe,0.1.6,,,0.04,0.03,0.01
+migrations,82,cbc,0.1.2,,block-padding default,0.04,0.03,0.01
+migrations,151,derive_more,2.1.1,,debug default std,0.04,0.03,0.01
+migrations,288,matchers,0.2.0,,,0.04,0.04,0.0
+migrations,434,secrecy,0.10.3,,,0.04,0.03,0.01
+migrations,86,cfg-if,1.0.5,,,0.03,0.02,0.01
+migrations,341,pin-project-lite,0.2.18,,,0.03,0.02,0.01
+migrations,474,stable_deref_trait,1.2.1,,,0.03,0.02,0.01
+migrations,158,dunce,1.0.5,,,0.03,0.02,0.01
+migrations,492,thiserror,2.0.21, build-script (run),default std,0.03,,
+migrations,532,try-lock,0.2.5,,,0.03,0.03,0.0
+migrations,249,idna_adapter,1.2.2,,compiled_data,0.03,0.03,0.0
+migrations,550,universal-hash,0.6.1,,,0.03,0.03,0.0
+migrations,198,ghash,0.6.0,,,0.03,0.03,0.0
+migrations,24,atomic-waker,1.1.2,,,0.03,0.02,0.01
+migrations,247,ident_case,1.0.1,,,0.03,0.03,0.0
+migrations,482,sync_wrapper,1.0.2,,futures futures-core,0.03,0.02,0.01
+migrations,263,lazy_static,1.5.1,,,0.03,0.02,0.01
+migrations,128,crypto-common,0.1.7,,,0.03,0.02,0.01
+migrations,216,home,0.5.12,,,0.03,0.03,0.0
+migrations,12,anyhow,1.0.104, build-script (run),default std,0.03,,
+migrations,251,indexmap,1.9.3, build-script (run),,0.03,,
+migrations,264,lazycell,1.3.0,,,0.03,0.02,0.01
+migrations,362,psl-types,2.0.11,,,0.03,0.03,0.0
+migrations,118,crc-catalog,2.5.0,,,0.03,0.03,0.0
+migrations,159,dyn-clone,1.0.20,,,0.03,0.03,0.0
+migrations,481,sync_wrapper,0.1.2,,,0.03,0.02,0.01
+migrations,403,rustix,1.1.6, build-script (run),alloc default fs std,0.03,,
+migrations,549,unicode-xid,0.2.6,,default,0.03,0.03,0.0
+migrations,477,strum,0.28.0,,,0.03,0.02,0.01
+migrations,390,rquickjs,0.14.0,,default std,0.03,0.02,0.01
+migrations,365,quote,1.0.47, build-script (run),default proc-macro,0.02,,
+migrations,266,libc,0.2.191, build-script (run),default std,0.02,,
+migrations,438,serde,1.0.229, build-script (run),alloc default derive rc serde_derive std,0.02,,
+migrations,425,scopeguard,1.2.0,,,0.02,0.02,0.0
+migrations,116,cpufeatures,0.3.1,,,0.02,0.02,0.0
+migrations,165,equivalent,1.0.3,,,0.02,0.02,0.0
+migrations,239,icu_normalizer_data,2.4.0,,,0.02,0.02,0.0
+migrations,114,cpubits,0.1.1,,,0.02,0.01,0.01
+migrations,318,outref,0.5.2,,,0.02,0.02,0.0
+migrations,400,rustix,0.38.44, build-script (run),alloc fs libc-extra-traits std,0.02,,
+migrations,541,uncased,0.9.10, build-script (run),alloc default,0.02,,
+migrations,329,peeking_take_while,0.1.2,,,0.02,0.02,0.0
+migrations,396,rustc-hash,1.1.0,,default std,0.02,0.02,0.0
+migrations,339,pin-project,1.2.0,,,0.02,0.02,0.0
+migrations,375,ref-cast,1.0.27,,,0.02,0.02,0.0
+migrations,487,thiserror,1.0.69, build-script (run),,0.02,,
+migrations,140,darling,0.24.1,,default suggestions,0.02,0.02,0.0
+migrations,72,bitflags,1.3.2,,default,0.02,0.02,0.0
+migrations,486,thiserror,1.0.69,,,0.02,0.02,0.0
+migrations,491,thiserror,2.0.21, build-script (run),,0.02,,
+migrations,489,thiserror,2.0.21,,,0.02,0.02,0.0
+migrations,139,darling,0.20.11,,,0.02,0.02,0.0
+migrations,563,webpki-roots,0.26.11,,,0.02,0.02,0.0
+migrations,115,cpufeatures,0.2.17,,,0.02,0.01,0.01
+migrations,181,futures,0.3.34,,alloc async-await default executor futures-executor std,0.02,0.02,0.0
+migrations,442,serde_core,1.0.229, build-script (run),alloc default rc result std,0.01,,
+migrations,196,getrandom,0.4.3, build-script (run),std sys_rng,0.01,,
+migrations,325,parking_lot_core,0.9.12, build-script (run),,0.01,,
+migrations,590,zmij,1.0.23, build-script (run),,0.01,,
+migrations,447,serde_json,1.0.157, build-script (run),alloc default float_roundtrip raw_value std,0.01,,
+migrations,244,icu_properties_data,2.4.0, build-script (run),,0.01,,
+migrations,240,icu_normalizer_data,2.4.0, build-script (run),,0.01,,
+migrations,225,httparse,1.10.1, build-script (run),default std,0.01,,
+migrations,121,crc32fast,1.5.5, build-script (run),default std,0.01,,
+migrations,419,rustversion,1.0.23, build-script (run),,0.01,,
+migrations,576,zerocopy,0.8.64, build-script (run),derive simd zerocopy-derive,0.01,,
+migrations,192,generic-array,0.14.7, build-script (run),more_lengths,0.01,,
+migrations,353,prettyplease,0.2.37, build-script (run),,0.01,,
+migrations,92,clang-sys,1.9.1, build-script (run),clang_3_5 clang_3_6 clang_3_7 clang_3_8 clang_3_9 clang_4_0 clang_5_0 clang_6_0 libloading runtime,0.01,,
+migrations,70,bindgen,0.66.1, build-script (run),default logging prettyplease runtime which-rustfmt,0.01,,
+migrations,376,ref-cast,1.0.27, build-script (run),,0.01,,
+migrations,125,crossbeam-utils,0.8.23, build-script (run),std,0.01,,
+migrations,111,cookie,0.18.2, build-script (run),percent-encode percent-encoding,0.01,,
+migrations,28,aws-lc-rs,1.19.0, build-script (run),aws-lc-sys prebuilt-nasm,0.01,,
+migrations,409,rustls,0.23.46, build-script (run),aws-lc-rs aws_lc_rs default log logging prefer-post-quantum ring std tls12,0.01,,
+migrations,57,axum-core,0.3.4, build-script (run),,0.01,,
+migrations,53,axum,0.6.20, build-script (run),,0.01,,
+migrations,406,rustls,0.22.4, build-script (run),log logging ring tls12,0.01,,
+migrations,312,oid-registry,0.8.1, build-script (run),crypto default kdf nist_algs pkcs1 pkcs12 pkcs7 pkcs9 registry x509 x962,0.01,,
+migrations,50,aws-types,1.7.0, build-script (run),,0.01,,
+migrations,136,curve25519-dalek,5.0.0, build-script (run),alloc digest precomputed-tables rand_core zeroize,0.01,,
+migrations,108,constant_time_eq,0.6.1, build-script (run),default std,0.0,,
+migrations,297,mime_guess,2.0.5, build-script (run),,0.0,,
+workspace-tests,132,cloud-persistence,0.1.0,,,36.3,33.69,2.61
+workspace-tests,116,cloud-api,0.1.0," cloud-api ""bin"" (test)",,31.99,,
+workspace-tests,131,cloud-persistence,0.1.0," cloud_persistence ""lib"" (test)",,29.75,,
+workspace-tests,42,aws-sdk-s3,1.161.0,,default-https-client rt-tokio,23.47,16.08,7.39
+workspace-tests,117,cloud-api,0.1.0," cloud-api ""bin""",,21.79,,
+workspace-tests,39,aws-lc-sys,0.47.0, build-script (run),prebuilt-nasm,17.29,,
+workspace-tests,76,better-auth,0.1.0,,axum desktop full libsql sqlx test-utils,10.54,8.04,2.5
+workspace-tests,564,rquickjs-sys,0.14.0, build-script (run),,8.08,,
+workspace-tests,357,iroh,1.5.0,,test-utils tls-ring,7.99,,
+workspace-tests,383,libsql,0.10.0,,core default hrana libsql-sys parser remote replication serde stream sync tls,6.41,4.09,2.32
+workspace-tests,609,sea-orm,2.0.4,,chrono macros postgres-array runtime-tokio runtime-tokio-rustls sea-query-sqlx serde_json sqlx sqlx-core sqlx-dep sqlx-postgres uuid with-chrono with-json with-uuid,6.09,5.47,0.62
+workspace-tests,120,cloud-client,0.1.0," cloud_client ""lib"" (test)",default,5.96,,
+workspace-tests,433,netlink-packet-route,0.33.0,,,5.36,4.5,0.86
+workspace-tests,444,noq-proto,1.5.0,,platform-verifier ring rustls,4.54,3.07,1.47
+workspace-tests,48,aws-smithy-http-client,1.5.3,,__rustls default-client rustls-aws-lc,4.39,2.52,1.87
+workspace-tests,385,libsql-ffi,0.10.0, build-script (run),,4.14,,
+workspace-tests,681,sqlx-postgres,0.9.1,,chrono json migrate offline uuid,3.89,2.74,1.15
+workspace-tests,580,rustls,0.23.46,,aws-lc-rs aws_lc_rs default log logging prefer-post-quantum ring std tls12,3.83,2.7,1.13
+workspace-tests,680,sqlx-postgres,0.9.1,,any chrono json migrate offline uuid,3.82,2.47,1.35
+workspace-tests,722,tokio,1.54.2,,bytes default fs full io-std io-util libc macros mio net parking_lot process rt rt-multi-thread signal signal-hook-registry socket2 sync test-util time tokio-macros,3.6,2.72,0.88
+workspace-tests,366,iroh-relay,1.5.0,,metrics server test-utils tls-ring,3.24,,
+workspace-tests,690,syn,3.0.10,,clone-impls default derive extra-traits fold full parsing printing proc-macro visit visit-mut,3.06,2.09,0.97
+workspace-tests,79,bindgen,0.66.1,,default logging prettyplease runtime which-rustfmt,2.97,1.85,1.12
+workspace-tests,581,rustls,0.23.46,,ring std tls12,2.86,1.95,0.91
+workspace-tests,290,h2,0.4.20,,,2.83,2.34,0.49
+workspace-tests,216,devtools-core,0.1.0," devtools_core ""lib"" (test)",,2.83,,
+workspace-tests,723,tokio,1.54.2,,bytes default fs io-util libc mio net rt socket2 sync time,2.8,2.14,0.66
+workspace-tests,320,hyper,0.14.32,,client default full h2 http1 http2 runtime server socket2 stream tcp,2.77,2.39,0.38
+workspace-tests,689,syn,2.0.119,,clone-impls default derive extra-traits full parsing printing proc-macro visit visit-mut,2.73,1.85,0.88
+workspace-tests,709,tiktools-plugin-api,4.7.0,,,2.66,1.91,0.75
+workspace-tests,610,sea-orm-macros,2.0.4,,async bae derive postgres-array sqlx-postgres strum with-json,2.66,,
+workspace-tests,289,h2,0.3.27,,,2.62,2.1,0.52
+workspace-tests,121,cloud-client,0.1.0,,default,2.57,1.78,0.79
+workspace-tests,675,sqlx-core,0.9.1,,_rt-tokio _tls-rustls _tls-rustls-ring-webpki any chrono crc default json migrate offline rustls serde serde_json sha2 tokio tokio-stream uuid webpki-roots,2.49,2.0,0.49
+workspace-tests,811,zerocopy,0.8.64,,derive simd zerocopy-derive,2.44,2.39,0.05
+workspace-tests,475,p521,0.14.0,,alloc arithmetic default digest ecdsa ecdsa-core getrandom pem pkcs8 precomputed-tables sha512 std,2.34,2.25,0.09
+workspace-tests,217,devtools-core,0.1.0,,,2.28,1.15,1.13
+workspace-tests,51,aws-smithy-runtime,1.16.4,,client default-https-client,2.26,1.61,0.65
+workspace-tests,741,tonic,0.11.0,,channel codegen default prost transport,2.13,1.1,1.03
+workspace-tests,63,axum,0.8.9,,default form http1 json matched-path original-uri query tokio tower-log tracing,2.13,1.93,0.2
+workspace-tests,825,zlib-rs,0.6.8,,rust-allocator std,2.08,1.92,0.16
+workspace-tests,674,sqlx-core,0.9.1,,_rt-tokio _tls-rustls _tls-rustls-ring-webpki any chrono crc default json migrate offline rustls serde serde_json sha2 tokio tokio-stream uuid webpki-roots,2.03,1.47,0.56
+workspace-tests,553,reqwest,0.13.5,,__rustls __rustls-aws-lc-rs __tls cookies form gzip json query rustls rustls-no-provider stream,2.02,0.94,1.08
+workspace-tests,577,rustls,0.22.4,,log logging ring tls12,2.0,1.3,0.7
+workspace-tests,180,crypto-bigint,0.7.11,,alloc getrandom hybrid-array rand_core subtle zeroize,1.94,1.47,0.47
+workspace-tests,547,regex-automata,0.4.19,,alloc dfa-onepass hybrid meta nfa-backtrack nfa-pikevm nfa-thompson perf-inline perf-literal perf-literal-multisubstring perf-literal-substring std syntax unicode unicode-age unicode-bool unicode-case unicode-gencat unicode-perl unicode-script unicode-segment unicode-word-boundary,1.92,1.17,0.75
+workspace-tests,679,sqlx-mysql,0.9.1,,chrono json migrate offline serde uuid,1.89,1.33,0.56
+workspace-tests,212,derive_more-impl,2.1.1,,add add_assign debug default deref deref_mut display from from_str into_iterator try_into,1.87,,
+workspace-tests,60,axum,0.6.20,,,1.86,1.75,0.11
+workspace-tests,678,sqlx-mysql,0.9.1,,any chrono json migrate offline serde uuid,1.74,1.09,0.65
+workspace-tests,198,darling_core,0.24.1,,strsim suggestions,1.74,0.95,0.79
+workspace-tests,802,x509-cert,0.3.1,,builder default hazmat pem signature std,1.73,1.44,0.29
+workspace-tests,109,clang-sys,1.9.1,,clang_3_5 clang_3_6 clang_3_7 clang_3_8 clang_3_9 clang_4_0 clang_5_0 clang_6_0 libloading runtime,1.67,0.97,0.7
+workspace-tests,272,futures-util,0.3.34,,alloc async-await async-await-macro channel default futures-channel futures-io futures-macro futures-sink io memchr sink slab std,1.66,1.58,0.08
+workspace-tests,474,p384,0.14.0,,alloc arithmetic default digest ecdsa ecdsa-core getrandom pem pkcs8 precomputed-tables sha2 sha384 std,1.66,1.58,0.08
+workspace-tests,113,clap_builder,4.6.7,,color error-context help std suggestions usage,1.62,1.02,0.6
+workspace-tests,273,futures-util,0.3.34,,alloc futures-io futures-sink io memchr sink slab std,1.6,1.51,0.09
+workspace-tests,631,serde_derive,1.0.229,,default,1.59,,
+workspace-tests,546,regex-automata,0.4.19,,alloc dfa-build dfa-search nfa-thompson std syntax,1.59,0.97,0.62
+workspace-tests,137,cloud-storage,0.1.0," cloud_storage ""lib"" (test)",,1.59,,
+workspace-tests,791,webauthn-rs-core,0.6.2,,default,1.58,1.04,0.54
+workspace-tests,134,cloud-snapshot,0.1.0," cloud_snapshot ""lib"" (test)",,1.56,,
+workspace-tests,710,tiktools-plugin-installer,4.7.0,,default native-providers tiktools-plugin-sdk,1.52,0.93,0.59
+workspace-tests,574,rustix,1.1.6,,alloc default fs std,1.41,1.23,0.18
+workspace-tests,713,tiktools-plugin-registry,4.7.0,,,1.37,0.83,0.54
+workspace-tests,549,regex-syntax,0.8.12,,default std unicode unicode-age unicode-bool unicode-case unicode-gencat unicode-perl unicode-script unicode-segment,1.33,0.86,0.47
+workspace-tests,393,libsql_replication,0.10.0,,,1.32,1.17,0.15
+workspace-tests,625,serde_core,1.0.229,,alloc default rc result std,1.26,1.22,0.04
+workspace-tests,611,sea-query,1.0.2,,backend-mysql backend-postgres backend-sqlite chrono hashable-value ordered-float postgres-array sea-orm sea-query-derive serde_json thread-safe uuid with-chrono with-json with-uuid,1.26,0.98,0.28
+workspace-tests,145,cloud-verifier,0.1.0," verify_registry_client ""example""",,1.23,,
+workspace-tests,824,zip,9.8.1,,_deflate-any deflate deflate-flate2 deflate-flate2-zlib-rs deflate-zopfli,1.2,0.87,0.33
+workspace-tests,140,cloud-storage,0.1.0," emulator_smoke ""example""",,1.2,,
+workspace-tests,626,serde_core,1.0.229,,alloc rc result std,1.19,1.15,0.04
+workspace-tests,717,time,0.3.55,,alloc default formatting macros parsing std,1.19,1.05,0.14
+workspace-tests,214,devtools,0.1.0," remake-dev ""bin""",default local-setup,1.14,,
+workspace-tests,558,ring,0.17.14, build-script (run),alloc default dev_urandom_fallback std,1.13,,
+workspace-tests,555,ring,0.17.14,,alloc default dev_urandom_fallback,1.11,0.81,0.3
+workspace-tests,648,sha2,0.11.1,,,1.11,0.38,0.73
+workspace-tests,361,iroh-dns,1.5.0,,default tls-ring,1.11,0.48,0.63
+workspace-tests,441,noq,1.5.0,,platform-verifier ring runtime-tokio rustls,1.11,0.73,0.38
+workspace-tests,714,tiktools-plugin-sdk,4.7.0,,default http-client-no-provider providers-no-provider,1.09,0.6,0.49
+workspace-tests,197,darling_core,0.20.11,,,1.06,0.61,0.45
+workspace-tests,325,hyper-util,0.1.21,,client client-legacy client-proxy default http1 http2 server service tokio,1.05,0.88,0.17
+workspace-tests,556,ring,0.17.14,,alloc default dev_urandom_fallback std,1.04,0.72,0.32
+workspace-tests,571,rustix,0.38.44,,alloc fs libc-extra-traits std,1.04,0.91,0.13
+workspace-tests,321,hyper,1.12.0,,client default http1 http2 server,1.03,0.8,0.23
+workspace-tests,756,tracing-subscriber,0.3.23,,alloc ansi default env-filter fmt matchers nu-ansi-term once_cell registry sharded-slab smallvec std thread_local tracing tracing-log,1.03,0.75,0.28
+workspace-tests,41,aws-runtime,1.10.4,,event-stream http-1x,1.03,0.65,0.38
+workspace-tests,557,ring,0.17.14, build-script (run),alloc default dev_urandom_fallback,1.02,,
+workspace-tests,712,tiktools-plugin-package,4.7.0,,,1.02,0.51,0.51
+workspace-tests,642,serde_with,3.25.0,,alloc base64 default macros std,1.0,0.97,0.03
+workspace-tests,35,aws-lc-rs,1.19.0,,aws-lc-sys prebuilt-nasm,0.99,0.75,0.24
+workspace-tests,436,netwatch,0.20.2,,,0.99,0.55,0.44
+workspace-tests,803,x509-parser,0.18.1,,default,0.98,0.53,0.45
+workspace-tests,649,sha2,0.11.1,,alloc default oid zeroize,0.97,0.34,0.63
+workspace-tests,440,nom,7.1.3,,alloc std,0.95,0.9,0.05
+workspace-tests,686,strum_macros,0.28.0,,,0.95,,
+workspace-tests,152,const-oid,0.10.3,,db,0.94,0.92,0.02
+workspace-tests,562,rquickjs-core,0.14.0,,std,0.94,0.77,0.17
+workspace-tests,420,n0-dns-resolver,0.1.1,,tls-ring transport-https transport-tls,0.93,0.59,0.34
+workspace-tests,677,sqlx-macros-core,0.9.1,,_rt-tokio _tls-rustls-ring-webpki chrono default derive json macros migrate mysql postgres sqlx-mysql sqlx-postgres thiserror tokio uuid,0.92,0.55,0.37
+workspace-tests,657,simple-dns,0.13.1,,default std,0.91,0.54,0.37
+workspace-tests,168,crc-fast,1.10.0,,alloc default digest ffi panic-handler std,0.87,,
+workspace-tests,763,typed-path,0.13.0,,,0.86,0.75,0.11
+workspace-tests,550,regex-syntax,0.8.12,,std,0.86,0.53,0.33
+workspace-tests,105,chrono,0.4.45,,alloc clock default iana-time-zone js-sys now oldtime serde std wasm-bindgen wasmbind winapi windows-link,0.85,0.65,0.2
+workspace-tests,728,tokio-rustls-acme,0.10.0,,default tls-ring tls-webpki-roots,0.85,0.73,0.12
+workspace-tests,11,aho-corasick,1.1.5,,perf-literal std,0.84,0.54,0.3
+workspace-tests,605,schemars_derive,1.2.3,,,0.84,,
+workspace-tests,64,axum-core,0.3.4,,,0.84,0.79,0.05
+workspace-tests,100,cc,1.11.3,,parallel,0.83,0.5,0.33
+workspace-tests,439,nom,7.1.3,,alloc default std,0.83,0.78,0.05
+workspace-tests,375,jsonwebtoken,12.0.0,,default rust_crypto use_pem,0.83,0.59,0.24
+workspace-tests,123,cloud-client,0.1.0," real_backend_epoch ""test"" (test)",default,0.83,,
+workspace-tests,448,notify,9.0.0,,default macos_fsevent objc2-core-foundation objc2-core-services,0.82,0.37,0.45
+workspace-tests,815,zerocopy-derive,0.8.64,,,0.8,,
+workspace-tests,389,libsql-sqlite3-parser,0.13.0,,YYNOERRORRECOVERY default,0.79,0.51,0.28
+workspace-tests,52,aws-smithy-runtime-api,1.22.0,,client default http-1x http-auth,0.78,0.58,0.2
+workspace-tests,54,aws-smithy-schema,1.2.0,,,0.78,0.53,0.25
+workspace-tests,734,toml,1.2.2+spec-1.1.0,,default display parse serde std,0.76,0.53,0.23
+workspace-tests,334,icu_properties,2.4.0,,compiled_data,0.75,0.61,0.14
+workspace-tests,371,itertools,0.14.0,,default use_alloc use_std,0.75,0.73,0.02
+workspace-tests,206,der,0.8.3,,alloc derive flagset oid pem std zeroize,0.74,0.6,0.14
+workspace-tests,633,serde_json,1.0.157,,alloc default float_roundtrip raw_value std,0.73,0.55,0.18
+workspace-tests,379,libc,0.2.191,,default std,0.72,0.69,0.03
+workspace-tests,185,crypto-primes,0.7.2,,,0.71,0.69,0.02
+workspace-tests,473,p256,0.14.0,,alloc arithmetic default digest ecdh ecdsa ecdsa-core getrandom pem pkcs8 precomputed-tables sha2 sha256 std,0.71,0.62,0.09
+workspace-tests,67,axum-core,0.5.6,,tracing,0.71,0.63,0.08
+workspace-tests,49,aws-smithy-json,0.65.1,,,0.71,0.51,0.2
+workspace-tests,106,chrono,0.4.45,,alloc clock iana-time-zone now std winapi windows-link,0.7,0.49,0.21
+workspace-tests,388,libsql-rusqlite,0.10.0,,column_decltype functions hooks libsql-experimental limits load_extension modern_sqlite trace,0.7,0.54,0.16
+workspace-tests,453,num-bigint,0.4.8,,default std,0.69,0.53,0.16
+workspace-tests,23,asn1-rs,0.7.2,,datetime default std time,0.69,0.52,0.17
+workspace-tests,114,clap_derive,4.6.9,,default,0.69,,
+workspace-tests,372,itertools,0.14.0,,default use_alloc use_std,0.69,0.66,0.03
+workspace-tests,219,devtools-core,0.1.0," acceptance ""test"" (test)",,0.69,,
+workspace-tests,676,sqlx-macros,0.9.1,,_rt-tokio _tls-rustls-ring-webpki chrono default derive json macros migrate mysql postgres uuid,0.67,,
+workspace-tests,55,aws-smithy-types,1.9.4,,byte-stream-poll-next http-body-1-x rt-tokio,0.67,0.44,0.23
+workspace-tests,524,prost-derive,0.12.6,,,0.67,,
+workspace-tests,184,crypto-glue,0.2.2,,alloc default,0.67,0.39,0.28
+workspace-tests,118,cloud-api,0.1.0," startup ""test"" (test)",,0.67,,
+workspace-tests,764,typenum,1.20.1,,const-generics,0.66,0.64,0.02
+workspace-tests,370,itertools,0.12.1,,use_alloc,0.65,0.62,0.03
+workspace-tests,823,zerovec-derive,0.11.7,,,0.64,,
+workspace-tests,191,curve25519-dalek,5.0.0,,alloc default digest precomputed-tables rand_core serde zeroize,0.64,0.48,0.16
+workspace-tests,387,libsql-hrana,0.10.0,,,0.64,0.59,0.05
+workspace-tests,732,tokio-util,0.7.20,,codec default futures-util io io-util libc rt,0.63,0.39,0.24
+workspace-tests,497,pin-project-internal,1.2.0,,,0.63,,
+workspace-tests,77,better-auth-core,0.1.0,,test-utils,0.63,0.44,0.19
+workspace-tests,127,cloud-peer-relay,0.1.0," cloud_peer_relay ""lib"" (test)",,0.62,,
+workspace-tests,809,yoke-derive,0.8.4,,,0.61,,
+workspace-tests,604,schemars,1.2.3,,default derive schemars_derive std,0.61,0.37,0.24
+workspace-tests,706,thiserror-impl,1.0.69,,,0.61,,
+workspace-tests,634,serde_json,1.0.157,,default raw_value std,0.6,0.46,0.14
+workspace-tests,596,rustls-webpki,0.103.17,,alloc aws-lc-rs ring std,0.6,0.38,0.22
+workspace-tests,799,winnow,1.0.5,,alloc ascii binary default parser std,0.59,0.54,0.05
+workspace-tests,719,time-macros,0.2.32,,formatting parsing,0.58,,
+workspace-tests,364,iroh-metrics,1.0.3,,metrics service,0.58,0.52,0.06
+workspace-tests,328,icu_locale_core,2.4.0,,zerovec,0.57,0.41,0.16
+workspace-tests,40,aws-lc-sys,0.47.0, build-script,prebuilt-nasm,0.56,,
+workspace-tests,743,tower,0.4.13,,__common balance buffer default discover futures-core futures-util indexmap limit load log make pin-project pin-project-lite rand ready-cache slab timeout tokio tokio-util tracing util,0.56,0.53,0.03
+workspace-tests,762,tungstenite,0.30.0,,__rustls-tls data-encoding handshake http httparse rustls rustls-pki-types sha1,0.56,0.37,0.19
+workspace-tests,141,cloud-verifier,0.1.0," cloud_verifier ""lib"" (test)",,0.56,,
+workspace-tests,307,http,0.2.12,,,0.55,0.43,0.12
+workspace-tests,210,derive-where,1.7.0,,,0.54,,
+workspace-tests,707,thiserror-impl,2.0.21,,,0.53,,
+workspace-tests,130,cloud-peer-relay,0.1.0," cloud-peer-relay ""bin"" (test)",,0.52,,
+workspace-tests,124,cloud-contracts,0.1.0," cloud_contracts ""lib"" (test)",,0.52,,
+workspace-tests,208,der_derive,0.8.0,,,0.51,,
+workspace-tests,566,rsa,0.10.0,,default encoding getrandom pkcs1v15 std,0.51,0.32,0.19
+workspace-tests,752,tracing-attributes,0.1.31,,,0.5,,
+workspace-tests,817,zerofrom-derive,0.1.8,,,0.5,,
+workspace-tests,209,deranged,0.5.9,,default,0.5,0.48,0.02
+workspace-tests,514,prettyplease,0.2.37,,,0.49,0.35,0.14
+workspace-tests,308,http,1.5.0,,default std,0.48,0.38,0.1
+workspace-tests,510,postcard-derive,0.2.3,,,0.47,,
+workspace-tests,135,cloud-snapshot,0.1.0,,,0.47,0.19,0.28
+workspace-tests,597,rustls-webpki,0.103.17,,alloc ring std,0.46,0.27,0.19
+workspace-tests,745,tower-http,0.4.4,,cors default set-header tower trace tracing util,0.46,0.39,0.07
+workspace-tests,643,serde_with_macros,3.25.0,,,0.46,,
+workspace-tests,737,toml_edit,0.25.20+spec-1.1.0,,parse,0.46,0.26,0.2
+workspace-tests,632,serde_derive_internals,0.30.0,,,0.44,0.2,0.24
+workspace-tests,38,aws-lc-sys,0.47.0,,prebuilt-nasm,0.43,0.39,0.04
+workspace-tests,29,async-trait,0.1.92,,,0.43,,
+workspace-tests,792,webauthn-rs-proto,0.6.2,,default origin,0.43,0.41,0.02
+workspace-tests,548,regex-lite,0.1.9,,default std string,0.43,0.27,0.16
+workspace-tests,533,rand,0.10.4,,alloc std std_rng sys_rng thread_rng,0.42,0.35,0.07
+workspace-tests,695,tar,0.4.46,,default xattr,0.42,0.24,0.18
+workspace-tests,56,aws-smithy-xml,0.64.1,,,0.42,0.26,0.16
+workspace-tests,747,tower-http,0.7.1,,default fs futures-core futures-util httpdate mime mime_guess set-status tokio-util,0.42,0.29,0.13
+workspace-tests,744,tower,0.5.3,,futures-core futures-util log make pin-project-lite retry sync_wrapper timeout tokio tracing util,0.41,0.39,0.02
+workspace-tests,202,data-encoding,2.11.1,,alloc,0.41,0.12,0.29
+workspace-tests,128,cloud-peer-relay,0.1.0,,,0.41,0.2,0.21
+workspace-tests,183,crypto-common,0.2.2,,getrandom rand_core,0.4,0.29,0.11
+workspace-tests,267,futures-lite,2.6.1,,alloc default fastrand futures-io parking race std,0.4,0.37,0.03
+workspace-tests,463,num_enum_derive,0.7.6,,proc-macro-crate std,0.4,,
+workspace-tests,457,num-traits,0.2.19,,std,0.39,0.36,0.03
+workspace-tests,530,rand,0.8.8,,alloc default getrandom libc rand_chacha small_rng std std_rng,0.39,0.33,0.06
+workspace-tests,327,icu_collections,2.4.0,,,0.38,0.32,0.06
+workspace-tests,540,rcgen,0.14.10,,crypto default pem ring,0.38,0.26,0.12
+workspace-tests,43,aws-sigv4,1.6.6,,default http1 sign-eventstream sign-http,0.38,0.24,0.14
+workspace-tests,138,cloud-storage,0.1.0,,,0.38,0.28,0.1
+workspace-tests,778,url,2.5.9,,default serde std,0.37,0.24,0.13
+workspace-tests,182,crypto-common,0.2.2,,,0.37,0.28,0.09
+workspace-tests,779,url,2.5.9,,default std,0.37,0.23,0.14
+workspace-tests,424,n0-error-macros,1.0.3,,,0.37,,
+workspace-tests,429,netdev,0.47.0,,android-extra apple-system-configuration-extra default gateway,0.37,0.21,0.16
+workspace-tests,658,simple_asn1,0.6.4,,,0.36,0.13,0.23
+workspace-tests,220,devtools-core,0.1.0," no_cargo ""test"" (test)",,0.36,,
+workspace-tests,759,ttl-sign-core,0.1.0,,,0.35,0.22,0.13
+workspace-tests,456,num-traits,0.2.19,,default i128 std,0.34,0.32,0.02
+workspace-tests,595,rustls-webpki,0.102.8,,alloc ring std,0.34,0.22,0.12
+workspace-tests,144,cloud-verifier,0.1.0," verify_fixture ""example""",,0.34,,
+workspace-tests,296,hashbrown,0.17.2,,allocator-api2 default default-hasher equivalent inline-more raw-entry,0.33,0.3,0.03
+workspace-tests,348,indexmap,2.14.2,,default std,0.33,0.32,0.01
+workspace-tests,226,document-features,0.2.12,,default,0.33,,
+workspace-tests,158,cookie,0.18.2,,percent-encode percent-encoding,0.33,0.16,0.17
+workspace-tests,814,zerocopy-derive,0.7.35,,,0.33,,
+workspace-tests,125,cloud-contracts,0.1.0,,,0.33,0.14,0.19
+workspace-tests,612,sea-query-derive,1.0.0,,darling default heck sea-query thiserror,0.33,,
+workspace-tests,119,cloud-api,0.1.0," sign_publisher_key ""example""",,0.33,,
+workspace-tests,101,cexpr,0.6.0,,,0.32,0.21,0.11
+workspace-tests,213,devtools,0.1.0," remake-dev ""bin"" (test)",default local-setup,0.32,,
+workspace-tests,411,memchr,2.8.3,,alloc default std,0.31,0.22,0.09
+workspace-tests,349,indexmap,2.14.2,,default std,0.31,0.29,0.02
+workspace-tests,294,hashbrown,0.16.1,,allocator-api2 default default-hasher equivalent inline-more raw-entry,0.31,0.29,0.02
+workspace-tests,607,scrypt,0.12.0,,password-hash phc,0.31,0.09,0.22
+workspace-tests,265,futures-intrusive,0.5.0,,alloc default parking_lot std,0.31,0.26,0.05
+workspace-tests,203,data-encoding,2.11.1,,alloc default std,0.31,0.15,0.16
+workspace-tests,694,synstructure,0.14.0,,default proc-macro,0.3,0.15,0.15
+workspace-tests,532,rand,0.10.4,,alloc default std std_rng sys_rng thread_rng,0.3,0.26,0.04
+workspace-tests,96,bytes,1.12.2,,default std,0.3,0.23,0.07
+workspace-tests,24,asn1-rs-derive,0.6.0,,,0.3,,
+workspace-tests,207,der-parser,10.0.0,,bigint default num-bigint std,0.3,0.22,0.08
+workspace-tests,739,toml_parser,1.1.6+spec-1.1.0,,alloc std,0.3,0.21,0.09
+workspace-tests,390,libsql-sqlite3-parser,0.13.0, build-script (run),YYNOERRORRECOVERY default,0.3,,
+workspace-tests,789,webauthn-attestation-ca,0.6.2,,,0.3,0.18,0.12
+workspace-tests,805,xmlparser,0.13.6,,default std,0.3,0.26,0.04
+workspace-tests,733,tokio-websockets,0.13.3,,client getrandom rand ring rustls-bring-your-own-connector server sha1_smol,0.3,0.22,0.08
+workspace-tests,95,bytes,1.12.2,,default serde std,0.29,0.25,0.04
+workspace-tests,342,idna,1.1.0,,alloc compiled_data std,0.29,0.13,0.16
+workspace-tests,738,toml_parser,1.1.6+spec-1.1.0,,alloc default std,0.29,0.19,0.1
+workspace-tests,624,serde_cbor_2,0.13.0,,default std,0.29,0.23,0.06
+workspace-tests,613,sea-query-sqlx,0.9.1,,postgres-array sqlx sqlx-postgres with-chrono with-json with-uuid,0.29,0.11,0.18
+workspace-tests,520,proc-macro2,1.0.107,,default proc-macro,0.28,0.18,0.1
+workspace-tests,268,futures-macro,0.3.34,,,0.28,,
+workspace-tests,225,displaydoc,0.2.7,,default std,0.28,,
+workspace-tests,341,idna,1.1.0,,alloc compiled_data default std,0.28,0.15,0.13
+workspace-tests,161,cookie_store,0.22.1,,default public_suffix serde serde_json,0.28,0.19,0.09
+workspace-tests,769,unicode-bidi,0.3.18,,default hardcoded-data std,0.28,0.2,0.08
+workspace-tests,501,pkcs8,0.11.0,,alloc encryption pem pkcs5 std,0.28,0.2,0.08
+workspace-tests,829,zopfli,0.8.4,,default gzip std zlib,0.28,0.19,0.09
+workspace-tests,518,primeorder,0.14.0,,alloc basepoint-table std,0.28,0.27,0.01
+workspace-tests,215,devtools,0.1.0," cli ""test"" (test)",default local-setup,0.28,,
+workspace-tests,725,tokio-macros,2.7.2,,,0.27,,
+workspace-tests,822,zerovec,0.11.9,,derive yoke,0.27,0.26,0.01
+workspace-tests,319,hybrid-array,0.4.15,,alloc serde subtle zeroize,0.27,0.26,0.01
+workspace-tests,417,miniz_oxide,0.9.1,,default simd simd-adler32 with-alloc,0.27,0.19,0.08
+workspace-tests,318,hybrid-array,0.4.15,,,0.27,0.26,0.01
+workspace-tests,295,hashbrown,0.17.2,,,0.27,0.26,0.01
+workspace-tests,293,hashbrown,0.14.5,,ahash allocator-api2 default inline-more raw,0.27,0.26,0.01
+workspace-tests,506,portable-atomic,1.15.0,,default fallback serde,0.27,0.23,0.04
+workspace-tests,807,yasna,0.6.0,,default std time,0.27,0.2,0.07
+workspace-tests,236,enum-assoc,1.4.2,,,0.27,,
+workspace-tests,753,tracing-core,0.1.36,,default once_cell std,0.26,0.15,0.11
+workspace-tests,693,synstructure,0.13.2,,default proc-macro,0.26,0.14,0.12
+workspace-tests,386,libsql-ffi,0.10.0, build-script,,0.26,,
+workspace-tests,810,zerocopy,0.7.35,,byteorder default derive zerocopy-derive,0.26,0.25,0.01
+workspace-tests,397,litrs,1.0.1,,,0.25,0.16,0.09
+workspace-tests,746,tower-http,0.6.11,,decompression-gzip follow-redirect futures-core futures-util tokio-util tower,0.25,0.22,0.03
+workspace-tests,292,hashbrown,0.12.3,,raw,0.25,0.23,0.02
+workspace-tests,360,iroh-base,1.5.0,,default key relay,0.25,0.17,0.08
+workspace-tests,142,cloud-verifier,0.1.0,,,0.25,0.1,0.15
+workspace-tests,760,ttl-sign-embedded,0.1.0,,,0.25,0.17,0.08
+workspace-tests,619,serde,1.0.229,,alloc default derive rc serde_derive std,0.24,0.22,0.02
+workspace-tests,73,base64,0.23.1,,alloc default simd-unsafe std,0.24,0.19,0.05
+workspace-tests,729,tokio-stream,0.1.19,,default fs sync time tokio-util,0.24,0.21,0.03
+workspace-tests,330,icu_normalizer,2.4.0,,compiled_data,0.24,0.16,0.08
+workspace-tests,500,pkcs5,0.8.1,,alloc pbes2 rand_core,0.24,0.17,0.07
+workspace-tests,264,futures-intrusive,0.5.0,,alloc default parking_lot std,0.24,0.21,0.03
+workspace-tests,683,stringprep,0.1.5,,,0.24,0.09,0.15
+workspace-tests,573,rustix,0.38.44, build-script,alloc fs libc-extra-traits std,0.24,,
+workspace-tests,531,rand,0.8.8,,small_rng,0.24,0.23,0.01
+workspace-tests,22,arrayvec,0.7.8,,,0.24,0.23,0.01
+workspace-tests,502,pkg-config,0.3.34,,,0.23,0.11,0.12
+workspace-tests,329,icu_normalizer,2.4.0,,compiled_data,0.23,0.16,0.07
+workspace-tests,620,serde,1.0.229,,alloc default derive rc serde_derive std,0.23,0.21,0.02
+workspace-tests,275,generic-array,0.14.7,,more_lengths,0.23,0.21,0.02
+workspace-tests,754,tracing-core,0.1.36,,once_cell std,0.23,0.17,0.06
+workspace-tests,287,glob,0.3.4,,,0.23,0.15,0.08
+workspace-tests,235,elliptic-curve,0.14.3,,alloc arithmetic default digest ecdh ff getrandom group pem pkcs8 sec1 std,0.23,0.21,0.02
+workspace-tests,28,async-stream-impl,0.3.6,,,0.23,,
+workspace-tests,4,aes,0.9.4,,,0.22,0.18,0.04
+workspace-tests,684,strsim,0.11.1,,,0.22,0.17,0.05
+workspace-tests,543,ref-cast,1.0.27, build-script,,0.22,,
+workspace-tests,3,aes,0.8.4,,,0.22,0.18,0.04
+workspace-tests,230,ecdsa,0.17.0,,algorithm alloc default der digest getrandom pem pkcs8 spki std,0.22,0.21,0.01
+workspace-tests,392,libsql-sys,0.10.0,,api default rusqlite wal,0.22,0.2,0.02
+workspace-tests,21,argon2,0.6.0,,alloc default getrandom password-hash,0.22,0.15,0.07
+workspace-tests,57,aws-types,1.7.0,,,0.22,0.15,0.07
+workspace-tests,365,iroh-metrics-derive,1.0.1,,,0.22,,
+workspace-tests,790,webauthn-rs,0.6.2,,attestation conditional-ui danger-allow-state-serialisation default,0.22,0.18,0.04
+workspace-tests,45,aws-smithy-checksums,0.65.1,,,0.22,0.14,0.08
+workspace-tests,820,zeroize_derive,1.5.0,,,0.21,,
+workspace-tests,174,crossbeam-utils,0.8.23,,default std,0.21,0.17,0.04
+workspace-tests,419,mio,1.2.5,,net os-ext os-poll,0.21,0.14,0.07
+workspace-tests,175,crossbeam-utils,0.8.23,,std,0.21,0.17,0.04
+workspace-tests,797,whoami,2.1.3,,std,0.21,0.14,0.07
+workspace-tests,545,regex,1.13.2,,default perf perf-backtrack perf-cache perf-dfa perf-inline perf-literal perf-onepass std unicode unicode-age unicode-bool unicode-case unicode-gencat unicode-perl unicode-script unicode-segment,0.21,0.17,0.04
+workspace-tests,194,curve25519-dalek-derive,0.1.1,,,0.21,,
+workspace-tests,798,winnow,1.0.5,,,0.21,0.19,0.02
+workspace-tests,650,sharded-slab,0.1.7,,,0.21,0.2,0.01
+workspace-tests,608,sea-bae,0.2.2,,,0.21,,
+workspace-tests,593,rustls-pki-types,1.16.0,,alloc default std,0.2,0.15,0.05
+workspace-tests,559,ring,0.17.14, build-script,alloc default dev_urandom_fallback,0.2,,
+workspace-tests,771,unicode-normalization,0.1.26,,default std,0.2,0.18,0.02
+workspace-tests,786,vsimd,0.8.0,,alloc detect std,0.2,0.19,0.01
+workspace-tests,667,socket2,0.5.10,,all,0.2,0.14,0.06
+workspace-tests,153,constant_time_eq,0.4.2,,std,0.2,0.17,0.03
+workspace-tests,662,slotmap,1.1.1,,default std,0.2,0.19,0.01
+workspace-tests,560,ring,0.17.14, build-script,alloc default dev_urandom_fallback std,0.19,,
+workspace-tests,598,rustversion,1.0.23,,,0.19,,
+workspace-tests,783,uuid,1.29.3,,default rng serde sha1 std v4 v5,0.19,0.14,0.05
+workspace-tests,251,flate2,1.1.11,,any_impl any_zlib default miniz_oxide runtime_detection rust_backend zlib-rs,0.19,0.16,0.03
+workspace-tests,592,rustls-pki-types,1.16.0,,alloc default std,0.19,0.14,0.05
+workspace-tests,730,tokio-stream,0.1.19,,default fs time,0.19,0.18,0.01
+workspace-tests,742,tonic-web,0.11.0,,,0.19,0.15,0.04
+workspace-tests,88,blake3,1.8.7, build-script,default std,0.19,,
+workspace-tests,86,blake3,1.8.7,,default std,0.19,0.13,0.06
+workspace-tests,503,pluralizer,0.5.0,,,0.19,0.09,0.1
+workspace-tests,201,dashmap,6.2.1,,,0.19,0.16,0.03
+workspace-tests,668,socket2,0.6.5,,all,0.18,0.12,0.06
+workspace-tests,544,ref-cast-impl,1.0.27,,,0.18,,
+workspace-tests,345,indexmap,1.9.3,,,0.18,0.16,0.02
+workspace-tests,46,aws-smithy-eventstream,0.61.6,,,0.18,0.14,0.04
+workspace-tests,519,proc-macro-crate,3.5.0,,,0.18,0.09,0.09
+workspace-tests,381,libc,0.2.191, build-script,default std,0.17,,
+workspace-tests,418,mio,1.2.5,,default log net os-ext os-poll,0.17,0.13,0.04
+workspace-tests,33,autocfg,1.5.1,,,0.17,0.08,0.09
+workspace-tests,338,icu_provider,2.4.0,,baked,0.17,0.15,0.02
+workspace-tests,773,unicode-segmentation,1.13.3,,,0.17,0.14,0.03
+workspace-tests,784,uuid,1.29.3,,default std,0.17,0.13,0.04
+workspace-tests,395,linux-raw-sys,0.12.1,,auxvec elf errno general ioctl no_std,0.17,0.16,0.01
+workspace-tests,513,ppv-lite86,0.2.21,,simd std,0.17,0.14,0.03
+workspace-tests,240,fallible-iterator,0.2.0,,default std,0.17,0.17,0.0
+workspace-tests,259,futures-buffered,0.2.14,,default,0.17,0.14,0.03
+workspace-tests,47,aws-smithy-http,0.64.3,,aws-smithy-eventstream event-stream,0.17,0.14,0.03
+workspace-tests,78,bincode,1.3.3,,,0.17,0.15,0.02
+workspace-tests,735,toml_datetime,1.1.3+spec-1.1.0,,alloc default std,0.17,0.14,0.03
+workspace-tests,508,portable-atomic,1.15.0, build-script,default fallback serde,0.17,,
+workspace-tests,639,serde_path_to_error,0.1.20,,,0.17,0.15,0.02
+workspace-tests,656,simdutf8,0.1.5,,aarch64_neon default std,0.17,0.09,0.08
+workspace-tests,350,inotify,0.11.5,,,0.17,0.13,0.04
+workspace-tests,476,papaya,0.2.5,,,0.17,0.16,0.01
+workspace-tests,12,allocator-api2,0.2.21,,alloc,0.16,0.14,0.02
+workspace-tests,83,bitflags,2.13.2,,serde serde_core std,0.16,0.14,0.02
+workspace-tests,356,ipnet,2.12.2,,default std,0.16,0.1,0.06
+workspace-tests,223,digest,0.11.3,,alloc block-api default mac,0.16,0.15,0.01
+workspace-tests,721,tinyvec,1.13.3,,alloc default,0.16,0.15,0.01
+workspace-tests,671,spin,0.10.1,,mutex once rwlock spin_mutex,0.16,0.09,0.07
+workspace-tests,394,linux-raw-sys,0.4.15,,elf errno general ioctl no_std,0.16,0.14,0.02
+workspace-tests,715,tiktools-plugin-store,4.7.0,,,0.16,0.11,0.05
+workspace-tests,241,fallible-iterator,0.3.0,,alloc default,0.16,0.15,0.01
+workspace-tests,205,data-encoding-macro-internal,0.1.19,,,0.16,,
+workspace-tests,50,aws-smithy-observability,0.3.1,,,0.16,0.12,0.04
+workspace-tests,450,notify,9.0.0, build-script,default macos_fsevent objc2-core-foundation objc2-core-services,0.16,,
+workspace-tests,758,ttl-live-discovery,0.1.0,,,0.16,0.12,0.04
+workspace-tests,479,parking_lot,0.12.5,,default,0.15,0.1,0.05
+workspace-tests,337,icu_properties_data,2.4.0, build-script,,0.15,,
+workspace-tests,813,zerocopy,0.8.64, build-script,derive simd zerocopy-derive,0.15,,
+workspace-tests,17,anyhow,1.0.104,,default std,0.15,0.1,0.05
+workspace-tests,696,tempfile,3.27.0,,default getrandom,0.15,0.09,0.06
+workspace-tests,534,rand_chacha,0.3.1,,std,0.15,0.08,0.07
+workspace-tests,523,prost,0.12.6,,default derive std,0.15,0.13,0.02
+workspace-tests,200,darling_macro,0.24.1,,,0.15,,
+workspace-tests,445,noq-udp,1.5.0,,default tracing tracing-log,0.15,0.11,0.04
+workspace-tests,432,netlink-packet-core,0.9.0,,,0.15,0.12,0.03
+workspace-tests,359,iroh,1.5.0, build-script,test-utils tls-ring,0.15,,
+workspace-tests,731,tokio-tungstenite,0.30.0,,__rustls-tls connect default handshake rustls rustls-pki-types rustls-tls-webpki-roots stream tokio-rustls webpki-roots,0.15,0.14,0.01
+workspace-tests,146,cmake,0.1.58,,,0.14,0.08,0.06
+workspace-tests,490,phc,0.6.1,,alloc getrandom,0.14,0.09,0.05
+workspace-tests,179,crossbeam-utils,0.8.23, build-script,std,0.14,,
+workspace-tests,618,semver,1.0.28,,default std,0.14,0.11,0.03
+workspace-tests,274,generic-array,0.14.7,,,0.14,0.13,0.01
+workspace-tests,74,base64-simd,0.8.0,,alloc default detect std,0.14,0.1,0.04
+workspace-tests,673,sqlx,0.9.1,,_rt-tokio any chrono derive json macros migrate mysql postgres runtime-tokio sqlx-macros sqlx-mysql sqlx-postgres tls-rustls tls-rustls-ring tls-rustls-ring-webpki uuid,0.14,0.09,0.05
+workspace-tests,670,spez,0.1.2,,,0.14,,
+workspace-tests,391,libsql-sqlite3-parser,0.13.0, build-script,YYNOERRORRECOVERY default,0.14,,
+workspace-tests,509,postcard,1.2.0,,alloc experimental-derive postcard-derive use-std,0.14,0.13,0.01
+workspace-tests,415,mime_guess,2.0.5, build-script,,0.14,,
+workspace-tests,716,tiktools-toolchain-contract,4.7.0,,,0.14,0.11,0.03
+workspace-tests,374,jobserver,0.1.35,,,0.13,0.08,0.05
+workspace-tests,298,hashlink,0.11.1,,,0.13,0.13,0.0
+workspace-tests,478,parking_lot,0.12.5,,default,0.13,0.08,0.05
+workspace-tests,72,base64,0.22.1,,alloc default std,0.13,0.1,0.03
+workspace-tests,19,anyhow,1.0.104, build-script,default std,0.13,,
+workspace-tests,111,clang-sys,1.9.1, build-script,clang_3_5 clang_3_6 clang_3_7 clang_3_8 clang_3_9 clang_4_0 clang_5_0 clang_6_0 libloading runtime,0.13,,
+workspace-tests,455,num-integer,0.1.47,,i128 std,0.13,0.1,0.03
+workspace-tests,466,oid-registry,0.8.1, build-script,crypto default kdf nist_algs pkcs1 pkcs12 pkcs7 pkcs9 registry x509 x962,0.13,,
+workspace-tests,464,oid-registry,0.8.1,,crypto default kdf nist_algs pkcs1 pkcs12 pkcs7 pkcs9 registry x509 x962,0.13,0.09,0.04
+workspace-tests,536,rand_core,0.6.4,,,0.13,0.11,0.02
+workspace-tests,249,fixedbitset,0.5.9,,,0.13,0.1,0.03
+workspace-tests,162,cordyceps,0.3.5,,default,0.13,0.12,0.01
+workspace-tests,34,aws-credential-types,1.3.1,,,0.13,0.09,0.04
+workspace-tests,291,half,2.7.1,,,0.13,0.11,0.02
+workspace-tests,407,matchit,0.8.4,,default,0.13,0.09,0.04
+workspace-tests,451,notify-types,2.3.1,,,0.13,0.1,0.03
+workspace-tests,565,rquickjs-sys,0.14.0, build-script,,0.13,,
+workspace-tests,190,ctutils,0.4.8,,subtle,0.12,0.11,0.01
+workspace-tests,750,tracing,0.1.44,,attributes default log std tracing-attributes,0.12,0.09,0.03
+workspace-tests,826,zmij,1.0.23,,,0.12,0.1,0.02
+workspace-tests,314,httparse,1.10.1,,default std,0.12,0.09,0.03
+workspace-tests,26,async-compression,0.4.54,,gzip tokio,0.12,0.11,0.01
+workspace-tests,227,dotenvy,0.15.7,,,0.12,0.07,0.05
+workspace-tests,576,rustix,1.1.6, build-script,alloc default fs std,0.12,,
+workspace-tests,569,rustc_version,0.4.1,,,0.12,0.07,0.05
+workspace-tests,617,semver,1.0.28,,default serde std,0.12,0.09,0.03
+workspace-tests,25,asn1-rs-impl,0.2.0,,,0.12,,
+workspace-tests,53,aws-smithy-runtime-api-macros,1.2.0,,,0.12,,
+workspace-tests,70,base64,0.21.7,,alloc default std,0.12,0.1,0.02
+workspace-tests,736,toml_datetime,1.1.3+spec-1.1.0,,alloc serde std,0.12,0.09,0.03
+workspace-tests,423,n0-error,1.0.3,,default,0.12,0.09,0.03
+workspace-tests,499,pkcs1,0.8.0,,alloc pem std zeroize,0.12,0.1,0.02
+workspace-tests,85,blake2,0.11.0,,,0.12,0.08,0.04
+workspace-tests,322,hyper-rustls,0.25.0,,acceptor default http1 log logging native-tokio ring rustls-native-certs tls12 tokio-runtime webpki-roots,0.12,0.1,0.02
+workspace-tests,447,noq-udp,1.5.0, build-script,default tracing tracing-log,0.12,,
+workspace-tests,434,netlink-proto,0.13.0,,default tokio_socket,0.12,0.11,0.01
+workspace-tests,761,ttl-sign-headless,0.1.0,,,0.12,0.1,0.02
+workspace-tests,622,serde,1.0.229, build-script,alloc default derive rc serde_derive std,0.11,,
+workspace-tests,522,proc-macro2,1.0.107, build-script,default proc-macro,0.11,,
+workspace-tests,629,serde_core,1.0.229, build-script,alloc default rc result std,0.11,,
+workspace-tests,782,utf_types,1.0.0,,,0.11,0.1,0.01
+workspace-tests,821,zerotrie,0.2.5,,yoke zerofrom,0.11,0.1,0.01
+workspace-tests,828,zmij,1.0.23, build-script,,0.11,,
+workspace-tests,257,fs_extra,1.3.0,,,0.11,0.09,0.02
+workspace-tests,630,serde_core,1.0.229, build-script,alloc rc result std,0.11,,
+workspace-tests,316,httparse,1.10.1, build-script,default std,0.11,,
+workspace-tests,600,rustversion,1.0.23, build-script,,0.11,,
+workspace-tests,590,rustls-native-certs,0.8.5,,,0.11,0.06,0.05
+workspace-tests,646,sha1,0.11.0,,alloc default oid,0.11,0.09,0.02
+workspace-tests,108,cipher,0.5.2,,alloc block-buffer block-padding stream-wrapper,0.11,0.1,0.01
+workspace-tests,488,pem-rfc7468,1.0.0,,alloc,0.11,0.07,0.04
+workspace-tests,705,thiserror,2.0.21, build-script,std,0.11,,
+workspace-tests,71,base64,0.22.1,,alloc,0.11,0.08,0.03
+workspace-tests,261,futures-channel,0.3.34,,alloc futures-sink sink std,0.11,0.1,0.01
+workspace-tests,97,bytes-utils,0.1.4,,default std,0.11,0.1,0.01
+workspace-tests,93,bumpalo,3.20.4,,default,0.11,0.09,0.02
+workspace-tests,487,pem,4.0.0,,default std,0.11,0.07,0.04
+workspace-tests,297,hashlink,0.8.4,,,0.11,0.11,0.0
+workspace-tests,13,anstream,1.0.0,,auto default wincon,0.11,0.09,0.02
+workspace-tests,199,darling_macro,0.20.11,,,0.11,,
+workspace-tests,535,rand_chacha,0.10.0,,default std,0.11,0.07,0.04
+workspace-tests,87,blake3,1.8.7, build-script (run),default std,0.11,,
+workspace-tests,471,ordered-float,4.6.0,,,0.11,0.11,0.0
+workspace-tests,787,walkdir,2.5.1,,,0.11,0.07,0.04
+workspace-tests,653,signal-hook-registry,1.4.8,,,0.1,0.07,0.03
+workspace-tests,785,version_check,0.9.5,,,0.1,0.05,0.05
+workspace-tests,704,thiserror,2.0.21, build-script,default std,0.1,,
+workspace-tests,37,aws-lc-rs,1.19.0, build-script,aws-lc-sys prebuilt-nasm,0.1,,
+workspace-tests,171,crc32fast,1.5.5, build-script,default std,0.1,,
+workspace-tests,311,http-body-util,0.1.5,,default,0.1,0.09,0.01
+workspace-tests,104,chacha20,0.10.2,,rng,0.1,0.07,0.03
+workspace-tests,233,either,1.19.0,,default serde std use_std,0.1,0.09,0.01
+workspace-tests,301,hex,0.4.3,,alloc default std,0.1,0.08,0.02
+workspace-tests,75,base64ct,1.8.3,,alloc,0.1,0.09,0.01
+workspace-tests,416,minimal-lexical,0.2.1,,std,0.1,0.08,0.02
+workspace-tests,178,crossbeam-utils,0.8.23, build-script,default std,0.1,,
+workspace-tests,481,parking_lot_core,0.9.12,,,0.1,0.08,0.02
+workspace-tests,751,tracing,0.1.44,,attributes default log std tracing-attributes,0.1,0.08,0.02
+workspace-tests,408,md-5,0.11.0,,,0.1,0.09,0.01
+workspace-tests,645,sha1,0.11.0,,,0.1,0.08,0.02
+workspace-tests,727,tokio-rustls,0.26.6,,aws-lc-rs aws_lc_rs logging ring tls12,0.1,0.1,0.0
+workspace-tests,323,hyper-rustls,0.27.10,,aws-lc-rs http1 http2 native-tokio rustls-native-certs tls12,0.1,0.08,0.02
+workspace-tests,157,convert_case,0.10.0,,,0.1,0.06,0.04
+workspace-tests,44,aws-smithy-async,1.3.1,,rt-tokio,0.1,0.09,0.01
+workspace-tests,614,sec1,0.8.1,,alloc ctutils default der pem point std subtle zeroize,0.1,0.08,0.02
+workspace-tests,231,ed25519,3.0.0,,alloc pem pkcs8 serde,0.1,0.06,0.04
+workspace-tests,232,ed25519-dalek,3.0.0,,alloc default fast pem pkcs8 rand_core serde signature zeroize,0.1,0.09,0.01
+workspace-tests,20,arc-swap,1.9.5,,,0.1,0.1,0.0
+workspace-tests,699,thiserror,1.0.69, build-script,,0.1,,
+workspace-tests,247,filetime,0.2.30, build-script,,0.1,,
+workspace-tests,406,matchit,0.7.3,,default,0.1,0.08,0.02
+workspace-tests,589,rustls-native-certs,0.7.3,,,0.1,0.06,0.04
+workspace-tests,1,aead,0.5.2,,,0.1,0.06,0.04
+workspace-tests,353,inotify-sys,0.1.8, build-script,,0.1,,
+workspace-tests,452,nu-ansi-term,0.50.3,,default std,0.1,0.07,0.03
+workspace-tests,413,mime_guess,2.0.5,,,0.1,0.07,0.03
+workspace-tests,428,n0-watcher,1.0.1,,,0.1,0.09,0.01
+workspace-tests,616,seize,0.5.1,,,0.1,0.07,0.03
+workspace-tests,529,quote,1.0.47, build-script,default proc-macro,0.09,,
+workspace-tests,527,quote,1.0.47,,default proc-macro,0.09,0.07,0.02
+workspace-tests,398,lock_api,0.4.14,,atomic_usize default,0.09,0.08,0.01
+workspace-tests,480,parking_lot_core,0.9.12,,,0.09,0.07,0.02
+workspace-tests,637,serde_json,1.0.157, build-script,alloc default float_roundtrip raw_value std,0.09,,
+workspace-tests,234,either,1.19.0,,default serde std use_std,0.09,0.09,0.0
+workspace-tests,655,simd-adler32,0.3.10,,std,0.09,0.06,0.03
+workspace-tests,641,serde_urlencoded,0.7.1,,,0.09,0.08,0.01
+workspace-tests,239,event-listener,5.4.2,,default parking std,0.09,0.08,0.01
+workspace-tests,638,serde_json,1.0.157, build-script,default raw_value std,0.09,,
+workspace-tests,10,ahash,0.8.15, build-script,,0.09,,
+workspace-tests,107,cipher,0.4.4,,block-padding,0.09,0.08,0.01
+workspace-tests,309,http-body,0.4.6,,,0.09,0.09,0.0
+workspace-tests,193,curve25519-dalek,5.0.0, build-script,alloc default digest precomputed-tables rand_core serde zeroize,0.09,,
+workspace-tests,740,toml_writer,1.2.0+spec-1.1.0,,alloc std,0.09,0.09,0.0
+workspace-tests,384,libsql-ffi,0.10.0,,,0.09,0.07,0.02
+workspace-tests,804,xattr,1.7.0,,default unsupported,0.09,0.05,0.04
+workspace-tests,726,tokio-rustls,0.25.0,,logging tls12,0.09,0.08,0.01
+workspace-tests,711,tiktools-plugin-macros,4.7.0,,,0.09,,
+workspace-tests,59,aws-types,1.7.0, build-script,,0.09,,
+workspace-tests,422,n0-dns-resolver,0.1.1, build-script,tls-ring transport-https transport-tls,0.09,,
+workspace-tests,368,iroh-relay,1.5.0, build-script,metrics server test-utils tls-ring,0.09,,
+workspace-tests,806,xxhash-rust,0.8.21,,xxh3,0.09,0.07,0.02
+workspace-tests,438,netwatch,0.20.2, build-script,,0.09,,
+workspace-tests,467,once_cell,1.21.4,,alloc default race std,0.08,0.06,0.02
+workspace-tests,483,parking_lot_core,0.9.12, build-script,,0.08,,
+workspace-tests,248,find-msvc-tools,0.1.15,,,0.08,0.05,0.03
+workspace-tests,260,futures-channel,0.3.34,,alloc default futures-sink sink std,0.08,0.07,0.01
+workspace-tests,808,yoke,0.8.4,,derive zerofrom,0.08,0.08,0.0
+workspace-tests,665,smallvec,1.16.6,,const_generics const_new serde,0.08,0.08,0.0
+workspace-tests,396,litemap,0.8.3,,,0.08,0.08,0.0
+workspace-tests,801,writeable,0.6.4,,,0.08,0.07,0.01
+workspace-tests,718,time-core,0.1.9,,,0.08,0.07,0.01
+workspace-tests,666,smallvec,1.16.6,,const_generics serde,0.08,0.08,0.0
+workspace-tests,189,ctutils,0.4.8,,,0.08,0.07,0.01
+workspace-tests,94,byteorder,1.5.0,,std,0.08,0.08,0.0
+workspace-tests,166,crc,3.4.0,,,0.08,0.07,0.01
+workspace-tests,772,unicode-properties,0.1.5,,default emoji general-category,0.08,0.07,0.01
+workspace-tests,8,ahash,0.8.15,,,0.08,0.06,0.02
+workspace-tests,412,mime,0.3.18,,,0.08,0.07,0.01
+workspace-tests,659,siphasher,1.0.4,,default std,0.08,0.07,0.01
+workspace-tests,796,which,4.4.2,,,0.08,0.05,0.03
+workspace-tests,66,axum-core,0.3.4, build-script,,0.08,,
+workspace-tests,494,phf_shared,0.11.3,,default std uncased,0.08,0.06,0.02
+workspace-tests,427,n0-future,0.3.2, build-script,,0.08,,
+workspace-tests,14,anstyle,1.0.14,,default std,0.08,0.07,0.01
+workspace-tests,363,iroh-dns,1.5.0, build-script,default tls-ring,0.08,,
+workspace-tests,755,tracing-log,0.2.0,,log-tracer std,0.08,0.06,0.02
+workspace-tests,435,netlink-sys,0.9.0,,default futures-util tokio tokio_socket,0.08,0.07,0.01
+workspace-tests,68,backon,1.6.0,,default gloo-timers-sleep std std-blocking-sleep tokio tokio-sleep,0.08,0.07,0.01
+workspace-tests,284,getrandom,0.4.3, build-script,std sys_rng,0.07,,
+workspace-tests,147,cmov,0.5.4,,,0.07,0.07,0.0
+workspace-tests,489,percent-encoding,2.3.2,,alloc default std,0.07,0.05,0.02
+workspace-tests,281,getrandom,0.2.17,,std,0.07,0.06,0.01
+workspace-tests,720,tinystr,0.8.5,,zerovec,0.07,0.06,0.01
+workspace-tests,224,digest,0.11.3,,alloc block-api default mac oid rand_core zeroize,0.07,0.06,0.01
+workspace-tests,333,icu_normalizer_data,2.4.0, build-script,,0.07,,
+workspace-tests,305,hmac,0.13.0,,zeroize,0.07,0.07,0.0
+workspace-tests,317,httpdate,1.0.3,,,0.07,0.05,0.02
+workspace-tests,169,crc32fast,1.5.5,,default std,0.07,0.05,0.02
+workspace-tests,279,generic-array,0.14.7, build-script,more_lengths,0.07,,
+workspace-tests,601,ryu,1.0.23,,,0.07,0.04,0.03
+workspace-tests,243,fastrand,2.5.0,,alloc default std,0.07,0.06,0.01
+workspace-tests,84,bitflags,2.13.2,,serde serde_core std,0.07,0.06,0.01
+workspace-tests,326,iana-time-zone,0.1.65,,fallback,0.07,0.04,0.03
+workspace-tests,150,compression-codecs,0.4.49,,flate2 gzip memchr,0.07,0.06,0.01
+workspace-tests,461,num-traits,0.2.19, build-script,std,0.07,,
+workspace-tests,505,polyval,0.7.3,,hazmat,0.07,0.06,0.01
+workspace-tests,672,spki,0.8.1,,alloc digest fingerprint pem sha2 std,0.07,0.06,0.01
+workspace-tests,286,ghash,0.6.0,,,0.07,0.06,0.01
+workspace-tests,409,md-5,0.11.0,,alloc default oid,0.07,0.05,0.02
+workspace-tests,585,rustls,0.23.46, build-script,ring std tls12,0.07,,
+workspace-tests,278,generic-array,0.14.7, build-script,,0.07,,
+workspace-tests,304,hmac,0.13.0,,,0.07,0.06,0.01
+workspace-tests,172,crossbeam-queue,0.3.14,,alloc default std,0.07,0.06,0.01
+workspace-tests,516,prettyplease,0.2.37, build-script,,0.07,,
+workspace-tests,156,constant_time_eq,0.6.1, build-script,default std,0.07,,
+workspace-tests,263,futures-executor,0.3.34,,std,0.07,0.05,0.02
+workspace-tests,537,rand_core,0.6.4,,alloc getrandom std,0.07,0.05,0.02
+workspace-tests,81,bindgen,0.66.1, build-script,default logging prettyplease runtime which-rustfmt,0.07,,
+workspace-tests,517,primefield,0.14.0,,,0.07,0.06,0.01
+workspace-tests,591,rustls-pemfile,2.2.0,,default std,0.07,0.05,0.02
+workspace-tests,62,axum,0.6.20, build-script,,0.07,,
+workspace-tests,493,phf_generator,0.11.3,,,0.07,0.05,0.02
+workspace-tests,491,phf,0.11.3,,default std uncased,0.07,0.06,0.01
+workspace-tests,115,clap_lex,1.1.2,,,0.07,0.06,0.01
+workspace-tests,410,md5,0.8.1,,default std,0.07,0.05,0.02
+workspace-tests,443,noq,1.5.0, build-script,platform-verifier ring runtime-tokio rustls,0.07,,
+workspace-tests,708,thread_local,1.1.10,,,0.07,0.05,0.02
+workspace-tests,402,lru,0.19.1,,default hashbrown,0.07,0.06,0.01
+workspace-tests,664,slotmap,1.1.1, build-script,default std,0.07,,
+workspace-tests,431,netdev,0.47.0, build-script,android-extra apple-system-configuration-extra default gateway,0.07,,
+workspace-tests,521,proc-macro2,1.0.107, build-script (run),default proc-macro,0.06,,
+workspace-tests,400,log,0.4.35,,alloc std,0.06,0.05,0.01
+workspace-tests,373,itoa,1.0.19,,,0.06,0.04,0.02
+workspace-tests,652,shlex,2.0.1,,default std,0.06,0.04,0.02
+workspace-tests,660,slab,0.4.12,,default std,0.06,0.05,0.01
+workspace-tests,253,foldhash,0.2.0,,,0.06,0.05,0.01
+workspace-tests,819,zeroize,1.9.2,,alloc default derive serde zeroize_derive,0.06,0.05,0.01
+workspace-tests,780,utf8_iter,1.1.0,,,0.06,0.05,0.01
+workspace-tests,335,icu_properties_data,2.4.0,,,0.06,0.05,0.01
+workspace-tests,254,form_urlencoded,1.2.3,,alloc default std,0.06,0.04,0.02
+workspace-tests,584,rustls,0.23.46, build-script,aws-lc-rs aws_lc_rs default log logging prefer-post-quantum ring std tls12,0.06,,
+workspace-tests,460,num-traits,0.2.19, build-script,default i128 std,0.06,,
+workspace-tests,647,sha1_smol,1.0.1,,,0.06,0.05,0.01
+workspace-tests,355,inout,0.2.6,,block-padding,0.06,0.05,0.01
+workspace-tests,399,log,0.4.35,,,0.06,0.04,0.02
+workspace-tests,160,cookie,0.18.2, build-script,percent-encode percent-encoding,0.06,,
+workspace-tests,300,heck,0.5.0,,,0.06,0.04,0.02
+workspace-tests,89,block-buffer,0.12.1,,,0.06,0.05,0.01
+workspace-tests,280,getrandom,0.2.17,,,0.06,0.05,0.01
+workspace-tests,701,thiserror,2.0.21,,std,0.06,0.06,0.0
+workspace-tests,187,ctr,0.10.1,,,0.06,0.05,0.01
+workspace-tests,255,form_urlencoded,1.2.3,,alloc std,0.06,0.05,0.01
+workspace-tests,661,slab,0.4.12,,std,0.06,0.05,0.01
+workspace-tests,69,base16ct,1.0.0,,alloc,0.06,0.05,0.01
+workspace-tests,654,signature,3.0.0,,alloc digest rand_core,0.06,0.05,0.01
+workspace-tests,594,rustls-platform-verifier,0.7.1,,,0.06,0.04,0.02
+workspace-tests,767,uncased,0.9.10, build-script,alloc default,0.06,,
+workspace-tests,570,rusticata-macros,4.1.0,,,0.06,0.04,0.02
+workspace-tests,211,derive_more,2.1.1,,add add_assign debug default deref deref_mut display from from_str into_iterator std try_into,0.06,0.04,0.02
+workspace-tests,347,indexmap,1.9.3, build-script,,0.06,,
+workspace-tests,382,libloading,0.8.9,,,0.06,0.05,0.01
+workspace-tests,651,shlex,1.3.0,,default std,0.06,0.05,0.01
+workspace-tests,154,constant_time_eq,0.6.1,,default std,0.06,0.03,0.03
+workspace-tests,800,wnaf,0.14.1,,,0.06,0.05,0.01
+workspace-tests,401,lru,0.18.5,,default hashbrown,0.06,0.06,0.0
+workspace-tests,579,rustls,0.22.4, build-script,log logging ring tls12,0.06,,
+workspace-tests,504,polyval,0.6.2,,,0.06,0.05,0.01
+workspace-tests,188,cts,0.7.0,,,0.06,0.06,0.0
+workspace-tests,299,heck,0.4.1,,default,0.06,0.04,0.02
+workspace-tests,5,aes-gcm,0.10.3,,aes,0.06,0.05,0.01
+workspace-tests,587,rustls-cert-read,0.3.0,,,0.06,0.05,0.01
+workspace-tests,148,cobs,0.3.0,,,0.06,0.05,0.01
+workspace-tests,603,same-file,1.0.6,,,0.06,0.04,0.02
+workspace-tests,586,rustls-cert-file-reader,0.4.2,,,0.06,0.04,0.02
+workspace-tests,623,serde_bytes,0.11.19,,default std,0.06,0.05,0.01
+workspace-tests,768,unicase,2.10.0,,,0.06,0.05,0.01
+workspace-tests,563,rquickjs-sys,0.14.0,,,0.06,0.05,0.01
+workspace-tests,313,http-range-header,0.4.2,,,0.06,0.04,0.02
+workspace-tests,770,unicode-ident,1.0.27,,,0.05,0.04,0.01
+workspace-tests,282,getrandom,0.4.3,,std sys_rng,0.05,0.04,0.01
+workspace-tests,271,futures-task,0.3.34,,alloc std,0.05,0.05,0.0
+workspace-tests,90,block-buffer,0.12.1,,zeroize,0.05,0.04,0.01
+workspace-tests,454,num-conv,0.2.2,,,0.05,0.04,0.01
+workspace-tests,512,powerfmt,0.2.1,,,0.05,0.05,0.0
+workspace-tests,458,num-traits,0.2.19, build-script (run),default i128 std,0.05,,
+workspace-tests,310,http-body,1.1.0,,,0.05,0.04,0.01
+workspace-tests,748,tower-layer,0.3.3,,,0.05,0.04,0.01
+workspace-tests,526,publicsuffix,2.3.0,,default idna punycode,0.05,0.04,0.01
+workspace-tests,818,zeroize,1.9.2,,alloc default,0.05,0.04,0.01
+workspace-tests,484,password-hash,0.6.1,,alloc getrandom phc,0.05,0.03,0.02
+workspace-tests,344,idna_adapter,1.2.2,,compiled_data,0.05,0.04,0.01
+workspace-tests,602,salsa20,0.11.0,,,0.05,0.04,0.01
+workspace-tests,6,aes-gcm,0.11.1,,aes alloc default getrandom,0.05,0.04,0.01
+workspace-tests,173,crossbeam-queue,0.3.14,,alloc default std,0.05,0.05,0.0
+workspace-tests,30,atoi,2.0.0,,default std,0.05,0.04,0.01
+workspace-tests,31,atoi,2.0.0,,default std,0.05,0.04,0.01
+workspace-tests,774,unicode-xid,0.2.6,,default,0.05,0.04,0.01
+workspace-tests,765,uncased,0.9.10,,alloc default,0.05,0.04,0.01
+workspace-tests,644,serdect,0.4.3,,,0.05,0.04,0.01
+workspace-tests,554,rfc6979,0.6.0,,,0.05,0.04,0.01
+workspace-tests,724,tokio-io-timeout,1.2.1,,,0.05,0.04,0.01
+workspace-tests,324,hyper-timeout,0.4.1,,,0.05,0.05,0.0
+workspace-tests,15,anstyle-parse,1.0.0,,default utf8,0.05,0.05,0.0
+workspace-tests,495,phf_shared,0.11.3,,std uncased,0.05,0.04,0.01
+workspace-tests,312,http-range-header,0.3.1,,,0.05,0.04,0.01
+workspace-tests,221,diatomic-waker,0.2.3,,alloc default,0.05,0.04,0.01
+workspace-tests,7,aes-kw,0.3.1,,default oid,0.05,0.05,0.0
+workspace-tests,376,kbkdf,0.1.0-rc.1,,,0.05,0.03,0.02
+workspace-tests,256,fs2,0.4.3,,,0.05,0.03,0.02
+workspace-tests,186,ctr,0.9.2,,,0.05,0.05,0.0
+workspace-tests,405,matchers,0.2.0,,,0.05,0.04,0.01
+workspace-tests,539,rand_pcg,0.10.3,,,0.05,0.03,0.02
+workspace-tests,588,rustls-cert-reloadable-resolver,0.7.1,,,0.05,0.04,0.01
+workspace-tests,615,secrecy,0.10.3,,,0.05,0.03,0.02
+workspace-tests,404,mac-addr,0.3.0,,default std,0.05,0.04,0.01
+workspace-tests,688,subtle,2.6.1,,const-generics default i128 std,0.04,0.04,0.0
+workspace-tests,538,rand_core,0.10.1,,,0.04,0.04,0.0
+workspace-tests,262,futures-core,0.3.34,,alloc default std,0.04,0.03,0.01
+workspace-tests,266,futures-io,0.3.34,,default std,0.04,0.04,0.0
+workspace-tests,238,errno,0.3.15,,default std,0.04,0.03,0.01
+workspace-tests,777,untrusted,0.9.0,,,0.04,0.03,0.01
+workspace-tests,511,potential_utf,0.1.6,,zerovec,0.04,0.03,0.01
+workspace-tests,788,want,0.3.2,,,0.04,0.03,0.01
+workspace-tests,0,adler2,2.0.1,,,0.04,0.03,0.01
+workspace-tests,470,openssl-probe,0.2.2,,,0.04,0.03,0.01
+workspace-tests,477,parking,2.2.1,,,0.04,0.03,0.01
+workspace-tests,151,compression-core,0.4.34,,,0.04,0.03,0.01
+workspace-tests,525,psl-types,2.0.11,,,0.04,0.03,0.01
+workspace-tests,250,flagset,0.4.7,,,0.04,0.04,0.0
+workspace-tests,2,aead,0.6.1,,alloc getrandom rand_core,0.04,0.03,0.01
+workspace-tests,99,cbc,0.2.1,,block-padding default,0.04,0.03,0.01
+workspace-tests,687,subtle,2.6.1,,,0.04,0.04,0.0
+workspace-tests,795,webpki-roots,1.0.12,,,0.04,0.03,0.01
+workspace-tests,18,anyhow,1.0.104, build-script (run),default std,0.04,,
+workspace-tests,91,block-padding,0.3.3,,,0.04,0.04,0.0
+workspace-tests,339,ident_case,1.0.1,,,0.04,0.03,0.01
+workspace-tests,354,inout,0.1.4,,block-padding,0.04,0.04,0.0
+workspace-tests,244,ff,0.14.0,,alloc,0.04,0.04,0.0
+workspace-tests,229,dyn-clone,1.0.20,,,0.04,0.03,0.01
+workspace-tests,288,group,0.14.0,,alloc,0.04,0.04,0.0
+workspace-tests,306,home,0.5.12,,,0.04,0.03,0.01
+workspace-tests,378,lazycell,1.3.0,,,0.04,0.03,0.01
+workspace-tests,640,serde_spanned,1.1.3,,alloc serde std,0.04,0.04,0.0
+workspace-tests,492,phf_codegen,0.11.3,,,0.04,0.03,0.01
+workspace-tests,242,fallible-streaming-iterator,0.1.9,,,0.04,0.04,0.0
+workspace-tests,245,filetime,0.2.30,,,0.04,0.03,0.01
+workspace-tests,469,openssl-probe,0.1.6,,,0.04,0.03,0.01
+workspace-tests,98,cbc,0.1.2,,block-padding default,0.04,0.04,0.0
+workspace-tests,775,universal-hash,0.5.1,,,0.04,0.03,0.01
+workspace-tests,425,n0-future,0.3.2,,,0.04,0.03,0.01
+workspace-tests,222,digest,0.10.7,,alloc,0.04,0.03,0.01
+workspace-tests,669,sorted-index-buffer,0.2.1,,,0.04,0.04,0.0
+workspace-tests,102,cfg-if,1.0.5,,,0.03,0.02,0.01
+workspace-tests,606,scopeguard,1.2.0,,,0.03,0.03,0.0
+workspace-tests,270,futures-sink,0.3.34,,alloc default std,0.03,0.02,0.01
+workspace-tests,682,stable_deref_trait,1.2.1,,,0.03,0.02,0.01
+workspace-tests,816,zerofrom,0.1.8,,derive,0.03,0.03,0.0
+workspace-tests,331,icu_normalizer_data,2.4.0,,,0.03,0.02,0.01
+workspace-tests,228,dunce,1.0.5,,,0.03,0.02,0.01
+workspace-tests,700,thiserror,2.0.21,,default std,0.03,0.02,0.01
+workspace-tests,343,idna_adapter,1.2.2,,compiled_data,0.03,0.03,0.0
+workspace-tests,757,try-lock,0.2.5,,,0.03,0.03,0.0
+workspace-tests,32,atomic-waker,1.1.2,,,0.03,0.03,0.0
+workspace-tests,692,sync_wrapper,1.0.2,,futures futures-core,0.03,0.02,0.01
+workspace-tests,92,block-padding,0.4.2,,,0.03,0.03,0.0
+workspace-tests,303,hkdf,0.13.0,,,0.03,0.03,0.0
+workspace-tests,794,webpki-roots,1.0.12,,,0.03,0.03,0.0
+workspace-tests,776,universal-hash,0.6.1,,,0.03,0.03,0.0
+workspace-tests,167,crc-catalog,2.5.0,,,0.03,0.03,0.0
+workspace-tests,459,num-traits,0.2.19, build-script (run),std,0.03,,
+workspace-tests,485,pbkdf2,0.13.0,,default hmac,0.03,0.03,0.0
+workspace-tests,269,futures-sink,0.3.34,,,0.03,0.02,0.01
+workspace-tests,575,rustix,1.1.6, build-script (run),alloc default fs std,0.03,,
+workspace-tests,377,lazy_static,1.5.1,,,0.03,0.02,0.01
+workspace-tests,302,hkdf,0.13.0,,,0.03,0.03,0.0
+workspace-tests,103,cfg_aliases,0.2.2,,,0.03,0.03,0.0
+workspace-tests,472,outref,0.5.2,,,0.03,0.02,0.01
+workspace-tests,541,ref-cast,1.0.27,,,0.03,0.02,0.01
+workspace-tests,346,indexmap,1.9.3, build-script (run),,0.03,,
+workspace-tests,567,rustc-hash,1.1.0,,default std,0.03,0.02,0.01
+workspace-tests,27,async-stream,0.3.6,,,0.03,0.03,0.0
+workspace-tests,697,thiserror,1.0.69,,,0.03,0.02,0.01
+workspace-tests,149,colorchoice,1.0.5,,,0.03,0.02,0.01
+workspace-tests,568,rustc-hash,2.1.3,,default std,0.03,0.02,0.01
+workspace-tests,285,ghash,0.5.1,,,0.03,0.02,0.01
+workspace-tests,340,identity-hash,0.1.0,,default std,0.03,0.02,0.01
+workspace-tests,403,lru-slab,0.1.3,,,0.03,0.03,0.0
+workspace-tests,552,reloadable-state,0.1.0,,,0.03,0.02,0.01
+workspace-tests,462,num_enum,0.7.6,,default std,0.03,0.02,0.01
+workspace-tests,663,slotmap,1.1.1, build-script (run),default std,0.03,,
+workspace-tests,528,quote,1.0.47, build-script (run),default proc-macro,0.02,,
+workspace-tests,380,libc,0.2.191, build-script (run),default std,0.02,,
+workspace-tests,498,pin-project-lite,0.2.18,,,0.02,0.02,0.0
+workspace-tests,165,cpufeatures,0.3.1,,,0.02,0.01,0.01
+workspace-tests,237,equivalent,1.0.3,,,0.02,0.02,0.0
+workspace-tests,827,zmij,1.0.23, build-script (run),,0.02,,
+workspace-tests,702,thiserror,2.0.21, build-script (run),default std,0.02,,
+workspace-tests,252,fnv,1.0.7,,default std,0.02,0.02,0.0
+workspace-tests,749,tower-service,0.3.3,,,0.02,0.02,0.0
+workspace-tests,812,zerocopy,0.8.64, build-script (run),derive simd zerocopy-derive,0.02,,
+workspace-tests,163,cpubits,0.1.1,,,0.02,0.02,0.0
+workspace-tests,181,crypto-common,0.1.7,,,0.02,0.02,0.0
+workspace-tests,703,thiserror,2.0.21, build-script (run),std,0.02,,
+workspace-tests,276,generic-array,0.14.7, build-script (run),,0.02,,
+workspace-tests,496,pin-project,1.2.0,,,0.02,0.02,0.0
+workspace-tests,9,ahash,0.8.15, build-script (run),,0.02,,
+workspace-tests,164,cpufeatures,0.2.17,,,0.02,0.02,0.0
+workspace-tests,766,uncased,0.9.10, build-script (run),alloc default,0.02,,
+workspace-tests,572,rustix,0.38.44, build-script (run),alloc fs libc-extra-traits std,0.02,,
+workspace-tests,258,futures,0.3.34,,alloc async-await default executor futures-executor std,0.02,0.01,0.01
+workspace-tests,486,peeking_take_while,0.1.2,,,0.02,0.02,0.0
+workspace-tests,698,thiserror,1.0.69, build-script (run),,0.02,,
+workspace-tests,82,bitflags,1.3.2,,default,0.02,0.01,0.01
+workspace-tests,691,sync_wrapper,0.1.2,,,0.02,0.02,0.0
+workspace-tests,781,utf8parse,0.2.2,,default,0.02,0.02,0.0
+workspace-tests,685,strum,0.28.0,,default derive std strum_macros,0.02,0.02,0.0
+workspace-tests,196,darling,0.24.1,,default suggestions,0.02,0.02,0.0
+workspace-tests,793,webpki-roots,0.26.11,,,0.02,0.01,0.01
+workspace-tests,369,is_terminal_polyfill,1.70.2,,default,0.02,0.02,0.0
+workspace-tests,16,anstyle-query,1.1.5,,,0.02,0.02,0.0
+workspace-tests,468,opaque-debug,0.3.1,,,0.02,0.02,0.0
+workspace-tests,507,portable-atomic,1.15.0, build-script (run),default fallback serde,0.02,,
+workspace-tests,112,clap,4.6.9,,color default derive error-context help std suggestions usage,0.02,0.01,0.01
+workspace-tests,195,darling,0.20.11,,,0.02,0.02,0.0
+workspace-tests,204,data-encoding-macro,0.1.21,,,0.02,0.02,0.0
+workspace-tests,551,reloadable-core,0.1.0,,,0.02,0.02,0.0
+workspace-tests,351,inotify-sys,0.1.8,,,0.02,0.02,0.0
+workspace-tests,561,rquickjs,0.14.0,,default std,0.02,0.02,0.0
+workspace-tests,621,serde,1.0.229, build-script (run),alloc default derive rc serde_derive std,0.01,,
+workspace-tests,627,serde_core,1.0.229, build-script (run),alloc default rc result std,0.01,,
+workspace-tests,283,getrandom,0.4.3, build-script (run),std sys_rng,0.01,,
+workspace-tests,482,parking_lot_core,0.9.12, build-script (run),,0.01,,
+workspace-tests,332,icu_normalizer_data,2.4.0, build-script (run),,0.01,,
+workspace-tests,336,icu_properties_data,2.4.0, build-script (run),,0.01,,
+workspace-tests,635,serde_json,1.0.157, build-script (run),alloc default float_roundtrip raw_value std,0.01,,
+workspace-tests,628,serde_core,1.0.229, build-script (run),alloc rc result std,0.01,,
+workspace-tests,315,httparse,1.10.1, build-script (run),default std,0.01,,
+workspace-tests,170,crc32fast,1.5.5, build-script (run),default std,0.01,,
+workspace-tests,277,generic-array,0.14.7, build-script (run),more_lengths,0.01,,
+workspace-tests,599,rustversion,1.0.23, build-script (run),,0.01,,
+workspace-tests,159,cookie,0.18.2, build-script (run),percent-encode percent-encoding,0.01,,
+workspace-tests,176,crossbeam-utils,0.8.23, build-script (run),default std,0.01,,
+workspace-tests,177,crossbeam-utils,0.8.23, build-script (run),std,0.01,,
+workspace-tests,636,serde_json,1.0.157, build-script (run),default raw_value std,0.01,,
+workspace-tests,583,rustls,0.23.46, build-script (run),ring std tls12,0.01,,
+workspace-tests,36,aws-lc-rs,1.19.0, build-script (run),aws-lc-sys prebuilt-nasm,0.01,,
+workspace-tests,582,rustls,0.23.46, build-script (run),aws-lc-rs aws_lc_rs default log logging prefer-post-quantum ring std tls12,0.01,,
+workspace-tests,542,ref-cast,1.0.27, build-script (run),,0.01,,
+workspace-tests,515,prettyplease,0.2.37, build-script (run),,0.01,,
+workspace-tests,110,clang-sys,1.9.1, build-script (run),clang_3_5 clang_3_6 clang_3_7 clang_3_8 clang_3_9 clang_4_0 clang_5_0 clang_6_0 libloading runtime,0.01,,
+workspace-tests,80,bindgen,0.66.1, build-script (run),default logging prettyplease runtime which-rustfmt,0.01,,
+workspace-tests,465,oid-registry,0.8.1, build-script (run),crypto default kdf nist_algs pkcs1 pkcs12 pkcs7 pkcs9 registry x509 x962,0.01,,
+workspace-tests,155,constant_time_eq,0.6.1, build-script (run),default std,0.01,,
+workspace-tests,192,curve25519-dalek,5.0.0, build-script (run),alloc default digest precomputed-tables rand_core serde zeroize,0.01,,
+workspace-tests,65,axum-core,0.3.4, build-script (run),,0.01,,
+workspace-tests,61,axum,0.6.20, build-script (run),,0.01,,
+workspace-tests,246,filetime,0.2.30, build-script (run),,0.01,,
+workspace-tests,578,rustls,0.22.4, build-script (run),log logging ring tls12,0.01,,
+workspace-tests,426,n0-future,0.3.2, build-script (run),,0.01,,
+workspace-tests,352,inotify-sys,0.1.8, build-script (run),,0.01,,
+workspace-tests,421,n0-dns-resolver,0.1.1, build-script (run),tls-ring transport-https transport-tls,0.01,,
+workspace-tests,58,aws-types,1.7.0, build-script (run),,0.01,,
+workspace-tests,362,iroh-dns,1.5.0, build-script (run),default tls-ring,0.01,,
+workspace-tests,442,noq,1.5.0, build-script (run),platform-verifier ring runtime-tokio rustls,0.01,,
+workspace-tests,367,iroh-relay,1.5.0, build-script (run),metrics server test-utils tls-ring,0.01,,
+workspace-tests,430,netdev,0.47.0, build-script (run),android-extra apple-system-configuration-extra default gateway,0.01,,
+workspace-tests,414,mime_guess,2.0.5, build-script (run),,0.01,,
+workspace-tests,437,netwatch,0.20.2, build-script (run),,0.01,,
+workspace-tests,358,iroh,1.5.0, build-script (run),test-utils tls-ring,0.01,,
+workspace-tests,446,noq-udp,1.5.0, build-script (run),default tracing tracing-log,0.0,,
+workspace-tests,449,notify,9.0.0, build-script (run),default macos_fsevent objc2-core-foundation objc2-core-services,0.0,,
+generator,114,syn,2.0.119,,clone-impls default derive extra-traits full parsing printing proc-macro visit-mut,2.72,1.88,0.84
+generator,103,serde_derive,1.0.229,,default,1.68,,
+generator,116,syn,3.0.10,,clone-impls default derive extra-traits fold parsing printing proc-macro visit,1.56,1.0,0.56
+generator,32,futures-util,0.3.34,,alloc futures-io futures-sink io memchr sink slab std,1.45,1.39,0.06
+generator,100,serde_core,1.0.229,,alloc rc result std,1.38,1.33,0.05
+generator,115,syn,2.0.119,,clone-impls derive full parsing printing,1.38,1.0,0.38
+generator,111,sqlx-core,0.9.1,,crc default migrate offline serde sha2,1.13,0.98,0.15
+generator,78,prebind,0.1.0,,default distribution macros,0.8,0.49,0.31
+generator,48,icu_properties,2.4.0,,compiled_data,0.78,0.69,0.09
+generator,57,libc,0.2.191,,default std,0.63,0.6,0.03
+generator,43,icu_locale_core,2.4.0,,zerovec,0.57,0.43,0.14
+generator,126,typenum,1.20.1,,const-generics,0.55,0.53,0.02
+generator,140,zerovec-derive,0.11.7,,,0.51,,
+generator,104,serde_json,1.0.157,,default std,0.51,0.38,0.13
+generator,81,prebind-macros,0.1.0,,,0.51,,
+generator,124,tracing-attributes,0.1.31,,,0.49,,
+generator,121,thiserror-impl,2.0.21,,,0.49,,
+generator,44,icu_normalizer,2.4.0,,compiled_data,0.4,0.22,0.18
+generator,64,migration-provider,0.1.0," migration-provider ""bin""",,0.4,,
+generator,17,crypto-common,0.2.2,,,0.39,0.29,0.1
+generator,135,yoke-derive,0.8.4,,,0.36,,
+generator,108,sha2,0.11.1,,,0.34,0.28,0.06
+generator,128,url,2.5.9,,default std,0.33,0.21,0.12
+generator,83,proc-macro2,1.0.107,,default proc-macro,0.32,0.19,0.13
+generator,137,zerofrom-derive,0.1.8,,,0.31,,
+generator,63,memchr,2.8.3,,alloc default std,0.31,0.21,0.1
+generator,65,num-traits,0.2.19,,std,0.3,0.27,0.03
+generator,20,displaydoc,0.2.7,,,0.29,,
+generator,55,indexmap,2.14.2,,default std,0.28,0.26,0.02
+generator,36,hashbrown,0.16.1,,allocator-api2 default default-hasher equivalent inline-more raw-entry,0.27,0.26,0.01
+generator,33,generic-array,0.14.7,,more_lengths,0.26,0.25,0.01
+generator,42,icu_collections,2.4.0,,,0.26,0.19,0.07
+generator,53,idna,1.1.0,,alloc compiled_data std,0.26,0.12,0.14
+generator,6,bytes,1.12.2,,default std,0.26,0.21,0.05
+generator,97,serde,1.0.229,,alloc default derive rc serde_derive std,0.25,0.22,0.03
+generator,37,hashbrown,0.17.2,,,0.25,0.23,0.02
+generator,28,futures-intrusive,0.5.0,,alloc default parking_lot std,0.24,0.22,0.02
+generator,117,synstructure,0.14.0,,default proc-macro,0.23,0.14,0.09
+generator,139,zerovec,0.11.9,,derive yoke,0.23,0.21,0.02
+generator,41,hybrid-array,0.4.15,,,0.21,0.2,0.01
+generator,125,tracing-core,0.1.36,,once_cell std,0.21,0.15,0.06
+generator,82,proc-macro2,1.0.107,,,0.21,0.14,0.07
+generator,13,crossbeam-utils,0.8.23,,std,0.19,0.16,0.03
+generator,59,libc,0.2.191, build-script,default std,0.18,,
+generator,94,rmp,0.8.15,,default std,0.18,0.15,0.03
+generator,38,hashlink,0.11.1,,,0.18,0.17,0.01
+generator,95,rmp-serde,1.3.1,,,0.18,0.17,0.01
+generator,72,parking_lot_core,0.9.12,,,0.17,0.15,0.02
+generator,132,vsimd,0.8.0,,alloc detect std,0.17,0.15,0.02
+generator,3,base64-simd,0.8.0,,alloc default detect std,0.15,0.09,0.06
+generator,1,autocfg,1.5.1,,,0.14,0.07,0.07
+generator,107,sha2,0.10.9,,default std,0.14,0.11,0.03
+generator,87,proc-macro2,1.0.107, build-script,default proc-macro,0.13,,
+generator,138,zerotrie,0.2.5,,yoke zerofrom,0.13,0.11,0.02
+generator,52,icu_provider,2.4.0,,baked,0.13,0.1,0.03
+generator,61,lock_api,0.4.14,,atomic_usize default,0.13,0.12,0.01
+generator,0,allocator-api2,0.2.21,,alloc,0.13,0.12,0.01
+generator,141,zmij,1.0.23,,,0.13,0.1,0.03
+generator,131,version_check,0.9.5,,,0.12,0.07,0.05
+generator,89,quote,1.0.47,,default proc-macro,0.12,0.09,0.03
+generator,71,parking_lot,0.12.5,,default,0.12,0.07,0.05
+generator,133,writeable,0.6.4,,,0.11,0.09,0.02
+generator,130,utf_types,1.0.0,,,0.11,0.1,0.01
+generator,102,serde_core,1.0.229, build-script,alloc rc result std,0.11,,
+generator,99,serde,1.0.229, build-script,alloc default derive rc serde_derive std,0.11,,
+generator,86,proc-macro2,1.0.107, build-script,,0.11,,
+generator,120,thiserror,2.0.21, build-script,std,0.11,,
+generator,93,quote,1.0.47, build-script,default proc-macro,0.1,,
+generator,110,smallvec,1.16.6,,const_generics,0.1,0.08,0.02
+generator,143,zmij,1.0.23, build-script,,0.1,,
+generator,123,tracing,0.1.44,,attributes default log std tracing-attributes,0.1,0.08,0.02
+generator,2,base64,0.22.1,,alloc,0.1,0.08,0.02
+generator,21,dotenvy,0.15.7,,,0.1,0.06,0.04
+generator,85,proc-macro2,1.0.107, build-script (run),default proc-macro,0.09,,
+generator,15,crossbeam-utils,0.8.23, build-script,std,0.09,,
+generator,92,quote,1.0.47, build-script,,0.09,,
+generator,22,either,1.19.0,,default serde std,0.09,0.08,0.01
+generator,112,sqlx-macros-core,0.9.1,,migrate,0.09,0.06,0.03
+generator,60,litemap,0.8.3,,,0.08,0.07,0.01
+generator,122,tinystr,0.8.5,,zerovec,0.08,0.07,0.01
+generator,106,serde_json,1.0.157, build-script,default std,0.08,,
+generator,10,crc,3.4.0,,,0.08,0.06,0.02
+generator,24,event-listener,5.4.2,,default parking std,0.08,0.07,0.01
+generator,88,quote,1.0.47,,,0.08,0.05,0.03
+generator,47,icu_normalizer_data,2.4.0, build-script,,0.07,,
+generator,74,parking_lot_core,0.9.12, build-script,,0.07,,
+generator,134,yoke,0.8.4,,derive zerofrom,0.07,0.06,0.01
+generator,68,once_cell,1.21.4,,alloc default race std,0.07,0.06,0.01
+generator,80,prebind,0.1.0, build-script,default distribution macros,0.07,,
+generator,40,hex,0.4.3,,alloc default std,0.07,0.06,0.01
+generator,51,icu_properties_data,2.4.0, build-script,,0.06,,
+generator,35,generic-array,0.14.7, build-script,more_lengths,0.06,,
+generator,49,icu_properties_data,2.4.0,,,0.06,0.05,0.01
+generator,75,percent-encoding,2.3.2,,alloc default std,0.06,0.04,0.02
+generator,109,slab,0.4.12,,std,0.06,0.06,0.0
+generator,56,itoa,1.0.19,,,0.06,0.05,0.01
+generator,18,digest,0.10.7,,alloc block-buffer core-api default std,0.06,0.05,0.01
+generator,129,utf8_iter,1.1.0,,,0.05,0.05,0.0
+generator,67,num-traits,0.2.19, build-script,std,0.05,,
+generator,5,block-buffer,0.12.1,,,0.05,0.04,0.01
+generator,25,foldhash,0.2.0,,,0.05,0.03,0.02
+generator,19,digest,0.11.3,,block-api default,0.05,0.04,0.01
+generator,62,log,0.4.35,,,0.05,0.04,0.01
+generator,12,crossbeam-queue,0.3.14,,alloc default std,0.05,0.04,0.01
+generator,39,heck,0.5.0,,,0.05,0.03,0.02
+generator,136,zerofrom,0.1.8,,derive,0.04,0.04,0.0
+generator,77,potential_utf,0.1.6,,zerovec,0.04,0.03,0.01
+generator,66,num-traits,0.2.19, build-script (run),std,0.04,,
+generator,26,form_urlencoded,1.2.3,,alloc std,0.04,0.03,0.01
+generator,70,parking,2.2.1,,,0.04,0.03,0.01
+generator,29,futures-io,0.3.34,,default std,0.04,0.03,0.01
+generator,31,futures-task,0.3.34,,alloc std,0.04,0.04,0.0
+generator,69,outref,0.5.2,,,0.04,0.02,0.02
+generator,127,unicode-ident,1.0.27,,,0.03,0.02,0.01
+generator,54,idna_adapter,1.2.2,,compiled_data,0.03,0.02,0.01
+generator,27,futures-core,0.3.34,,alloc std,0.03,0.02,0.01
+generator,16,crypto-common,0.1.7,,std,0.03,0.02,0.01
+generator,4,block-buffer,0.10.4,,,0.03,0.03,0.0
+generator,30,futures-sink,0.3.34,,,0.03,0.01,0.02
+generator,113,stable_deref_trait,1.2.1,,,0.02,0.01,0.01
+generator,7,cfg-if,1.0.5,,,0.02,0.01,0.01
+generator,45,icu_normalizer_data,2.4.0,,,0.02,0.01,0.01
+generator,96,scopeguard,1.2.0,,,0.02,0.01,0.01
+generator,76,pin-project-lite,0.2.18,,,0.02,0.01,0.01
+generator,23,equivalent,1.0.3,,,0.02,0.02,0.0
+generator,119,thiserror,2.0.21, build-script (run),std,0.02,,
+generator,11,crc-catalog,2.5.0,,,0.02,0.02,0.0
+generator,118,thiserror,2.0.21,,std,0.02,0.02,0.0
+generator,8,cpufeatures,0.2.17,,,0.02,0.01,0.01
+generator,91,quote,1.0.47, build-script (run),default proc-macro,0.01,,
+generator,101,serde_core,1.0.229, build-script (run),alloc rc result std,0.01,,
+generator,34,generic-array,0.14.7, build-script (run),more_lengths,0.01,,
+generator,98,serde,1.0.229, build-script (run),alloc default derive rc serde_derive std,0.01,,
+generator,58,libc,0.2.191, build-script (run),default std,0.01,,
+generator,84,proc-macro2,1.0.107, build-script (run),,0.01,,
+generator,142,zmij,1.0.23, build-script (run),,0.01,,
+generator,90,quote,1.0.47, build-script (run),,0.01,,
+generator,9,cpufeatures,0.3.1,,,0.01,0.01,0.0
+generator,50,icu_properties_data,2.4.0, build-script (run),,0.0,,
+generator,46,icu_normalizer_data,2.4.0, build-script (run),,0.0,,
+generator,73,parking_lot_core,0.9.12, build-script (run),,0.0,,
+generator,14,crossbeam-utils,0.8.23, build-script (run),std,0.0,,
+generator,105,serde_json,1.0.157, build-script (run),default std,0.0,,
+generator,79,prebind,0.1.0, build-script (run),default distribution macros,0.0,,
+catalog,41,syn,2.0.119,,clone-impls default derive full parsing printing proc-macro,1.91,1.54,0.37
+catalog,42,syn,3.0.10,,clone-impls derive parsing printing proc-macro,1.55,1.11,0.44
+catalog,33,serde_core,1.0.229,,result std,1.48,1.43,0.05
+catalog,36,serde_derive,1.0.229,,default,1.19,,
+catalog,17,prebind,0.1.0,,default distribution macros,0.78,0.58,0.2
+catalog,30,serde,1.0.229,,default derive serde_derive std,0.57,0.54,0.03
+catalog,37,serde_json,1.0.157,,default std,0.54,0.39,0.15
+catalog,20,prebind-macros,0.1.0,,,0.51,,
+catalog,43,typenum,1.20.1,,,0.4,0.38,0.02
+catalog,47,zmij,1.0.23,,,0.36,0.34,0.02
+catalog,12,memchr,2.8.3,,alloc std,0.35,0.27,0.08
+catalog,13,num-traits,0.2.19,,std,0.33,0.3,0.03
+catalog,21,proc-macro2,1.0.107,,default proc-macro,0.32,0.22,0.1
+catalog,3,catalog-provider,0.1.0," catalog-provider ""bin""",,0.25,,
+catalog,46,vsimd,0.8.0,,alloc detect std,0.23,0.2,0.03
+catalog,8,generic-array,0.14.7,,more_lengths,0.22,0.22,0.0
+catalog,28,rmp-serde,1.3.1,,,0.22,0.21,0.01
+catalog,27,rmp,0.8.15,,default std,0.18,0.12,0.06
+catalog,0,autocfg,1.5.1,,,0.17,0.09,0.08
+catalog,1,base64-simd,0.8.0,,alloc default detect std,0.17,0.11,0.06
+catalog,40,sha2,0.10.9,,default std,0.16,0.11,0.05
+catalog,45,version_check,0.9.5,,,0.13,0.07,0.06
+catalog,23,proc-macro2,1.0.107, build-script,default proc-macro,0.13,,
+catalog,24,quote,1.0.47,,default proc-macro,0.12,0.08,0.04
+catalog,29,semver,1.0.28,,default std,0.12,0.09,0.03
+catalog,35,serde_core,1.0.229, build-script,result std,0.11,,
+catalog,26,quote,1.0.47, build-script,default proc-macro,0.09,,
+catalog,32,serde,1.0.229, build-script,default derive serde_derive std,0.09,,
+catalog,49,zmij,1.0.23, build-script,,0.09,,
+catalog,39,serde_json,1.0.157, build-script,default std,0.09,,
+catalog,19,prebind,0.1.0, build-script,default distribution macros,0.09,,
+catalog,7,digest,0.10.7,,alloc block-buffer core-api default std,0.08,0.07,0.01
+catalog,10,generic-array,0.14.7, build-script,more_lengths,0.07,,
+catalog,11,itoa,1.0.19,,,0.07,0.05,0.02
+catalog,22,proc-macro2,1.0.107, build-script (run),default proc-macro,0.06,,
+catalog,15,num-traits,0.2.19, build-script,std,0.06,,
+catalog,2,block-buffer,0.10.4,,,0.04,0.03,0.01
+catalog,44,unicode-ident,1.0.27,,,0.03,0.03,0.0
+catalog,14,num-traits,0.2.19, build-script (run),std,0.03,,
+catalog,6,crypto-common,0.1.7,,std,0.03,0.02,0.01
+catalog,16,outref,0.5.2,,,0.03,0.02,0.01
+catalog,5,cpufeatures,0.2.17,,,0.02,0.01,0.01
+catalog,4,cfg-if,1.0.5,,,0.02,0.01,0.01
+catalog,25,quote,1.0.47, build-script (run),default proc-macro,0.01,,
+catalog,9,generic-array,0.14.7, build-script (run),more_lengths,0.01,,
+catalog,34,serde_core,1.0.229, build-script (run),result std,0.01,,
+catalog,48,zmij,1.0.23, build-script (run),,0.01,,
+catalog,31,serde,1.0.229, build-script (run),default derive serde_derive std,0.01,,
+catalog,38,serde_json,1.0.157, build-script (run),default std,0.0,,
+catalog,18,prebind,0.1.0, build-script (run),default distribution macros,0.0,,

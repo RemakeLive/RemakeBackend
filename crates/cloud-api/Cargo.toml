@@ -6,10 +6,15 @@ rust-version = "1.100"
 license = "MIT"
 
 [features]
+default = ["inline-migrations"]
+inline-migrations = ["sqlx/macros"]
+prebind-migrations = ["dep:prebind-lite"]
+prebind-catalog = ["dep:prebind-lite"]
 # Cross-checkout fixture runner only; adds no production endpoints or bypasses.
 native-peer-acceptance = []
 
 [dependencies]
+prebind-lite = { git = "https://github.com/RemakeLive/prebind", rev = "d0beb442c917ba8580531ebda71a35a377ff5a73", default-features = false, features = ["micro"], optional = true }
 cloud-contracts = { path = "../cloud-contracts" }
 cloud-persistence = { path = "../cloud-persistence" }
 cloud-storage = { path = "../cloud-storage" }
@@ -41,7 +46,7 @@ better-auth-core = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 semver = { workspace = true }
-sqlx = { workspace = true, features = ["runtime-tokio", "tls-rustls-ring", "postgres", "migrate", "macros", "uuid", "chrono"] }
+sqlx = { workspace = true, features = ["runtime-tokio", "tls-rustls-ring", "postgres", "migrate", "uuid", "chrono"] }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread", "net", "signal", "sync", "io-util", "fs", "process", "time"] }
 tracing = { workspace = true }
 tracing-subscriber = { workspace = true }
@@ -56,6 +61,9 @@ hmac = { workspace = true }
 aes-gcm = "0.11"
 percent-encoding = "2"
 secrecy = "0.10"
+
+[build-dependencies]
+prebind-lite = { git = "https://github.com/RemakeLive/prebind", rev = "d0beb442c917ba8580531ebda71a35a377ff5a73", default-features = false, features = ["micro"], optional = true }
 
 [dev-dependencies]
 reqwest = { workspace = true, features = ["rustls"] }

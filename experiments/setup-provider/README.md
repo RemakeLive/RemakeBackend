@@ -1,4 +1,6 @@
-# RemakeBackend Prebind experiment
+# RemakeBackend Prebind setup control
+
+See the [server experiment](../backend/README.md) for actual SQLx and catalog changes, build graphs and reload timings. The findings below describe only the earlier CLI control.
 
 **[Warm builds and live reload follow-up](warm/README.md)** — six
 matched pairs per workload. Alternating save-to-HTTP medians were

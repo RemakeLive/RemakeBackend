@@ -41,6 +41,29 @@ pub fn last_build(env: &DevEnvironment) -> Option<BuildRecord> {
     serde_json::from_str(&fs::read_to_string(state_file(env)).ok()?).ok()
 }
 
+/// Explicit local experiment. The workspace lane keeps the ordinary setup CLI.
+/// No provider selection is added to release builds or unrelated workspaces.
+pub(crate) fn migration_flags(env: &DevEnvironment, workspace: bool) -> &'static [&'static str] {
+    if std::env::var("REMAKE_PREBIND_MIGRATIONS").as_deref() != Ok("1")
+        || !env.root.join("crates/cloud-api/Cargo.toml").is_file()
+    {
+        return &[];
+    }
+    if workspace {
+        &[
+            "--no-default-features",
+            "--features",
+            "cloud-api/prebind-migrations,cloud-api/prebind-catalog,devtools/local-setup",
+        ]
+    } else {
+        &[
+            "--no-default-features",
+            "--features",
+            "cloud-api/prebind-migrations,cloud-api/prebind-catalog",
+        ]
+    }
+}
+
 fn run_recorded(env: &DevEnvironment, kind: &str, args: Vec<String>) -> Result<BuildRecord> {
     let borrowed: Vec<&str> = args.iter().map(String::as_str).collect();
     let mut cmd = process::cargo_command(&borrowed);
@@ -78,6 +101,8 @@ pub fn build_backend(env: &DevEnvironment, release: bool) -> Result<BuildRecord>
     ];
     if release {
         args.push("--release".into());
+    } else {
+        args.extend(migration_flags(env, false).iter().map(|s| s.to_string()));
     }
     run_recorded(env, "build", args)
 }
@@ -89,6 +114,7 @@ pub fn check_backend(env: &DevEnvironment, clippy: bool) -> Result<BuildRecord> 
         args.push("-p".into());
         args.push(package.into());
     }
+    args.extend(migration_flags(env, false).iter().map(|s| s.to_string()));
     if clippy {
         args.push("--all-targets".into());
     }
@@ -104,6 +130,9 @@ pub fn build_executable(env: &DevEnvironment, package: &str) -> Result<PathBuf> 
         package,
         "--message-format=json-render-diagnostics",
     ]);
+    if package == "cloud-api" {
+        cmd.args(migration_flags(env, false));
+    }
     cmd.current_dir(&env.root).stdout(Stdio::piped());
     debug_assert!(!process::touches_forbidden_env(&cmd));
     let mut child = cmd.spawn().context("failed to run cargo")?;

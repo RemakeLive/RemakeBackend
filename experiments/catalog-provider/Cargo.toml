@@ -1,0 +1,15 @@
+[workspace]
+
+[package]
+name = "catalog-provider"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+prebind = { git = "https://github.com/RemakeLive/prebind", rev = "a2a5f38cea76cf24376676974bcfa05b383ba429" }
+semver = "1"
+serde_json = "1"
+
+[profile.dev]
+debug = false

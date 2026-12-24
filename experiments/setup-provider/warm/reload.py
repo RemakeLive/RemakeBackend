@@ -48,11 +48,15 @@ def probe():
 def block(key, indices):
     # Keep the inner cargo build target constant. Outer CLI modes have separate caches.
     alias = f"run -q --locked --offline --target-dir {base}-{key} -p devtools "
-    if key == "B":
+    env = dict(os.environ, RUST_LOG="info")
+    if os.getenv("BACKEND_PAIR"):
+        env.update(CARGO_TARGET_DIR=os.environ["BACKEND_" + key],
+                   REMAKE_PREBIND_MIGRATIONS="1" if key == "B" else "0")
+    elif key == "B":
         alias += "--no-default-features --features prebind-setup "
     q = queue.Queue()
     proc = subprocess.Popen(["cargo", "remake", "dev", "--no-db"], text=True,
-                            env=dict(os.environ, CARGO_ALIAS_REMAKE=alias + "--", RUST_LOG="info"),
+                            env=dict(env, CARGO_ALIAS_REMAKE=alias + "--"),
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                             start_new_session=True)
     threading.Thread(target=read_lines, args=(proc,q), daemon=True).start()
@@ -71,6 +75,11 @@ def block(key, indices):
             end = probe()
             stages = dict(debounce=changed-start, cargo=built-changed,
                           restart=bound-built, total=end-start)
+            if os.getenv("BACKEND_LINK_LOG"):
+                records = Path(os.environ["BACKEND_LINK_LOG"]).read_text().splitlines()
+                links = [s for s in records if s.endswith("/out/cloud_api")]
+                assert env["CARGO_TARGET_DIR"] in links[-1]
+                stages["link"] = float(links[-1].split()[0])
             print(json.dumps(["reload", i, key,
                               {k: round(v*1000, 3) for k,v in stages.items()}]), flush=True)
     finally:

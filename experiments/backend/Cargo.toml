@@ -1,0 +1,10 @@
+[workspace]
+
+[package]
+name = "backend-ipc-bench"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+prebind-lite = { git = "https://github.com/RemakeLive/prebind", rev = "d0beb442c917ba8580531ebda71a35a377ff5a73", default-features = false, features = ["micro"] }

@@ -187,12 +187,8 @@ fn installable(row: &CatalogV3PluginRow) -> bool {
 /// release is the newest installable stable version, else the newest installable
 /// version; a plugin with none is listed but not offered for installation.
 fn plugin_item(plugin_id: &str, generation: i64, rows: &[&CatalogV3PluginRow]) -> Value {
-    let mut versions: Vec<&CatalogV3PluginRow> = rows.to_vec();
-    versions.sort_by(|a, b| {
-        let av = semver::Version::parse(&a.version).ok();
-        let bv = semver::Version::parse(&b.version).ok();
-        bv.cmp(&av)
-    });
+    // The catalog adapter supplies a stable descending version order.
+    let versions = rows;
     let representative = versions
         .iter()
         .copied()
@@ -296,9 +292,9 @@ async fn plugin_items_for(
         .await
         .map_err(|error| store_error(rid, error))?;
     let mut items = Vec::new();
-    for id in ids {
-        let mine: Vec<&CatalogV3PluginRow> =
-            rows.iter().filter(|row| row.plugin_id == *id).collect();
+    let groups =
+        crate::catalog_order::ordered(ids, &rows, |row| &row.plugin_id, |row| &row.version).await;
+    for (id, mine) in ids.iter().zip(groups) {
         if !mine.is_empty() {
             items.push(plugin_item(id, generation, &mine));
         }

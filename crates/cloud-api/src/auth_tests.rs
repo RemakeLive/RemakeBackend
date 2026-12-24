@@ -687,7 +687,7 @@ async fn admin_read_apis_authorize_paginate_and_redact() {
     use better_auth::email_password::{EmailPasswordService, SignUpInput};
     let database_url = crate::test_support::migrated_url();
     let (ctx, pool) = context(&database_url, false).await;
-    sqlx::migrate!("../../migrations").run(&pool).await.unwrap();
+    readiness::MIGRATOR.run(&pool).await.unwrap();
     let service = EmailPasswordService::new(ctx.clone()).unwrap();
     let mut cookies = Vec::new();
     let mut user_ids = Vec::new();
@@ -1118,7 +1118,7 @@ async fn publisher_requests_are_isolated_and_audited() {
     use better_auth::email_password::{EmailPasswordService, SignUpInput};
     let database_url = crate::test_support::migrated_url();
     let (ctx, pool) = context(&database_url, false).await;
-    sqlx::migrate!("../../migrations").run(&pool).await.unwrap();
+    readiness::MIGRATOR.run(&pool).await.unwrap();
     let service = EmailPasswordService::new(ctx.clone()).unwrap();
     let mut cookies = Vec::new();
     let mut user_ids = Vec::new();
@@ -1405,7 +1405,7 @@ async fn publisher_surface_accepts_native_bearer_tokens() {
     use better_auth::email_password::{EmailPasswordService, SignUpInput};
     let database_url = crate::test_support::migrated_url();
     let (ctx, pool) = context(&database_url, false).await;
-    sqlx::migrate!("../../migrations").run(&pool).await.unwrap();
+    readiness::MIGRATOR.run(&pool).await.unwrap();
     let service = EmailPasswordService::new(ctx.clone()).unwrap();
     let result = service
         .sign_up(
@@ -1613,7 +1613,7 @@ async fn sync_conflicts_tombstones_and_user_isolation() {
     use better_auth::email_password::{EmailPasswordService, SignUpInput};
     let database_url = crate::test_support::migrated_url();
     let (ctx, pool) = context(&database_url, false).await;
-    sqlx::migrate!("../../migrations").run(&pool).await.unwrap();
+    readiness::MIGRATOR.run(&pool).await.unwrap();
     let service = EmailPasswordService::new(ctx.clone()).unwrap();
     let mut cookies = Vec::new();
     let mut bearers = Vec::new();
@@ -3993,7 +3993,7 @@ async fn unused_publisher_deletion_requires_owner_and_preserves_audit() {
     use better_auth::email_password::{EmailPasswordService, SignUpInput};
     let url = crate::test_support::migrated_url();
     let (ctx, pool) = context(&url, false).await;
-    sqlx::migrate!("../../migrations").run(&pool).await.unwrap();
+    readiness::MIGRATOR.run(&pool).await.unwrap();
     let service = EmailPasswordService::new(ctx.clone()).unwrap();
     let mut users = Vec::new();
     let mut cookies = Vec::new();
@@ -4150,7 +4150,7 @@ async fn publisher_transfer_requires_owner_offer_and_recipient_acceptance() {
     use better_auth::email_password::{EmailPasswordService, SignUpInput};
     let url = crate::test_support::migrated_url();
     let (ctx, pool) = context(&url, false).await;
-    sqlx::migrate!("../../migrations").run(&pool).await.unwrap();
+    readiness::MIGRATOR.run(&pool).await.unwrap();
     let service = EmailPasswordService::new(ctx.clone()).unwrap();
     let mut users = Vec::new();
     let mut cookies = Vec::new();
@@ -4500,7 +4500,7 @@ async fn user_deletion_cannot_bypass_cloud_memberships_or_roles() {
     use better_auth::email_password::{EmailPasswordService, SignUpInput};
     let url = crate::test_support::migrated_url();
     let (ctx, pool) = context(&url, false).await;
-    sqlx::migrate!("../../migrations").run(&pool).await.unwrap();
+    readiness::MIGRATOR.run(&pool).await.unwrap();
     let service = EmailPasswordService::new(ctx.clone()).unwrap();
     let mut cookies = Vec::new();
     let mut users = Vec::new();
@@ -8668,7 +8668,7 @@ fn session_cookie(response: &axum::response::Response) -> String {
 async fn linked_providers_list_and_unlink_guardrails() {
     let database_url = crate::test_support::migrated_url();
     let (ctx, pool) = context(&database_url, false).await;
-    sqlx::migrate!("../../migrations").run(&pool).await.unwrap();
+    readiness::MIGRATOR.run(&pool).await.unwrap();
     let (base, fixture_handle) = fixture().await;
     let app = router(ctx, pool.clone(), &base);
     let email = format!("link-{}@example.test", uuid::Uuid::new_v4());

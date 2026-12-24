@@ -227,11 +227,16 @@ async fn catalog_data(
     let generation = page.generation;
     let ids = page.ids;
     let mut items = Vec::new();
-    for plugin_id in &ids {
-        let mut versions: Vec<Value> = page
-            .versions
-            .iter()
-            .filter(|row| row.plugin_id == *plugin_id)
+    let groups = crate::catalog_order::ordered(
+        &ids,
+        &page.versions,
+        |row| &row.plugin_id,
+        |row| &row.version,
+    )
+    .await;
+    for (plugin_id, rows) in ids.iter().zip(groups) {
+        let versions: Vec<Value> = rows
+            .into_iter()
             .map(|row| {
                 json!({
                     "version":row.version,
@@ -249,11 +254,6 @@ async fn catalog_data(
                 })
             })
             .collect();
-        versions.sort_by(|a, b| {
-            semver::Version::parse(b["version"].as_str().unwrap())
-                .ok()
-                .cmp(&semver::Version::parse(a["version"].as_str().unwrap()).ok())
-        });
         let latest = versions
             .iter()
             .find(|v| {

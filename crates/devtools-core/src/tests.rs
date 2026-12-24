@@ -393,7 +393,8 @@ impl TestRunner {
     }
 
     pub fn run_unit(&self) -> Result<TestRun> {
-        let args = ["test", "--workspace"];
+        let mut args = vec!["test", "--workspace"];
+        args.extend_from_slice(crate::build::migration_flags(&self.env, true));
         let mut cmd = process::cargo_command(&args);
         cmd.current_dir(&self.env.root);
         let started = Instant::now();
@@ -453,6 +454,14 @@ impl TestRunner {
                 .iter()
                 .map(|s| s.to_string())
                 .collect();
+            if package == "cloud-api" {
+                args.splice(
+                    3..3,
+                    crate::build::migration_flags(&self.env, false)
+                        .iter()
+                        .map(|s| s.to_string()),
+                );
+            }
             args.push(format!("--test-threads={threads}"));
             args.extend(names.iter().map(|n| n.to_string()));
             let borrowed: Vec<&str> = args.iter().map(String::as_str).collect();
