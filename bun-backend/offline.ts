@@ -25,7 +25,7 @@ export function kind(url: string) {
     throw Error("invalid database");
   return "sqlite";
 }
-function checksum(file: string) {
+export function checksum(file: string) {
   regular(file);
   const h = createHash("sha256"),
     buf = Buffer.alloc(65536),
@@ -38,7 +38,7 @@ function checksum(file: string) {
     fs.closeSync(fd);
   }
 }
-function check(path: string, o: z.infer<typeof object>) {
+export function check(path: string, o: z.infer<typeof object>) {
   if (regular(path, maxBytes) !== o.size || checksum(path) !== o.sha256)
     throw Error("object checksum or size mismatch");
 }
@@ -60,6 +60,29 @@ export function verify(root: string) {
   for (const o of m.objects) check(root + "/objects/" + o.name, o);
   return m;
 }
+export const inventorySql = `SELECT object_key, version_id, expected_size AS size, expected_sha256 AS sha256 FROM cloud_upload_sessions WHERE status='quarantined' UNION ALL SELECT j.prepared_key, j.prepared_version_id, u.expected_size, u.expected_sha256 FROM cloud_publication_jobs j JOIN cloud_plugin_releases r ON r.id=j.release_id JOIN cloud_upload_sessions u ON u.id=r.upload_id WHERE j.prepared_key IS NOT NULL UNION ALL SELECT object_key,version_id,size,sha256 FROM cloud_snapshot_candidate_files UNION ALL SELECT object_key,version_id,size,sha256 FROM cloud_registry_generation_files UNION ALL SELECT object_key,version_id,size,sha256 FROM cloud_registry_generation_releases LIMIT 50001`;
+export function inventory(rows: Iterable<any>) {
+  const items = new Map<string, z.infer<typeof object>>();
+
+  let count = 0;
+  for (const row of rows) {
+    if (
+      ++count > 50000 ||
+      row.version_id !== row.sha256 ||
+      typeof row.object_key !== "string"
+    )
+      throw Error("invalid object reference");
+    const name = filename(row.object_key),
+      o = object.parse({ name, size: Number(row.size), sha256: row.sha256 });
+    if (
+      items.has(name) &&
+      JSON.stringify(items.get(name)) !== JSON.stringify(o)
+    )
+      throw Error("conflicting references");
+    items.set(name, o);
+  }
+  return [...items.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
 function inspect(file: string) {
   const db = new Database(file, { readonly: true });
   try {
@@ -70,31 +93,12 @@ function inspect(file: string) {
         "ok"
     )
       throw Error("unsupported database");
-    const items = new Map<string, z.infer<typeof object>>();
-    const sql = `SELECT object_key, version_id, expected_size AS size, expected_sha256 AS sha256 FROM cloud_upload_sessions WHERE status='quarantined' UNION ALL SELECT j.prepared_key, j.prepared_version_id, u.expected_size, u.expected_sha256 FROM cloud_publication_jobs j JOIN cloud_plugin_releases r ON r.id=j.release_id JOIN cloud_upload_sessions u ON u.id=r.upload_id WHERE j.prepared_key IS NOT NULL UNION ALL SELECT object_key,version_id,size,sha256 FROM cloud_snapshot_candidate_files UNION ALL SELECT object_key,version_id,size,sha256 FROM cloud_registry_generation_files UNION ALL SELECT object_key,version_id,size,sha256 FROM cloud_registry_generation_releases LIMIT 50001`;
-    let count = 0;
-    for (const row of db.query(sql).iterate() as Iterable<any>) {
-      if (
-        ++count > 50000 ||
-        row.version_id !== row.sha256 ||
-        typeof row.object_key !== "string"
-      )
-        throw Error("invalid object reference");
-      const name = filename(row.object_key),
-        o = object.parse({ name, size: row.size, sha256: row.sha256 });
-      if (
-        items.has(name) &&
-        JSON.stringify(items.get(name)) !== JSON.stringify(o)
-      )
-        throw Error("conflicting references");
-      items.set(name, o);
-    }
-    return [...items.values()].sort((a, b) => a.name.localeCompare(b.name));
+    return inventory(db.query(inventorySql).iterate());
   } finally {
     db.close();
   }
 }
-function copy(src: string, to: string) {
+export function copy(src: string, to: string) {
   regular(src);
   fs.copyFileSync(src, to, fs.constants.COPYFILE_EXCL);
   fs.chmodSync(to, 0o600);
