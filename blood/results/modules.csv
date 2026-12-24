@@ -18,7 +18,7 @@ crates/cloud-api/Cargo.toml,unchanged,Original repository support file or build 
 crates/cloud-api/examples/sign_publisher_key.rs,blocked,"Requires existing identity, trust or privileged operations.",
 crates/cloud-api/src/account.rs,blocked,"Requires existing identity, trust or privileged operations.",
 crates/cloud-api/src/admin.rs,partial,wire.Overview and page and publisher filters. No protected reads.,tests
-crates/cloud-api/src/admin_static.rs,partial,Inline bootstrap hashes and in-memory file preview. No admin server.,tests
+crates/cloud-api/src/admin_static.rs,partial,In-process PreviewApp routes over a local asset fixture. No security middleware or live admin server.,tests
 crates/cloud-api/src/api_error.rs,partial,"business.envelope and status mapping. No middleware, UUIDs or retry headers.",tests
 crates/cloud-api/src/assets.rs,partial,"drafts UUID syntax only, no uploads",tests
 crates/cloud-api/src/auth_tests.rs,unchanged,Original harness retained. See tests.csv for adapted cases.,
@@ -36,7 +36,7 @@ crates/cloud-api/src/library_digest_repair.rs,unchanged,"Original runtime, contr
 crates/cloud-api/src/local_backup.rs,blocked,"Requires trusted storage, publication or database lifecycle.",tests
 crates/cloud-api/src/local_objects.rs,unchanged,"Original runtime, contract or service behavior outside the synthetic operations.",
 crates/cloud-api/src/login_code.rs,blocked,"Requires existing identity, trust or privileged operations.",tests
-crates/cloud-api/src/main.rs,partial,"store.main, bootstrap and loopback signal handling. No production services.",
+crates/cloud-api/src/main.rs,partial,"store.main, Railway refusal, UTF-8 reason truncation, bootstrap and loopback signal handling. No production services.",
 crates/cloud-api/src/media.rs,partial,media.inspect_bytes. Local inspection only.,tests
 crates/cloud-api/src/moderation.rs,blocked,"Requires existing identity, trust or privileged operations.",tests
 crates/cloud-api/src/notifications.rs,unchanged,"Original runtime, contract or service behavior outside the synthetic operations.",
@@ -79,7 +79,7 @@ crates/cloud-api/src/remote/tickets.rs,blocked,Requires real-time transport and 
 crates/cloud-api/src/scanner.rs,unchanged,"Original runtime, contract or service behavior outside the synthetic operations.",tests
 crates/cloud-api/src/schema_v2_recovery_tests.rs,partial,"configuration.fixture_shape only. No database, dump or restore.",
 crates/cloud-api/src/security_headers.rs,blocked,"Requires existing identity, trust or privileged operations.",tests
-crates/cloud-api/src/signer.rs,blocked,"Requires existing identity, trust or privileged operations.",tests
+crates/cloud-api/src/signer.rs,partial,Offline unique ID and discovery cursors only. No signer or network.,tests
 crates/cloud-api/src/snapshot_export.rs,blocked,"Requires existing identity, trust or privileged operations.",tests
 crates/cloud-api/src/snapshot_promotion.rs,blocked,"Requires existing identity, trust or privileged operations.",
 crates/cloud-api/src/snapshot_publish.rs,blocked,"Requires existing identity, trust or privileged operations.",
@@ -182,7 +182,7 @@ crates/cloud-persistence/src/publisher_entities/membership.rs,blocked,"Requires 
 crates/cloud-persistence/src/publisher_entities/publisher.rs,blocked,"Requires existing identity, trust or privileged operations.",
 crates/cloud-persistence/src/publisher_entities/transfer.rs,blocked,"Requires existing identity, trust or privileged operations.",
 crates/cloud-persistence/src/publisher_keys.rs,blocked,"Requires existing identity, trust or privileged operations.",
-crates/cloud-persistence/src/publishers.rs,blocked,"Requires existing identity, trust or privileged operations.",tests
+crates/cloud-persistence/src/publishers.rs,partial,database.memberships_for query shape and owner filter only.,tests
 crates/cloud-persistence/src/readiness.rs,blocked,"Requires database schema, driver and transactional repository semantics.",
 crates/cloud-persistence/src/registry.rs,blocked,"Requires database schema, driver and transactional repository semantics.",
 crates/cloud-persistence/src/releases.rs,blocked,"Requires database schema, driver and transactional repository semantics.",
@@ -200,7 +200,7 @@ crates/cloud-persistence/src/sqlite_account.rs,blocked,"Requires existing identi
 crates/cloud-persistence/src/sqlite_admin.rs,blocked,"Requires existing identity, trust or privileged operations.",
 crates/cloud-persistence/src/sqlite_assets.rs,partial,drafts asset BLOB operations and reference check. No asset HTTP.,tests
 crates/cloud-persistence/src/sqlite_auth_users.rs,blocked,"Requires existing identity, trust or privileged operations.",tests
-crates/cloud-persistence/src/sqlite_backups.rs,blocked,"Requires database schema, driver and transactional repository semantics.",tests
+crates/cloud-persistence/src/sqlite_backups.rs,partial,"backups metadata, restore transaction and manifest parts. No protected import/export or backup service.",tests
 crates/cloud-persistence/src/sqlite_catalog.rs,partial,mirror_page pinned releases. No artifact verification.,tests
 crates/cloud-persistence/src/sqlite_catalog_pages.rs,partial,mirror_page summaries and version filter subset.,tests
 crates/cloud-persistence/src/sqlite_catalog_v3.rs,partial,mirror_page and documents publication and owner queries. No private HTTP.,tests
@@ -208,7 +208,7 @@ crates/cloud-persistence/src/sqlite_driver.rs,partial,sql.sqlite in-memory trans
 crates/cloud-persistence/src/sqlite_integrations.rs,blocked,"Requires database schema, driver and transactional repository semantics.",tests
 crates/cloud-persistence/src/sqlite_legacy_sync.rs,partial,journal repository queries and mutations. No network interface.,tests
 crates/cloud-persistence/src/sqlite_library.rs,partial,"drafts history, owner filters, digest, version lookup and local export. No publishing.",tests
-crates/cloud-persistence/src/sqlite_local.rs,partial,"database.bootstrap and file URL startup. Empty DDL only, no historical upgrades.",tests
+crates/cloud-persistence/src/sqlite_local.rs,partial,"database.bootstrap, file URL startup and repeated journal heads. Fresh DDL only, no historical upgrades.",tests
 crates/cloud-persistence/src/sqlite_moderation.rs,blocked,"Requires existing identity, trust or privileged operations.",
 crates/cloud-persistence/src/sqlite_notifications.rs,blocked,"Requires database schema, driver and transactional repository semantics.",tests
 crates/cloud-persistence/src/sqlite_overlays.rs,partial,"drafts revise, prune and pin checks. No review workflow.",tests
@@ -228,7 +228,7 @@ crates/cloud-persistence/src/sqlite_remote_rtc.rs,blocked,"Requires database sch
 crates/cloud-persistence/src/sqlite_remote_schema.rs,blocked,"Requires database schema, driver and transactional repository semantics.",
 crates/cloud-persistence/src/sqlite_remote_tunnel.rs,blocked,"Requires database schema, driver and transactional repository semantics.",
 crates/cloud-persistence/src/sqlite_signer_keys.rs,blocked,"Requires existing identity, trust or privileged operations.",tests
-crates/cloud-persistence/src/sqlite_snapshot_publish.rs,blocked,"Requires existing identity, trust or privileged operations.",tests
+crates/cloud-persistence/src/sqlite_snapshot_publish.rs,partial,database local generation lifecycle only. No release or trust operations.,tests
 crates/cloud-persistence/src/sqlite_snapshot_schema.rs,blocked,"Requires existing identity, trust or privileged operations.",
 crates/cloud-persistence/src/sqlite_snapshots.rs,blocked,"Requires existing identity, trust or privileged operations.",
 crates/cloud-persistence/src/sqlite_step_up.rs,blocked,"Requires existing identity, trust or privileged operations.",tests

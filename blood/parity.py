@@ -50,6 +50,8 @@ reviewed = {
  'developer':'Local process, config, discovery, build-environment and file lifecycle assertions',
  'replica':'Workspace selection and settings events, frozen generation, atomic comparison, review and cursor checks',
 
+ 'discovery':'Offline discovery input and display rules',
+ 'backups':'SQLite restore, export and metadata fixtures',
  'selection':'LegacyState mutation and conflict resolution or snapshot validation with original selection values',
  'wire':'Header arrays, limits, query grammar, names and decoded objects',
  'business':'Pin validation, generated IDs, JSON DTOs, error fields and revision arithmetic',
@@ -65,8 +67,47 @@ reviewed = {
  'journal':'Versioned SQLite mutations, readbacks, revisions, feed, retention and contract validity',
  'validation':'Versioned library and selection fixtures, record validity, size and key grammar',
 }
+# Per-contract missing prerequisites in the SQLite repository layer. Some are
+# implementation gaps rather than limitations of sql.sqlite or Blood.
+repository_gaps = {
+ 'sqlite_account_exports_blockers_and_deletes_sync_atomically':'Owner account blocker evaluation and atomic account deletion are unavailable. Local restore does not implement account export.',
+ 'sqlite_account_refuses_to_remove_last_admin':'Requires the account-removal guard and an authoritative administrator set.',
+ 'sqlite_auth_user_projection_round_trips_better_auth_shape':'Better Auth user schema projection and its identity adapter are missing.',
+ 'connect_options_redact_remote_auth_tokens_in_debug_output':'No remote libSQL connection-options type. There is no token-handling API to exercise.',
+ 'sqlite_integrations_deduplicate_redact_and_retain_events':'Missing integration event storage, approved redaction and retention pipeline.',
+ 'sqlite_library_publication_requires_independent_reviewer_and_hides_provenance':'Independent reviewer authorization and private provenance filtering have no trusted implementation.',
+ 'remote_sqld_runs_migrations_transactions_and_constraint_classification':'Requires a disposable sqld and remote client. Blood sql.sqlite embeds bsqlite. No compatible remote driver was verified.',
+ 'sqlite_publication_pipeline_repositories_enforce_the_release_state_machine':'Release review, upload capability, signer and worker state transitions are not implemented by generation metadata.',
+ 'create_list_read_and_reviewer_fanout':'Reviewer eligibility and recipient-scoped notification delivery are missing.',
+ 'overlay_review_flow_submit_queue_decide_publish_withdraw':'Review queue, reviewer identity, publish and withdraw transitions are missing.',
+ 'sqlite_package_plugin_evaluation_uses_active_generation_and_trust_state':'Requires trusted release state including publisher approval, key status and yanks.',
+ 'sqlite_packages_create_read_evaluate_and_delete':'Requires owner-only package CRUD, visibility checks on pinned overlays and private versus public revision evaluation. Ordinary package persistence remains unimplemented.',
+ 'sqlite_plans_usage_and_admin_assignment':'Missing administrator-controlled plan assignment and complete usage accounting.',
+ 'sqlite_publisher_keys_require_valid_proof_and_single_use_grant':'Key proof verification and single-use authorization grants are unsupported.',
+ 'sqlite_publisher_transfer_is_atomic_and_audited':'No authorized publisher ownership transfer with audit and membership updates.',
+ 'sqlite_publishers_create_list_members_and_guard_owner':'Membership query alone cannot exercise publisher creation, role mutation or final owner protection.',
+ 'sqlite_remote_access_invitation_request_grant_lifecycle':'No scoped invitation, grant and revocation lifecycle.',
+ 'sqlite_remote_hosts_devices_and_revision_lifecycle':'Requires owner-scoped device registration and remote revision fencing.',
+ 'sqlite_relay_ticket_authentication_and_command_receipts':'Authenticated relay ticket and command receipt lifecycle absent.',
+ 'create_list_find_and_revoke_roundtrip':'Missing signer key issuance and revocation boundary.',
+ 'sqlite_oauth_state_is_single_use_and_session_bound':'Requires OAuth state bound to an authenticated session and atomic consumption.',
+ 'sqlite_step_up_grant_validates_and_consumes_once':'Session-bound privilege elevation and grant consumption unavailable.',
+ 'sqlite_temporary_publisher_approval_is_single_use_and_audited':'Missing scoped temporary approval consumption and audit.',
+}
+case_mapping = {
+    'serves_ui_without_capturing_unknown_api_routes': 'Temp index and assets/app.js, four GETs through http.call and PreviewApp. Same four status codes plus body assertions. No production UI mount.',
+    'sqlite_local_runner_is_idempotent_and_exposes_repositories': 'Fresh memory migration and rerun. Both missing legacy and workspace heads equal zero. Both persist a write through a further rerun.',
+    'railway_configuration_is_rejected_before_connecting': 'Actual no-argument process with empty inherited environment, synthetic database URL and auth secret, Railway name, PORT and BIND_ADDR. Nonzero exit, diagnostic and no secret in either stream. Repeated in migrate and serve modes.',
+    'legacy_unconfirmed_cannot_acquire_an_epoch_retroactively': 'Serialize a staged unconfirmed decision. productGuarded and writeEpoch absent. Decode, guard, reject the later epoch, compare full state and confirm absent epoch. Other lab fields have separate schema.',
+    'sqlite_backup_restores_and_exports_atomically': 'Restore workspace and legacy records, two automation versions, one overlay and png bytes. Verify three export counts, draft conversion, cursor 7 and rollback on cross-owner collision.',
+    'sqlite_stored_backup_metadata_round_trips': 'Insert owner backup, schemaVersion 1, 20 bytes and counts 1/2/3/4. Compare ID, manifest, usage and list. Owner delete and NotFound on reread.',
+    'sqlite_registry_generation_lifecycle_is_unique_and_listed': 'Candidate, staged row, root file and manifest in a write transaction. Verify generation 1, candidate and digest. Unique violation on second activation and rollback.',
+    'publisher_list_query_preserves_membership_join_and_order': 'Build sql.Query with user-1 for Postgres, check quoted join, filter and order. Also execute against SQLite with another user and reversed insertion order.',
+    'unique_ids_are_normalized_like_the_worker': 'Exact six worker ID inputs including optional @, whitespace, empty and length 25.',
+    'discovery_cursors_roundtrip_and_reject_junk': 'Round trip offset 20 and abc-XYZ_1, reject all three malformed cases plus bounds.',
+    'readiness_reason_truncation_preserves_utf8': 'Clip a two-byte character straddling byte 1024 after 1023 x bytes and preserve a short accented character.',
+}
 partial = {
- 'serves_ui_without_capturing_unknown_api_routes':'Actual static file status dispatch in memory only. Admin origin middleware and server mount omitted.',
  'db_up_never_invokes_cargo':'Bounded initdb and postgres trial, process timeout and cleanup. PATH shim only in children. No full database manager or managed_pid API.',
  'variables_refuse_secrets_wrong_types_bad_names_and_oversize_values':'No trusted credential scanning for arbitrary portable documents',
 }
@@ -74,7 +115,6 @@ related = {
  'catalog_lists_published_documents_with_cursors_bound_to_their_query':('documents.json','Owner-only authenticated final assertion absent'),
  'migrate_mode_applies_schema_and_exits_without_listening':('lifecycle.log','Fresh SQLite DDL only. Requires PostgreSQL upgrade and ledger'),
  'server_mode_listens_and_reports_ready_after_migrations':('lifecycle.log','Startup works but readiness remains 503'),
- 'sqlite_local_runner_is_idempotent_and_exposes_repositories':('lifecycle.log','Fresh DDL idempotence only. Missing full repository set'),
  'refuses_bad_behaviors_and_script_templates':('extended.log','Behavior shape subset only. Missing pinned widget process validation')
 }
 profiles={}
@@ -87,8 +127,6 @@ reference=(out/'reference.log').read_text().splitlines()
 env={m[1]:m[2] for line in reference if (m:=re.match(r'test (.*?) \.\.\. ignored, (.*)',line))}
 process_partial = {
  'v2_response_limit_checks_declared_and_streamed_bytes':'Both declared and chunked length checks over anonymous loopback. No authenticated snapshot request.',
- 'railway_configuration_is_rejected_before_connecting':'Diagnostic through config-plan, no production launch mode or secret environment lookup',
- 'legacy_unconfirmed_cannot_acquire_an_epoch_retroactively':'Mutation refused but absence is represented as false or null instead of omitted fields in the file format',
  'held_real_absence_response_cannot_clear_a_newer_durable_delete_after_reload':'Real durable stale-delete check, no authenticated in-flight request or issued absence proof',
  'workspace_write_acknowledgement_accepts_jsonb_decimal_normalization_without_rounding':'Local acknowledgment checks. No authenticated PUT or captured request body',
  'library_body_digest_links_private_public_and_exported_source':'Public body and changed digest checks only. No private read/export, number token spellings remain encoder dependent',
@@ -165,6 +203,8 @@ for t in read('tests.csv'):
         r['reason']='Missing managed database lifecycle including child initialization and SQL readiness. No production database start or reset.'
     elif c=='cloud-storage':
         r.update(result='blocked',reason='Storage capability binding, integrity and cross-process locking unavailable')
+    elif c=='cloud-persistence' and name in repository_gaps:
+        r.update(result='blocked',reason=repository_gaps[name])
     elif c=='cloud-persistence' and re.search('account|approval|backup|publisher|notification|remote|review|publication|integrations|admin|snapshot|package|signer|auth_|step_up',case):
         r.update(result='blocked',reason='Requires protected repository lifecycle, trusted identity, storage or publication. See '+path)
     elif case in env or re.search(r'^(?:auth_tests|security_headers|scanner|snapshot_worker|snapshot_export|step_up_tests|login_code|remote|desktop|moderation|local_backup|sqlite_mode_tests)::|auth|signature|signer|credential|token|step_up|keychain|oauth|relay|secret|permission|trust|revocation|verification|signed|peer|session|access_control',case) or c in ['cloud-verifier','cloud-snapshot','cloud-peer-relay'] or name in ['accepts_a_widget_backup','accepts_a_scripted_backup_and_labels_it']:
@@ -179,8 +219,12 @@ for t in read('tests.csv'):
         r['result']='blocked'
     if r['result']=='blocked' and r['reason'].startswith('Unported'):
         r['reason']='Protected identity, service lifecycle or access control missing in '+path
+    if name in case_mapping:
+        assert r['result']=='equivalent-pass', name
+        r['mapping']=case_mapping[name]
     records.append(r)
 assert len(records)==470
+assert {r['id'].split('::')[-1] for r in records if r['crate']=='cloud-persistence' and r['result']=='blocked'} == set(repository_gaps)
 for t in read('other-tests.csv'):
     path=t['path']
     records.append(dict(id=path+' / '+t['case'],crate='outside default',original=sites(path,t['line'],t['case']),

@@ -15,12 +15,15 @@ Overlay structure,partial,widget,extended.log,No external widget compiler invoca
 Publisher filters,partial,namespace releaseQuery publisherQuery and overview,dev.json,No access decisions or publisher operations
 Authentication and sessions,blocked,none,absent.csv,No audited Better Auth adapter or corresponding middleware
 Storage and verification,blocked,none,modules.csv,No verified artifact pipeline or isolation guarantees
-PostgreSQL and remote libSQL,blocked,none,modules.csv,Unaudited remote authentication and TLS paths excluded
+PostgreSQL and remote libSQL,blocked,isolated pg and sql.pg probes,pg-probe.json,Unaudited remote authentication and TLS paths excluded
 Relay and remote devices,blocked,none,absent.csv,No authenticated socket lifecycle or scoped device controls
 Operational tools,partial,dev subcommands,dev-cli.log,No production supervisor or deployment replacement
 Offline replica,partial,reconcile and replica,store-release.log,One lab partition without authenticated proofs or production file compatibility
 Client catalog,partial,catalog-read,reader-release.log,Anonymous loopback only with bounded page subsets and no signed registry trust
 Developer database,partial,dev db status probe describe and library tests,release.json,No verified SQL readiness or real managed server
-Configuration,partial,config-plan and fixture-shape,tools-dev.log,Dry runs only with no production credentials
-Static UI,partial,inline-digests and unmounted preview,store-dev.log,No same-origin admin mount or security middleware
+Configuration,partial,config-plan and fixture-shape,tools-dev.log,Railway refusal before DB open plus dry run with no production credentials
+Static UI,partial,inline-digests and in-process PreviewApp,dev.json,No same-origin admin mount or security middleware
 Portable interchange,partial,interchange and replica,store-dev.log,Structural checks only without portable safety policy
+Backup repository,partial,apply_restore and manifest_parts and backup metadata,release.json,SQLite internal only without protected backup transport
+Registry lifecycle,partial,stage_generation and record_file and mark_active,release.json,Metadata only without trusted artifacts or publication
+Discovery parameters,partial,uniqueId discoveryCursor readinessReason,dev.json,Input and display only without external services

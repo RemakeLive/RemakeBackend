@@ -43,3 +43,10 @@ with TemporaryDirectory() as d:
     assert revision('delete',2)==0
     assert revision('version',0)==dict(error='notFound')
     print('PASS SQLite library revision, digest, stale write, export and deletion')
+    for op, text, expected in [
+        ('uniqueId', '@someone', 'someone'),
+        ('discoveryCursor', '20:abc-XYZ_1', dict(offset=20, searchId='abc-XYZ_1')),
+        ('readinessReason', 'x'*1023+'é', 'x'*1023),
+    ]:
+        assert json.loads(command(raw=json.dumps(dict(op=op, text=text)))) == expected
+        print('PASS', op)
