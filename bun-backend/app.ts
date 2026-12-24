@@ -1,3 +1,4 @@
+import { sync, HttpError } from "./workspace";
 import { Database } from "bun:sqlite";
 import { betterAuth } from "better-auth";
 import { getMigrations } from "better-auth/db/migration";
@@ -92,6 +93,7 @@ export async function create(
       c.header("cache-control", "no-store");
   });
   app.onError((e, c) => {
+    if (e instanceof HttpError) return c.body(null, e.status);
     const code =
       e instanceof Failure
         ? e.code
@@ -217,5 +219,6 @@ export async function create(
     read(db, c.var.user.id, c.req.param("id")!);
     return c.body(null, 204);
   });
+  sync(app, db, session);
   return app;
 }

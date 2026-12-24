@@ -1,0 +1,138 @@
+import { expect, test } from "bun:test";
+import { mkdtempSync, rmSync } from "node:fs";
+import { randomBytes } from "node:crypto";
+import { createServer } from "node:net";
+import { Database } from "bun:sqlite";
+
+test("migrate, serve, isolate two users, fence writes, restart and sign in", async () => {
+  const dir = mkdtempSync("./http-");
+  const reservation = createServer().listen(0, "127.0.0.1");
+  await new Promise<void>((resolve) => reservation.once("listening", resolve));
+  const port = (reservation.address() as { port: number }).port;
+  await new Promise<void>((resolve) => reservation.close(() => resolve()));
+  const origin = "http://127.0.0.1:" + port;
+  const env = {
+    PORT: String(port),
+    BUN_DATA_DIR: dir,
+    BUN_BACKEND_SECRET: randomBytes(32).toString("hex"),
+  };
+  const start = (mode: string) =>
+    Bun.spawn([process.execPath, "server.ts", mode], {
+      env,
+      stdout: "ignore",
+      stderr: "inherit",
+    });
+  const ready = async () => {
+    for (let i = 0; i < 120; i++) {
+      if ((await fetch(origin + "/health/ready").catch(() => null))?.ok) return;
+      await Bun.sleep(25);
+    }
+    throw Error("timeout");
+  };
+  const call = (
+    path: string,
+    cookie = "",
+    method = "GET",
+    body?: unknown,
+    h: Record<string, string> = {},
+  ) =>
+    fetch(origin + path, {
+      method,
+      headers: { origin, cookie, "content-type": "application/json", ...h },
+      body:
+        body instanceof Buffer
+          ? body
+          : body === undefined
+            ? undefined
+            : JSON.stringify(body),
+    });
+  const login = async (name: string, mode = "sign-up") => {
+    const res = await call("/api/auth/" + mode + "/email", "", "POST", {
+      email: name + "@example.test",
+      password: env.BUN_BACKEND_SECRET,
+      name,
+    });
+    expect(res.status).toBe(200);
+    return res.headers.get("set-cookie")!.split(";")[0];
+  };
+  let proc = start("migrate");
+  try {
+    expect(await proc.exited).toBe(0);
+    proc = start("serve");
+    await ready();
+    const a = await login("alice"),
+      b = await login("bob");
+    const base = "/api/v2/sync",
+      path = base + "/collections/preferences/desktop";
+    const val = { schemaVersion: 1, theme: "dark" };
+    const headers = { "if-none-match": "*", "x-workspace-write-epoch": "0" };
+    expect((await call(path, "", "PUT", val, headers)).status).toBe(401);
+    expect((await call(base + "/require-write-epoch", a, "POST")).status).toBe(
+      200,
+    );
+    expect((await call(path, a, "PUT", val, headers)).status).toBe(412);
+    expect(
+      (await call(path, a, "PUT", val, { "if-none-match": "*" })).status,
+    ).toBe(428);
+    headers["x-workspace-write-epoch"] = "1";
+    const put = await call(path, a, "PUT", val, headers);
+    expect(put.status).toBe(201);
+    expect(put.headers.get("etag")).toBe('"1"');
+    expect((await call(path, b)).status).toBe(404);
+    expect((await call(path, a, "PUT", val, headers)).status).toBe(409);
+    expect(await (await call(base + "/head", a)).json()).toEqual({ cursor: 1 });
+    expect(await (await call(base + "/write-epoch", b)).json()).toEqual({
+      writeEpoch: "0",
+      epochRequired: false,
+    });
+    expect((await call(base + "/collections/preferences", a)).status).toBe(200);
+    expect((await call(base + "/changes", a)).status).toBe(200);
+    expect((await call(base + "/export", a)).status).toBe(200);
+    expect((await call(base + "/write-barrier", a, "POST")).status).toBe(200);
+    expect(
+      (
+        await call("/api/v1/admin/account-plan", a, "POST", {
+          userId: "alice",
+          plan: "max",
+        })
+      ).status,
+    ).toBe(403);
+    expect((await call("/api/v1/me/plan", a)).status).toBe(200);
+    expect(
+      (
+        await call("/api/v1/me", a, "GET", undefined, {
+          authorization: "Bearer unsupported",
+        })
+      ).status,
+    ).toBe(401);
+    expect(
+      (
+        await call(base + "/write-barrier", a, "POST", undefined, {
+          origin: "https://other.example.test",
+        })
+      ).status,
+    ).toBe(403);
+    proc.kill();
+    expect(await proc.exited).toBe(0);
+    proc = start("serve");
+    await ready();
+    const again = await login("alice", "sign-in");
+    expect((await call(path, again)).status).toBe(200);
+    expect(
+      (
+        await call(path, again, "DELETE", undefined, {
+          "if-match": '"1"',
+          "x-workspace-write-epoch": "2",
+        })
+      ).status,
+    ).toBe(200);
+    const db = new Database(dir + "/experimental.sqlite");
+    db.run("DROP TABLE cloud_notifications");
+    db.close();
+    expect((await call("/health/ready")).status).toBe(503);
+  } finally {
+    if (proc.exitCode === null) proc.kill();
+    await proc.exited;
+    rmSync(dir, { recursive: true });
+  }
+}, 15000);
