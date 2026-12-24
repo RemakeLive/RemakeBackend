@@ -1,0 +1,130 @@
+namespace remake
+
+fn fresh_edit(kind: str) -> DraftEdit {
+    DraftEdit { op: "create", id: "dc1526d2-20df-4ea0-9c58-70e68f8f0794", kind: kind.clone(), expected: 0, slug: .Some("overlay"), title: .Some("Overlay"), document: .None, digest: .Some(std.text.repeat("c",64)), asset: .None }
+}
+fn template_fixture(title: str) -> std.json.Value fails { std.json.Bad } {
+    json(std.text.replace(r#"{"templateVersion":1,"id":"template-one","title":"SAMPLE","event":{"name":"Chat","trigger":"chat"},"actions":[{"name":"Log","typeId":"log","config":{}}]}"#,"SAMPLE",title))?
+}
+
+test "sqlite_library_create_update_versions_and_delete" {
+    provide { std.sys.Clock.Live, sql.sqlite.Memory } {
+        bootstrap()?
+        let e = fresh_edit("template")
+        e.slug = .Some("template-one")
+        e.title = .Some("One")
+        e.document = .Some(template_fixture("One")?)
+        assert draft("owner",e,10,8192)? == 1
+        assert owner_page("owner","","","",50)?.len() == 1
+        assert owner_page("owner","","","one",50)?.len() == 1
+        e.op = "update"
+        e.expected = 1
+        e.title = .Some("Two")
+        e.document = .Some(template_fixture("Two")?)
+        assert draft("owner",e,10,8192)? == 2
+        e.title = .Some("Three")
+        e.document = .Some(template_fixture("Three")?)
+        assert draft("owner",e,10,8192)? == -409
+        let rows = history("owner",e.id,0,50)?
+        assert rows.len() == 2 && rows[1].revision == 1 && rows[1].title == "One"
+        assert history("owner","",0,-1)?.len() == 2
+        assert history("other","",0,-1)?.len() == 0
+        e.op = "delete"
+        e.expected = 2
+        assert draft("owner",e,10,8192)? == 0
+        assert owner_document("owner",e.id)? is .None
+    }
+}
+
+fn overlay_asset(hash: str, label: Option<str>) -> i64 needs { sql.Db } fails { sql.Error } {
+    let bytes: Vec<u8> = [112u8,110u8,103u8]
+    asset_put("owner","a23a5473-620f-4827-9ecb-2a61517594aa",hash,"image/png",1,1,bytes,label,10,1024)?
+}
+
+test "sqlite_assets_upload_read_rename_and_guarded_delete" {
+    provide { std.sys.Clock.Live, sql.sqlite.Memory } {
+        bootstrap()?
+        let hash = std.text.repeat("a",64)
+        assert overlay_asset(hash,.Some("hero"))? == 201
+        assert overlay_asset(hash,.None)? == 200
+        let id = "a23a5473-620f-4827-9ecb-2a61517594aa"
+        let asset = asset_read("owner",id)?
+        assert asset is .Some(_)
+        if asset is .Some(a) { assert a.content.len() == 3 && a.content[0] == 112 && a.content[1] == 110 && a.content[2] == 103 }
+        let renamed = asset_rename("owner",id,.Some("renamed"))?
+        assert renamed is .Some(_)
+        if renamed is .Some(r) { assert r.label == .Some("renamed") }
+        let e = fresh_edit("overlay")
+        e.document = .Some(json(r#"{"elements":[{"assetId":"a23a5473-620f-4827-9ecb-2a61517594aa"}]}"#)?)
+        assert draft("owner",e,10,8192)? == 1
+        assert asset_remove("owner",id)? == 409
+    }
+}
+
+test "sqlite_overlays_create_revise_read_and_delete" {
+    provide { std.sys.Clock.Live, sql.sqlite.Memory } {
+        bootstrap()?
+        assert overlay_asset(std.text.repeat("b",64),.None)? == 201
+        let e = fresh_edit("overlay")
+        e.asset = .Some("a23a5473-620f-4827-9ecb-2a61517594aa")
+        e.document = .Some(json(r#"{"elements":[{"assetId":"a23a5473-620f-4827-9ecb-2a61517594aa"}]}"#)?)
+        assert draft("owner",e,10,8192)? == 1
+        let first = owner_document("owner",e.id)?
+        assert first is .Some(_)
+        if first is .Some(v) { assert v.revision == 1 }
+        e.expected = 1
+        e.op = "update"
+        e.title = .Some("Overlay 2")
+        e.digest = .Some(std.text.repeat("d",64))
+        assert draft("owner",e,10,8192)? == 2
+        let rows = history("owner",e.id,0,10)?
+        assert rows.len() == 2 && rows[1].revision == 1 && rows[1].current == 2
+        e.op = "delete"
+        e.expected = 2
+        assert draft("owner",e,10,8192)? == 0
+        assert owner_document("owner",e.id)? is .None
+    }
+}
+
+test "sqlite_overlays_refuse_stale_revision_and_package_pinned_delete" {
+    provide { std.sys.Clock.Live, sql.sqlite.Memory } {
+        bootstrap()?
+        let e = fresh_edit("overlay")
+        e.document = .Some(json(r#"{"elements":[]}"#)?)
+        assert draft("owner",e,10,8192)? == 1
+        e.expected = 99
+        e.op = "update"
+        e.title = .Some("Bad")
+        e.digest = .Some(std.text.repeat("d",64))
+        assert draft("owner",e,10,8192)? == -409
+        let payload = r#"{"items":[{"kind":"overlay","id":"dc1526d2-20df-4ea0-9c58-70e68f8f0794"}]}"#
+        let hash = std.text.repeat("e",64)
+        let _ = sql"INSERT INTO cloud_library_documents(id,owner_user_id,kind,slug,revision,created_at) VALUES('pkg','owner','package','pkg',1,CURRENT_TIMESTAMP)".exec()?
+        let _ = sql"INSERT INTO cloud_library_versions(document_id,revision,title,document,sha256,status,created_at) VALUES('pkg',1,'Package',$payload,$hash,'draft',CURRENT_TIMESTAMP)".exec()?
+        e.op = "delete"
+        e.expected = 1
+        assert draft("owner",e,10,8192)? == -409
+    }
+}
+
+test "sqlite_overlays_prune_keeps_newest_and_protects_current" {
+    provide { std.sys.Clock.Live, sql.sqlite.Memory } {
+        bootstrap()?
+        let e = fresh_edit("overlay")
+        e.slug = .Some("ov-prune")
+        for i in 0..4 {
+            let title = "V${i+1}"
+            e.title = .Some(title.clone())
+            e.expected = i.to_i64()
+            e.document = .Some(json(std.text.replace(r#"{"title":"SAMPLE","behavior":{"type":"chat-list","limit":6},"template":"<template><p>x</p></template>"}"#,"SAMPLE",title))?)
+            e.digest = .Some(std.text.repeat(if i == 0 { "a" } else { "b" },64))
+            assert draft("owner",e,if i == 0 { 10 } else { 100 },1000000)? == i.to_i64()+1
+            e.op = "update"
+        }
+        e.op = "prune"
+        e.expected = 4
+        assert draft("owner",e,2,1000000)? == 2
+        let rows = history("owner",e.id,0,10)?
+        assert rows.len() == 2 && rows[0].revision == 4 && rows[1].revision == 3 && rows[0].current == 4
+    }
+}

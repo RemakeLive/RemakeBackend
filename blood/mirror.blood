@@ -1,0 +1,52 @@
+namespace remake
+
+// Read-only local inspection. Neither key status nor yanks authorize installation.
+@derive(sql.Row)
+struct MirrorId { plugin_id: str }
+@derive(sql.Row)
+struct MirrorRow {
+    plugin_id: str
+    version: str
+    target: str
+    yanked: i64
+    categories: Option<str>
+    authors: Option<str>
+}
+@derive(std.Json)
+struct MirrorRelease { id: str, version: str, target: str, yanked: bool, categories: Vec<str>, authors: Vec<str> }
+@derive(std.Json)
+struct MirrorPage { generation: i64, ids: Vec<str>, releases: Vec<MirrorRelease> }
+@derive(std.Json)
+struct MirrorQuery { generation: Option<i64>, after: str, q: str, target: str, limit: i64, id: str }
+
+fn mirror_tags(raw: Option<str>) -> Vec<str> {
+    let .Some(value) = raw else { return [] }
+    std.json.decode<Vec<str>>(value) ?? []
+}
+
+fn mirror_page(query: MirrorQuery) -> Option<MirrorPage> needs { sql.Db } fails { sql.Error } {
+    let generation = if query.generation is .Some(n) {
+        sql"SELECT generation FROM cloud_registry_generations WHERE generation=$n AND status IN ('active','superseded','rolled_back')".scalar_opt<i64>()?
+    } else {
+        sql"SELECT generation FROM cloud_registry_generations WHERE status='active'".scalar_opt<i64>()?
+    }
+    let .Some(g) = generation else { return .None }
+    let after = query.after
+    let q = query.q
+    let target = query.target
+    let limit = query.limit
+    let wanted = query.id
+    if limit < 1 || limit > 101 { return .None }
+    let ids: Vec<str> = []
+    let releases: Vec<MirrorRelease> = []
+    let keys = sql"SELECT DISTINCT g.plugin_id AS plugin_id FROM cloud_registry_generation_releases g JOIN cloud_plugin_releases r ON r.id=g.release_id JOIN cloud_publishers p ON p.id=r.publisher_id WHERE g.generation=$g AND g.plugin_id>$after AND ($wanted='' OR g.plugin_id=$wanted) AND ($target='' OR g.target=$target OR g.target='any') AND (instr(lower(g.plugin_id),lower($q))>0 OR instr(lower(coalesce(r.display_name,'')),lower($q))>0 OR instr(lower(coalesce(r.summary,'')),lower($q))>0 OR instr(lower(p.namespace),lower($q))>0) ORDER BY g.plugin_id LIMIT $limit".query_as<MirrorId>()?
+    for key in keys {
+        let id = key.plugin_id
+        let rows = sql"SELECT g.plugin_id,g.version,g.target,(y.release_id IS NOT NULL) AS yanked,r.categories,r.authors FROM cloud_registry_generation_releases g JOIN cloud_plugin_releases r ON r.id=g.release_id JOIN cloud_publishers p ON p.id=r.publisher_id JOIN cloud_publisher_keys k ON k.id=r.publisher_key_id LEFT JOIN cloud_release_yanks y ON y.release_id=r.id LEFT JOIN cloud_release_advisories a ON a.release_id=r.id WHERE g.generation=$g AND g.plugin_id=$id AND ($target='' OR g.target=$target OR g.target='any') ORDER BY g.version,g.target".query_as<MirrorRow>()?
+        ids.push(id.clone())
+        for row in rows {
+            releases.push(MirrorRelease { id: row.plugin_id.clone(), version: row.version.clone(), target: row.target.clone(), yanked: row.yanked != 0, categories: mirror_tags(row.categories), authors: mirror_tags(row.authors) })
+        }
+    }
+    .Some(MirrorPage { generation: g, ids, releases })
+}

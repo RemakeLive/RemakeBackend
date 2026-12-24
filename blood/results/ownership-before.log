@@ -1,0 +1,17 @@
+query-v2 test scope=workspace
+remake.sqlite_catalog_page_is_pinned_to_requested_generation (depth 0, Direct) unprepared
+remake.sqlite_catalog_pages_summaries_and_versions_are_generation_scoped (depth 0, Direct) unprepared
+remake.sqlite_catalog_v3_plugins_filter_page_and_decode_metadata (depth 0, Direct) unprepared
+refused remake.sqlite_catalog_page_is_pinned_to_requested_generation: [lower] unsupported ownership: BIR ownership rule BorrowedWrite: mutating or dropping a borrowed or lending slot (remake:remake.mirror_page) at mirror.blood:48:47 (expr 214)
+  --> mirror.blood:48:47
+   |
+48 |             releases.push(MirrorRelease { id: row.plugin_id, version: row.version, target: row.target, yanked: row.yanked != 0, categories: mirror_tags(row.categories), authors: mirror_tags(row.authors) })
+refused remake.sqlite_catalog_pages_summaries_and_versions_are_generation_scoped: [lower] unsupported ownership: BIR ownership rule BorrowedWrite: mutating or dropping a borrowed or lending slot (remake:remake.mirror_page) at mirror.blood:48:47 (expr 214)
+  --> mirror.blood:48:47
+   |
+48 |             releases.push(MirrorRelease { id: row.plugin_id, version: row.version, target: row.target, yanked: row.yanked != 0, categories: mirror_tags(row.categories), authors: mirror_tags(row.authors) })
+refused remake.sqlite_catalog_v3_plugins_filter_page_and_decode_metadata: [lower] unsupported ownership: BIR ownership rule BorrowedWrite: mutating or dropping a borrowed or lending slot (remake:remake.mirror_page) at mirror.blood:48:47 (expr 214)
+  --> mirror.blood:48:47
+   |
+48 |             releases.push(MirrorRelease { id: row.plugin_id, version: row.version, target: row.target, yanked: row.yanked != 0, categories: mirror_tags(row.categories), authors: mirror_tags(row.authors) })
+listed=0 picked=7 executed=4 passed=4 failed=0 skipped=0 refused=3

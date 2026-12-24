@@ -107,3 +107,14 @@ test "sqlite_workspace_retention_refuses_missing_suffix" {
         for row in feed.changes { assert row.revision > 1 }
     }
 }
+
+test "snapshots_and_changes_refuse_duplicates_and_invalid_revisions" {
+    let row = JournalRecord { collection: "preferences", key: "desktop", revision: 1, deleted: false, value: .Some(json(r#"{"schemaVersion":1,"theme":"dark"}"#)?) }
+    assert snapshot_valid(2,1,[row.clone()])
+    assert !snapshot_valid(2,1,[row.clone(),row.clone()])
+    let page = FeedPage { changes: [row.clone()], cursor: 1, hasMore: false }
+    assert feed_valid(0,page)
+    assert !feed_valid(1,page)
+    page.cursor = 2
+    assert !feed_valid(0,page)
+}

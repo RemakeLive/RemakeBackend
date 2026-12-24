@@ -1,0 +1,129 @@
+namespace remake
+
+// Offline draft persistence only. The supplied digest is opaque fixture data.
+// Nothing here stamps a publication, evaluates scripts or selects a remote owner.
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct DraftEdit {
+    op: str
+    id: str
+    kind: str
+    expected: i64
+    slug: Option<str>
+    title: Option<str>
+    document: Option<std.json.Value>
+    digest: Option<str>
+    asset: Option<str>
+}
+@derive(sql.Row,std.Json)
+struct DraftRevision { id: str, revision: i64, current: i64, title: str, document: str }
+@derive(sql.Row)
+struct DraftData { document: str }
+
+fn history(owner: str, id: str, before: i64, limit: i64) -> Vec<DraftRevision> needs { sql.Db } fails { sql.Error } {
+    sql"SELECT d.id,v.revision,d.revision AS current,v.title,v.document FROM cloud_library_documents d JOIN cloud_library_versions v ON v.document_id=d.id WHERE d.owner_user_id=$owner AND ($id='' OR d.id=$id) AND ($before=0 OR v.revision<$before) AND v.status='draft' ORDER BY d.id,v.revision DESC LIMIT $limit".query_as<DraftRevision>()?
+}
+
+fn references(owner: str, id: str, kind: str) -> bool needs { sql.Db } fails { sql.Error } {
+    let docs = sql"SELECT v.document FROM cloud_library_documents d JOIN cloud_library_versions v ON v.document_id=d.id WHERE d.owner_user_id=$owner AND d.kind=$kind".query_as<DraftData>()?
+    for row in docs {
+        let doc = std.json.Value.parse(row.document) catch { _ => return true }
+        let group = if kind == "package" { "items" } else { "elements" }
+        let field = if kind == "package" { "id" } else { "assetId" }
+        if doc.get_view(group) is .Some(list) {
+            let .List(items) = list else { return true }
+            for i in 0..items.len() { if field_text(items[i],field) == id { return true } }
+        }
+    }
+    false
+}
+
+fn draft_change(owner: str, edit: DraftEdit, max_rows: i64, max_bytes: i64) -> i64 needs { sql.Db } fails { sql.Error } {
+    let id = edit.id
+    let kind = edit.kind
+    let expected = edit.expected
+    if id == "" || (kind != "overlay" && kind != "template" && kind != "profile") { return -400 }
+    let doc = owner_document(owner,id)?
+    if doc is .Some(d) {
+        if d.kind != kind { return -404 }
+        if d.revision != expected || d.status != "draft" { return -409 }
+        if sql"SELECT count(*) FROM cloud_library_versions WHERE document_id=$id AND status!='draft'".scalar<i64>()? != 0 { return -409 }
+        if edit.op == "delete" {
+            if references(owner,id,"package")? { return -409 }
+            let _ = sql"DELETE FROM cloud_library_versions WHERE document_id=$id".exec()?
+            let _ = sql"DELETE FROM cloud_library_documents WHERE id=$id AND owner_user_id=$owner".exec()?
+            return 0
+        }
+        if edit.op == "prune" {
+            if max_rows < 1 || kind != "overlay" || references(owner,id,"package")? { return -409 }
+            let rows = history(owner,id,0,-1)?
+            let removed = 0i64
+            for i in 0..rows.len() {
+                let rev = rows[i].revision
+                if i.to_i64() >= max_rows && rev != expected {
+                    removed += sql"DELETE FROM cloud_library_versions WHERE document_id=$id AND revision=$rev AND status='draft'".exec()?
+                }
+            }
+            return removed
+        }
+        if edit.op != "update" { return -409 }
+    } else {
+        if expected != 0 || edit.op != "create" { return -404 }
+        if sql"SELECT count(*) FROM cloud_library_documents WHERE owner_user_id=$owner AND kind=$kind".scalar<i64>()? >= max_rows { return -413 }
+    }
+    let .Some(body) = edit.document else { return -400 }
+    let .Some(title) = edit.title else { return -400 }
+    let .Some(digest) = edit.digest else { return -400 }
+    if !body.is_object() || digest.len() != 64 || overlay_title(title) is .None { return -400 }
+    if edit.asset is .Some(asset) {
+        if sql"SELECT count(*) FROM cloud_assets WHERE owner_user_id=$owner AND id=$asset".scalar<i64>()? != 1 { return -404 }
+    }
+    let raw = std.json.encode(body)
+    if raw.len().to_i64() > max_bytes || expected == 9223372036854775807i64 { return -413 }
+    let revision = expected + 1
+    if expected == 0 {
+        let .Some(slug) = edit.slug else { return -400 }
+        let _ = sql"INSERT INTO cloud_library_documents(id,owner_user_id,kind,slug,revision,created_at) VALUES($id,$owner,$kind,$slug,1,CURRENT_TIMESTAMP)".exec()?
+    } else {
+        let _ = sql"UPDATE cloud_library_documents SET revision=$revision WHERE id=$id AND owner_user_id=$owner AND revision=$expected".exec()?
+    }
+    let _ = sql"INSERT INTO cloud_library_versions(document_id,revision,title,document,sha256,status,created_at) VALUES($id,$revision,$title,$raw,$digest,'draft',CURRENT_TIMESTAMP)".exec()?
+    revision
+}
+
+fn draft(owner: str, edit: DraftEdit, max_rows: i64, max_bytes: i64) -> i64 needs { sql.Db } fails { sql.Error } {
+    sql.tx_write(|mut tx: sql.Tx| -> i64 {
+        provide { sql.InTx(tx.id()) } { draft_change(owner,edit,max_rows,max_bytes)? }
+    })?
+}
+
+fn asset_put(owner: str, id: str, hash: str, mime: str, width: i64, height: i64, data: Vec<u8>, label: Option<str>, max_rows: i64, max_bytes: i64) -> i64 needs { sql.Db } fails { sql.Error } {
+    sql.tx_write(|mut tx: sql.Tx| -> i64 {
+        provide { sql.InTx(tx.id()) } {
+            if sql"SELECT count(*) FROM cloud_assets WHERE owner_user_id=$owner AND sha256=$hash".scalar<i64>()? != 0 { return 200 }
+            let size = data.len().to_i64()
+            if sql"SELECT count(*) FROM cloud_assets WHERE owner_user_id=$owner".scalar<i64>()? >= max_rows { return 413 }
+            if sql"SELECT coalesce(sum(size),0) FROM cloud_assets WHERE owner_user_id=$owner".scalar<i64>()? > max_bytes - size { return 413 }
+            let _ = sql"INSERT INTO cloud_assets(id,owner_user_id,sha256,mime,width,height,size,content,label,created_at) VALUES($id,$owner,$hash,$mime,$width,$height,$size,$data,$label,CURRENT_TIMESTAMP)".exec()?
+            201
+        }
+    })?
+}
+
+fn asset_remove(owner: str, id: str) -> i64 needs { sql.Db } fails { sql.Error } {
+    sql.tx_write(|mut tx: sql.Tx| -> i64 {
+        provide { sql.InTx(tx.id()) } {
+            if references(owner,id,"overlay")? { return 409 }
+            if sql"DELETE FROM cloud_assets WHERE owner_user_id=$owner AND id=$id".exec()? == 1 { 204 } else { 404 }
+        }
+    })?
+}
+@derive(sql.Row)
+struct AssetData { content: Vec<u8>, label: Option<str> }
+fn asset_read(owner: str, id: str) -> Option<AssetData> needs { sql.Db } fails { sql.Error } {
+    sql"SELECT content,label FROM cloud_assets WHERE owner_user_id=$owner AND id=$id".query_opt<AssetData>()?
+}
+fn asset_rename(owner: str, id: str, label: Option<str>) -> Option<AssetData> needs { sql.Db } fails { sql.Error } {
+    let _ = sql"UPDATE cloud_assets SET label=$label WHERE owner_user_id=$owner AND id=$id".exec()?
+    asset_read(owner,id)?
+}

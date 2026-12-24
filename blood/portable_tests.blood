@@ -17,6 +17,9 @@ test "categories_are_lowercase_ascii_and_bounded" {
 
 test "long_text_is_truncated_on_character_boundaries" {
     let text = std.text.repeat("é", 200)
+    let manifest = std.json.decode<Manifest>(r#"{"name":"demo"}"#)?
+    manifest.name = text.clone()
+    assert sanitize(manifest).name == std.text.repeat("é",120)
     assert clipped(text, 120, true) == .Some(std.text.repeat("é", 120))
     assert clipped("😀abc", 2, true) == .Some("😀a")
     assert clipped("abc\nx", 2, true) == .None

@@ -95,12 +95,28 @@ pub fn main() -> u8 {
                 trimmed(std.bytes.to_str(input.view_of()) ?? "")
             }
             if args.len() == 1 && command != "migrate" && command != "serve" && command != "sample" { return 2u8 }
-            if !std.text.starts_with(command,"sync ") && command != "serve" && command != "migrate" && command != "sample" && !std.text.starts_with(command, "import ") {
+            if !std.text.starts_with(command,"draft ") && !std.text.starts_with(command,"mirror ") && !std.text.starts_with(command,"sync ") && command != "serve" && command != "migrate" && command != "sample" && !std.text.starts_with(command, "import ") {
                 offline(command)?
                 return 0u8
             }
             provide { sql.sqlite.Open("remake-lab.sqlite", .{}) } {
                 bootstrap()?
+                if std.text.starts_with(command,"draft ") {
+                    let raw: [u8] = command
+                    let request = std.json.decode<DraftEdit>(std.text.from_utf8_slice(raw[6..raw.len()]) ?? "") catch { _ => return 2u8 }
+                    if request.op == "history" {
+                        std.sys.Stdio.write_out(std.json.encode(history("lab",request.id,request.expected,50)?))?
+                    } else {
+                        std.sys.Stdio.write_out(std.json.encode(draft("lab",request,100,1000000)?))?
+                    }
+                    return 0u8
+                }
+                if std.text.starts_with(command,"mirror ") {
+                    let raw: [u8] = command
+                    let request = std.json.decode<MirrorQuery>(std.text.from_utf8_slice(raw[7..raw.len()]) ?? "") catch { _ => return 2u8 }
+                    std.sys.Stdio.write_out(std.json.encode(mirror_page(request)?))?
+                    return 0u8
+                }
                 if std.text.starts_with(command,"sync ") {
                     let raw: [u8] = command
                     let edit = std.json.decode<Edit>(std.text.from_utf8_slice(raw[5..raw.len()]) ?? "") catch { _ => return 2u8 }

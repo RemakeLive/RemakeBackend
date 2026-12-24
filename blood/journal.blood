@@ -217,3 +217,25 @@ fn journal(user: str, e: Edit, budget: Budget) -> str needs { sql.Db } fails { s
         provide { sql.InTx(tx.id()) } { execute_edit(user,e,budget)? }
     })?
 }
+
+fn snapshot_valid(schema: i64, cursor: i64, rows: Vec<JournalRecord>) -> bool {
+    if schema != 2 || cursor < 0 || rows.len() > 1000 { return false }
+    for i in 0..rows.len() {
+        let row = rows[i]
+        if !acceptable_record(false,row.collection,row.key,row.revision,cursor,row.deleted,row.value) { return false }
+        for j in 0..i {
+            if rows[j].collection == row.collection && rows[j].key == row.key { return false }
+        }
+    }
+    true
+}
+
+fn feed_valid(after: i64, page: FeedPage) -> bool {
+    if after < 0 || page.cursor < after || page.changes.len() > 50 { return false }
+    let last = after
+    for row in page.changes {
+        if row.revision <= last || !acceptable_record(false,row.collection,row.key,row.revision,page.cursor,row.deleted,row.value) { return false }
+        last = row.revision
+    }
+    last == page.cursor && (!page.hasMore || page.cursor > after)
+}

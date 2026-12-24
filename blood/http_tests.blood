@@ -45,7 +45,7 @@ fn demo_rows() -> Dataset fails { std.json.Bad } {
     std.json.decode<Dataset>(r#"{"generation":1,"plugins":[{"id":"example.plugin","publisher":"example","manifest":{"name":"demo","categories":["chat"],"authors":["me"]},"versions":[{"version":"1.0.0","target":"any","size":1}]}],"documents":[]}"#)?
 }
 
-test "sqlite_catalog_page_is_pinned_to_requested_generation" {
+test "lab_sqlite_catalog_page_is_pinned_to_requested_generation" {
     provide { std.sys.Clock.Live, sql.sqlite.Memory } {
         migrate_lab()?
         assert ingest(demo_rows()?)?
@@ -62,7 +62,7 @@ test "sqlite_catalog_page_is_pinned_to_requested_generation" {
     }
 }
 
-test "sqlite_catalog_pages_summaries_and_versions_are_generation_scoped" {
+test "lab_sqlite_catalog_pages_summaries_and_versions_are_generation_scoped" {
     provide { std.sys.Clock.Live, sql.sqlite.Memory } {
         migrate_lab()?
         assert ingest(demo_rows()?)?
@@ -79,7 +79,7 @@ test "sqlite_catalog_pages_summaries_and_versions_are_generation_scoped" {
     }
 }
 
-test "sqlite_catalog_v3_plugins_filter_page_and_decode_metadata" {
+test "lab_sqlite_catalog_v3_plugins_filter_page_and_decode_metadata" {
     provide { std.sys.Clock.Live, sql.sqlite.Memory } {
         migrate_lab()?
         assert ingest(demo_rows()?)?

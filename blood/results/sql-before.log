@@ -1,0 +1,14 @@
+query-v2 test scope=workspace
+remake.sqlite_catalog_page_is_pinned_to_requested_generation (depth 0, Direct) native
+  fail cases=1: blood failure: test remake.sqlite_catalog_page_is_pinned_to_requested_generation returned error sql.Error (tag 1), propagated by '?' or 'fail'
+
+  rerun: blood test remake.sqlite_catalog_page_is_pinned_to_requested_generation --engine native
+remake.sqlite_catalog_pages_summaries_and_versions_are_generation_scoped (depth 0, Direct) native
+  fail cases=1: blood failure: test remake.sqlite_catalog_pages_summaries_and_versions_are_generation_scoped returned error sql.Error (tag 1), propagated by '?' or 'fail'
+
+  rerun: blood test remake.sqlite_catalog_pages_summaries_and_versions_are_generation_scoped --engine native
+remake.sqlite_catalog_v3_plugins_filter_page_and_decode_metadata (depth 0, Direct) native
+  fail cases=1: blood failure: test remake.sqlite_catalog_v3_plugins_filter_page_and_decode_metadata returned error sql.Error (tag 1), propagated by '?' or 'fail'
+
+  rerun: blood test remake.sqlite_catalog_v3_plugins_filter_page_and_decode_metadata --engine native
+listed=0 picked=7 executed=7 passed=4 failed=3 skipped=0 refused=0
