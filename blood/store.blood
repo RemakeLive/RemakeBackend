@@ -84,6 +84,13 @@ pub fn main() -> u8 {
     provide { std.sys.Host } {
         try {
             let args = std.os.args()
+            if args.len() == 1 && args[0] == "config-plan" {
+                let raw = std.sys.Stdio.read_all_bytes(8192)?
+                let input = std.json.decode<ConfigInput>(std.bytes.to_str(raw.view_of()) ?? "") catch { _ => return 2u8 }
+                let .Some(plan) = local_plan(input) else { return 2u8 }
+                std.sys.Stdio.write_out(std.json.encode(plan))?
+                return 0u8
+            }
             if args.len() == 1 && args[0] == "catalog-read" {
                 let bytes = std.sys.Stdio.read_all_bytes(4096)?
                 let query = std.json.decode<ReadQuery>(std.bytes.to_str(bytes.view_of()) ?? "") catch { _ => return 2u8 }
@@ -108,7 +115,8 @@ pub fn main() -> u8 {
                 offline(command)?
                 return 0u8
             }
-            provide { sql.sqlite.Open("remake-lab.sqlite", .{}) } {
+            let .Some(lab_file) = sqlite_path("sqlite:remake-lab.sqlite") else { return 2u8 }
+            provide { sql.sqlite.Open(lab_file, .{}) } {
                 bootstrap()?
                 if std.text.starts_with(command,"draft ") {
                     let raw: [u8] = command

@@ -1,0 +1,64 @@
+namespace remake
+
+fn plan_input(s: str) -> Option<LocalPlan> fails { std.json.Bad } {
+    local_plan(std.json.decode<ConfigInput>(s)?)
+}
+
+test "platform_port_and_explicit_bind" {
+    for (raw,expected) in [("{}","127.0.0.1:3000"),(r#"{"port":"8080"}"#,"0.0.0.0:8080"),(r#"{"port":"8080","bindAddr":"127.0.0.1:4000"}"#,"127.0.0.1:4000")] {
+        let p = plan_input(raw)?
+        assert p is .Some(_)
+        if p is .Some(v) { assert v.bind == expected }
+    }
+    assert plan_input(r#"{"port":"0"}"#)? is .None
+    assert plan_input(r#"{"port":"abc"}"#)? is .None
+}
+
+test "local_development_keeps_loopback_defaults" {
+    let p = plan_input("{}")?
+    assert p is .Some(_)
+    if p is .Some(v) { assert !v.railway && v.bind == "127.0.0.1:3000" }
+    assert plan_input(r#"{"bindAddr":"127.0.0.1:4000"}"#)? is .Some(_)
+    assert plan_input(r#"{"bindAddr":"127.0.0.1:4000","port":"abc"}"#)? is .Some(_)
+    assert plan_input(r#"{"appOrigin":"http://localhost:3000"}"#)? is .Some(_)
+}
+
+test "local_storage_is_explicit_and_exclusive_with_s3" {
+    let p = plan_input(r#"{"localDir":"/tmp/cloud-objects"}"#)?
+    assert p is .Some(_)
+    if p is .Some(v) { assert v.localDir == .Some("/tmp/cloud-objects") }
+    assert plan_input(r#"{"localDir":"relative"}"#)? is .None
+    assert plan_input(r#"{"localDir":""}"#)? is .None
+    assert plan_input(r#"{"localDir":"/tmp/cloud-objects","bucket":"bucket"}"#)? is .None
+}
+
+test "sqlite_urls_select_the_embedded_backend" {
+    let default_plan = plan_input("{}")?
+    assert default_plan is .Some(_)
+    if default_plan is .Some(v) { assert v.databaseBackend == "postgres" }
+    for (raw,path) in [(r#"{"databaseUrl":"sqlite:cloud.db"}"#,"cloud.db"),(r#"{"databaseUrl":"sqlite:///tmp/cloud.db"}"#,"/tmp/cloud.db")] {
+        let p = plan_input(raw)?
+        assert p is .Some(_)
+        if p is .Some(v) { assert v.databaseBackend == "sqlite" && v.sqlitePath == .Some(path.clone()) }
+    }
+    assert plan_input(r#"{"databaseUrl":"sqlite::memory:"}"#)? is .None
+    assert plan_input(r#"{"databaseUrl":"sqlite:cloud.db?mode=rwc"}"#)? is .None
+}
+
+test "sqlite_local_connects_file_urls" {
+    provide { std.sys.Host } {
+        let root = temp_workspace()?
+        defer { std.sys.Fs.remove_tree(root) ?? () }
+        let path = "$root/cloud-persistence-file-url.db"
+        let file = sqlite_path("sqlite:$path")
+        assert file == .Some(path.clone())
+        if file is .Some(db) {
+            provide { sql.sqlite.Open(db,.{}) } {
+                bootstrap()?
+                let edit = std.json.decode<Edit>(r#"{"op":"head","legacy":false}"#)?
+                assert journal("file-user",edit,budget())? == "0"
+            }
+            assert std.sys.Fs.exists(path)?
+        }
+    }
+}

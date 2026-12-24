@@ -1,0 +1,59 @@
+namespace remake
+
+// Parse local configuration for display only. No listener, directory or database
+// is opened from this result. Network service always uses its own lab address.
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct ConfigInput {
+    databaseUrl: Option<str>
+    port: Option<str>
+    bindAddr: Option<str>
+    appOrigin: Option<str>
+    localDir: Option<str>
+    bucket: Option<str>
+    storageEndpoint: Option<str>
+    storageRegion: Option<str>
+    hasStorageCredentials: Option<bool>
+}
+@derive(std.Json)
+struct LocalPlan { railway: bool, bind: str, databaseBackend: str, sqlitePath: Option<str>, localDir: Option<str> }
+
+fn sqlite_path(url: str) -> Option<str> {
+    if url == "sqlite::memory:" || !std.text.starts_with(url,"sqlite:") || std.text.contains(url,"?") { return .None }
+    let raw = std.text.strip_prefix(url,"sqlite://") catch { _ => std.text.strip_prefix(url,"sqlite:") ?? "" }
+    let path = unquote_field(raw)
+    if trimmed(path) == "" || path == ":memory:" || std.text.contains(path,"\u{0}") { return .None }
+    .Some(path.clone())
+}
+
+fn valid_port(s: str) -> bool {
+    let port = std.num.parse_u64(s) ?? 0u64
+    port > 0 && port <= 65535
+}
+fn local_plan(c: ConfigInput) -> Option<LocalPlan> {
+    let db = c.databaseUrl ?? "postgres://localhost/cloud"
+    let embedded = std.text.starts_with(db,"sqlite:")
+    let path = sqlite_path(db)
+    if embedded && path is .None { return .None }
+    if !embedded && !std.text.starts_with(db,"postgres://") && !std.text.starts_with(db,"postgresql://") { return .None }
+    let address = "127.0.0.1:3000"
+    if c.bindAddr is .Some(explicit) {
+        let hp = std.text.split(explicit,":")
+        if hp.len() != 2 || !valid_port(hp[1]) { return .None }
+        let parts = std.text.split(hp[0],".")
+        if parts.len() != 4 { return .None }
+        for n in parts { if (std.num.parse_u64(n) ?? 256u64) > 255 { return .None } }
+        address = explicit.clone()
+    } else if c.port is .Some(port) {
+        if !valid_port(port) { return .None }
+        address = "0.0.0.0:$port"
+    }
+    if c.appOrigin is .Some(origin) {
+        let url = std.text.strip_prefix(origin,"http://") catch { _ => return .None }
+        let hp = std.text.split(url,":")
+        if hp.len() != 2 || !valid_port(hp[1]) || (hp[0] != "127.0.0.1" && hp[0] != "localhost") { return .None }
+    }
+    if c.bucket is .Some(_) || c.storageEndpoint is .Some(_) || c.storageRegion is .Some(_) || (c.hasStorageCredentials ?? false) { return .None }
+    if c.localDir is .Some(dir) { if !std.text.starts_with(dir,"/") { return .None } }
+    .Some(LocalPlan { railway: false, bind: address.clone(), databaseBackend: if embedded { "sqlite" } else { "postgres" }, sqlitePath: path.clone(), localDir: c.localDir.clone() })
+}
