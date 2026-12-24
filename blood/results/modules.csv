@@ -17,7 +17,7 @@ compose.yaml,unchanged,Original repository support file or build configuration.,
 crates/cloud-api/Cargo.toml,unchanged,Original repository support file or build configuration.,
 crates/cloud-api/examples/sign_publisher_key.rs,blocked,"Requires existing identity, trust or privileged operations.",
 crates/cloud-api/src/account.rs,blocked,"Requires existing identity, trust or privileged operations.",
-crates/cloud-api/src/admin.rs,partial,wire.Overview and page and publisher filters. No protected reads.,tests
+crates/cloud-api/src/admin.rs,partial,"metadata.AuditEventView, wire.Overview and page and publisher filters. No protected reads.",tests
 crates/cloud-api/src/admin_static.rs,partial,In-process PreviewApp routes over a local asset fixture. No security middleware or live admin server.,tests
 crates/cloud-api/src/api_error.rs,partial,"business.envelope and status mapping. No middleware, UUIDs or retry headers.",tests
 crates/cloud-api/src/assets.rs,partial,"drafts UUID syntax only, no uploads",tests
@@ -33,15 +33,15 @@ crates/cloud-api/src/dual_auth.rs,blocked,"Requires existing identity, trust or 
 crates/cloud-api/src/integrations.rs,unchanged,"Original runtime, contract or service behavior outside the synthetic operations.",tests
 crates/cloud-api/src/library.rs,partial,documents.public_item and published revision views. No writes over HTTP.,
 crates/cloud-api/src/library_digest_repair.rs,unchanged,"Original runtime, contract or service behavior outside the synthetic operations.",tests
-crates/cloud-api/src/local_backup.rs,blocked,"Requires trusted storage, publication or database lifecycle.",tests
+crates/cloud-api/src/local_backup.rs,partial,Remote libSQL diagnostic only.,tests
 crates/cloud-api/src/local_objects.rs,unchanged,"Original runtime, contract or service behavior outside the synthetic operations.",
 crates/cloud-api/src/login_code.rs,blocked,"Requires existing identity, trust or privileged operations.",tests
 crates/cloud-api/src/main.rs,partial,"store.main, Railway refusal, UTF-8 reason truncation, bootstrap and loopback signal handling. No production services.",
 crates/cloud-api/src/media.rs,partial,media.inspect_bytes. Local inspection only.,tests
-crates/cloud-api/src/moderation.rs,blocked,"Requires existing identity, trust or privileged operations.",tests
+crates/cloud-api/src/moderation.rs,partial,Advisory validation only.,tests
 crates/cloud-api/src/notifications.rs,unchanged,"Original runtime, contract or service behavior outside the synthetic operations.",
-crates/cloud-api/src/overlay_toolchain.rs,unchanged,"Original runtime, contract or service behavior outside the synthetic operations.",
-crates/cloud-api/src/overlays.rs,partial,validation.widget_error and title checks. No widget compiler.,tests
+crates/cloud-api/src/overlay_toolchain.rs,partial,"widget-check native binary pipes, deadline and decoded response. One CLI call per process.",
+crates/cloud-api/src/overlays.rs,partial,widget-check validates backup input with the pinned compiler. No publication.,tests
 crates/cloud-api/src/packages.rs,partial,"business.check_bundle only. No owner lookup, pin locks, publication or installation.",tests
 crates/cloud-api/src/paging.rs,partial,wire.parse_page and positions cursor codec. No authenticated cursor lookups.,tests
 crates/cloud-api/src/plans.rs,partial,"client.plan_table and display_plan. Synthetic counts, no access, assignment or enforcement.",tests usage_tests
@@ -59,17 +59,17 @@ crates/cloud-api/src/releases.rs,unchanged,"Original runtime, contract or servic
 crates/cloud-api/src/remote/access.rs,blocked,"Requires existing identity, trust or privileged operations.",policy_tests
 crates/cloud-api/src/remote/cluster.rs,blocked,Requires real-time transport and authenticated peer lifecycle.,
 crates/cloud-api/src/remote/hosts.rs,blocked,Requires real-time transport and authenticated peer lifecycle.,
-crates/cloud-api/src/remote/ice.rs,blocked,Requires real-time transport and authenticated peer lifecycle.,tests
-crates/cloud-api/src/remote/mod.rs,partial,wire.command_id grammar only. No control channel.,tests
+crates/cloud-api/src/remote/ice.rs,partial,Offline STUN list parser only.,tests
+crates/cloud-api/src/remote/mod.rs,partial,Command IDs and recursive JSON ordering only. No control channel.,tests
 crates/cloud-api/src/remote/native_peer_acceptance.rs,blocked,Requires real-time transport and authenticated peer lifecycle.,
 crates/cloud-api/src/remote/native_relay_tests.rs,unchanged,Original harness retained. See tests.csv for adapted cases.,
 crates/cloud-api/src/remote/peer_authorizations.rs,blocked,"Requires existing identity, trust or privileged operations.",
 crates/cloud-api/src/remote/peer_grants.rs,blocked,"Requires existing identity, trust or privileged operations.",
 crates/cloud-api/src/remote/peer_memberships.rs,blocked,Requires real-time transport and authenticated peer lifecycle.,
 crates/cloud-api/src/remote/peer_tests.rs,unchanged,Original harness retained. See tests.csv for adapted cases.,
-crates/cloud-api/src/remote/peers.rs,blocked,Requires real-time transport and authenticated peer lifecycle.,
+crates/cloud-api/src/remote/peers.rs,partial,Offline peer configuration only.,
 crates/cloud-api/src/remote/people.rs,blocked,Requires real-time transport and authenticated peer lifecycle.,
-crates/cloud-api/src/remote/relay.rs,blocked,Requires real-time transport and authenticated peer lifecycle.,heartbeat_tests
+crates/cloud-api/src/remote/relay.rs,partial,SQLite heartbeat scheduling only. No leases or delivery.,heartbeat_tests
 crates/cloud-api/src/remote/relay/signaling.rs,blocked,"Requires existing identity, trust or privileged operations.",
 crates/cloud-api/src/remote/relay/signaling/tests.rs,unchanged,Original harness retained. See tests.csv for adapted cases.,
 crates/cloud-api/src/remote/relay/tunnel.rs,blocked,Requires real-time transport and authenticated peer lifecycle.,
@@ -85,7 +85,7 @@ crates/cloud-api/src/snapshot_promotion.rs,blocked,"Requires existing identity, 
 crates/cloud-api/src/snapshot_publish.rs,blocked,"Requires existing identity, trust or privileged operations.",
 crates/cloud-api/src/snapshot_trust.rs,blocked,"Requires existing identity, trust or privileged operations.",tests
 crates/cloud-api/src/snapshot_verify.rs,blocked,"Requires existing identity, trust or privileged operations.",
-crates/cloud-api/src/snapshot_worker.rs,blocked,"Requires existing identity, trust or privileged operations.",tests
+crates/cloud-api/src/snapshot_worker.rs,partial,Typed advisory mapping only.,tests
 crates/cloud-api/src/sqlite_mode_tests.rs,unchanged,Original harness retained. See tests.csv for adapted cases.,
 crates/cloud-api/src/step_up.rs,blocked,"Requires existing identity, trust or privileged operations.",
 crates/cloud-api/src/step_up_tests.rs,unchanged,Original harness retained. See tests.csv for adapted cases.,
@@ -221,7 +221,7 @@ crates/cloud-persistence/src/sqlite_registry.rs,partial,database generation and 
 crates/cloud-persistence/src/sqlite_releases.rs,blocked,"Requires database schema, driver and transactional repository semantics.",
 crates/cloud-persistence/src/sqlite_remote.rs,blocked,"Requires database schema, driver and transactional repository semantics.",
 crates/cloud-persistence/src/sqlite_remote_access.rs,blocked,"Requires existing identity, trust or privileged operations.",tests
-crates/cloud-persistence/src/sqlite_remote_cluster.rs,blocked,"Requires database schema, driver and transactional repository semantics.",
+crates/cloud-persistence/src/sqlite_remote_cluster.rs,partial,Node heartbeat upsert only.,
 crates/cloud-persistence/src/sqlite_remote_hosts.rs,blocked,"Requires database schema, driver and transactional repository semantics.",tests
 crates/cloud-persistence/src/sqlite_remote_relay.rs,blocked,"Requires database schema, driver and transactional repository semantics.",tests
 crates/cloud-persistence/src/sqlite_remote_rtc.rs,blocked,"Requires database schema, driver and transactional repository semantics.",
@@ -247,7 +247,7 @@ crates/cloud-snapshot/src/lib.rs,blocked,"Requires existing identity, trust or p
 crates/cloud-storage/Cargo.toml,unchanged,Original repository support file or build configuration.,
 crates/cloud-storage/examples/emulator_smoke.rs,blocked,"Requires trusted storage, publication or database lifecycle.",
 crates/cloud-storage/src/lib.rs,blocked,"Requires trusted storage, publication or database lifecycle.",tests
-crates/cloud-storage/src/local.rs,blocked,"Requires trusted storage, publication or database lifecycle.",tests
+crates/cloud-storage/src/local.rs,partial,Shared and exclusive store locks only.,tests
 crates/cloud-verifier/Cargo.toml,unchanged,Original repository support file or build configuration.,
 crates/cloud-verifier/examples/verify_fixture.rs,blocked,"Requires existing identity, trust or privileged operations.",
 crates/cloud-verifier/examples/verify_registry_client.rs,blocked,"Requires existing identity, trust or privileged operations.",
@@ -388,7 +388,7 @@ package.json,unchanged,Original repository support file or build configuration.,
 patches/pgrust-mimalloc-glibc-2.44.patch,unchanged,Original repository support file or build configuration.,
 railway.toml,unchanged,Original repository support file or build configuration.,
 scripts/README.md,unchanged,"Existing infrastructure, fixture or operational tooling.",
-scripts/admin-e2e-server.mjs,unchanged,"Existing infrastructure, fixture or operational tooling.",
+scripts/admin-e2e-server.mjs,partial,admin-preflight checks origin and disposable namespace only. No launch.,
 scripts/build-registry-fixture.ts,unchanged,"Existing infrastructure, fixture or operational tooling.",
 scripts/create-local-admin.ts,unchanged,"Existing infrastructure, fixture or operational tooling.",
 scripts/db-backup-restore-drill.ts,unchanged,"Existing infrastructure, fixture or operational tooling.",

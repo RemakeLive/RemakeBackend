@@ -5,14 +5,14 @@ crates/cloud-client/src/keychain.rs,88,namespaces_are_separate,os-keychain,pass,
 crates/cloud-client/src/keychain.rs,99,storage_uses_the_credential_backend,os-keychain,pass,No credential store or SDK session
 crates/cloud-persistence/src/turso_plans.rs,255,turso_plans_implements_repository_contract_with_immediate_transactions,turso,pass,No transactional Turso repository
 deploy/test_start_cloud.py,15,test_scanner_failure_stops_api,Python,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
-scripts/test-admin-e2e-server.cjs,10,fixture refuses missing explicit database before launching a service,Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
-scripts/test-admin-e2e-server.cjs,11,fixture refuses remote database before launching a service,Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
-scripts/test-admin-e2e-server.cjs,12,fixture refuses application database on loopback before launching a service,Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
-scripts/test-admin-e2e-server.cjs,13,fixture refuses non-PostgreSQL database before launching a service,Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
-scripts/test-admin-e2e-server.cjs,14,fixture refuses malformed credential-bearing URL before launching a service,Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
-scripts/test-admin-e2e-server.cjs,15,fixture refuses public application origin before launching a service,Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
-scripts/test-admin-e2e-server.cjs,16,fixture refuses credential-bearing application origin before launching a service,Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
-scripts/test-admin-e2e-server.cjs,17,fixture refuses malformed application origin before launching a service,Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+scripts/test-admin-e2e-server.cjs,10,fixture refuses missing explicit database before launching a service,Node,pass,admin-preflight refusal checks only. See equivalence.jsonl for evidence.
+scripts/test-admin-e2e-server.cjs,11,fixture refuses remote database before launching a service,Node,pass,admin-preflight refusal checks only. See equivalence.jsonl for evidence.
+scripts/test-admin-e2e-server.cjs,12,fixture refuses application database on loopback before launching a service,Node,pass,admin-preflight refusal checks only. See equivalence.jsonl for evidence.
+scripts/test-admin-e2e-server.cjs,13,fixture refuses non-PostgreSQL database before launching a service,Node,pass,admin-preflight refusal checks only. See equivalence.jsonl for evidence.
+scripts/test-admin-e2e-server.cjs,14,fixture refuses malformed credential-bearing URL before launching a service,Node,pass,admin-preflight refusal checks only. See equivalence.jsonl for evidence.
+scripts/test-admin-e2e-server.cjs,15,fixture refuses public application origin before launching a service,Node,pass,admin-preflight refusal checks only. See equivalence.jsonl for evidence.
+scripts/test-admin-e2e-server.cjs,16,fixture refuses credential-bearing application origin before launching a service,Node,pass,admin-preflight refusal checks only. See equivalence.jsonl for evidence.
+scripts/test-admin-e2e-server.cjs,17,fixture refuses malformed application origin before launching a service,Node,pass,admin-preflight refusal checks only. See equivalence.jsonl for evidence.
 scripts/test-desktop-login.cjs,54,requires explicit consent and navigates only to the requested loopback,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
 scripts/test-desktop-login.cjs,66,retains handoff through login and resumes after OAuth callback,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
 scripts/test-desktop-login.cjs,77,rejects invalid input and an unexpected callback target,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"

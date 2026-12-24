@@ -11,7 +11,7 @@ Offline selections,partial,selections,dev.json,No account partitioned session or
 Legacy and workspace,partial,sync,sync.log,No owner HTTP API or complete portable document validation
 Assets,partial,inspect and SQLite asset repository,release.json,No protected download upload or general reference scanner
 Draft revisions,partial,draft,extended.log,Sorted JSON digest on local template and profile inputs only. No moderation or publication
-Overlay structure,partial,widget,extended.log,No external widget compiler invocation
+Overlay structure,partial,widget-check,store-release.log,Offline framed compiler only without service concurrency or publication
 Publisher filters,partial,namespace releaseQuery publisherQuery and overview,dev.json,No access decisions or publisher operations
 Authentication and sessions,blocked,none,absent.csv,No audited Better Auth adapter or corresponding middleware
 Storage and verification,blocked,none,modules.csv,No verified artifact pipeline or isolation guarantees
@@ -27,3 +27,7 @@ Portable interchange,partial,interchange and replica,store-dev.log,Structural ch
 Backup repository,partial,apply_restore and manifest_parts and backup metadata,release.json,SQLite internal only without protected backup transport
 Registry lifecycle,partial,stage_generation and record_file and mark_active,release.json,Metadata only without trusted artifacts or publication
 Discovery parameters,partial,uniqueId discoveryCursor readinessReason,dev.json,Input and display only without external services
+Admin fixture preflight,partial,admin-preflight,admin-release.log,No production backend or launcher
+Metadata,partial,advisory and backupRestriction,dev.json,Offline only without moderation or backup execution
+Node heartbeat,partial,heartbeat_if_due,dev.json,SQLite only without lease handling or sockets
+Storage exclusion,partial,storage_lock,release.json,No object upload or capability verification

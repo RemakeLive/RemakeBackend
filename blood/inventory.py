@@ -119,6 +119,15 @@ ports.update({
     'cloud-client/src/store':'cutover legacy restart, corruption and CAS. Disposable namespace.',
     'cloud-client/src/workspace_state/product':'Decision generation and receipt comparison in cutover. Offline only.',
     'cloud-client/src/workspace_state/bootstrap':'Legacy pending choice import in cutover.',
+    'cloud-api/src/overlay_toolchain':'widget-check native binary pipes, deadline and decoded response. One CLI call per process.',
+    'cloud-api/src/local_backup':'Remote libSQL diagnostic only.',
+    'cloud-api/src/remote/ice':'Offline STUN list parser only.',
+    'cloud-api/src/remote/peers':'Offline peer configuration only.',
+    'cloud-api/src/remote/relay':'SQLite heartbeat scheduling only. No leases or delivery.',
+    'cloud-persistence/src/sqlite_remote_cluster':'Node heartbeat upsert only.',
+    'cloud-api/src/moderation':'Advisory validation only.',
+    'cloud-api/src/snapshot_worker':'Typed advisory mapping only.',
+    'cloud-storage/src/local':'Shared and exclusive store locks only.',
     'cloud-api/src/admin_static':'In-process PreviewApp routes over a local asset fixture. No security middleware or live admin server.',
     'cloud-api/src/schema_v2_recovery_tests':'configuration.fixture_shape only. No database, dump or restore.',
 
@@ -134,15 +143,15 @@ ports.update({
     **{'devtools-core/src/'+n:'developer, dev_config, dev_inventory, dev_install. Local operations only. No live managed service.' for n in ['config','process','binary','database','tests','health','util','dev','build','probe','report','clean','env']},
 
     'cloud-api/src/main':'store.main, Railway refusal, UTF-8 reason truncation, bootstrap and loopback signal handling. No production services.',
-    'cloud-api/src/admin':'wire.Overview and page and publisher filters. No protected reads.',
+    'cloud-api/src/admin':'metadata.AuditEventView, wire.Overview and page and publisher filters. No protected reads.',
     'cloud-api/src/publishers':'wire.publisher_namespace syntax only. No enrollment or ownership.',
     'cloud-api/src/publisher_releases':'releaseQuery limits only. No release workflow.',
-    'cloud-api/src/remote/mod':'wire.command_id grammar only. No control channel.',
+    'cloud-api/src/remote/mod':'Command IDs and recursive JSON ordering only. No control channel.',
     'cloud-api/src/paging':'wire.parse_page and positions cursor codec. No authenticated cursor lookups.',
     'cloud-api/src/media':'media.inspect_bytes. Local inspection only.',
     'cloud-api/src/workspace':'wire.precondition and epoch_header. No protected endpoints.',
     'cloud-api/src/sync':'validation and journal. Offline fixtures only.',
-    'cloud-api/src/overlays':'validation.widget_error and title checks. No widget compiler.',
+    'cloud-api/src/overlays':'widget-check validates backup input with the pinned compiler. No publication.',
     'cloud-api/src/library':'documents.public_item and published revision views. No writes over HTTP.',
     'cloud-contracts/src/lib':'journal snapshot and change validators for supported collections.',
     'cloud-contracts/src/portable':'portable and validation. Subset of value types. No safe-tree guarantee.',
@@ -163,6 +172,9 @@ ports.update({
     'cloud-persistence/src/sqlite_catalog_v3':'mirror_page and documents publication and owner queries. No private HTTP.',
 })
 def classification(path):
+    if path=='scripts/admin-e2e-server.mjs':
+        return 'partial','admin-preflight checks origin and disposable namespace only. No launch.'
+
     if not path.endswith('.rs'):
         group = path.split('/')[0]
         return 'unchanged', {
@@ -287,6 +299,7 @@ with (results/'other-tests.csv').open('w') as f:
     for path,line,name,suite in other[1:]:
         status='pass'
         reason='Original UI, supervisor or infrastructure test. No standalone equivalent'
+        if suite=='Node': reason='admin-preflight refusal checks only. See equivalence.jsonl for evidence.'
         if suite=='native-peer-acceptance':
             status='blocked. Requires companion native app and collaboration-cloud-lab.py'
             reason='No authenticated peer lifecycle'

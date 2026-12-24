@@ -1,13 +1,13 @@
 crate,cases,equivalent-pass,partial,blocked,unported
-cloud-api,258,61,4,193,0
+cloud-api,258,76,3,179,0
 cloud-client,85,57,8,20,0
 cloud-contracts,9,4,4,1,0
 cloud-peer-relay,1,0,0,1,0
 cloud-persistence,47,24,0,23,0
 cloud-snapshot,6,0,0,6,0
-cloud-storage,7,0,0,7,0
+cloud-storage,7,1,0,6,0
 cloud-verifier,8,4,0,4,0
 devtools,8,8,0,0,0
 devtools-core,41,40,1,0,0
-outside default,86,0,0,7,79
-default total,470,198,17,255,0
+outside default,86,8,0,7,71
+default total,470,214,16,240,0

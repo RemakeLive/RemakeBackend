@@ -10,3 +10,6 @@ PASS SQLite library revision, digest, stale write, export and deletion
 PASS uniqueId
 PASS discoveryCursor
 PASS readinessReason
+PASS widget compiler unavailable on relative, missing or wrong-digest paths
+PASS config-plan
+PASS offline advisory, remote backup guard and configuration metadata

@@ -50,6 +50,9 @@ reviewed = {
  'developer':'Local process, config, discovery, build-environment and file lifecycle assertions',
  'replica':'Workspace selection and settings events, frozen generation, atomic comparison, review and cursor checks',
 
+ 'storage_lock':'Shared locks and an exclusive backup over one private directory',
+ 'heartbeat':'Local link count and SQLite wall-clock heartbeat only',
+ 'metadata':'Typed advisory, audit projection, format or configuration check',
  'discovery':'Offline discovery input and display rules',
  'backups':'SQLite restore, export and metadata fixtures',
  'selection':'LegacyState mutation and conflict resolution or snapshot validation with original selection values',
@@ -95,6 +98,22 @@ repository_gaps = {
  'sqlite_temporary_publisher_approval_is_single_use_and_audited':'Missing scoped temporary approval consumption and audit.',
 }
 case_mapping = {
+    'accepts_a_widget_backup': 'Gift-combo document through the pinned widget compiler. Both sets are empty and the kind is gift.',
+    'accepts_a_scripted_backup_and_labels_it': 'Original Vue ref and TypeScript handler compiled privately. Script flag true and false on original unscripted document. No evaluation.',
+    'refuses_bad_behaviors_and_script_templates': 'All three behavior errors and three template rejections. Pinned compiler diagnostics for plain script and unsupported import.',
+    'stun_configuration_is_explicit_bounded_and_has_no_credentials': 'Original absent, deduplicated IPv4-name and IPv6 list, seven invalid inputs and nine-server overflow. Parsing only.',
+    'relay_configuration_only_accepts_bounded_operator_https_origins': 'Original default, duplicate origin, scheme, credentials, path and query cases. Parsing only.',
+    'audit_event_projection_contains_no_secret_bearing_keys': 'Serialize nil ID and nullable fields. Compare the complete nine-key set. No access to logs.',
+    'canonical_json_sorts_keys_recursively': 'Recursively ordered_json on the original two nested objects, exact text including null and array order. No cryptographic use.',
+    'advisory_records_map_to_registry_advisories': 'Four severity mappings with message and URL plus unknown severity rejection.',
+    'advisory_validation_mirrors_registry_writer_rules': 'Four normalized values and all eleven invalid severity, message and URL cases. None maps to bad input.',
+    'remote_libsql_is_rejected_instead_of_being_treated_as_postgres': 'Backup command guard rejects libsql with the expected diagnostic and allows the other two schemes past this check only.',
+    'jwks_policy_maps_env_values': 'Parse original three named settings as strings and compare all three intervals and difference from default. No refresh performed.',
+    'jwks_policy_default_skips_startup_reload': 'Compare empty config intervals against the pinned Better Auth defaults of 3600, 86400 and 60 seconds. The Rust assertion checks equality only.',
+    'libsql_urls_select_sqlite_backend_and_require_a_token': 'Synthetic values only. Missing and supplied token, SQLite backend, empty path, userinfo and query. No driver or secret lookup.',
+    'renewal_without_local_links_writes_no_node_heartbeat': 'Real SQLite node count after the no-links branch. Positive control for a local host. No relay or lease operations.',
+    'sqlite_node_heartbeat_is_coalesced_until_the_next_interval': 'SQLite heartbeat, delete, immediate retry and simulated stale timestamp. Check counts 1, 0, 1.',
+    'backup_lock_excludes_open_stores_and_other_backups': 'Real shared locks on the same inode, cloned by reacquiring before release. Exclusive backup excludes stores and backups until close. No object I/O.',
     'serves_ui_without_capturing_unknown_api_routes': 'Temp index and assets/app.js, four GETs through http.call and PreviewApp. Same four status codes plus body assertions. No production UI mount.',
     'sqlite_local_runner_is_idempotent_and_exposes_repositories': 'Fresh memory migration and rerun. Both missing legacy and workspace heads equal zero. Both persist a write through a further rerun.',
     'railway_configuration_is_rejected_before_connecting': 'Actual no-argument process with empty inherited environment, synthetic database URL and auth secret, Railway name, PORT and BIND_ADDR. Nonzero exit, diagnostic and no secret in either stream. Repeated in migrate and serve modes.',
@@ -115,7 +134,6 @@ related = {
  'catalog_lists_published_documents_with_cursors_bound_to_their_query':('documents.json','Owner-only authenticated final assertion absent'),
  'migrate_mode_applies_schema_and_exits_without_listening':('lifecycle.log','Fresh SQLite DDL only. Requires PostgreSQL upgrade and ledger'),
  'server_mode_listens_and_reports_ready_after_migrations':('lifecycle.log','Startup works but readiness remains 503'),
- 'refuses_bad_behaviors_and_script_templates':('extended.log','Behavior shape subset only. Missing pinned widget process validation')
 }
 profiles={}
 for profile in ['dev','release']:
@@ -149,12 +167,12 @@ for stem in ('reader','store'):
     logs=[stem+'-'+profile+'.log' for profile in profiles]
     dev_log,release_log=[(out/log).read_text() for log in logs]
     assert dev_log==release_log, 'Wait for both process profiles to finish'
-    assert len(dev_log.splitlines())=={'reader':15,'store':24}[stem]
+    assert len(dev_log.splitlines())=={'reader':15,'store':27}[stem]
     for lineno,line in enumerate((root/file).read_text().splitlines(),1):
         m=re.match(r'def (\w+)\(',line)
         if m and all(re.search(r'^PASS '+m[1]+r'(?: \d+ requests)?$',(out/log).read_text(),re.M) for log in logs):
             process[m[1]]=(sites(file,lineno,m[1]),logs)
-assert len(process)==39
+assert len(process)==42
 records=[]
 for t in read('tests.csv'):
     c,case=t['crate'],t['test']
@@ -230,6 +248,15 @@ for t in read('other-tests.csv'):
     records.append(dict(id=path+' / '+t['case'],crate='outside default',original=sites(path,t['line'],t['case']),
         environment=t['outside_default_cargo_suite'],reference=t['reference'],reference_log='other-suites.log',native=None,evidence=[],
         result='blocked' if t['outside_default_cargo_suite'] in ['native-peer-acceptance','os-keychain'] or 'playwright' in path else 'unported',reason=t['blood']))
+    if t['outside_default_cargo_suite']=='Node':
+        logs=['admin-dev.log','admin-release.log']
+        for log in ['admin-reference.log',*logs]:
+            data=(out/log).read_text()
+            assert re.search(r'^ok [0-9]+ - '+re.escape(t['case'])+r'$',data,re.M) and '# fail 0' in data
+        file='blood/configuration.blood'
+        line=next(i for i,x in enumerate((root/file).read_text().splitlines(),1) if x.startswith('fn admin_fixture_error('))
+        records[-1].update(reference_log='admin-reference.log',native=sites(file,line,'admin_fixture_error'),
+            result='equivalent-pass',evidence=logs,reason='',mapping='admin_contract.py substitutes only the process and argument in the Node harness. Same environment and assertions. No service launch.')
 assert len(records)==556
 assert len({r['id'] for r in records})==len(records)
 (out/'equivalence.jsonl').write_text(''.join(json.dumps(r,ensure_ascii=False)+'\n' for r in records))

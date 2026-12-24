@@ -50,3 +50,20 @@ with TemporaryDirectory() as d:
     ]:
         assert json.loads(command(raw=json.dumps(dict(op=op, text=text)))) == expected
         print('PASS', op)
+    doc = dict(title='Gift alert', behavior=dict(type='gift-combo',visibleMs=4000,comboTimeoutMs=8000,minDiamonds=1),
+               template='<template><p>{{ name }} sent {{ gift }}</p></template>')
+    for path in ('relative',str(base/'missing'),str(base/'Cargo.toml')):
+        out = subprocess.run([exe,'widget-check'],input=json.dumps(doc),text=True,capture_output=True,cwd=base,
+                             env={'REMAKE_TOOLCHAIN_BIN':path},timeout=10,check=True)
+        assert json.loads(out.stdout)==dict(error='compilerUnavailable')
+    print('PASS widget compiler unavailable on relative, missing or wrong-digest paths')
+    assert json.loads(command(raw=json.dumps(dict(op='advisory',values=[
+        dict(severity='high',message=' use 2.x ',url='https://example.test/a')])))) == dict(
+            severity='high',message='use 2.x',url='https://example.test/a')
+    assert 'remote libsql' in json.loads(command(raw='{"op":"backupRestriction","text":"libsql://example.test"}'))
+    plan = json.loads(command('config-plan', raw=json.dumps(dict(
+        RTC_STUN_URLS='stun:example.test:3478',PEER_RELAY_URLS='https://relay.example/',
+        GOOGLE_JWKS_REFRESH_SECONDS='1800'))))
+    assert plan['relayUrls']==['https://relay.example'] and plan['stunUrls']==['stun:example.test:3478']
+    assert plan['jwksPolicy']['refreshAfter']==1800
+    print('PASS offline advisory, remote backup guard and configuration metadata')
