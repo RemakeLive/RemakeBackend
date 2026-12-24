@@ -113,3 +113,70 @@ test("features_are_detected_from_the_source_manifest", () => {
   writeFileSync(join(path, "Cargo.toml"), "[features]\ndefault = []");
   expect(db("features")).toEqual([]);
 });
+import { listening } from "./diagnostics";
+import { createServer } from "node:net";
+import { once } from "node:events";
+async function reserve(root: string) {
+  const server = createServer((socket) => socket.end()).listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const a = server.address();
+  if (!a || typeof a === "string") throw Error("missing address");
+  writeFileSync(join(root, "devtools.toml"), "[database]\nport = " + a.port);
+  return { server, port: a.port };
+}
+test("a_port_held_by_another_server_is_neither_reused_nor_touched", async () => {
+  const { root, db, start } = fixture();
+  start();
+  const { server, port } = await reserve(root);
+  try {
+    expect(() => db("up")).toThrow("did not start");
+    expect(existsSync(join(root, ".devtools/state/pgrust.pid"))).toBe(false);
+    expect(existsSync(join(root, ".devtools/database/dev/PG_VERSION"))).toBe(
+      false,
+    );
+    expect(await listening(port)).toBe(true);
+  } finally {
+    server.close();
+  }
+});
+test("reset_refuses_without_yes_and_never_touches_the_dev_database", async () => {
+  const { root, db, start } = fixture();
+  start();
+  const { server } = await reserve(root);
+  server.close();
+  expect(() => db("reset")).toThrow("--yes");
+  expect(() => db("reset", "--yes")).toThrow("not running");
+});
+test("only_a_listening_port_is_reported_busy", async () => {
+  const child = Bun.spawn(
+    [
+      "python3",
+      "-u",
+      "-c",
+      `import socket
+s=socket.socket()
+s.bind(('127.0.0.1',0))
+print(s.getsockname()[1])
+input()
+s.listen(1)
+print('ready')
+input()`,
+    ],
+    { stdin: "pipe", stdout: "pipe" },
+  );
+  const reader = child.stdout.getReader();
+  try {
+    const port = Number(new TextDecoder().decode((await reader.read()).value));
+    expect(await listening(port)).toBe(false);
+    child.stdin.write("\n");
+    await child.stdin.flush();
+    expect(new TextDecoder().decode((await reader.read()).value).trim()).toBe(
+      "ready",
+    );
+    expect(await listening(port)).toBe(true);
+  } finally {
+    child.stdin.end();
+    child.kill();
+    await child.exited;
+  }
+});

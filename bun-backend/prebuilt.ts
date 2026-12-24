@@ -104,6 +104,8 @@ export function install(
       if (!force) throw Error("already installed. Use --force");
       verify(root, hash);
       if (
+        existsSync(join(root, ".devtools/database")) ||
+        existsSync(join(root, ".devtools/state/pgrust.pid")) ||
         existsSync(join(root, ".devtools/data")) ||
         existsSync(join(root, ".devtools/state/postgres.pid"))
       )

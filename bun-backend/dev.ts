@@ -1,3 +1,14 @@
+import {
+  backendEnv,
+  cargoCommand,
+  discover,
+  parseCargo,
+  quoteIdentifier,
+  resetTarget,
+  threads,
+  touchesBuildEnv,
+} from "./planning";
+import { listening } from "./diagnostics";
 import { install, verify, features } from "./prebuilt";
 import {
   backendPackages,
@@ -198,6 +209,32 @@ async function run() {
     healthy: null,
   };
   switch (command) {
+    case "reference": {
+      if (sub === "summary") return parseCargo(await Bun.stdin.text());
+      if (sub !== "plan") throw Error("Expected plan or summary");
+      const checkout = resolve(root, "..");
+      const cmd = cargoCommand([
+        "test",
+        "--locked",
+        "--offline",
+        "--workspace",
+        "--",
+        "--list",
+      ]);
+      if (touchesBuildEnv(cmd)) throw Error("Unexpected build settings");
+      const vars = backendEnv(
+        "",
+        "",
+        process.argv.includes("--ui"),
+        process.env,
+      );
+      return {
+        command: cmd.cmd,
+        defaultKeys: Object.keys(vars),
+        threads: threads(process.argv.includes("--parallel")),
+        cases: discover(checkout),
+      };
+    }
     case "env":
       return {
         bun: Bun.version,
@@ -245,6 +282,25 @@ async function run() {
       }
       if (sub === "verify") return verify(root, treeHash);
       if (sub === "features") return features(root);
+      if (sub === "reset" || sub === "reset-plan") {
+        const target = resetTarget(
+          settings.database,
+          settings.database.database,
+          process.argv.includes("--yes"),
+        );
+        if (sub === "reset-plan")
+          return { target: quoteIdentifier(target), executed: false };
+        if (!(await listening(settings.database.port)))
+          throw Error("Managed server is not running");
+        throw Error(
+          "Reset unavailable without verified managed database ownership",
+        );
+      }
+      if (sub === "up" && installed) {
+        verify(root, treeHash);
+        if (await listening(settings.database.port))
+          throw Error("Port already in use. Database did not start");
+      }
       if (sub === "health") {
         const c = connection(process.env.BUN_PG_FIXTURE ?? "");
         if (!c.database.startsWith("bun_test_"))
