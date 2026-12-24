@@ -19,7 +19,8 @@ test "cursor_roundtrips_with_its_filter_and_rejects_unbounded_or_unknown_fields"
 test "metadata_paths_use_canonical_dot_shard_and_preserve_safe_paths" {
     assert metadata_path(5,"hotkeys") == .Some("/api/v1/registry/generations/5/files/index/ho/tk/hotkeys.json")
     assert metadata_path(5,"ab..foo") == .Some("/api/v1/registry/generations/5/files/index/ab..foo.json")
-    assert metadata_path(5,"1bad") is .None
+    let (status,_) = catalog_path(5,"1bad")
+    assert status == 503
 }
 
 test "cursor_roundtrips_and_rejects_garbage" {

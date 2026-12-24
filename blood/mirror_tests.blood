@@ -120,7 +120,7 @@ test "sqlite_catalog_pages_summaries_and_versions_are_generation_scoped" {
         assert versions is .Some(_)
         if versions is .Some(v) { assert v.releases.len() == 1 && v.releases[0].version == "1.0.0" }
         request.generation = .Some(99)
-        assert mirror_page(request)? is .None
+        assert lookup_mirror(request)? is .NotFound
     }
 }
 

@@ -46,13 +46,22 @@ fn digest_text(input: str) -> str needs { std.sys.Process, std.sys.Fs } fails { 
     digest_file(tmp)?
 }
 
-fn verify_local(root: str, deep: bool) -> Option<LocalInstall> needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError, std.Malformed } {
+fn check_install(root: str, deep: bool) -> (Option<LocalInstall>,str) needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError, std.Malformed } {
     let path = "$root/.devtools/bin/pgrust"
+    let issue = installation_problem(path)?
+    if issue != "unverified binary" { return (.None,issue) }
+    if !std.sys.Fs.exists("$path/initdb")? { return (.None,"initdb is missing from the install") }
     let raw = std.sys.Fs.read_text("$path/manifest.json")?
-    let m = std.json.decode<LocalInstall>(raw) catch { _ => return .None }
-    if m.engine != "pgrust" || m.binary_path != ".devtools/bin/pgrust/postgres" || digest_file("$path/postgres")? != m.binary_sha256 { return .None }
-    if deep && tree_digest(path,["manifest.json"])? != m.tree_sha256 { return .None }
-    .Some(m)
+    let m = std.json.decode<LocalInstall>(raw) catch { _ => return (.None,"invalid manifest") }
+    if m.engine != "pgrust" || m.binary_path != ".devtools/bin/pgrust/postgres" { return (.None,"invalid manifest") }
+    if digest_file("$path/postgres")? != m.binary_sha256 { return (.None,"the installed postgres does not match its manifest") }
+    if deep && tree_digest(path,["manifest.json"])? != m.tree_sha256 { return (.None,"the installed tree does not match its manifest") }
+    (.Some(m),"")
+}
+
+fn verify_local(root: str, deep: bool) -> Option<LocalInstall> needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError, std.Malformed } {
+    let (m,_) = check_install(root,deep)?
+    m
 }
 
 fn install_local(root: str, source: str, replace: bool) -> str needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError } {
@@ -93,7 +102,8 @@ fn db_preflight(root: str, port: u16, reset: bool, yes: bool) -> str needs { std
     let path = "$root/.devtools/bin/pgrust"
     let issue = installation_problem(path)?
     if issue != "unverified binary" { return issue }
-    if verify_local(root,true)? is .None { return "installation does not match" }
+    let (verified,reason) = check_install(root,true)?
+    if verified is .None { return reason }
     if port_open(port) { return "did not start this server" }
     if reset { return "database is not running" }
     ""

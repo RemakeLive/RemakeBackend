@@ -32,6 +32,11 @@ fn metadata_path(g: u64, id: str) -> Option<str> {
     .Some("$base/$a/$b/$id.json")
 }
 
+fn catalog_path(g: u64, id: str) -> (u16,str) {
+    let .Some(path) = metadata_path(g,id) else { return (503,"") }
+    (200,path.clone())
+}
+
 fn summary_key(s: str) -> Option<SummaryKey> {
     let .Some(raw) = decoded(s) else { return .None }
     let k = std.json.decode<SummaryKey>(raw) catch { _ => return .None }
@@ -65,7 +70,8 @@ fn cards(n: u32, id: str, f: Filters, data: Dataset) -> http.Response {
             } else { .Some(last.clone()) }
             break
         }
-        let .Some(path) = metadata_path(g, p.id) else { return http.Response.empty(503) }
+        let (status,path) = catalog_path(g,p.id)
+        if status != 200 { return http.Response.empty(status) }
         if n == 4 {
             for r in rows { if parse_version(r.version) is .None { return http.Response.empty(503) } }
             summaries_out.push(ShortCard { id: p.id.clone(), metadataPath: path.clone(), latestStableVersion: stable(rows) })

@@ -48,7 +48,8 @@ test "install_verify_and_detect_tampering" {
         write_report("$root/backend.rs","fn changed() {}")?
         assert verify_local(root,true)? == .Some(m.clone())
         write_report("$path/postgres","#!/bin/sh\necho 'pgrust evil'\n")?
-        assert verify_local(root,false)? is .None
+        let (installed,issue) = check_install(root,false)?
+        assert installed is .None && std.text.contains(issue,"does not match")
     }
 }
 

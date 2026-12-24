@@ -129,7 +129,7 @@ test "url_options_require_a_database" {
 test "debug_never_prints_the_password" {
     let (db,_) = parse_local("postgres://cloud:secret-pw@localhost/cloud")
     assert db is .Some(_)
-    if db is .Some(c) { assert !std.text.contains(local_description(c),"secret-pw") }
+    if db is .Some(c) { assert !std.text.contains("$c","secret-pw") }
 }
 
 test "database_urls_encode_credentials" {

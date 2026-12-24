@@ -106,16 +106,8 @@ fn legacy_request(op: str, raw: str) -> str needs { std.sys.Fs } fails { std.sys
     if op == "legacy-edit" {
         let input = std.json.decode<LegacyEdit>(raw) catch { _ => return invalid() }
         let state = input.state.clone()
-        if !valid_legacy(state) { return error("invalidState") }
-        let key = input.change.key
-        let index = state.entries.len()
-        for i in 0..state.entries.len() { if state.entries[i].key == key { index = i } }
-        if index == state.entries.len() { state.entries.push(Entry { key: key.clone(), pending: .None, remote: .None }) }
-        let e = state.entries[index].clone()
-        let issue = apply_change(mut e,input.change)
+        let issue = legacy_apply(mut state,input.change)
         if issue != "" { return error(issue) }
-        state.entries[index] = move e
-        if !valid_legacy(state) { return error("invalidState") }
         return std.json.encode(state)
     }
     let generation = 0u64
@@ -148,3 +140,19 @@ fn legacy_request(op: str, raw: str) -> str needs { std.sys.Fs } fails { std.sys
 @derive(std.Json, Eq)
 @std.Json(deny_unknown_fields)
 struct ObservedEpoch { origin: str, accountId: str, writeEpoch: str, epochRequired: Option<bool> }
+
+fn legacy_apply(mut original: LegacyState, change: Change) -> str {
+    let state = original.clone()
+    if !valid_legacy(state) { return "invalidState" }
+    let key = change.key
+    let index = state.entries.len()
+    for i in 0..state.entries.len() { if state.entries[i].key == key { index = i } }
+    if index == state.entries.len() { state.entries.push(Entry { key: key.clone(), pending: .None, remote: .None }) }
+    let e = state.entries[index].clone()
+    let issue = apply_change(mut e,change)
+    if issue != "" { return issue }
+    state.entries[index] = move e
+    if !valid_legacy(state) { return "invalidState" }
+    original = move state
+    ""
+}

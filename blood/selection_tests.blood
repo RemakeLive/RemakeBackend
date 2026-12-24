@@ -18,50 +18,55 @@ fn action(op: str) -> Change {
     Change { action: op.clone(), key: "acme.a", value: .None, record: .None }
 }
 
+fn legacy_user() -> LegacyState {
+    LegacyState { origin: "https://cloud.example", account: "user", cursor: 0, entries: [] }
+}
+
 test "bare_plugin_ids_stage_like_dotted_ones" {
-    let e = initial("tts")
-    assert apply_change(mut e,local("tts",chosen("tts","0.2.0"))) == ""
-    assert e.pending is .Some(_)
-    assert apply_change(mut e,local("tts",.None)) == ""
-    assert e.pending is .Some(_)
+    let state = legacy_user()
+    assert legacy_apply(mut state,local("tts",chosen("tts","0.2.0"))) == ""
+    assert state.entries[0].key == "tts" && state.entries[0].pending is .Some(_)
+    assert legacy_apply(mut state,local("tts",.None)) == ""
+    assert state.entries[0].pending is .Some(_)
 }
 
 test "offline_edits_require_explicit_resolution" {
-    let e = initial("acme.a")
-    assert apply_change(mut e,local("acme.a",.None)) == ""
-    assert apply_change(mut e,local("acme.a",chosen("acme.a","invalid"))) == "configuration"
-    assert e.pending is .Some(_)
-    assert apply_change(mut e,action("discard")) == ""
-    assert e.pending is .None
-    assert apply_change(mut e,action("discard")) == "noPendingEdit"
+    let state = legacy_user()
+    assert legacy_apply(mut state,local("acme.plugin",.None)) == ""
+    assert state.entries[0].pending is .Some(_)
+    assert legacy_apply(mut state,local("acme.plugin",chosen("acme.plugin","not-a-version"))) == "configuration"
+    assert state.entries[0].pending is .Some(_)
+    assert legacy_apply(mut state,Change { action: "discard", key: "acme.plugin", value: .None, record: .None }) == ""
+    assert state.entries[0].pending is .None
+    assert legacy_apply(mut state,Change { action: "discard", key: "acme.plugin", value: .None, record: .None }) == "noPendingEdit"
 }
 
 test "remote_identical_to_a_pending_edit_resolves_without_conflict" {
-    let e = initial("acme.a")
+    let state = legacy_user()
     let v = chosen("acme.a","1.1.0")
-    assert apply_change(mut e,local("acme.a",v)) == ""
-    assert apply_change(mut e,incoming(3,v)) == ""
-    assert e.pending is .None && revision(e) == .Some(3)
+    assert legacy_apply(mut state,local("acme.a",v)) == ""
+    assert legacy_apply(mut state,incoming(3,v)) == ""
+    assert state.entries[0].pending is .None && revision(state.entries[0]) == .Some(3)
 }
 
 test "remote_identical_tombstone_resolves_a_pending_delete" {
-    let e = initial("acme.a")
-    assert apply_change(mut e,local("acme.a",.None)) == ""
-    assert apply_change(mut e,incoming(4,.None)) == ""
-    assert e.pending is .None && revision(e) == .Some(4)
+    let state = legacy_user()
+    assert legacy_apply(mut state,local("acme.a",.None)) == ""
+    assert legacy_apply(mut state,incoming(4,.None)) == ""
+    assert state.entries[0].pending is .None && revision(state.entries[0]) == .Some(4)
 }
 
 test "differing_remote_still_requires_explicit_resolution" {
-    let e = initial("acme.a")
-    assert apply_change(mut e,incoming(2,chosen("acme.a","1.0.0"))) == ""
-    assert apply_change(mut e,local("acme.a",chosen("acme.a","1.1.0"))) == ""
-    assert apply_change(mut e,incoming(3,chosen("acme.a","2.0.0"))) == ""
-    if e.pending is .Some(p) { assert p.conflict && p.baseRevision == .Some(2) } else { assert false }
-    assert apply_change(mut e,incoming(2,.None)) == "" && revision(e) == .Some(3)
-    assert apply_change(mut e,local("acme.a",.None)) == ""
-    if e.pending is .Some(p) { assert p.conflict && p.baseRevision == .Some(2) } else { assert false }
-    assert apply_change(mut e,action("rebase")) == ""
-    if e.pending is .Some(p) { assert !p.conflict && p.baseRevision == .Some(3) } else { assert false }
+    let state = legacy_user()
+    assert legacy_apply(mut state,incoming(2,chosen("acme.a","1.0.0"))) == ""
+    assert legacy_apply(mut state,local("acme.a",chosen("acme.a","1.1.0"))) == ""
+    assert legacy_apply(mut state,incoming(3,chosen("acme.a","2.0.0"))) == ""
+    if state.entries[0].pending is .Some(p) { assert p.conflict && p.baseRevision == .Some(2) } else { assert false }
+    assert legacy_apply(mut state,incoming(2,.None)) == "" && revision(state.entries[0]) == .Some(3)
+    assert legacy_apply(mut state,local("acme.a",.None)) == ""
+    if state.entries[0].pending is .Some(p) { assert p.conflict && p.baseRevision == .Some(2) } else { assert false }
+    assert legacy_apply(mut state,action("rebase")) == ""
+    if state.entries[0].pending is .Some(p) { assert !p.conflict && p.baseRevision == .Some(3) } else { assert false }
 }
 
 test "sync_export_rejects_inconsistent_or_unrecognized_records" {

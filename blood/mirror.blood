@@ -24,19 +24,21 @@ fn mirror_tags(raw: Option<str>) -> Vec<str> {
     std.json.decode<Vec<str>>(value) ?? []
 }
 
-fn mirror_page(query: MirrorQuery) -> Option<MirrorPage> needs { sql.Db } fails { sql.Error } {
+enum MirrorResult { Found(MirrorPage), NotFound, InvalidLimit }
+
+fn lookup_mirror(query: MirrorQuery) -> MirrorResult needs { sql.Db } fails { sql.Error } {
     let generation = if query.generation is .Some(n) {
         sql"SELECT generation FROM cloud_registry_generations WHERE generation=$n AND status IN ('active','superseded','rolled_back')".scalar_opt<i64>()?
     } else {
         sql"SELECT generation FROM cloud_registry_generations WHERE status='active'".scalar_opt<i64>()?
     }
-    let .Some(g) = generation else { return .None }
+    let .Some(g) = generation else { return .NotFound }
     let after = query.after
     let q = query.q
     let target = query.target
     let limit = query.limit
     let wanted = query.id
-    if limit < 1 || limit > 101 { return .None }
+    if limit < 1 || limit > 101 { return .InvalidLimit }
     let ids: Vec<str> = []
     let releases: Vec<MirrorRelease> = []
     let keys = sql"SELECT DISTINCT g.plugin_id AS plugin_id,(instr(lower(g.plugin_id),lower($q))>0 OR instr(lower(coalesce(r.display_name,'')),lower($q))>0 OR instr(lower(coalesce(r.summary,'')),lower($q))>0 OR instr(lower(p.namespace),lower($q))>0) AS matched,r.categories FROM cloud_registry_generation_releases g JOIN cloud_plugin_releases r ON r.id=g.release_id JOIN cloud_publishers p ON p.id=r.publisher_id WHERE g.generation=$g AND g.plugin_id>$after AND ($wanted='' OR g.plugin_id=$wanted) AND ($target='' OR g.target=$target OR g.target='any') ORDER BY g.plugin_id".query_as<MirrorId>()?
@@ -55,5 +57,11 @@ fn mirror_page(query: MirrorQuery) -> Option<MirrorPage> needs { sql.Db } fails 
             releases.push(MirrorRelease { id: row.plugin_id.clone(), version: row.version.clone(), target: row.target.clone(), yanked: row.yanked != 0, categories: mirror_tags(row.categories), authors: mirror_tags(row.authors) })
         }
     }
-    .Some(MirrorPage { generation: g, ids, releases })
+    .Found(MirrorPage { generation: g, ids, releases })
+}
+
+fn mirror_page(query: MirrorQuery) -> Option<MirrorPage> needs { sql.Db } fails { sql.Error } {
+    let result = lookup_mirror(query)?
+    if result is .Found(page) { return .Some(page.clone()) }
+    .None
 }

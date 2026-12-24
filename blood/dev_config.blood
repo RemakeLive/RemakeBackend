@@ -146,3 +146,7 @@ fn backend_defaults(db: LocalDb, secret: str, ui: bool, existing: Vec<(str,str)>
     }
     result
 }
+
+impl std.Show for LocalDb {
+    fn show(c: Self, mut out: str) { out.push(local_description(c)) }
+}
