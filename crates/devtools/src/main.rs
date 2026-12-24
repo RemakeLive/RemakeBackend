@@ -9,7 +9,7 @@ use devtools_core::dev::{self, DevOptions};
 use devtools_core::probe;
 use devtools_core::report::{self, Level};
 use devtools_core::tests::{exit_code_for, Status, TestRun};
-use devtools_core::{clean, DevConfig, DevEnvironment};
+use devtools_core::{clean, DevEnvironment};
 use serde::Serialize;
 use serde_json::json;
 use std::fs;
@@ -105,7 +105,7 @@ async fn run(cli: Cli) -> Result<i32> {
             let mut created = Vec::new();
             let config_path = env.root.join(devtools_core::config::CONFIG_FILE);
             if !config_path.is_file() {
-                fs::write(&config_path, toml::to_string_pretty(&DevConfig::default())?)?;
+                fs::write(&config_path, render_defaults()?)?;
                 created.push(config_path.display().to_string());
             }
             let ignore = env.root.join(".gitignore");
@@ -414,3 +414,17 @@ async fn run(cli: Cli) -> Result<i32> {
         }
     }
 }
+
+// The local implementation wins for normal and --all-features builds.
+#[cfg(feature = "local-setup")]
+fn render_defaults() -> Result<String> {
+    Ok(toml::to_string_pretty(&devtools_core::DevConfig::default())?)
+}
+
+#[cfg(all(not(feature = "local-setup"), feature = "prebind-setup"))]
+mod setup_provider;
+#[cfg(all(not(feature = "local-setup"), feature = "prebind-setup"))]
+use setup_provider::render_defaults;
+
+#[cfg(not(any(feature = "local-setup", feature = "prebind-setup")))]
+compile_error!("select local-setup or prebind-setup");

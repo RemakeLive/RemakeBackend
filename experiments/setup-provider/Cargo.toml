@@ -1,0 +1,15 @@
+[workspace]
+
+[package]
+name = "setup-provider"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+prebind = { git = "https://github.com/RemakeLive/prebind", rev = "a2a5f38cea76cf24376676974bcfa05b383ba429" }
+serde = { version = "1", features = ["derive"] }
+toml = { version = "=1.2.2", default-features = false, features = ["serde", "std", "display"] }
+
+[profile.dev]
+debug = false

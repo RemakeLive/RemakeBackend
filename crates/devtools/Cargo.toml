@@ -10,7 +10,15 @@ description = "remake-dev: one native CLI for RemakeBackend development, databas
 name = "remake-dev"
 path = "src/main.rs"
 
+[features]
+default = ["local-setup"]
+local-setup = ["toml/display"]
+prebind-setup = ["dep:prebind-lite", "dep:sha2", "dep:hex"]
+
 [dependencies]
+hex = { workspace = true, optional = true }
+sha2 = { workspace = true, optional = true }
+prebind-lite = { git = "https://github.com/RemakeLive/prebind", rev = "d0beb442c917ba8580531ebda71a35a377ff5a73", default-features = false, features = ["micro"], optional = true }
 devtools-core = { path = "../devtools-core" }
 anyhow = { workspace = true }
 toml = { workspace = true }

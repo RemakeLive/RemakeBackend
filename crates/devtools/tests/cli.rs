@@ -162,3 +162,31 @@ fn clean_removes_generated_files_and_keeps_the_install_and_data() {
     assert!(root.join(".devtools/bin/pgrust/postgres").is_file());
     assert!(root.join(".devtools/database/dev/PG_VERSION").is_file());
 }
+
+#[cfg(all(feature = "prebind-setup", not(feature = "local-setup")))]
+#[test]
+fn setup_fails_closed_before_writing_on_provider_errors() {
+    let dir = workspace("");
+    let root = dir.path();
+    let bad = root.join("untrusted");
+    fs::write(&bad, b"wrong artifact").unwrap();
+    for path in [None, Some(bad)] {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_remake-dev"));
+        command
+            .args(["--json", "setup"])
+            .env("REMAKE_DEV_ROOT", root)
+            .env_remove("REMAKE_SETUP_PROVIDER")
+            .env(
+                "REMAKE_SETUP_SHA256",
+                "runtime overrides must not change the pin",
+            );
+        if let Some(path) = path {
+            command.env("REMAKE_SETUP_PROVIDER", path);
+        }
+        let out = command.output().unwrap();
+        assert_eq!(out.status.code(), Some(1));
+        assert!(json(&out)["error"].is_string());
+        assert!(!root.join("devtools.toml").exists());
+        assert!(!root.join(".gitignore").exists());
+    }
+}
