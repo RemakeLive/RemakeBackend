@@ -64,8 +64,8 @@ fn fold_results(output: str, success: bool) -> TestRun {
 }
 
 fn real_command(program: str, args: Vec<str>) -> (bool,str) needs { std.sys.Process } fails { std.sys.IoError } {
-    let cmd = std.sys.command(program)
-    for word in args { std.sys.arg(mut cmd,word) }
+    let cmd = build_command(program,args)
+    if program == "cargo" && touches_build_env(cmd) { return (false,"") }
     cmd.stdout = .Capture
     cmd.stderr = .Null
     cmd.timeout_ns = 120000000000u64

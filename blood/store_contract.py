@@ -119,7 +119,40 @@ def only_a_listening_port_is_reported_busy(root):
         sock.listen(1)
         assert invoke(root,'dev db probe',code=1)['port_open']
 
-for test in [durable_unknown_and_frozen_base_survive_restart_and_v1_file_is_untouched,
+def stage(name,key,value):
+    return dict(op='stage',collection=name,key=key,value=value)
+
+def template():
+    return dict(templateVersion=1,id='gift-rule',title='Gift rule',actions=[dict(name='Notify',typeId='core.notify',config={})],event=dict(name='Gift',trigger='tiktok.gift'))
+
+def desktop_event_filters_survive_portable_validation(root):
+    doc=template()
+    f=dict(path='event.user.nickname',operator='not-starts-with',value='bot',quantifier='all',**{'as':'viewer_name'})
+    doc['event'].update(matchMode='or',filters=[f],anyOf=[[f]])
+    edits=[stage('rule-templates',doc['id'],doc)]
+    for bad in (dict(matchMode='xor'),dict(anyOf=[[]]),dict(anyOf=[['not-a-filter']]),dict(anyOf=[[f]]*5),dict(filters=[f]*13),
+                *(dict(anyOf=[[f|{k:v}]]) for k,v in (('as','event'),('as','1viewer'),('quantifier','none')))):
+        edits.append(stage('rule-templates',doc['id'],doc|dict(event=doc['event']|bad)))
+    result=invoke(root,'reconcile',edits)
+    assert result['outcomes']==['']+['invalid']*8
+    assert result['state']['entries'][0]['pending']['value']==doc
+
+def desktop_v1_interchange_fixture_is_accepted(root):
+    fixture=Path(__file__).resolve().parent.parent/'tests/fixtures/templates/minecraft-gift-command.tiktemplate.json'
+    doc=json.loads(fixture.read_text())
+    result=invoke(root,'reconcile',[stage('rule-templates',doc['id'],doc)])
+    assert result['outcomes']==[''] and result['state']['entries'][0]['pending']['value']==doc
+
+def documents_and_portable_collections_validate(root):
+    doc=template()
+    profile=dict(profileVersion=1,id='gift-pack',name='Gift pack',templates=[dict(template=doc)])
+    result=invoke(root,'reconcile',[stage('rule-templates','gift-rule',doc),stage('rule-templates','another-rule',doc),
+                stage('profiles','gift-pack',profile),stage('plugin-settings','acme.plugin',dict(schemaVersion=1,pluginId='acme.plugin',settings=dict(volume=50))),
+                stage('preferences','desktop',dict(schemaVersion=1,locale='es-PE',theme='dark'))])
+    assert result['outcomes']==['','invalid','','','']
+
+for test in [desktop_event_filters_survive_portable_validation, desktop_v1_interchange_fixture_is_accepted,
+             documents_and_portable_collections_validate, durable_unknown_and_frozen_base_survive_restart_and_v1_file_is_untouched,
              concurrent_generation_cas_has_one_winner_and_retains_the_other_staged_copy,
              product_workspace_upgrade_preserves_pending_and_rejects_downgrade,
              workspace_locks_contend_across_processes, invalid_unknown_format_deep_or_oversized_files_fail_without_replacement,

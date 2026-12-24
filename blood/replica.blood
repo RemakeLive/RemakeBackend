@@ -181,7 +181,7 @@ fn replica_mutate(mut s: Replica, step: ReplicaStep) -> str {
     if step.op == "page" || step.op == "rebuild" { return replica_page(mut s,step) }
     let .Some(name) = step.collection else { return "invalid" }
     let .Some(key) = step.key else { return "invalid" }
-    if !collection_key(false,name,key) { return "invalid" }
+    if !replica_key(name,key) { return "invalid" }
     let rows = step.rows.clone() ?? []
     if rows.len() > 1 { return "invalid" }
     let revision = 0i64
@@ -301,6 +301,11 @@ fn run_steps(start: Replica, steps: Vec<ReplicaStep>) -> str {
 // Settings are opaque JSON in the local simulator. Never use this shape
 // check for server admission, export, or persistence of private documents.
 fn replica_body(name: str, key: str, v: std.json.Value) -> bool {
+    if name == "rule-templates" || name == "profiles" {
+        if std.json.encode(v).len() > 262144 || field_text(v,"id") != key { return false }
+        if name == "profiles" { return profile_shape(v) }
+        return template_shape(v)
+    }
     if name != "plugin-settings" { return sync_value(false,name,key,v) }
     if schema_version(v) != 1 || field_text(v,"pluginId") != key || !keys_only(v,["schemaVersion","pluginId","settings"]) { return false }
     let .Some(settings) = v.get_view("settings") else { return false }
@@ -308,7 +313,7 @@ fn replica_body(name: str, key: str, v: std.json.Value) -> bool {
 }
 
 fn replica_valid(row: JournalRecord, cursor: i64) -> bool {
-    if row.revision <= 0 || row.revision > cursor || !collection_key(false,row.collection,row.key) { return false }
+    if row.revision <= 0 || row.revision > cursor || !replica_key(row.collection,row.key) { return false }
     if row.value is .Some(v) { return !row.deleted && replica_body(row.collection,row.key,v) }
     row.deleted
 }

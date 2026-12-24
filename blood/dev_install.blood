@@ -1,0 +1,81 @@
+namespace remake
+
+// Unix developer tooling for an explicitly trusted local release. No server
+// path calls these functions. Only tests supply executable fixtures here.
+@derive(std.Json, Eq)
+struct LocalInstall { engine: str, version: str, binary_path: str, binary_sha256: str, tree_sha256: str }
+
+fn digest_file(path: str) -> str needs { std.sys.Process } fails { std.sys.IoError } {
+    let (ok,out) = real_command("/usr/bin/sha256sum",["--",path.clone()])?
+    let token = std.text.split(out," ")[0]
+    if !ok || !hex_shape(token,64) { fail std.sys.io(.Invalid,path) }
+    token.clone()
+}
+
+fn list_files(root: str, prefix: str, skip: Vec<str>, mut files: Vec<str>) needs { std.sys.Fs } fails { std.sys.IoError } {
+    for item in std.sys.Fs.list("$root/$prefix")? {
+        if skip.contains(item.name) { continue }
+        let rel = "$prefix${item.name}"
+        if item.kind is .File { files.push(rel.clone()) }
+        else if item.kind is .Dir { list_files(root,"$rel/",skip,mut files)? }
+        else { fail std.sys.io(.Invalid,rel) }
+    }
+}
+
+fn tree_digest(root: str, skip: Vec<str>) -> str needs { std.sys.Process, std.sys.Fs } fails { std.sys.IoError } {
+    let files: Vec<str> = []
+    list_files(root,"",skip,mut files)?
+    files.sort_by(|a,b| a.cmp(b))
+    let input = ""
+    for path in files {
+        let hash = digest_file("$root/$path")?
+        input.push("$path\u{0}$hash\n")
+    }
+    let (ok,out) = real_command("/usr/bin/mktemp",["/tmp/remake-digest.XXXXXXXXXX"])?
+    if !ok { fail std.sys.io(.Denied,root) }
+    let tmp = trimmed(out)
+    defer { std.sys.Fs.remove(tmp) ?? () }
+    write_report(tmp,input)?
+    digest_file(tmp)?
+}
+
+fn verify_local(root: str, deep: bool) -> Option<LocalInstall> needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError, std.Malformed } {
+    let path = "$root/.devtools/bin/pgrust"
+    let raw = std.sys.Fs.read_text("$path/manifest.json")?
+    let m = std.json.decode<LocalInstall>(raw) catch { _ => return .None }
+    if m.engine != "pgrust" || m.binary_path != ".devtools/bin/pgrust/postgres" || digest_file("$path/postgres")? != m.binary_sha256 { return .None }
+    if deep && tree_digest(path,["manifest.json"])? != m.tree_sha256 { return .None }
+    .Some(m)
+}
+
+fn install_local(root: str, source: str, replace: bool) -> str needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError } {
+    let parent = "$root/.devtools/bin"
+    let dest = "$parent/pgrust"
+    let installed = std.sys.Fs.exists(dest)?
+    if installed && !replace { return "already installed" }
+    let issue = installation_problem(source)?
+    if issue != "unverified binary" { return issue }
+    if !std.sys.Fs.exists("$source/initdb")? { return "missing initdb" }
+    let files: Vec<str> = []
+    list_files(source,"",[],mut files)?
+    if !files.contains("postgres") || !files.contains("initdb") { return "incomplete" }
+    std.sys.Fs.make_dir_all(parent)?
+    let stage = "$parent/stage"
+    let old = "$parent/previous"
+    if std.sys.Fs.exists(stage)? || std.sys.Fs.exists(old)? { return "unfinished install" }
+    std.sys.Fs.create_dir_mode(stage,448)?
+    defer { std.sys.Fs.remove_tree(stage) ?? () }
+    let (copied,_) = real_command("/usr/bin/cp",["-R","--","$source/.",stage.clone()])?
+    if !copied { return "copy failed" }
+    let (ok,output) = real_command("$stage/postgres",["--version"])?
+    if !ok || !pgrust_identity(output) { return "does not identify as pgrust" }
+    let manifest = LocalInstall { engine: "pgrust", version: trimmed(output).clone(), binary_path: ".devtools/bin/pgrust/postgres", binary_sha256: digest_file("$stage/postgres")?, tree_sha256: tree_digest(stage,["manifest.json"])? }
+    write_report("$stage/manifest.json",std.json.encode(manifest))?
+    if installed { std.sys.Fs.rename(dest,old)? }
+    std.sys.Fs.rename(stage,dest) catch { _ => {
+        if installed { std.sys.Fs.rename(old,dest)? }
+        return "publish failed"
+    } }
+    if installed { std.sys.Fs.remove_tree(old)? }
+    ""
+}

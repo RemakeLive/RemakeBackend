@@ -1,0 +1,100 @@
+namespace remake
+
+fn sample_release(path: str, version: str) needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError } {
+    std.sys.Fs.make_dir_all("$path/share/timezone")?
+    write_report("$path/share/postgres.bki","bki")?
+    for name in ["postgres","initdb"] {
+        write_report("$path/$name","#!/bin/sh\necho '$version'\n")?
+        let (ok,_) = real_command("/usr/bin/chmod",["755","$path/$name"])?
+        if !ok { fail std.sys.io(.Denied,path) }
+    }
+}
+
+test "tree_hash_ignores_skipped_names_and_is_stable" {
+    provide { std.sys.Host } {
+        let root = temp_workspace()?
+        defer { std.sys.Fs.remove_tree(root) ?? () }
+        write_report("$root/a","1")?
+        std.sys.Fs.make_dir_all("$root/sub")?
+        write_report("$root/sub/b","2")?
+        let first = tree_digest(root,["manifest.json"])?
+        write_report("$root/manifest.json","x")?
+        assert first == tree_digest(root,["manifest.json"])?
+        write_report("$root/sub/b","3")?
+        assert first != tree_digest(root,["manifest.json"])?
+    }
+}
+
+test "a_release_without_share_is_refused" {
+    provide { std.sys.Host } {
+        let root = temp_workspace()?
+        defer { std.sys.Fs.remove_tree(root) ?? () }
+        sample_release("$root/rel","pgrust 1.0")?
+        std.sys.Fs.remove_tree("$root/rel/share")?
+        assert std.text.contains(install_local(root,"$root/rel",false)?,"share")
+    }
+}
+
+test "install_verify_and_detect_tampering" {
+    provide { std.sys.Host } {
+        let root = temp_workspace()?
+        defer { std.sys.Fs.remove_tree(root) ?? () }
+        sample_release("$root/rel","pgrust 9.9-test")?
+        assert install_local(root,"$root/rel",false)? == ""
+        let path = "$root/.devtools/bin/pgrust"
+        let m = std.json.decode<LocalInstall>(std.sys.Fs.read_text("$path/manifest.json")?)?
+        assert m.engine == "pgrust" && m.version == "pgrust 9.9-test" && m.binary_path == ".devtools/bin/pgrust/postgres"
+        assert verify_local(root,true)? == .Some(m.clone())
+        write_report("$root/backend.rs","fn changed() {}")?
+        assert verify_local(root,true)? == .Some(m.clone())
+        write_report("$path/postgres","#!/bin/sh\necho 'pgrust evil'\n")?
+        assert verify_local(root,false)? is .None
+    }
+}
+
+test "a_failed_install_keeps_the_previous_one" {
+    provide { std.sys.Host } {
+        let root = temp_workspace()?
+        defer { std.sys.Fs.remove_tree(root) ?? () }
+        sample_release("$root/good","pgrust 1.0")?
+        assert install_local(root,"$root/good",false)? == ""
+        let before = verify_local(root,true)?
+        assert before is .Some(_)
+        sample_release("$root/bad","postgres (PostgreSQL) 18")?
+        assert install_local(root,"$root/bad",true)? == "does not identify as pgrust"
+        assert verify_local(root,true)? == before
+        let entries = std.sys.Fs.list("$root/.devtools/bin")?
+        assert entries.len() == 1 && entries[0].name == "pgrust"
+    }
+}
+
+test "modifying_the_backend_never_changes_the_installed_binary_or_its_hash" {
+    provide { std.sys.Host } {
+        let root = temp_workspace()?
+        defer { std.sys.Fs.remove_tree(root) ?? () }
+        sample_release("$root/release","pgrust 0.0-test (PostgreSQL 18.6 compatible)")?
+        assert install_local(root,"$root/release",false)? == ""
+        let before = verify_local(root,true)?
+        assert before is .Some(_)
+        std.sys.Fs.make_dir_all("$root/crates/cloud-api/src")?
+        write_report("$root/crates/cloud-api/src/main.rs","fn main() { println!(\"v2\"); }")?
+        std.sys.Fs.make_dir_all("$root/target/debug")?
+        write_report("$root/target/debug/cloud-api","rebuilt")?
+        assert verify_local(root,true)? == before
+    }
+}
+
+test "installing_twice_needs_force_and_a_failed_upgrade_keeps_the_working_install" {
+    provide { std.sys.Host } {
+        let root = temp_workspace()?
+        defer { std.sys.Fs.remove_tree(root) ?? () }
+        sample_release("$root/release","pgrust 0.0-test (PostgreSQL 18.6 compatible)")?
+        assert install_local(root,"$root/release",false)? == ""
+        assert install_local(root,"$root/release",false)? == "already installed"
+        std.sys.Fs.make_dir_all("$root/not-pgrust")?
+        let before = verify_local(root,true)?
+        assert before is .Some(_)
+        assert install_local(root,"$root/not-pgrust",true)? != ""
+        assert verify_local(root,true)? == before
+    }
+}

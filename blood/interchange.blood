@@ -1,0 +1,88 @@
+namespace remake
+
+// Local shape diagnostics only. These never authorize import or execution.
+fn text_limit(v: std.json.Value, max: u64, empty: bool) -> bool {
+    let .Some(s) = v.as_str() else { return false }
+    s.len() <= max && (empty || trimmed(s) != "")
+}
+fn label(v: std.json.Value, max: u64) -> bool {
+    if text_limit(v,max,false) { return true }
+    if !keys_only(v,["default","i18key"]) { return false }
+    if v.get_view("i18key") is .Some(k) { if !text_limit(k,128,false) { return false } }
+    text_limit(v.get("default") ?? .Null,max,false)
+}
+fn optional_pick(v: std.json.Value, key: str, options: Vec<str>) -> bool {
+    if v.get_view(key) is .None { return true }
+    options.contains(field_text(v,key))
+}
+fn check_filter(f: std.json.Value) -> bool {
+    if !keys_only(f,["path","operator","value","values","quantifier","as"]) || !text_limit(f.get("path") ?? .Null,200,false) { return false }
+    let ops: Vec<str> = ["gte","gt","lte","lt","eq","neq","contains","starts-with","not-starts-with","in","is-true","is-false"]
+    if !ops.contains(field_text(f,"operator")) || !optional_pick(f,"quantifier",["any","all"]) { return false }
+    if f.get_view("value") is .Some(v) { if !text_limit(v,500,true) { return false } }
+    if f.get_view("values") is .Some(v) {
+        let .List(items) = v else { return false }
+        if items.len() > 64 { return false }
+        for idx in 0..items.len() { let i = items[idx]; if !text_limit(i,500,true) { return false } }
+    }
+    if f.get_view("as") is .Some(alias) {
+        let name = alias.as_str() ?? ""
+        let b: [u8] = name
+        let reserved: Vec<str> = ["match","event","globals","data","user"]
+        if b.len() == 0 || b.len() > 32 || reserved.contains(name) || !std.text.is_ascii_alpha(b[0]) { return false }
+        for c in b { if !std.text.is_ascii_alnum(c) && c != '_' { return false } }
+    }
+    true
+}
+fn filter_group(value: std.json.Value, min: u64) -> bool {
+    let .List(items) = value else { return false }
+    if items.len() < min || items.len() > 12 { return false }
+    for idx in 0..items.len() { let i = items[idx]; if !check_filter(i) { return false } }
+    true
+}
+fn event_shape(e: std.json.Value) -> bool {
+    if !keys_only(e,["name","enabled","trigger","filters","cooldownMs","cooldownScope","runMode","matchMode","anyOf"]) { return false }
+    if !text_limit(e.get("name") ?? .Null,80,false) || !text_limit(e.get("trigger") ?? .Null,128,false) { return false }
+    if e.get_view("enabled") is .Some(v) { if !v.is_bool() { return false } }
+    if e.get_view("cooldownMs") is .Some(v) { if (v.as_u64() ?? std.u64.MAX) > 86400000 { return false } }
+    if !optional_pick(e,"cooldownScope",["global","user"]) || !optional_pick(e,"runMode",["all","random"]) || !optional_pick(e,"matchMode",["and","or"]) { return false }
+    if e.get_view("filters") is .Some(v) { if !filter_group(v,0) { return false } }
+    if e.get_view("anyOf") is .Some(v) {
+        let .List(groups) = v else { return false }
+        if groups.len() > 4 { return false }
+        for idx in 0..groups.len() { let g = groups[idx]; if !filter_group(g,1) { return false } }
+    }
+    true
+}
+fn template_shape(doc: std.json.Value) -> bool {
+    if !keys_only(doc,["templateVersion","id","title","description","icon","params","actions","event"]) { return false }
+    if (doc.get("templateVersion") ?? .Null).as_u64() != .Some(1) || !slug_shape(field_text(doc,"id")) || !label(doc.get("title") ?? .Null,120) { return false }
+    if doc.get_view("description") is .Some(d) { if !text_limit(d,500,true) && !label(d,500) { return false } }
+    if doc.get_view("icon") is .Some(icon) { if !text_limit(icon,32,false) { return false } }
+    if doc.get_view("params") is .Some(p) { if !p.is_object() { return false } }
+    let .Some(.List(items)) = doc.get_view("actions") else { return false }
+    if items.len() == 0 || items.len() > 8 { return false }
+    for idx in 0..items.len() { let a = items[idx];
+        if !keys_only(a,["name","typeId","enabled","config"]) || !text_limit(a.get("name") ?? .Null,80,false) || !text_limit(a.get("typeId") ?? .Null,128,false) || !(a.get("config") ?? .Null).is_object() { return false }
+        if a.get_view("enabled") is .Some(v) { if !v.is_bool() { return false } }
+    }
+    event_shape(doc.get("event") ?? .Null)
+}
+fn profile_shape(doc: std.json.Value) -> bool {
+    if !keys_only(doc,["profileVersion","id","name","description","params","templates"]) { return false }
+    if (doc.get("profileVersion") ?? .Null).as_u64() != .Some(1) || !slug_shape(field_text(doc,"id")) || !text_limit(doc.get("name") ?? .Null,120,false) { return false }
+    if doc.get_view("description") is .Some(d) { if !text_limit(d,500,true) { return false } }
+    if doc.get_view("params") is .Some(p) { if !p.is_object() { return false } }
+    let .Some(.List(items)) = doc.get_view("templates") else { return false }
+    if items.len() == 0 || items.len() > 32 { return false }
+    for idx in 0..items.len() { let e = items[idx];
+        if !keys_only(e,["template","params"]) || !template_shape(e.get("template") ?? .Null) { return false }
+        if e.get_view("params") is .Some(p) { if !p.is_object() { return false } }
+    }
+    true
+}
+
+fn replica_key(name: str, key: str) -> bool {
+    if name == "rule-templates" || name == "profiles" { return slug_shape(key) }
+    collection_key(false,name,key)
+}

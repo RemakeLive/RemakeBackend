@@ -284,3 +284,28 @@ test "clean_keeps_the_install_the_database_and_the_pid" {
         assert !std.sys.Fs.exists("$dir/reports/latest.json")?
     }
 }
+
+test "cargo_commands_never_touch_the_users_build_environment" {
+    assert !touches_build_env(build_command("cargo",["build","-p","cloud-api"]))
+    let changed = build_command("cargo",["build"])
+    changed.env = .Some(["RUSTFLAGS=-C link-arg=-fuse-ld=mold"])
+    assert touches_build_env(changed)
+    let removed = build_command("cargo",["build"])
+    removed.env = .Some([])
+    assert touches_build_env(removed)
+}
+
+test "backend_env_never_carries_build_variables_and_respects_the_callers" {
+    let db = LocalDb { user: "cloud", password: "pw", port: 55432, database: "cloud" }
+    let defaults = backend_defaults(db,"secret",true,[("BIND_ADDR","0.0.0.0:9")])
+    let forbidden: Vec<str> = ["RUSTFLAGS","RUSTC_WRAPPER","CARGO_TARGET_DIR","CARGO_BUILD_RUSTFLAGS","BIND_ADDR"]
+    let url = ""
+    let origin = ""
+    for (key,value) in defaults {
+        assert !forbidden.contains(key)
+        if key == "DATABASE_URL" { url = value.clone() }
+        if key == "APP_ORIGIN" { origin = value.clone() }
+    }
+    assert url == "postgres://cloud:pw@127.0.0.1:55432/cloud"
+    assert origin == "http://127.0.0.1:5173"
+}

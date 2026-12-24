@@ -16,7 +16,7 @@ fn disk_valid(s: Replica) -> bool {
     if s.origin != "https://cloud.example" || s.account != "account" || s.generation < 0 || s.cursor < 0 || check_replica(s) != "" { return false }
     for i in 0..s.entries.len() {
         let e = s.entries[i]
-        if !collection_key(false,e.collection,e.key) { return false }
+        if !replica_key(e.collection,e.key) { return false }
         for j in 0..i {
             if s.entries[j].key == e.key && s.entries[j].collection == e.collection { return false }
         }
