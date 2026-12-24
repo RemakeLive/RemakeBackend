@@ -1,0 +1,97 @@
+namespace catalog
+
+// Keys are concatenated UTF-8 with exclusive end offsets. No Rust pointers
+// inside the buffer, no delimiter assumptions, and no borrowed output.
+fn valid(data: [u8], ends: [u64]) -> bool {
+    let start = 0u64
+    for end in ends {
+        if end < start || end > data.len() { return false }
+        start = end
+    }
+    start == data.len()
+}
+
+fn parse(bytes: [u8]) -> Option<semver.Version> {
+    let v = semver.Version.parse_bytes(bytes) catch {
+        semver.Error { .. } => { return .None }
+    }
+    .Some(v)
+}
+
+// Match stable descending Option<Version>::Ord, including build metadata.
+// Keep source order across targets and across malformed version strings.
+fn compare(a: Option<semver.Version>, b: Option<semver.Version>) -> Ordering {
+    match a {
+        .None => if b is .None { .Equal } else { .Greater }
+        .Some(x) => match b {
+            .None => .Less
+            .Some(y) => y.cmp(x)
+        }
+    }
+}
+
+@export("catalog_order")
+pub fn order(data: [u8], ends: [u64], mut out: [u64]) -> i32 {
+    if out.len() != ends.len() || !valid(data, ends) { return -1 }
+    let parsed: Vec<Option<semver.Version>> = Vec.new()
+    let indices: Vec<u64> = Vec.new()
+    let start = 0u64
+    for i in 0..ends.len() {
+        parsed.push(parse(data[start..ends[i]]))
+        indices.push(i)
+        start = ends[i]
+    }
+    indices.sort_by(|i, j| {
+        let c = compare(parsed[i], parsed[j])
+        if c == .Equal { i.cmp(j) } else { c }
+    })
+    for i in 0..ends.len() { out[i] = indices[i] }
+    1
+}
+
+@export("catalog_ping")
+pub fn ping() -> i32 { 1 }
+
+// Input is already filtered by Rust. Validate even after finding a winner:
+// a malformed eligible release fails the entire summary. Return a 1-based
+// index, 0 for no stable releases, -1 for an invalid version, -2 for bad ABI.
+@export("catalog_latest")
+pub fn latest(data: [u8], ends: [u64]) -> i64 {
+    if !valid(data, ends) { return -2 }
+    let best: Option<semver.Version> = .None
+    let index = 0i64
+    let start = 0u64
+    for i in 0..ends.len() {
+        let candidate = parse(data[start..ends[i]])
+        let .Some(v) = candidate else { return -1 }
+        if !v.is_prerelease() && compare(candidate, best) == .Less {
+            best = candidate
+            index = (i + 1).to_i64()
+        }
+        start = ends[i]
+    }
+    index
+}
+
+// Only locale keys whose JSON value is a string reach this function.
+// Choose English first (including a blank translation), then the least
+// UTF-8 key, independently of the JSON map's iteration order.
+@export("catalog_locale")
+pub fn locale(data: [u8], ends: [u64]) -> i64 {
+    if !valid(data, ends) { return -1 }
+    let best = 0u64
+    let offset = 0u64
+    let start = 0u64
+    for i in 0..ends.len() {
+        let key = data[start..ends[i]]
+        if key.len() == 2 && key[0] == 'e' && key[1] == 'n' {
+            return (i + 1).to_i64()
+        }
+        if i == 0 || key.cmp(data[offset..ends[best]]) == .Less {
+            best = i
+            offset = start
+        }
+        start = ends[i]
+    }
+    if ends.len() == 0 { 0 } else { (best + 1).to_i64() }
+}

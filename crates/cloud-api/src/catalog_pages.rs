@@ -163,17 +163,29 @@ pub async fn summaries(
     }
     let mut items = Vec::with_capacity(ids.len());
     for id in &ids {
-        let mut latest: Option<semver::Version> = None;
-        for row in result.releases.iter().filter(|row| row.plugin_id == *id) {
-            if row.yanked || row.key_status != "approved" || row.publisher_status != "approved" {
-                continue;
+        let eligible = result
+            .releases
+            .iter()
+            .filter(|row| row.plugin_id == *id)
+            .filter(|row| {
+                !row.yanked && row.key_status == "approved" && row.publisher_status == "approved"
+            })
+            .map(|row| row.version.as_str());
+        #[cfg(blood_catalog)]
+        let latest = crate::blood_catalog::latest(&eligible.collect::<Vec<_>>())
+            .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
+        #[cfg(not(blood_catalog))]
+        let latest = {
+            let mut latest: Option<semver::Version> = None;
+            for text in eligible {
+                let version =
+                    semver::Version::parse(text).map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
+                if version.pre.is_empty() && latest.as_ref().is_none_or(|old| version > *old) {
+                    latest = Some(version);
+                }
             }
-            let version = semver::Version::parse(&row.version)
-                .map_err(|_| StatusCode::SERVICE_UNAVAILABLE)?;
-            if version.pre.is_empty() && latest.as_ref().is_none_or(|old| version > *old) {
-                latest = Some(version);
-            }
-        }
+            latest
+        };
         items.push(json!({"id":id,"metadataPath":metadata_path(generation,id)?,"latestStableVersion":latest.map(|v|v.to_string())}));
     }
     let next = if more {
