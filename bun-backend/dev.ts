@@ -1,0 +1,320 @@
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { join, resolve } from "node:path";
+import { createHash } from "node:crypto";
+import { XMLParser } from "fast-xml-parser";
+import { z } from "zod";
+export const identifier = z.string().regex(/^[a-z_][a-z0-9_]{0,62}$/);
+export function config(text = "") {
+  const database = z
+    .object({
+      port: z.int().min(1).max(65535).default(55432),
+      auto_build: z.literal(false).default(false),
+      username: identifier.default("postgres"),
+      database: identifier.default("remake_dev"),
+      test_database: identifier.default("cloud_test"),
+    })
+    .prefault({});
+  return z
+    .object({
+      database,
+      tests: z
+        .object({ timeout_seconds: z.int().positive().default(120) })
+        .prefault({}),
+    })
+    .refine((x) => x.database.database !== x.database.test_database)
+    .parse(Bun.TOML.parse(text));
+}
+export function connection(raw: string) {
+  const match =
+    /^postgres(?:ql)?:\/\/([^:@/]+):([^@/]+)@(localhost|127\.0\.0\.1)(?::(\d+))?\/([^/?#]+)$/.exec(
+      raw.trim(),
+    );
+  if (!match)
+    throw Error("Expected localhost PostgreSQL URL with password and database");
+  const [, username, pw, host, p, db] = match;
+  const user = decodeURIComponent(username),
+    database = decodeURIComponent(db),
+    password = decodeURIComponent(pw);
+  if (
+    !identifier.safeParse(user).success ||
+    !identifier.safeParse(database).success
+  )
+    throw Error("Use lowercase PostgreSQL identifiers");
+  const port = z
+    .int()
+    .min(1)
+    .max(65535)
+    .parse(Number(p ?? 5432));
+  return {
+    user,
+    database,
+    host,
+    port,
+    get password() {
+      return password;
+    },
+    toJSON() {
+      return { user, database, host, port };
+    },
+    [Symbol.for("nodejs.util.inspect.custom")]() {
+      return this.toJSON();
+    },
+  };
+}
+export function databaseUrl(
+  c: Pick<ReturnType<typeof connection>, "user" | "password" | "host" | "port">,
+  database: string,
+) {
+  return (
+    "postgres://" +
+    encodeURIComponent(c.user) +
+    ":" +
+    encodeURIComponent(c.password) +
+    "@" +
+    c.host +
+    ":" +
+    c.port +
+    "/" +
+    identifier.parse(database)
+  );
+}
+export function treeHash(root: string, skip: string[]) {
+  const files: string[] = [];
+  function visit(dir: string) {
+    for (const name of readdirSync(join(root, dir))) {
+      if (skip.includes(name)) continue;
+      const path = join(dir, name),
+        info = lstatSync(join(root, path));
+      if (info.isDirectory()) visit(path);
+      else if (info.isFile()) files.push(path);
+      else throw Error("Unexpected file");
+    }
+  }
+  visit("");
+  const hash = createHash("sha256");
+  for (const f of files.sort())
+    hash.update(
+      f +
+        "\0" +
+        createHash("sha256")
+          .update(readFileSync(join(root, f)))
+          .digest("hex") +
+        "\n",
+    );
+  return hash.digest("hex");
+}
+export const timestamp = (seconds: number) =>
+  new Date(seconds * 1000).toISOString().replace(".000Z", "Z");
+export const statuses = [
+  "failed",
+  "passed",
+  "skipped",
+  "unsupported",
+  "not_run",
+] as const;
+export function overall(history: string[]) {
+  return (
+    statuses.find(
+      (s) =>
+        history.includes(s) &&
+        (s !== "unsupported" || history.every((t) => t === s)),
+    ) ?? "not_run"
+  );
+}
+export function finish(passed: number, failed: number, exit: number) {
+  return failed || exit ? "failed" : passed ? "passed" : "skipped";
+}
+function directory(path: string) {
+  if (!lstatSync(path, { throwIfNoEntry: false }))
+    mkdirSync(path, { mode: 0o700 });
+  if (!lstatSync(path).isDirectory()) throw Error("Directory required");
+}
+export function clean(base: string) {
+  const removed: string[] = [];
+  for (const d of ["state", "logs", "reports"]) {
+    const path = join(base, d);
+    directory(path);
+    for (const name of readdirSync(path)) {
+      if (
+        (d === "logs" && name === "pgrust.log") ||
+        (d === "state" && !/^(last_|\.pw-)/.test(name))
+      )
+        continue;
+      const file = join(path, name);
+      rmSync(file, { recursive: true });
+      removed.push(file);
+    }
+  }
+  return { removed };
+}
+function write(file: string, value: unknown) {
+  const tmp = file + "." + crypto.randomUUID();
+  writeFileSync(tmp, JSON.stringify(value, null, 2) + "\n", {
+    mode: 0o600,
+    flag: "wx",
+  });
+  renameSync(tmp, file);
+}
+function run() {
+  const root = resolve(process.env.REMAKE_DEV_ROOT ?? "."),
+    base = join(root, ".devtools");
+  const [command, sub] = process.argv.slice(2).filter((x) => x !== "--json");
+  const cfg = join(root, "devtools.toml"),
+    ignore = join(root, ".gitignore");
+  for (const path of [cfg, ignore]) {
+    const st = lstatSync(path, { throwIfNoEntry: false });
+    if (st && (!st.isFile() || st.nlink !== 1))
+      throw Error("Regular file required");
+  }
+  const settings = config(existsSync(cfg) ? readFileSync(cfg, "utf8") : "");
+  for (const path of [
+    base,
+    ...["state", "logs", "reports"].map((d) => join(base, d)),
+  ])
+    directory(path);
+  const state = join(base, "state/last_tests.json"),
+    report = join(base, "reports/latest.json");
+  const installed = existsSync(join(base, "bin/pgrust/postgres"));
+  const database = {
+    installed,
+    running: installed ? null : false,
+    healthy: null,
+  };
+  switch (command) {
+    case "setup": {
+      if (!existsSync(cfg))
+        writeFileSync(cfg, "[database]\nport = 55432\nauto_build = false\n", {
+          flag: "wx",
+        });
+      const old = existsSync(ignore) ? readFileSync(ignore, "utf8") : "";
+      if (!/^\/?\.devtools\/\s*$/m.test(old))
+        writeFileSync(
+          ignore,
+          old + (old && !old.endsWith("\n") ? "\n" : "") + ".devtools/\n",
+        );
+      return { ok: true };
+    }
+    case "clean":
+      return clean(base);
+    case "db":
+      if (sub === "status") return database;
+      if (sub === "up" && !installed)
+        throw Error(
+          "Missing pgrust. Run db install with the original standalone developer tool.",
+        );
+      throw Error("Database management unavailable in Bun");
+    case "doctor":
+      if (!installed) process.exitCode = 1;
+      return {
+        ok: installed,
+        checks: [{ name: "pgrust-binary", level: installed ? "pass" : "fail" }],
+      };
+    case "test": {
+      if (sub && sub !== "--unit") throw Error("Unsupported suite");
+      const file = join(base, "state", crypto.randomUUID() + ".xml");
+      const proc = Bun.spawnSync(
+        [
+          process.execPath,
+          "test",
+          "--reporter=junit",
+          "--reporter-junit-suites=flat",
+          "--reporter-outfile=" + file,
+        ],
+        {
+          cwd: root,
+          timeout: settings.tests.timeout_seconds * 1000,
+          stdout: "pipe",
+          stderr: "pipe",
+        },
+      );
+      const missing = !existsSync(file);
+      const xml = missing ? "" : readFileSync(file, "utf8");
+      if (!missing) rmSync(file);
+      const suites = new XMLParser({
+        ignoreAttributes: false,
+        attributeNamePrefix: "@",
+        isArray: (name) => name === "testsuite" || name === "testcase",
+      }).parse(xml)?.testsuites;
+      const failed = Number(suites?.["@failures"] ?? 0),
+        passed =
+          Number(suites?.["@tests"] ?? 0) -
+          failed -
+          Number(suites?.["@skipped"] ?? 0);
+      const failures = (suites?.testsuite ?? []).flatMap((s: any) =>
+        (s.testcase ?? [])
+          .filter((t: any) => t.failure !== undefined)
+          .map((t: any) => ({ name: t["@name"] })),
+      );
+      const empty =
+        !suites &&
+        /No tests found|did not match any test files/i.test(
+          proc.stderr.toString(),
+        );
+      const status = finish(
+        passed,
+        failed,
+        empty ? 0 : proc.exitCode || (!suites ? 1 : 0),
+      );
+      process.exitCode = exitCode([{ kind: "unit", status }]);
+      const runs = [{ kind: "unit", status, passed, failed, failures }];
+      write(state, runs);
+      return { runs };
+    }
+    case "report": {
+      const runs = existsSync(state)
+        ? z
+            .array(
+              z.object({
+                status: z.enum(statuses),
+                passed: z.int().nonnegative(),
+                failed: z.int().nonnegative(),
+              }),
+            )
+            .parse(JSON.parse(readFileSync(state, "utf8")))
+        : [];
+      const value = {
+        schema_version: 1,
+        project: "RemakeBackend",
+        generated_at: timestamp(Math.floor(Date.now() / 1000)),
+        platform: { os: process.platform },
+        bun: Bun.version,
+        rust: { rustc: "not queried" },
+        tests: {
+          status: overall(runs.map((r) => r.status)),
+          passed: runs.reduce((a, r) => a + r.passed, 0),
+          failed: runs.reduce((a, r) => a + r.failed, 0),
+        },
+        build: { status: "not_run" },
+        database,
+      };
+      write(report, value);
+      return value;
+    }
+    default:
+      throw Error("Expected setup, clean, doctor, db status, test or report");
+  }
+}
+if (import.meta.main)
+  try {
+    console.log(JSON.stringify(run()));
+  } catch (e) {
+    console.error(e instanceof Error ? e.message : "Command failed");
+    process.exitCode = 1;
+  }
+export function exitCode(runs: { kind: string; status: string }[]) {
+  return runs.some(
+    (r) =>
+      r.status === "failed" || (r.status === "not_run" && r.kind !== "e2e"),
+  )
+    ? 1
+    : 0;
+}

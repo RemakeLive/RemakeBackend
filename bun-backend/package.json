@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "better-auth": "^1.7.32",
+    "fast-xml-parser": "^5.12.2",
     "hono": "^5.0.5",
     "pg": "^8.23.1",
     "semver": "^7.8.6",
