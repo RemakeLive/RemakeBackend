@@ -665,10 +665,33 @@ export function instantiate(imports = {}) {
     return and_2;
   }
 
+  // `fits`, exported as "fits"
+  function f3_fits(used_lo_0, used_hi_14, incoming_lo_1, incoming_hi_15, ceiling_lo_2, ceiling_hi_16) {
+    let ite_4 = 0, lg_18 = 0, lg_19 = 0, lg_20 = 0, lg_21 = 0, lg_22 = 0, lg_23 = 0, lg_24 = 0;
+    let lg_25 = 0, lg_26 = 0, lg_27 = 0, lg_28 = 0, lg_29 = 0, lg_30 = 0, lg_31 = 0;
+    lg_18 = +((ceiling_hi_16 >>> 0) < (used_hi_14 >>> 0));
+    lg_19 = +(ceiling_hi_16 === used_hi_14);
+    lg_20 = +((ceiling_lo_2 >>> 0) < (used_lo_0 >>> 0));
+    lg_21 = lg_19 & lg_20;
+    lg_22 = lg_18 | lg_21;
+    lg_23 = (ceiling_lo_2 - used_lo_0) | 0;
+    lg_24 = +((ceiling_lo_2 >>> 0) < (used_lo_0 >>> 0));
+    lg_25 = (ceiling_hi_16 - used_hi_14) | 0;
+    lg_26 = (lg_25 - lg_24) | 0;
+    lg_27 = +((incoming_hi_15 >>> 0) < (lg_26 >>> 0));
+    lg_28 = +(incoming_hi_15 === lg_26);
+    lg_29 = +((incoming_lo_1 >>> 0) <= (lg_23 >>> 0));
+    lg_30 = lg_28 & lg_29;
+    lg_31 = lg_27 | lg_30;
+    ite_4 = lg_22 !== 0 ? 0 : lg_31;
+    return ite_4;
+  }
+
   const exports = {
     "notification_limit": (a0, a1, a2) => [f0_notification_limit(a0 | 0, a1 | 0, a2 | 0) >>> 0, R1 >>> 0],
     "review_scan": (a0, a1) => [f1_review_scan(a0 | 0, a1 | 0) >>> 0, R1 >>> 0],
     "valid_page_size": (a0, a1) => f2_valid_page_size(a0 | 0, a1 | 0) >>> 0,
+    "fits": (a0, a1, a2, a3, a4, a5) => f3_fits(a0 | 0, a1 | 0, a2 | 0, a3 | 0, a4 | 0, a5 | 0) >>> 0,
     __heap_base: { value: 1048592 },
     memory,
   };
@@ -689,6 +712,11 @@ export function instantiate(imports = {}) {
       r = clvRes(exports["valid_page_size"](...clvArg(n_0, 64)), 1, false);
       return r;
     },
+    "fits"(used_0, incoming_1, ceiling_2) {
+      let r;
+      r = clvRes(exports["fits"](...clvArg(used_0, 64), ...clvArg(incoming_1, 64), ...clvArg(ceiling_2, 64)), 1, false);
+      return r;
+    },
   };
   return { exports, memory, api };
 }
@@ -697,6 +725,7 @@ const clvSigs = {
   "notification_limit": [[["present", "bool"], ["limit", "u64"]], "u64"],
   "review_scan": [[["limit", "u64"]], "u64"],
   "valid_page_size": [[["n", "u64"]], "bool"],
+  "fits": [[["used", "u64"], ["incoming", "u64"], ["ceiling", "u64"]], "bool"],
 };
 if (typeof process === "object" && (import.meta.main ??
     (import.meta.filename !== undefined && import.meta.filename === process.argv?.[1]))) {

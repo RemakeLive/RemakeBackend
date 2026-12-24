@@ -126,3 +126,15 @@ test("permanent_failures_are_not_retryable_and_map_to_distinct_statuses", () => 
     501, 410, 409,
   ]);
 });
+import { fits } from "./wire";
+test("Clever capacity rule against exact arithmetic and JS admission guard", () => {
+  const values = [0n, 1n, 2n, 524288n, 33554432n, 2n ** 63n, 2n ** 64n - 1n];
+  for (const used of values)
+    for (const size of values)
+      for (const max of values)
+        expect(rules.fits(used, size, max)).toBe(used + size <= max);
+  for (const n of [-1, NaN, Infinity, 2 ** 53, 0.5])
+    expect(fits(n, 1, 10)).toBeFalse();
+  expect(fits(1023, 1, 1024)).toBeTrue();
+  expect(fits(1024, 1, 1024)).toBeFalse();
+});

@@ -1,3 +1,4 @@
+import { fits } from "./wire";
 import type { Database } from "bun:sqlite";
 import type { Hono, MiddlewareHandler } from "hono";
 import { z } from "zod";
@@ -54,7 +55,7 @@ export class Assets {
         const q = quota ?? limits;
         if (
           usage.assets >= q.maxAssets ||
-          usage.assetBytes + bytes.length > q.maxAssetsBytes
+          !fits(usage.assetBytes, bytes.length, q.maxAssetsBytes)
         )
           reject("quotaExceeded");
         const id = crypto.randomUUID();

@@ -54,3 +54,16 @@ export fun valid_page_size(n: U64): Bool {
 law accepted_sizes_fit_notification_page(n: U64):
   !valid_page_size(n) || notification_limit(true, n) == n
   proof by bv
+
+export fun fits(used: U64, incoming: U64, ceiling: U64): Bool {
+  if (used > ceiling) { false }
+  else { incoming <= ceiling - used }
+}
+
+law admitted_sum_is_bounded(used: U64, incoming: U64, ceiling: U64):
+  !fits(used, incoming, ceiling) || used + incoming <= ceiling
+  proof by bv
+
+law exact_fill_is_admitted(used: U64, ceiling: U64):
+  used > ceiling || fits(used, ceiling - used, ceiling)
+  proof by bv

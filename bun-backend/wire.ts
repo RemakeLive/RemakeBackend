@@ -117,3 +117,11 @@ export function localized(value: unknown, max: number) {
   if (typeof value === "string" && value.trim())
     return [...value.trim()].slice(0, max).join("");
 }
+
+export function fits(used: number, incoming: number, ceiling: number): boolean {
+  if (
+    ![used, incoming, ceiling].every((n) => Number.isSafeInteger(n) && n >= 0)
+  )
+    return false;
+  return rules.fits(BigInt(used), BigInt(incoming), BigInt(ceiling)) === true;
+}

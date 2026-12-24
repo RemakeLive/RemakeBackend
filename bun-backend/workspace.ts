@@ -1,3 +1,4 @@
+import { fits } from "./wire";
 import type { Database } from "bun:sqlite";
 import type { Hono, MiddlewareHandler } from "hono";
 import type { Env } from "./app";
@@ -128,7 +129,7 @@ export class Workspace {
           old && !old.deleted ? Buffer.byteLength(canonical(old.value)) : 0;
         if (
           (!old && records >= q.maxRecords) ||
-          recordBytes - prev + Buffer.byteLength(data ?? "") > q.maxBytes
+          !fits(recordBytes - prev, Buffer.byteLength(data ?? ""), q.maxBytes)
         )
           reject("quotaExceeded");
         const rev = cursor + 1;

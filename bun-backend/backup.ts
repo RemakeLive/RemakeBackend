@@ -1,3 +1,4 @@
+import { fits } from "./wire";
 import type { Database } from "bun:sqlite";
 import type { Hono, MiddlewareHandler } from "hono";
 import type { Env } from "./app";
@@ -136,7 +137,7 @@ export class Backups {
         const m = this.build(),
           data = JSON.stringify(m),
           size = Buffer.byteLength(data);
-        if (usage.backupBytes + size > limits.maxBackupBytes)
+        if (!fits(usage.backupBytes, size, limits.maxBackupBytes))
           throw new HttpError(413);
         return this.insert(crypto.randomUUID(), name, data, size, [
           m.workspaceSync.records.length,

@@ -1,16 +1,18 @@
 clever 0.4.2 (build cleverlang 356a17f5+dirty, cleverc e725e96, 2026-12-22, std sha256:c7bdb6858a293dea4dbb8ee20e30bd30110873a8e0b319bfce8592a119b0d56e)
-ok: 3 functions, 10 laws
-proven (clever kernel)  notification_range  [sha256:e0f2633646de…; bv]
-proven (clever kernel)  scan_range  [sha256:f6decf4007aa…; bv]
-proven (clever kernel)  default_page  [sha256:3633ddb6a90a…; bv]
-proven (clever kernel)  valid_page_unchanged  [sha256:1ddcc4ffc0ba…; bv]
-proven (clever kernel)  scan_saturates  [sha256:f67c566585ed…; bv]
-proven (clever kernel)  scan_multiplier  [sha256:0360033b8e38…; bv]
-proven (clever kernel)  page_lower  [sha256:9d6783791972…; bv]
-proven (clever kernel)  page_upper  [sha256:653686ecc397…; bv]
-proven (clever kernel)  scan_lower  [sha256:eb61b64b0557…; bv]
-proven (clever kernel)  accepted_sizes_fit_notification_page  [sha256:e1e5f649f015…; bv]
-10 laws; Lean 4.34.0 was not started (all keys cached)
+ok: 4 functions, 12 laws
+proven (clever kernel)  notification_range  [sha256:de43a8e2ed90…; bv]
+proven (clever kernel)  scan_range  [sha256:96d32d4880dc…; bv]
+proven (clever kernel)  default_page  [sha256:11821ce6346a…; bv]
+proven (clever kernel)  valid_page_unchanged  [sha256:91e2fabb3694…; bv]
+proven (clever kernel)  scan_saturates  [sha256:251a2b8b0560…; bv]
+proven (clever kernel)  scan_multiplier  [sha256:c9094a7a4d1a…; bv]
+proven (clever kernel)  page_lower  [sha256:ec65c9271e8c…; bv]
+proven (clever kernel)  page_upper  [sha256:82bf28f10734…; bv]
+proven (clever kernel)  scan_lower  [sha256:90f8a901c680…; bv]
+proven (clever kernel)  accepted_sizes_fit_notification_page  [sha256:59e70594099d…; bv]
+proven (clever kernel)  admitted_sum_is_bounded  [sha256:56c817253f7f…; bv]
+proven (clever kernel)  exact_fill_is_admitted  [sha256:d0358c561fdb…; bv]
+12 laws; Lean 4.34.0 was not started (all keys cached)
 wrote evidence/rules.json
 exit 0
 ok: 0 functions, 1 laws
