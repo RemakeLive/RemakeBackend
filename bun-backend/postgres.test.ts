@@ -452,4 +452,142 @@ if (process.env.BUN_PG_FIXTURE) {
       await admin.query("DROP DATABASE " + drill);
     }
   }, 15000);
+  test("PostgreSQL snapshot restores workspace, legacy records and immutable asset ids", async () => {
+    const a = await fixture(),
+      b = await fixture();
+    const call = (
+      path: string,
+      method = "GET",
+      body?: unknown,
+      cookie = a.cookie,
+    ) =>
+      fetch(origin + "/api/" + path, {
+        method,
+        headers: {
+          origin,
+          cookie,
+          "content-type": "application/json",
+          ...(method === "PUT" ? { "if-none-match": "*" } : {}),
+        },
+        body: Buffer.isBuffer(body)
+          ? new Uint8Array(body)
+          : JSON.stringify(body),
+      });
+    const media = "v3/assets",
+      saved = "v2/me/backups",
+      backup = "v2/me/backup";
+    const png = Buffer.from(
+      "89504e470d0a1a0a0000000d494844520000004000000020080600000000000000",
+      "hex",
+    );
+    const upload = await call(media + "?label=example", "POST", png);
+    expect(upload.status).toBe(201);
+    const asset = (await upload.json()) as any;
+    expect((await call(media, "POST", png)).status).toBe(200);
+    expect(
+      (await call(media + "/" + asset.id, "GET", undefined, b.cookie)).status,
+    ).toBe(404);
+    expect(
+      (await call(media + "/" + asset.id, "PATCH", { label: "renamed" }))
+        .status,
+    ).toBe(200);
+    expect(await (await call(media)).json()).toMatchObject({
+      items: [{ id: asset.id, label: "renamed" }],
+    });
+    for (const v of ["v1", "v2"])
+      expect(
+        (
+          await call(
+            v + "/sync/collections/plugin-selections/test.plugin",
+            "PUT",
+            {
+              schemaVersion: 1,
+              pluginId: "test.plugin",
+              enabled: true,
+              version: "1.0.0",
+            },
+          )
+        ).status,
+      ).toBe(201);
+    const m = (await (await call(backup)).json()) as any;
+    expect(m.workspaceSync.records).toHaveLength(1);
+    expect(m.legacySync.records).toHaveLength(1);
+    expect(m.assets.items[0].id).toBe(asset.id);
+    const stored = await call(saved, "POST", { name: "before" });
+    expect(stored.status).toBe(200);
+    const id = ((await stored.json()) as any).id;
+    expect(await (await call(saved)).json()).toMatchObject({
+      items: [{ id, assets: 1, workspaceSync: 1 }],
+    });
+    expect(
+      (await call(saved + "/" + id, "GET", undefined, b.cookie)).status,
+    ).toBe(404);
+    expect(
+      (await call("v2/me/restore", "POST", { manifest: m }, b.cookie)).status,
+    ).toBe(409);
+    expect(
+      await (await call("v2/sync/head", "GET", undefined, b.cookie)).json(),
+    ).toEqual({ cursor: 0 });
+    expect((await call(media + "/" + asset.id, "DELETE")).status).toBe(200);
+    const restore = (dryRun: boolean) =>
+      call(saved + "/" + id + "/restore", "POST", { dryRun });
+    expect(await (await restore(true)).json()).toMatchObject({
+      applied: false,
+      dryRun: true,
+    });
+    expect((await call(media + "/" + asset.id)).status).toBe(404);
+    expect(await (await restore(false)).json()).toMatchObject({
+      applied: true,
+      dryRun: false,
+    });
+    expect(
+      Buffer.from(await (await call(media + "/" + asset.id)).arrayBuffer()),
+    ).toEqual(png);
+    expect((await call(saved + "/" + id, "DELETE")).status).toBe(200);
+    expect(await (await call(saved)).json()).toEqual({ items: [] });
+  });
+  test("sync_feeds_refuse_missing_retained_changes_without_advancing_cursor", async () => {
+    const { id, cookie } = await fixture();
+    for (const [prefix, v] of [
+      ["cloud_sync", "v1"],
+      ["cloud_workspace", "v2"],
+    ]) {
+      const read = (n: number) =>
+        fetch(origin + "/api/" + v + "/sync/changes?cursor=" + n, {
+          headers: { cookie },
+        });
+      await db.query(
+        "INSERT INTO " + prefix + "_cursors(user_id,cursor) VALUES($1,3)",
+        [id],
+      );
+      await db.query(
+        "INSERT INTO " +
+          prefix +
+          "_changes(user_id,cursor,collection,key,value,deleted) SELECT $1,n,'plugin-selections','acme.p'||n,NULL,true FROM generate_series(1,3) n",
+        [id],
+      );
+      const r = await read(0);
+      expect(r.status).toBe(200);
+      expect(await r.json()).toMatchObject({ cursor: 3 });
+      await db.query(
+        "DELETE FROM " + prefix + "_changes WHERE user_id=$1 AND cursor=2",
+        [id],
+      );
+      expect((await read(0)).status).toBe(500);
+      expect((await read(2)).status).toBe(200);
+      await db.query(
+        "DELETE FROM " + prefix + "_changes WHERE user_id=$1 AND cursor=3",
+        [id],
+      );
+      expect((await read(2)).status).toBe(500);
+      expect(
+        (
+          await db.query(
+            "SELECT cursor FROM " + prefix + "_cursors WHERE user_id=$1",
+            [id],
+          )
+        ).rows[0].cursor,
+      ).toBe("3");
+    }
+  });
 }

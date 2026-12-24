@@ -1,3 +1,6 @@
+import { Pool } from "pg";
+import { PgBackups } from "./pg-media";
+import { pgBudget } from "./postgres";
 import { Legacy } from "./legacy";
 import { normalize, options, restore } from "./restore";
 import { fits } from "./wire";
@@ -173,20 +176,28 @@ export class Backups {
 }
 export function backups(
   app: Hono<Env>,
-  db: Database,
+  db: Database | Pool,
   session: MiddlewareHandler<Env>,
 ) {
+  const repo = (user: string) =>
+    db instanceof Pool ? new PgBackups(db, user) : new Backups(db, user);
+  const budget = (scope: string, max: number) =>
+    db instanceof Pool ? pgBudget(db, scope, max) : throttle(db, scope, max);
+  const apply = (user: string, m: unknown, o: z.infer<typeof options>) =>
+    db instanceof Pool
+      ? new PgBackups(db, user).restore(m, o)
+      : restore(db, user, m, o);
   const p = "/api/v2/me/backups";
-  app.get("/api/v2/me/backup", session, (c) => {
-    throttle(db, "export:" + c.var.user.id, 10);
-    return c.json(new Backups(db, c.var.user.id).build());
+  app.get("/api/v2/me/backup", session, async (c) => {
+    await budget("export:" + c.var.user.id, 10);
+    return c.json(await repo(c.var.user.id).build());
   });
-  app.get(p, session, (c) => {
-    throttle(db, "read:" + c.var.user.id, 60);
-    return c.json({ items: new Backups(db, c.var.user.id).list() });
+  app.get(p, session, async (c) => {
+    await budget("read:" + c.var.user.id, 60);
+    return c.json({ items: await repo(c.var.user.id).list() });
   });
   app.post(p, session, async (c) => {
-    throttle(db, "write:" + c.var.user.id, 10);
+    await budget("write:" + c.var.user.id, 10);
     const input = z
       .strictObject({
         name: z
@@ -197,31 +208,29 @@ export function backups(
         manifest: z.unknown().optional(),
       })
       .parse(await c.req.json());
-    return c.json(
-      new Backups(db, c.var.user.id).save(input.name, input.manifest),
-    );
+    return c.json(await repo(c.var.user.id).save(input.name, input.manifest));
   });
-  app.get(p + "/:id", session, (c) =>
-    c.json(new Backups(db, c.var.user.id).get(c.req.param("id")!)),
+  app.get(p + "/:id", session, async (c) =>
+    c.json(await repo(c.var.user.id).get(c.req.param("id")!)),
   );
-  app.delete(p + "/:id", session, (c) => {
-    throttle(db, "write:" + c.var.user.id, 30);
-    return c.json(new Backups(db, c.var.user.id).delete(c.req.param("id")!));
+  app.delete(p + "/:id", session, async (c) => {
+    await budget("write:" + c.var.user.id, 30);
+    return c.json(await repo(c.var.user.id).delete(c.req.param("id")!));
   });
   app.post("/api/v2/me/restore", session, async (c) => {
     const user = c.var.user.id;
-    throttle(db, "write:" + user, 30);
+    await budget("write:" + user, 30);
     const body = options
       .extend({ manifest: z.json() })
       .parse(await c.req.json());
-    return c.json(restore(db, user, body.manifest, body));
+    return c.json(await apply(user, body.manifest, body));
   });
   app.post(p + "/:id/restore", session, async (c) => {
     const user = c.var.user.id;
-    throttle(db, "write:" + user, 30);
+    await budget("write:" + user, 30);
     const body = options.parse(await c.req.json());
     return c.json(
-      restore(db, user, new Backups(db, user).get(c.req.param("id")!), body),
+      await apply(user, await repo(user).get(c.req.param("id")!), body),
     );
   });
 }

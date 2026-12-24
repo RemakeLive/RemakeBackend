@@ -77,6 +77,17 @@ export class PgLegacy {
         "SELECT collection,key,cursor revision,deleted,value::text AS value FROM cloud_sync_changes WHERE user_id=$1 AND cursor>$2 ORDER BY cursor LIMIT 101",
         [this.user, after],
       );
+      if (
+        after < head &&
+        Number(rows[0]?.revision) !== after + 1 &&
+        !(
+          await tx.query(
+            "SELECT 1 FROM cloud_sync_changes WHERE user_id=$1 AND cursor<=$2 LIMIT 1",
+            [this.user, after],
+          )
+        ).rowCount
+      )
+        reject("expired");
       const changes = rows
         .slice(0, 100)
         .map((r) => project({ ...r, revision: Number(r.revision) }, head));
@@ -88,7 +99,7 @@ export class PgLegacy {
           rows.length > 100,
         )
       )
-        throw new HttpError(503);
+        throw Error("Incomplete legacy feed");
       return {
         changes,
         cursor: after + changes.length,

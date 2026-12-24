@@ -294,6 +294,8 @@ export async function create(
     return c.json({ username });
   });
   legacy(app, db, session);
+  assets(app, db, session);
+  backups(app, db, session);
   if (db instanceof Pool) {
     sync(app, db, session);
     pgRoutes(app, db, session);
@@ -330,9 +332,8 @@ export async function create(
   });
   sync(app, db, session);
 
-  assets(app, db, session);
   library(app, db, session);
   catalog(app, db, session);
-  backups(app, db, session);
+
   return app;
 }

@@ -1,3 +1,6 @@
+import { Pool } from "pg";
+import { PgAssets } from "./pg-media";
+import { pgBudget } from "./postgres";
 import { fits } from "./wire";
 import type { Database } from "bun:sqlite";
 import type { Hono, MiddlewareHandler } from "hono";
@@ -162,17 +165,21 @@ export class Assets {
 }
 export function assets(
   app: Hono<Env>,
-  db: Database,
+  db: Database | Pool,
   session: MiddlewareHandler<Env>,
 ) {
+  const repo = (user: string) =>
+    db instanceof Pool ? new PgAssets(db, user) : new Assets(db, user);
+  const budget = (scope: string, max: number) =>
+    db instanceof Pool ? pgBudget(db, scope, max) : throttle(db, scope, max);
   const p = "/api/v3/assets";
   const path = p + "/:id";
-  app.get(p, session, (c) =>
-    c.json(new Assets(db, c.var.user.id).list(new URL(c.req.url).search)),
+  app.get(p, session, async (c) =>
+    c.json(await repo(c.var.user.id).list(new URL(c.req.url).search)),
   );
   app.post(p, session, async (c) => {
     const user = c.var.user.id;
-    throttle(db, "asset-upload:" + user, 30);
+    await budget("asset-upload:" + user, 30);
     const name = query(new URL(c.req.url).search, ["label"]).label;
     const b = Buffer.from(await c.req.arrayBuffer());
     let image;
@@ -181,7 +188,7 @@ export function assets(
     } catch {
       reject();
     }
-    const result = new Assets(db, user).upload(
+    const result = await repo(user).upload(
       b,
       digest(b),
       image,
@@ -189,8 +196,8 @@ export function assets(
     );
     return c.json(result.item, result.created ? 201 : 200);
   });
-  app.get(path, session, (c) => {
-    const row = new Assets(db, c.var.user.id).read(c.req.param("id")!);
+  app.get(path, session, async (c) => {
+    const row = await repo(c.var.user.id).read(c.req.param("id")!);
     return new Response(Buffer.from(row.content), {
       headers: {
         "content-type": row.mime,
@@ -200,7 +207,7 @@ export function assets(
   });
   app.patch(path, session, async (c) => {
     const user = c.var.user.id;
-    throttle(db, "asset-write:" + user, 60);
+    await budget("asset-write:" + user, 60);
     const bytes = await c.req.arrayBuffer();
     if (bytes.byteLength > 2048) reject();
     const input = z
@@ -209,14 +216,14 @@ export function assets(
         JSON.parse(new TextDecoder("utf8", { fatal: true }).decode(bytes)),
       );
     return c.json(
-      new Assets(db, user).rename(
+      await repo(user).rename(
         c.req.param("id")!,
         input.label === null ? null : label(input.label),
       ),
     );
   });
-  app.delete(path, session, (c) => {
-    throttle(db, "asset-write:" + c.var.user.id, 60);
-    return c.json(new Assets(db, c.var.user.id).remove(c.req.param("id")!));
+  app.delete(path, session, async (c) => {
+    await budget("asset-write:" + c.var.user.id, 60);
+    return c.json(await repo(c.var.user.id).remove(c.req.param("id")!));
   });
 }
