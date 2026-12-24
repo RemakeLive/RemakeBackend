@@ -1,0 +1,540 @@
+{
+  "integrity": [
+    [
+      "ok"
+    ]
+  ],
+  "objects": [
+    {
+      "type": "table",
+      "name": "account",
+      "blood": "ok"
+    },
+    {
+      "type": "index",
+      "name": "account_id_unique",
+      "blood": "ok"
+    },
+    {
+      "type": "index",
+      "name": "account_user_id_idx",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "session",
+      "blood": "ok"
+    },
+    {
+      "type": "index",
+      "name": "session_id_unique",
+      "blood": "ok"
+    },
+    {
+      "type": "index",
+      "name": "session_token_hash_unique",
+      "blood": "ok"
+    },
+    {
+      "type": "index",
+      "name": "session_user_id_idx",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "user",
+      "blood": "ok"
+    },
+    {
+      "type": "index",
+      "name": "user_email_unique",
+      "blood": "ok"
+    },
+    {
+      "type": "index",
+      "name": "user_id_unique",
+      "blood": "ok"
+    },
+    {
+      "type": "index",
+      "name": "user_username_unique",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "verification",
+      "blood": "ok"
+    },
+    {
+      "type": "index",
+      "name": "verification_id_unique",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "_better_auth_kv",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_sqlite_migrations",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_sync_cursors",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_sync_records",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_sync_changes",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_workspace_cursors",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_workspace_records",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_workspace_changes",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_assets",
+      "blood": "ok"
+    },
+    {
+      "type": "index",
+      "name": "cloud_assets_owner_recent_idx",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_library_documents",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_library_versions",
+      "blood": "ok"
+    },
+    {
+      "type": "index",
+      "name": "cloud_library_owner_kind_idx",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_account_roles",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_audit_events",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_backups",
+      "blood": "ok"
+    },
+    {
+      "type": "index",
+      "name": "cloud_backups_owner_idx",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_registry_generations",
+      "blood": "ok"
+    },
+    {
+      "type": "index",
+      "name": "cloud_registry_one_active",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_registry_generation_files",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_publishers",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_publisher_keys",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_registry_generation_releases",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_account_plan",
+      "blood": "ok"
+    },
+    {
+      "type": "index",
+      "name": "cloud_account_plan_plan_idx",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_step_up_grants",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_step_up_oauth_states",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_publisher_memberships",
+      "blood": "ok"
+    },
+    {
+      "type": "index",
+      "name": "cloud_memberships_user_idx",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_publisher_transfers",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_publisher_key_challenges",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_temporary_log_approvals",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_integration_connections",
+      "blood": "ok"
+    },
+    {
+      "type": "index",
+      "name": "cloud_integration_connections_owner_idx",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_integration_events",
+      "blood": "ok"
+    },
+    {
+      "type": "index",
+      "name": "cloud_integration_events_recent_idx",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_upload_sessions",
+      "blood": "ok"
+    },
+    {
+      "type": "index",
+      "name": "cloud_upload_sessions_active_idx",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_verification_jobs",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_plugin_releases",
+      "blood": "ok"
+    },
+    {
+      "type": "index",
+      "name": "cloud_publisher_keys_id_publisher_uidx",
+      "blood": "ok"
+    },
+    {
+      "type": "index",
+      "name": "cloud_plugin_releases_publisher_idx",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_moderation_events",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_publication_jobs",
+      "blood": "ok"
+    },
+    {
+      "type": "index",
+      "name": "cloud_publication_jobs_claim_idx",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_release_yanks",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_release_advisories",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_snapshot_candidates",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_snapshot_candidate_releases",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_snapshot_candidate_files",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_snapshot_promotion_checks",
+      "blood": "ok"
+    },
+    {
+      "type": "index",
+      "name": "cloud_snapshot_promotion_checks_candidate_idx",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_registry_promotions",
+      "blood": "ok"
+    },
+    {
+      "type": "index",
+      "name": "cloud_registry_generation_release_identity",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_remote_hosts",
+      "blood": "ok"
+    },
+    {
+      "type": "index",
+      "name": "cloud_remote_hosts_owner_idx",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_remote_devices",
+      "blood": "ok"
+    },
+    {
+      "type": "index",
+      "name": "cloud_remote_devices_owner_idx",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_remote_challenges",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_remote_invitations",
+      "blood": "ok"
+    },
+    {
+      "type": "index",
+      "name": "cloud_remote_invitations_host_idx",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_remote_requests",
+      "blood": "ok"
+    },
+    {
+      "type": "index",
+      "name": "cloud_remote_requests_host_idx",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_remote_grants",
+      "blood": "ok"
+    },
+    {
+      "type": "index",
+      "name": "cloud_remote_grants_live_device_idx",
+      "blood": "ok"
+    },
+    {
+      "type": "index",
+      "name": "cloud_remote_grants_host_idx",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_remote_sessions",
+      "blood": "ok"
+    },
+    {
+      "type": "index",
+      "name": "cloud_remote_sessions_host_idx",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_remote_tickets",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_remote_commands",
+      "blood": "ok"
+    },
+    {
+      "type": "index",
+      "name": "cloud_remote_commands_open_idx",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_remote_audit",
+      "blood": "ok"
+    },
+    {
+      "type": "index",
+      "name": "cloud_remote_audit_host_idx",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_relay_nodes",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_relay_leases",
+      "blood": "ok"
+    },
+    {
+      "type": "index",
+      "name": "cloud_relay_leases_node_idx",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_relay_counters",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_relay_frames",
+      "blood": "ok"
+    },
+    {
+      "type": "index",
+      "name": "cloud_relay_frames_target_idx",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_remote_peer_endpoints",
+      "blood": "ok"
+    },
+    {
+      "type": "index",
+      "name": "cloud_remote_peer_endpoints_expiry_idx",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_remote_rtc_negotiations",
+      "blood": "ok"
+    },
+    {
+      "type": "index",
+      "name": "cloud_remote_rtc_session_idx",
+      "blood": "ok"
+    },
+    {
+      "type": "index",
+      "name": "cloud_remote_rtc_expiry_idx",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_remote_relay_tunnels",
+      "blood": "ok"
+    },
+    {
+      "type": "index",
+      "name": "cloud_remote_relay_tunnels_session_idx",
+      "blood": "ok"
+    },
+    {
+      "type": "index",
+      "name": "cloud_remote_relay_tunnels_expiry_idx",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_library_digest_repairs",
+      "blood": "ok"
+    },
+    {
+      "type": "index",
+      "name": "cloud_library_digest_repairs_document",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_user_api_keys",
+      "blood": "ok"
+    },
+    {
+      "type": "index",
+      "name": "cloud_user_api_keys_owner_idx",
+      "blood": "ok"
+    },
+    {
+      "type": "table",
+      "name": "cloud_notifications",
+      "blood": "ok"
+    },
+    {
+      "type": "index",
+      "name": "cloud_notifications_user_recent_idx",
+      "blood": "ok"
+    }
+  ],
+  "missing": []
+}

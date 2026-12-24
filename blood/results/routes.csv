@@ -1,0 +1,215 @@
+path,line,method,route,blood,scope
+crates/cloud-api/src/admin_static.rs,22,SERVICE,/app,absent,Original web assets or supporting services only
+crates/cloud-api/src/admin_static.rs,23,SERVICE,/app/{*path},absent,Original web assets or supporting services only
+crates/cloud-api/src/admin_static.rs,24,SERVICE,/login,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/admin_static.rs,25,SERVICE,/logout,absent,Original web assets or supporting services only
+crates/cloud-api/src/admin_static.rs,26,SERVICE,/403,absent,Original web assets or supporting services only
+crates/cloud-api/src/admin_static.rs,27,SERVICE,/auth/callback,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/admin_static.rs,28,SERVICE,/assets,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/assets.rs,36,GET,/api/v3/assets,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/assets.rs,36,POST,/api/v3/assets,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/assets.rs,37,GET,/api/v3/assets/{id},absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/assets.rs,37,PATCH,/api/v3/assets/{id},absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/assets.rs,37,DELETE,/api/v3/assets/{id},absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/catalog_v3.rs,33,GET,/api/v3/catalog/items,projection,Synthetic public display metadata only. No signed or private content
+crates/cloud-api/src/catalog_v3.rs,34,GET,/api/v3/catalog/items/{kind}/{id},projection,Synthetic public display metadata only. No signed or private content
+crates/cloud-api/src/catalog_v3.rs,35,POST,/api/v3/catalog/items/resolve,projection,Synthetic public display metadata only. No signed or private content
+crates/cloud-api/src/catalog_v3.rs,36,GET,/api/v3/library/items,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/catalog_v3.rs,37,GET,/api/v3/library/items/{id},absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/cloud_v2.rs,14,GET,/api/v2/capabilities,absent,Original API and its backing services absent
+crates/cloud-api/src/cloud_v2.rs,15,GET,/api/v2/catalog/plugins,projection,Synthetic public display metadata only. No signed or private content
+crates/cloud-api/src/cloud_v2.rs,16,GET,/api/v2/catalog/plugins/{id},projection,Synthetic public display metadata only. No signed or private content
+crates/cloud-api/src/cloud_v2.rs,17,GET,/api/v2/catalog/pagination-capabilities,matched,Status and parsed body match in contract.py
+crates/cloud-api/src/cloud_v2.rs,21,GET,/api/v2/catalog/plugin-summaries,projection,"Matching sample body. Only lab generations, no registry files"
+crates/cloud-api/src/cloud_v2.rs,25,GET,/api/v2/catalog/plugins/{id}/version-pages,projection,Synthetic public display metadata only. No signed or private content
+crates/cloud-api/src/cloud_v2.rs,29,GET,/api/v2/catalog/documents,projection,Synthetic public display metadata only. No signed or private content
+crates/cloud-api/src/cloud_v2.rs,30,GET,/api/v2/catalog/documents/{id},projection,Synthetic public display metadata only. No signed or private content
+crates/cloud-api/src/cloud_v2.rs,31,GET,/api/v2/catalog/documents/{id}/versions/{revision},projection,Synthetic public display metadata only. No signed or private content
+crates/cloud-api/src/cloud_v2.rs,35,POST,/api/v2/catalog/documents/{id}/fork,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/cloud_v2.rs,36,GET,/api/v2/library/documents,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/cloud_v2.rs,36,POST,/api/v2/library/documents,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/cloud_v2.rs,40,GET,/api/v2/library/documents/{id},absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/cloud_v2.rs,40,PUT,/api/v2/library/documents/{id},absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/cloud_v2.rs,40,DELETE,/api/v2/library/documents/{id},absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/cloud_v2.rs,46,GET,/api/v2/library/documents/{id}/versions,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/cloud_v2.rs,50,GET,/api/v2/library/documents/{id}/versions/{revision},absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/cloud_v2.rs,54,POST,/api/v2/library/documents/{id}/versions/{revision}/submit,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/cloud_v2.rs,58,POST,/api/v2/library/documents/{id}/versions/{revision}/withdraw,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/cloud_v2.rs,62,GET,/api/v2/moderation/documents,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/cloud_v2.rs,63,POST,/api/v2/moderation/documents/{id}/versions/{revision}/decision,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/cloud_v2.rs,67,POST,/api/v2/moderation/documents/{id}/versions/{revision}/withdraw,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/cloud_v2.rs,71,GET,/api/v2/sync/collections/{collection},absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/cloud_v2.rs,75,GET,/api/v2/sync/collections/{collection}/{key},absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/cloud_v2.rs,75,PUT,/api/v2/sync/collections/{collection}/{key},absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/cloud_v2.rs,75,DELETE,/api/v2/sync/collections/{collection}/{key},absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/cloud_v2.rs,81,GET,/api/v2/sync/head,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/cloud_v2.rs,82,GET,/api/v2/sync/write-epoch,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/cloud_v2.rs,83,POST,/api/v2/sync/write-barrier,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/cloud_v2.rs,84,POST,/api/v2/sync/require-write-epoch,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/cloud_v2.rs,88,GET,/api/v2/sync/changes,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/cloud_v2.rs,89,GET,/api/v2/sync/export,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/cloud_v2.rs,90,GET,/api/v2/me/export,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/cloud_v2.rs,91,GET,/api/v2/me/backup,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/cloud_v2.rs,92,POST,/api/v2/me/restore,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/cloud_v2.rs,97,GET,/api/v2/me/backups,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/cloud_v2.rs,97,POST,/api/v2/me/backups,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/cloud_v2.rs,103,GET,/api/v2/me/backups/{id},absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/cloud_v2.rs,103,DELETE,/api/v2/me/backups/{id},absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/cloud_v2.rs,107,POST,/api/v2/me/backups/{id}/restore,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/integrations.rs,42,GET,/api/v3/integrations/providers,absent,Authenticated transport or provider lifecycle missing
+crates/cloud-api/src/integrations.rs,43,GET,/api/v3/integrations/connections,absent,Authenticated transport or provider lifecycle missing
+crates/cloud-api/src/integrations.rs,44,POST,/api/v3/integrations/{provider_id}/connect,absent,Authenticated transport or provider lifecycle missing
+crates/cloud-api/src/integrations.rs,45,DELETE,/api/v3/integrations/connections/{connection_id},absent,Authenticated transport or provider lifecycle missing
+crates/cloud-api/src/integrations.rs,49,GET,/api/v3/integrations/connections/{connection_id}/events,absent,Authenticated transport or provider lifecycle missing
+crates/cloud-api/src/integrations.rs,53,POST,/api/v3/integrations/connections/{connection_id}/operations/{operation_id},absent,Authenticated transport or provider lifecycle missing
+crates/cloud-api/src/integrations.rs,57,POST,/api/v3/integrations/webhook/{connection_id}/deliveries,absent,Authenticated transport or provider lifecycle missing
+crates/cloud-api/src/main.rs,1526,PUT,/api/v1/local-objects/quarantine/{publisher}/{upload},absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1530,GET,/api/v1/local-inspection/quarantine/{publisher}/{upload},absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1534,GET,/,absent,Original web assets or supporting services only
+crates/cloud-api/src/main.rs,1535,GET,/desktop/login,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1536,GET,/desktop/login.js,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1537,GET,/desktop/login.css,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1538,GET,/health/live,matched,Status and parsed body match in contract.py
+crates/cloud-api/src/main.rs,1539,GET,/health/ready,absent,"Missing real database, scanner, configuration and worker readiness"
+crates/cloud-api/src/main.rs,1540,GET,/api/v1/me/deletion-blockers,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/main.rs,1544,GET,/api/v1/me/export,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/main.rs,1548,DELETE,/api/v1/me/roles/{role},absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1553,GET,/api/v1/native/me/deletion-blockers,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/main.rs,1557,GET,/api/v1/native/me/export,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/main.rs,1561,GET,/api/v1/me,absent,Original API and its backing services absent
+crates/cloud-api/src/main.rs,1561,DELETE,/api/v1/me,absent,Original API and its backing services absent
+crates/cloud-api/src/main.rs,1568,GET,/api/v1/auth/providers,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1569,GET,/api/v1/me/providers,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/main.rs,1573,POST,/api/v1/me/providers/unlink,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/main.rs,1579,POST,/api/v1/admin/publishers/{id}/approve,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1584,GET,/api/v1/admin/overview,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1588,POST,/api/v1/admin/account-plan,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1594,GET,/api/v1/admin/publishers,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1598,GET,/api/v1/admin/audit,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1602,GET,/api/v1/admin/registry/generations,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1606,GET,/api/v1/moderation/releases,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1610,POST,/api/v1/moderation/releases/{id}/inspection,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1615,POST,/api/v1/moderation/releases/{id}/decision,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1621,POST,/api/v1/moderation/releases/{id}/yank,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1627,POST,/api/v1/moderation/releases/{id}/advisory,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1633,POST,/api/v1/plugins/releases,absent,Original API and its backing services absent
+crates/cloud-api/src/main.rs,1639,GET,/api/v1/plugins/releases/{id},absent,Original API and its backing services absent
+crates/cloud-api/src/main.rs,1643,POST,/api/v1/plugins/releases/{id}/publish,absent,Original API and its backing services absent
+crates/cloud-api/src/main.rs,1648,GET,/api/v1/plugins/releases/{id}/review,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1652,GET,/api/v1/plugins/releases/{id}/revocation,absent,Original API and its backing services absent
+crates/cloud-api/src/main.rs,1656,POST,/api/v1/plugins/uploads,absent,Original API and its backing services absent
+crates/cloud-api/src/main.rs,1662,POST,/api/v1/plugins/uploads/{id}/complete,absent,Original API and its backing services absent
+crates/cloud-api/src/main.rs,1668,GET,/api/v1/registry/current,absent,"Requires signed registry, storage integrity and live publication state"
+crates/cloud-api/src/main.rs,1672,GET,/api/v1/registry/generations/{generation}/files/{*path},absent,"Requires signed registry, storage integrity and live publication state"
+crates/cloud-api/src/main.rs,1676,GET,/api/v1/publishers,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1676,POST,/api/v1/publishers,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1683,POST,/api/v1/publishers/{id}/keys/challenges,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1688,GET,/api/v1/publishers/{id}/keys,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1688,POST,/api/v1/publishers/{id}/keys,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1695,POST,/api/v1/publishers/{id}/keys/{key_id}/revoke,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1700,GET,/api/v1/admin/publishers/{id}/keys,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1704,POST,/api/v1/admin/publishers/{id}/keys/{key_id}/approve,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1709,POST,/api/v1/admin/publishers/{id}/keys/{key_id}/revoke,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1714,DELETE,/api/v1/publishers/{id},absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1719,GET,/api/v1/publishers/{id}/transfer,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1719,POST,/api/v1/publishers/{id}/transfer,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1719,DELETE,/api/v1/publishers/{id}/transfer,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1727,POST,/api/v1/publishers/{id}/transfer/{transfer_id}/accept,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1732,DELETE,/api/v1/publishers/{id}/membership,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1737,GET,/api/v1/publishers/{id}/members,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1738,GET,/api/v1/publishers/{id}/releases,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1742,PUT,/api/v1/publishers/{id}/members/{user_id},absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1742,DELETE,/api/v1/publishers/{id}/members/{user_id},absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1746,GET,/api/v1/sync/collections/{name},absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/main.rs,1750,PUT,/api/v1/sync/collections/{name}/{key},absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/main.rs,1750,DELETE,/api/v1/sync/collections/{name}/{key},absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/main.rs,1757,GET,/api/v1/sync/changes,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/main.rs,1761,GET,/api/v1/sync/export,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/main.rs,1765,GET,/api/v1/sync/head,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/main.rs,1769,POST,/api/v1/desktop/handoff,absent,Original API and its backing services absent
+crates/cloud-api/src/main.rs,1775,POST,/api/v1/native/handoff/redeem,absent,Original API and its backing services absent
+crates/cloud-api/src/main.rs,1781,POST,/api/v1/native/login-code/reserve,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1787,POST,/api/v1/native/login-code/relay,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1793,POST,/api/v1/native/login-code/redeem,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1799,POST,/api/v1/native/logout,absent,Original API and its backing services absent
+crates/cloud-api/src/main.rs,1804,GET,/api/v1/native/me,absent,Original API and its backing services absent
+crates/cloud-api/src/main.rs,1808,GET,/api/v1/native/plan,absent,Original API and its backing services absent
+crates/cloud-api/src/main.rs,1812,GET,/api/v1/me/plan,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/main.rs,1816,GET,/api/v1/native/sync/collections/{name},absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/main.rs,1820,PUT,/api/v1/native/sync/collections/{name}/{key},absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/main.rs,1820,DELETE,/api/v1/native/sync/collections/{name}/{key},absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/main.rs,1829,GET,/api/v1/native/sync/changes,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/main.rs,1833,GET,/api/v1/native/sync/export,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/main.rs,1837,GET,/api/v1/native/sync/head,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/main.rs,1841,POST,/api/v1/native/sync-credentials,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/main.rs,1847,POST,/api/v1/native/sync-credentials/revoke,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/main.rs,1852,GET,/api/v1/native/sync-credentials/jwks.json,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/main.rs,1856,POST,/api/v1/step-up/password,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1862,POST,/api/v1/step-up/oauth/start,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1868,GET,/api/v1/admin/temporary-log-approvals,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1868,POST,/api/v1/admin/temporary-log-approvals,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1875,POST,/api/v1/admin/temporary-log-approvals/{id}/confirm,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/main.rs,1881,GET,/api/v1/step-up/oauth/callback,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/notifications.rs,18,GET,/api/v1/me/notifications,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/notifications.rs,19,POST,/api/v1/me/notifications/read-all,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/notifications.rs,20,POST,/api/v1/me/notifications/{id}/read,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/overlays.rs,58,GET,/api/v3/overlays,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/overlays.rs,58,POST,/api/v3/overlays,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/overlays.rs,59,GET,/api/v3/overlays/{id},absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/overlays.rs,59,DELETE,/api/v3/overlays/{id},absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/overlays.rs,63,GET,/api/v3/overlays/{id}/revisions,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/overlays.rs,63,POST,/api/v3/overlays/{id}/revisions,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/overlays.rs,67,GET,/api/v3/overlays/{id}/revisions/{revision},absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/overlays.rs,71,POST,/api/v3/overlays/{id}/prune,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/overlays.rs,75,POST,/api/v3/overlays/{id}/revisions/{revision}/submit,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/overlays.rs,79,POST,/api/v3/overlays/{id}/revisions/{revision}/withdraw,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/overlays.rs,86,GET,/api/v3/moderation/overlays,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/overlays.rs,90,POST,/api/v3/moderation/overlays/{id}/versions/{revision}/decision,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/overlays.rs,94,POST,/api/v3/moderation/overlays/{id}/versions/{revision}/withdraw,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/overlays.rs,99,GET,/api/v3/catalog/overlays,projection,Synthetic public display metadata only. No signed or private content
+crates/cloud-api/src/overlays.rs,103,GET,/api/v3/catalog/overlays/{id},projection,Synthetic public display metadata only. No signed or private content
+crates/cloud-api/src/overlays.rs,107,GET,/api/v3/catalog/overlays/{id}/versions/{revision},projection,Synthetic public display metadata only. No signed or private content
+crates/cloud-api/src/overlays.rs,111,POST,/api/v3/catalog/overlays/{id}/fork,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/packages.rs,34,GET,/api/v3/packages,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/packages.rs,34,POST,/api/v3/packages,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/packages.rs,35,GET,/api/v3/packages/{id},absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/packages.rs,35,DELETE,/api/v3/packages/{id},absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/packages.rs,42,GET,/api/v3/packages/{id}/preflight,absent,Requires owner access and durable repository or write transaction
+crates/cloud-api/src/remote/mod.rs,45,GET,/api/v3/remote/people,absent,Authenticated transport or provider lifecycle missing
+crates/cloud-api/src/remote/mod.rs,46,GET,/api/v3/remote/peer-config,absent,Authenticated transport or provider lifecycle missing
+crates/cloud-api/src/remote/mod.rs,47,GET,/api/v3/remote/rtc-config,absent,Authenticated transport or provider lifecycle missing
+crates/cloud-api/src/remote/mod.rs,48,POST,/api/v3/remote/peers,absent,Authenticated transport or provider lifecycle missing
+crates/cloud-api/src/remote/mod.rs,49,GET,/api/v3/remote/peers/{device_id},absent,Authenticated transport or provider lifecycle missing
+crates/cloud-api/src/remote/mod.rs,50,GET,/api/v3/remote/devices/{device_id}/peer-hosts,absent,Authenticated transport or provider lifecycle missing
+crates/cloud-api/src/remote/mod.rs,54,POST,/api/v3/remote/peer-grants/confirm,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/remote/mod.rs,58,GET,/api/v3/remote/hosts/{host_id}/peers,absent,Authenticated transport or provider lifecycle missing
+crates/cloud-api/src/remote/mod.rs,59,GET,/api/v3/remote/hosts/{host_id}/peer-authorizations,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/remote/mod.rs,63,POST,/api/v3/remote/challenges,absent,Authenticated transport or provider lifecycle missing
+crates/cloud-api/src/remote/mod.rs,64,GET,/api/v3/remote/devices,absent,Authenticated transport or provider lifecycle missing
+crates/cloud-api/src/remote/mod.rs,64,POST,/api/v3/remote/devices,absent,Authenticated transport or provider lifecycle missing
+crates/cloud-api/src/remote/mod.rs,68,DELETE,/api/v3/remote/devices/{device_id},absent,Authenticated transport or provider lifecycle missing
+crates/cloud-api/src/remote/mod.rs,72,GET,/api/v3/remote/hosts,absent,Authenticated transport or provider lifecycle missing
+crates/cloud-api/src/remote/mod.rs,72,POST,/api/v3/remote/hosts,absent,Authenticated transport or provider lifecycle missing
+crates/cloud-api/src/remote/mod.rs,76,GET,/api/v3/remote/hosts/{host_id},absent,Authenticated transport or provider lifecycle missing
+crates/cloud-api/src/remote/mod.rs,76,PATCH,/api/v3/remote/hosts/{host_id},absent,Authenticated transport or provider lifecycle missing
+crates/cloud-api/src/remote/mod.rs,80,GET,/api/v3/remote/hosts/{host_id}/invitations,absent,Authenticated transport or provider lifecycle missing
+crates/cloud-api/src/remote/mod.rs,80,POST,/api/v3/remote/hosts/{host_id}/invitations,absent,Authenticated transport or provider lifecycle missing
+crates/cloud-api/src/remote/mod.rs,84,POST,/api/v3/remote/hosts/{host_id}/invitations/{invitation_id}/revoke,absent,Authenticated transport or provider lifecycle missing
+crates/cloud-api/src/remote/mod.rs,88,POST,/api/v3/remote/invitations/redeem,absent,Authenticated transport or provider lifecycle missing
+crates/cloud-api/src/remote/mod.rs,92,GET,/api/v3/remote/hosts/{host_id}/requests,absent,Authenticated transport or provider lifecycle missing
+crates/cloud-api/src/remote/mod.rs,96,POST,/api/v3/remote/hosts/{host_id}/requests/{request_id}/decision,absent,Authenticated transport or provider lifecycle missing
+crates/cloud-api/src/remote/mod.rs,100,GET,/api/v3/remote/hosts/{host_id}/grants,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/remote/mod.rs,104,PATCH,/api/v3/remote/hosts/{host_id}/grants/{grant_id},absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/remote/mod.rs,108,POST,/api/v3/remote/hosts/{host_id}/grants/{grant_id}/revoke,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/remote/mod.rs,112,GET,/api/v3/remote/hosts/{host_id}/sessions,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/remote/mod.rs,116,POST,/api/v3/remote/hosts/{host_id}/sessions/{session_id}/revoke,absent,"Identity, policy or privileged workflow not ported"
+crates/cloud-api/src/remote/mod.rs,120,POST,/api/v3/remote/tickets,absent,Authenticated transport or provider lifecycle missing
+crates/cloud-api/src/remote/mod.rs,121,GET,/api/v3/remote/socket,absent,Authenticated transport or provider lifecycle missing
+crates/cloud-api/src/remote/mod.rs,122,GET,/api/v3/remote/hosts/{host_id}/commands/{command_id},absent,Authenticated transport or provider lifecycle missing
+crates/cloud-api/src/signer.rs,60,POST,/api/v3/signer/connect,absent,Original API and its backing services absent
+crates/cloud-api/src/signer.rs,61,POST,/api/v3/signer/snapshot,absent,Original API and its backing services absent
+crates/cloud-api/src/signer.rs,62,GET,/api/v3/signer/discovery/channels,absent,Original API and its backing services absent
+crates/cloud-api/src/signer.rs,63,GET,/api/v3/signer/live,absent,Original API and its backing services absent
+crates/cloud-api/src/signer.rs,64,GET,/api/v3/signer/api-keys,absent,Original API and its backing services absent
+crates/cloud-api/src/signer.rs,64,POST,/api/v3/signer/api-keys,absent,Original API and its backing services absent
+crates/cloud-api/src/signer.rs,68,DELETE,/api/v3/signer/api-keys/{id},absent,Original API and its backing services absent

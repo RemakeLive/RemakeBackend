@@ -1,87 +1,87 @@
-path,line,case,outside_default_cargo_suite
-crates/cloud-api/src/remote/native_peer_acceptance.rs,6,native_app_cloud_onboarding_reaches_real_host,native-peer-acceptance
-crates/cloud-api/src/remote/native_peer_acceptance.rs,12,native_app_cloud_falls_back_to_native_relay,native-peer-acceptance
-crates/cloud-client/src/keychain.rs,88,namespaces_are_separate,os-keychain
-crates/cloud-client/src/keychain.rs,99,storage_uses_the_credential_backend,os-keychain
-crates/cloud-persistence/src/turso_plans.rs,255,turso_plans_implements_repository_contract_with_immediate_transactions,turso
-deploy/test_start_cloud.py,15,test_scanner_failure_stops_api,Python
-scripts/test-admin-e2e-server.cjs,10,fixture refuses missing explicit database before launching a service,Node
-scripts/test-admin-e2e-server.cjs,11,fixture refuses remote database before launching a service,Node
-scripts/test-admin-e2e-server.cjs,12,fixture refuses application database on loopback before launching a service,Node
-scripts/test-admin-e2e-server.cjs,13,fixture refuses non-PostgreSQL database before launching a service,Node
-scripts/test-admin-e2e-server.cjs,14,fixture refuses malformed credential-bearing URL before launching a service,Node
-scripts/test-admin-e2e-server.cjs,15,fixture refuses public application origin before launching a service,Node
-scripts/test-admin-e2e-server.cjs,16,fixture refuses credential-bearing application origin before launching a service,Node
-scripts/test-admin-e2e-server.cjs,17,fixture refuses malformed application origin before launching a service,Node
-scripts/test-desktop-login.cjs,54,requires explicit consent and navigates only to the requested loopback,UI or Node
-scripts/test-desktop-login.cjs,66,retains handoff through login and resumes after OAuth callback,UI or Node
-scripts/test-desktop-login.cjs,77,rejects invalid input and an unexpected callback target,UI or Node
-scripts/test-desktop-login.cjs,87,cancelling while the session check is pending cannot resume consent,UI or Node
-scripts/test-desktop-login.cjs,95,cancelling while handoff is in flight prevents navigation,UI or Node
-web/admin/playwright/specs/auth.spec.ts,4,anonymous /app redirects to /login,UI or Node
-web/admin/playwright/specs/auth.spec.ts,10,"a rejected Origin cannot create a publisher with a valid browser session, while the same trusted write succeeds",UI or Node
-web/admin/playwright/specs/document-moderation.spec.ts,20,an independent moderator reviews and withdraws an exact Cloud document through the built UI,UI or Node
-web/admin/tests/client.test.ts,20,"sends cookie sessions, never tokens",UI or Node
-web/admin/tests/client.test.ts,29,maps HTTP failures to statuses for 401/403 handling,UI or Node
-web/admin/tests/client.test.ts,36,builds admin list query strings,UI or Node
-web/admin/tests/client.test.ts,42,routes username and email sign-in to their endpoints,UI or Node
-web/admin/tests/client.test.ts,53,reads providers and manages links without tokens,UI or Node
-web/admin/tests/client.test.ts,65,maps v3 error envelopes by their code field,UI or Node
-web/admin/tests/client.test.ts,70,routes the v2/v3 workspace sections to their endpoints,UI or Node
-web/admin/tests/client.test.ts,108,never persists anything to web storage,UI or Node
-web/admin/tests/demo.test.ts,19,provides fixtures and filters publishers without a backend,UI or Node
-web/admin/tests/demo.test.ts,25,"fails closed for uploads, OAuth, step-up and unknown API paths",UI or Node
-web/admin/tests/demo.test.ts,30,keeps review separation and blocks cross-origin writes,UI or Node
-web/admin/tests/demo.test.ts,38,simulates logout and only accepts the documented demo credentials,UI or Node
-web/admin/tests/demo.test.ts,46,identifies the demo and does not reuse namespace IDs after deletion,UI or Node
-web/admin/tests/document-moderation.test.ts,48,shows escaped source and submits an exact reviewed revision with a bounded reason,UI or Node
-web/admin/tests/document-moderation.test.ts,70,does not expose review actions when the server denies access,UI or Node
-web/admin/tests/document-moderation.test.ts,78,discards pending content when the browser account changes during the request,UI or Node
-web/admin/tests/document-moderation.test.ts,86,requires the exact published content identity before enabling withdrawal,UI or Node
-web/admin/tests/document-moderation.test.ts,95,withdraws the displayed published revision with its review reason,UI or Node
-web/admin/tests/document-moderation.test.ts,112,reports an uncertain decision without automatically repeating the mutation,UI or Node
-web/admin/tests/form-controls.test.ts,7,disables the actual input while preserving its label and value,UI or Node
-web/admin/tests/form-controls.test.ts,14,disables the actual select so a busy form cannot change scope,UI or Node
-web/admin/tests/guards.test.ts,5,exposes public auth entry points,UI or Node
-web/admin/tests/guards.test.ts,12,marks the whole app shell as auth-gated,UI or Node
-web/admin/tests/guards.test.ts,19,redirects unknown paths into the shell,UI or Node
-web/admin/tests/icons.test.ts,7,exposes a non-empty path for every icon name,UI or Node
-web/admin/tests/icons.test.ts,17,renders a decorative svg by default,UI or Node
-web/admin/tests/icons.test.ts,26,renders a labelled image when a label is given,UI or Node
-web/admin/tests/portal-manage.test.ts,57,rejects invalid namespaces locally and posts valid ones,UI or Node
-web/admin/tests/portal-manage.test.ts,101,lets owners change roles and remove members,UI or Node
-web/admin/tests/portal-manage.test.ts,134,hides management controls from non-owners and offers leave,UI or Node
-web/admin/tests/portal-manage.test.ts,158,renders fingerprints and revokes with confirmation,UI or Node
-web/admin/tests/portal-manage.test.ts,183,hides enrollment and revocation from viewers,UI or Node
-web/admin/tests/portal-manage.test.ts,223,renders statuses and expands details with pagination,UI or Node
-web/admin/tests/portal-manage.test.ts,291,validates plugin identity and version locally,UI or Node
-web/admin/tests/portal-manage.test.ts,309,allows the official legacy IDs through to upload,UI or Node
-web/admin/tests/portal-manage.test.ts,325,"runs reserve, upload, complete, and submit in order",UI or Node
-web/admin/tests/portal-manage.test.ts,363,reports expired upload URLs and stays retryable,UI or Node
-web/admin/tests/portal.test.ts,43,loads publishers without calling key endpoints upfront,UI or Node
-web/admin/tests/portal.test.ts,65,resumes the pending enrollment after the Google round-trip,UI or Node
-web/admin/tests/publisher-delete.test.ts,58,deletes only after the owner confirms the exact namespace,UI or Node
-web/admin/tests/publisher-delete.test.ts,69,keeps the dialog open and explains a conflict,UI or Node
-web/admin/tests/publisher-review.test.ts,38,explains the independent review requirement and allows other publishers,UI or Node
-web/admin/tests/publisher-review.test.ts,48,fails closed when memberships cannot be loaded,UI or Node
-web/admin/tests/publisher-review.test.ts,55,shows the complete fingerprint to an independent reviewer,UI or Node
-web/admin/tests/publisher-scope.test.ts,7,accepts only scoped names and exact official legacy identifiers,UI or Node
-web/admin/tests/publisher-scope.test.ts,17,covers the verifier legacy allowlist so changes cannot silently drift,UI or Node
-web/admin/tests/session.test.ts,7,treats any error param as a failed callback,UI or Node
-web/admin/tests/session.test.ts,14,keeps post-login redirects same-origin,UI or Node
-web/admin/tests/session.test.ts,22,derives admin/reviewer status from roles only,UI or Node
-web/admin/tests/session.test.ts,30,falls back to the key and to English for missing translations,UI or Node
-web/admin/tests/stepup.test.ts,26,parses the one-time grant or the opaque error from the callback query,UI or Node
-web/admin/tests/stepup.test.ts,34,accepts only in-application return paths,UI or Node
-web/admin/tests/stepup.test.ts,47,posts the password grant request and surfaces backend error codes,UI or Node
-web/admin/tests/stepup.test.ts,66,starts the Google flow and spends grants on key endpoints,UI or Node
-web/admin/tests/stepup.test.ts,82,never persists step-up material to web storage,UI or Node
-web/admin/tests/stepup.test.ts,141,emits the grant on password success and clears the password,UI or Node
-web/admin/tests/stepup.test.ts,150,shows invalid-password and unavailable states without leaking the password,UI or Node
-web/admin/tests/stepup.test.ts,162,handles cancellation without contacting the backend,UI or Node
-web/admin/tests/stepup.test.ts,175,requests the Google authorization URL with the bound return path,UI or Node
-web/admin/tests/temporary-approval.test.ts,10,requests a scoped code and submits eight digits only to the confirmation endpoint,UI or Node
-web/admin/tests/theme.test.ts,24,defaults to light and applies it to the document,UI or Node
-web/admin/tests/theme.test.ts,32,"toggles theme, updates the document, and persists the choice",UI or Node
-web/admin/tests/theme.test.ts,45,restores the persisted theme on init,UI or Node
-web/admin/tests/theme.test.ts,54,persists the locale choice,UI or Node
+path,line,case,outside_default_cargo_suite,reference,blood
+crates/cloud-api/src/remote/native_peer_acceptance.rs,6,native_app_cloud_onboarding_reaches_real_host,native-peer-acceptance,blocked. Requires companion native app and collaboration-cloud-lab.py,No authenticated peer lifecycle
+crates/cloud-api/src/remote/native_peer_acceptance.rs,12,native_app_cloud_falls_back_to_native_relay,native-peer-acceptance,blocked. Requires companion native app and collaboration-cloud-lab.py,No authenticated peer lifecycle
+crates/cloud-client/src/keychain.rs,88,namespaces_are_separate,os-keychain,pass,No credential store or SDK session
+crates/cloud-client/src/keychain.rs,99,storage_uses_the_credential_backend,os-keychain,pass,No credential store or SDK session
+crates/cloud-persistence/src/turso_plans.rs,255,turso_plans_implements_repository_contract_with_immediate_transactions,turso,pass,No transactional Turso repository
+deploy/test_start_cloud.py,15,test_scanner_failure_stops_api,Python,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+scripts/test-admin-e2e-server.cjs,10,fixture refuses missing explicit database before launching a service,Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+scripts/test-admin-e2e-server.cjs,11,fixture refuses remote database before launching a service,Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+scripts/test-admin-e2e-server.cjs,12,fixture refuses application database on loopback before launching a service,Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+scripts/test-admin-e2e-server.cjs,13,fixture refuses non-PostgreSQL database before launching a service,Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+scripts/test-admin-e2e-server.cjs,14,fixture refuses malformed credential-bearing URL before launching a service,Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+scripts/test-admin-e2e-server.cjs,15,fixture refuses public application origin before launching a service,Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+scripts/test-admin-e2e-server.cjs,16,fixture refuses credential-bearing application origin before launching a service,Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+scripts/test-admin-e2e-server.cjs,17,fixture refuses malformed application origin before launching a service,Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+scripts/test-desktop-login.cjs,54,requires explicit consent and navigates only to the requested loopback,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+scripts/test-desktop-login.cjs,66,retains handoff through login and resumes after OAuth callback,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+scripts/test-desktop-login.cjs,77,rejects invalid input and an unexpected callback target,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+scripts/test-desktop-login.cjs,87,cancelling while the session check is pending cannot resume consent,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+scripts/test-desktop-login.cjs,95,cancelling while handoff is in flight prevents navigation,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/playwright/specs/auth.spec.ts,4,anonymous /app redirects to /login,UI or Node,pass,"Requires real admin UI, identity and moderation API"
+web/admin/playwright/specs/auth.spec.ts,10,"a rejected Origin cannot create a publisher with a valid browser session, while the same trusted write succeeds",UI or Node,pass,"Requires real admin UI, identity and moderation API"
+web/admin/playwright/specs/document-moderation.spec.ts,20,an independent moderator reviews and withdraws an exact Cloud document through the built UI,UI or Node,pass,"Requires real admin UI, identity and moderation API"
+web/admin/tests/client.test.ts,20,"sends cookie sessions, never tokens",UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/client.test.ts,29,maps HTTP failures to statuses for 401/403 handling,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/client.test.ts,36,builds admin list query strings,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/client.test.ts,42,routes username and email sign-in to their endpoints,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/client.test.ts,53,reads providers and manages links without tokens,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/client.test.ts,65,maps v3 error envelopes by their code field,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/client.test.ts,70,routes the v2/v3 workspace sections to their endpoints,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/client.test.ts,108,never persists anything to web storage,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/demo.test.ts,19,provides fixtures and filters publishers without a backend,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/demo.test.ts,25,"fails closed for uploads, OAuth, step-up and unknown API paths",UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/demo.test.ts,30,keeps review separation and blocks cross-origin writes,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/demo.test.ts,38,simulates logout and only accepts the documented demo credentials,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/demo.test.ts,46,identifies the demo and does not reuse namespace IDs after deletion,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/document-moderation.test.ts,48,shows escaped source and submits an exact reviewed revision with a bounded reason,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/document-moderation.test.ts,70,does not expose review actions when the server denies access,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/document-moderation.test.ts,78,discards pending content when the browser account changes during the request,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/document-moderation.test.ts,86,requires the exact published content identity before enabling withdrawal,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/document-moderation.test.ts,95,withdraws the displayed published revision with its review reason,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/document-moderation.test.ts,112,reports an uncertain decision without automatically repeating the mutation,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/form-controls.test.ts,7,disables the actual input while preserving its label and value,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/form-controls.test.ts,14,disables the actual select so a busy form cannot change scope,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/guards.test.ts,5,exposes public auth entry points,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/guards.test.ts,12,marks the whole app shell as auth-gated,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/guards.test.ts,19,redirects unknown paths into the shell,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/icons.test.ts,7,exposes a non-empty path for every icon name,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/icons.test.ts,17,renders a decorative svg by default,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/icons.test.ts,26,renders a labelled image when a label is given,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/portal-manage.test.ts,57,rejects invalid namespaces locally and posts valid ones,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/portal-manage.test.ts,101,lets owners change roles and remove members,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/portal-manage.test.ts,134,hides management controls from non-owners and offers leave,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/portal-manage.test.ts,158,renders fingerprints and revokes with confirmation,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/portal-manage.test.ts,183,hides enrollment and revocation from viewers,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/portal-manage.test.ts,223,renders statuses and expands details with pagination,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/portal-manage.test.ts,291,validates plugin identity and version locally,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/portal-manage.test.ts,309,allows the official legacy IDs through to upload,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/portal-manage.test.ts,325,"runs reserve, upload, complete, and submit in order",UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/portal-manage.test.ts,363,reports expired upload URLs and stays retryable,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/portal.test.ts,43,loads publishers without calling key endpoints upfront,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/portal.test.ts,65,resumes the pending enrollment after the Google round-trip,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/publisher-delete.test.ts,58,deletes only after the owner confirms the exact namespace,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/publisher-delete.test.ts,69,keeps the dialog open and explains a conflict,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/publisher-review.test.ts,38,explains the independent review requirement and allows other publishers,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/publisher-review.test.ts,48,fails closed when memberships cannot be loaded,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/publisher-review.test.ts,55,shows the complete fingerprint to an independent reviewer,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/publisher-scope.test.ts,7,accepts only scoped names and exact official legacy identifiers,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/publisher-scope.test.ts,17,covers the verifier legacy allowlist so changes cannot silently drift,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/session.test.ts,7,treats any error param as a failed callback,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/session.test.ts,14,keeps post-login redirects same-origin,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/session.test.ts,22,derives admin/reviewer status from roles only,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/session.test.ts,30,falls back to the key and to English for missing translations,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/stepup.test.ts,26,parses the one-time grant or the opaque error from the callback query,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/stepup.test.ts,34,accepts only in-application return paths,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/stepup.test.ts,47,posts the password grant request and surfaces backend error codes,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/stepup.test.ts,66,starts the Google flow and spends grants on key endpoints,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/stepup.test.ts,82,never persists step-up material to web storage,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/stepup.test.ts,141,emits the grant on password success and clears the password,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/stepup.test.ts,150,shows invalid-password and unavailable states without leaking the password,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/stepup.test.ts,162,handles cancellation without contacting the backend,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/stepup.test.ts,175,requests the Google authorization URL with the bound return path,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/temporary-approval.test.ts,10,requests a scoped code and submits eight digits only to the confirmation endpoint,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/theme.test.ts,24,defaults to light and applies it to the document,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/theme.test.ts,32,"toggles theme, updates the document, and persists the choice",UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/theme.test.ts,45,restores the persisted theme on init,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"
+web/admin/tests/theme.test.ts,54,persists the locale choice,UI or Node,pass,"Original UI, supervisor or infrastructure test. No standalone equivalent"

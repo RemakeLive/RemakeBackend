@@ -1,4 +1,4 @@
-> **Standalone Blood research branch.** Start in [blood/](blood/README.md) for the native offline executable, measured results and migration inventory. Full backend parity is blocked. The Rust workspace below is the unchanged reference implementation. It is not linked to the Blood program.
+> **Standalone Blood research branch.** Start in [blood/](blood/README.md) for the native loopback catalog server and offline CLI, measured results and migration inventory. Full backend parity is blocked. The Rust workspace below is the unchanged reference implementation. It is not linked to the Blood program.
 
 # TikTools Cloud
 

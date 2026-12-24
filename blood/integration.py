@@ -35,6 +35,18 @@ def run(binary, root):
             assert request(port,path,{})[0] in (404,405)
         print('PASS generation filter, lookup, batch, invalid requests, absent private routes')
 
+    # Force a uniqueness failure AFTER inserting the generation and a plugin.
+    # The earlier statements must disappear when sql.tx_write rolls back.
+    with sqlite3.connect(root/"remake-lab.sqlite") as db:
+        db.execute("insert into lab_documents values (77,?,?,?)", ("template","clash","{}"))
+    collision=dict(data,generation=77,documents=[dict(id="clash",kind="template",title="X",revision=1)])
+    assert lab(binary,root,"import "+json.dumps(collision),False)==1
+    with sqlite3.connect(root/"remake-lab.sqlite") as db:
+        assert db.execute("select g from lab_generations").fetchall()==[(1,)]
+        assert db.execute("select g from lab_plugins where g=77").fetchall()==[]
+        assert db.execute("select g from lab_active").fetchall()==[(1,)]
+        db.execute("delete from lab_documents where g=77")
+    print("PASS mid-transaction constraint failure rolled back generation and plugin")
     data['generation']=2
     data['documents']=[dict(id=str(i),kind=k,title='lab '+title,revision=1)
                         for i,(k,title) in enumerate([('template','alpha gift rule'),

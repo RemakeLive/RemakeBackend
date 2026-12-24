@@ -1,12 +1,41 @@
 blood 0.0.22 (#22a8a91f, store vintage #97d9c993)
-pkg: 1 verified dependencies
+Debian clang version 19.1.7 (3+b1)
+Target: x86_64-pc-linux-gnu
+Linux x86_64
+pkg: 8 verified dependencies
 ok: check
-ok listed=0 picked=28 executed=28 passed=28 failed=0 skipped=0 refused=0
-ok listed=0 picked=28 executed=28 passed=28 failed=0 skipped=0 refused=0
+dev
+ok listed=0 picked=51 executed=51 passed=51 failed=0 skipped=0 refused=0
+
+real	0m2.547s
+user	0m2.231s
+sys	0m1.073s
+ok: built remake.main -> lab-dev
+
+real	0m25.011s
+user	1m7.758s
+sys	0m4.539s
+lab-dev: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, not stripped
+	linux-vdso.so.1 (0x00007ff73d7a3000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007ff73c9ce000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007ff73c7da000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007ff73d7a5000)
 {"apiVersion":3,"generation":1,"dataState":"ready","items":[{"identity":{"kind":"plugin","id":"sample.demo"},"presentation":{"title":"sample.demo","summary":null,"publisher":"sample","authors":[],"categories":[],"tags":[]},"compatibility":{"targets":["any"],"engine":null,"homepage":null},"previewVersion":"1.10.0","revision":null,"overlayKind":null}],"nextCursor":null}
-ok: built remake.main -> remake
-remake: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, stripped
-	linux-vdso.so.1 (0x00007fd4c44eb000)
-	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007fd4c4237000)
-	/lib64/ld-linux-x86-64.so.2 (0x00007fd4c44ed000)
+release
+ok listed=0 picked=51 executed=51 passed=51 failed=0 skipped=0 refused=0
+
+real	0m44.054s
+user	2m3.948s
+sys	0m3.577s
+ok: built remake.main -> lab-release
+
+real	0m44.630s
+user	2m10.182s
+sys	0m2.931s
+lab-release: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, stripped
+	linux-vdso.so.1 (0x00007f492f713000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f492ef2f000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f492ed3b000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f492f715000)
+{"apiVersion":3,"generation":1,"dataState":"ready","items":[{"identity":{"kind":"plugin","id":"sample.demo"},"presentation":{"title":"sample.demo","summary":null,"publisher":"sample","authors":[],"categories":[],"tags":[]},"compatibility":{"targets":["any"],"engine":null,"homepage":null},"previewVersion":"1.10.0","revision":null,"overlayKind":null}],"nextCursor":null}
 {"generation":"1","items":[{"id":"sample.demo","latestStableVersion":"1.10.0"}]}

@@ -19,6 +19,7 @@ struct Cursor {
 @std.Json(deny_unknown_fields)
 struct Request {
     op: str
+    usage: Option<Usage>
     bundle: Option<Bundle>
     feed: Option<Feed>
     snapshot: Option<Snapshot>
@@ -37,6 +38,15 @@ struct Request {
 }
 
 fn dispatch(req: Request) -> str {
+    if req.op == "planView" {
+        let .Some(u) = req.usage else { return invalid() }
+        return display_plan(req.text,u)
+    }
+    if req.op == "clientPage" {
+        let .Some(v) = req.values else { return invalid() }
+        if v.len() != 1 { return invalid() }
+        return std.json.encode(client_page(std.json.encode(v[0])))
+    }
     if req.op == "checkPackage" {
         let .Some(b) = req.bundle else { return invalid() }
         return std.json.encode(check_bundle(b.title, b.items))

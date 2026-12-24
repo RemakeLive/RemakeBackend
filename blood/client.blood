@@ -1,0 +1,91 @@
+namespace remake
+
+// Original v3 SDK understands three item kinds. Preserve this independently
+// of the server, whose public presentation catalog also contains overlays.
+@derive(std.Json)
+struct ClientIdentity { kind: str, id: str }
+@derive(std.Json)
+struct ClientItem { identity: ClientIdentity }
+@derive(std.Json)
+struct ClientPage { items: Vec<ClientItem>, nextCursor: Option<str> }
+
+fn wire_token(text: str, cursor: bool) -> bool {
+    let max = if cursor { 1024u64 } else { 128u64 }
+    if text == "" || text.len() > max { return false }
+    let bytes: [u8] = text
+    for c in bytes {
+        if std.text.is_ascii_alnum(c) || c == '-' || c == '_' { continue }
+        if (cursor && c == '=') || (!cursor && c == '.') { continue }
+        return false
+    }
+    true
+}
+
+fn client_page(raw: str) -> bool {
+    let p = std.json.decode<ClientPage>(raw) catch { _ => return false }
+    if p.items.len() > 50 { return false }
+    for i in p.items {
+        if rank(i.identity.kind) > 2 || !wire_token(i.identity.id, false) { return false }
+    }
+    if p.nextCursor is .Some(c) { return wire_token(c,true) }
+    true
+}
+
+// Only formats a local projection from caller-supplied synthetic counts.
+// No account state, plan assignment, or quota decisions.
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct Usage {
+    records: u64
+    recordBytes: u64
+    assets: u64
+    assetBytes: u64
+    overlays: u64
+    overlayBytes: u64
+    backups: u64
+    backupBytes: u64
+}
+
+@derive(std.Json)
+struct Limits {
+    maxRecords: u64
+    maxBytes: u64
+    maxChanges: u64
+    maxChangeBytes: u64
+    maxAssets: u64
+    maxAssetsBytes: u64
+    maxOverlays: u64
+    maxRevisionsPerOverlay: u64
+    maxOverlayBytes: u64
+    maxBackups: u64
+    maxBackupBytes: u64
+}
+
+@derive(std.Json)
+struct PlanView { plan: str, limits: Limits, usage: Usage }
+
+fn plan_table(plan: str) -> Option<Limits> {
+    let mb = 1048576u64
+    if plan == "free" {
+        return .Some(Limits { maxRecords: 1000, maxBytes: 8*mb, maxChanges: 10000, maxChangeBytes: 16*mb,
+            maxAssets: 200, maxAssetsBytes: 32*mb, maxOverlays: 50, maxRevisionsPerOverlay: 100,
+            maxOverlayBytes: 16*mb, maxBackups: 3, maxBackupBytes: 16*mb })
+    }
+    if plan == "pro" {
+        return .Some(Limits { maxRecords: 10000, maxBytes: 64*mb, maxChanges: 100000, maxChangeBytes: 128*mb,
+            maxAssets: 1000, maxAssetsBytes: 256*mb, maxOverlays: 250, maxRevisionsPerOverlay: 500,
+            maxOverlayBytes: 64*mb, maxBackups: 20, maxBackupBytes: 128*mb })
+    }
+    if plan == "max" {
+        return .Some(Limits { maxRecords: 50000, maxBytes: 256*mb, maxChanges: 500000, maxChangeBytes: 512*mb,
+            maxAssets: 5000, maxAssetsBytes: 1024*mb, maxOverlays: 1000, maxRevisionsPerOverlay: 2000,
+            maxOverlayBytes: 256*mb, maxBackups: 100, maxBackupBytes: 1024*mb })
+    }
+    .None
+}
+
+fn display_plan(name: Option<str>, usage: Usage) -> str {
+    let plan = name ?? "free"
+    let .Some(limits) = plan_table(plan) else { return invalid() }
+    std.json.encode(PlanView { plan: plan.clone(), limits, usage: usage.clone() })
+}

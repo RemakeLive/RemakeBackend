@@ -1,5 +1,6 @@
 PASS migration twice, initial import, duplicate transaction fails
 PASS generation filter, lookup, batch, invalid requests, absent private routes
+PASS mid-transaction constraint failure rolled back generation and plugin
 PASS restart, previous generation, 51 rows on each v2 traversal, filter binding
 PASS v3 query-bound pages, document and overlay display revisions
 PASS expired cursor, SQLite integrity and active generation via independent reader

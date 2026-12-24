@@ -1,0 +1,28 @@
+Ran 1 test in 0.078s
+OK
+✔ fixture refuses missing explicit database before launching a service (48.667941ms)
+✔ fixture refuses remote database before launching a service (36.448269ms)
+✔ fixture refuses application database on loopback before launching a service (31.394071ms)
+✔ fixture refuses non-PostgreSQL database before launching a service (28.032311ms)
+✔ fixture refuses malformed credential-bearing URL before launching a service (34.565704ms)
+✔ fixture refuses public application origin before launching a service (27.683349ms)
+✔ fixture refuses credential-bearing application origin before launching a service (58.768299ms)
+✔ fixture refuses malformed application origin before launching a service (30.337549ms)
+✔ requires explicit consent and navigates only to the requested loopback (11.785256ms)
+✔ retains handoff through login and resumes after OAuth callback (2.82189ms)
+✔ rejects invalid input and an unexpected callback target (2.130757ms)
+✔ cancelling while the session check is pending cannot resume consent (1.358883ms)
+✔ cancelling while handoff is in flight prevents navigation (1.23712ms)
+ℹ tests 13
+ℹ pass 13
+ℹ fail 0
+ Test Files  15 passed (15)
+      Tests  64 passed (64)
+   Duration  11.92s (environment 39%, tests 24%, import 23%, transform 14%)
+  ✓  1 playwright/specs/auth.spec.ts:4:1 › anonymous /app redirects to /login (649ms)
+  ✓  2 playwright/specs/auth.spec.ts:10:1 › a rejected Origin cannot create a publisher with a valid browser session, while the same trusted write succeeds (2.0s)
+  ✓  3 playwright/specs/document-moderation.spec.ts:20:1 › an independent moderator reviews and withdraws an exact Cloud document through the built UI (2.4s)
+  3 passed (7.1s)
+test keychain::tests::namespaces_are_separate ... ok
+test keychain::tests::storage_uses_the_credential_backend ... ok
+test turso_plans::tests::turso_plans_implements_repository_contract_with_immediate_transactions ... ok

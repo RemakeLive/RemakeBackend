@@ -19,32 +19,32 @@ crates/cloud-api/examples/sign_publisher_key.rs,blocked,"Requires existing ident
 crates/cloud-api/src/account.rs,blocked,"Requires existing identity, trust or privileged operations.",
 crates/cloud-api/src/admin.rs,blocked,"Requires existing identity, trust or privileged operations.",tests
 crates/cloud-api/src/admin_static.rs,blocked,"Requires existing identity, trust or privileged operations.",tests
-crates/cloud-api/src/api_error.rs,unchanged,"Original runtime, contract or service behavior outside the synthetic operations.",tests
+crates/cloud-api/src/api_error.rs,partial,"business.envelope and status mapping. No middleware, UUIDs or retry headers.",tests
 crates/cloud-api/src/assets.rs,partial,"portable.asset_label only. No media, ownership, storage or HTTP.",tests
 crates/cloud-api/src/auth_tests.rs,unchanged,Original harness retained. See tests.csv for adapted cases.,
 crates/cloud-api/src/backup.rs,blocked,"Requires trusted storage, publication or database lifecycle.",
-crates/cloud-api/src/catalog_pages.rs,partial,"queries.summaries and releases ASCII order. No wire cursors, signed paths or advisory byte accounting.",tests
+crates/cloud-api/src/catalog_pages.rs,partial,queries.summaries and releases ASCII order. pages provides wire cursors and metadata path strings. No registry serving or advisory byte accounting.,tests
 crates/cloud-api/src/catalog_v3.rs,partial,"catalog and queries. Synthetic projection, list, get and resolve only.",tests
-crates/cloud-api/src/cloud_v2.rs,partial,releases.versions and stable. No authenticated or HTTP operations.,
+crates/cloud-api/src/cloud_v2.rs,partial,releases.versions and stable. pages.cards over HTTP. No publication or trust fields.,
 crates/cloud-api/src/cloud_v2_tests.rs,unchanged,Original harness retained. See tests.csv for adapted cases.,
 crates/cloud-api/src/config.rs,unchanged,"Original runtime, contract or service behavior outside the synthetic operations.",tests
 crates/cloud-api/src/desktop.rs,unchanged,"Original runtime, contract or service behavior outside the synthetic operations.",tests
 crates/cloud-api/src/dual_auth.rs,blocked,"Requires existing identity, trust or privileged operations.",
 crates/cloud-api/src/integrations.rs,unchanged,"Original runtime, contract or service behavior outside the synthetic operations.",tests
-crates/cloud-api/src/library.rs,unchanged,"Original runtime, contract or service behavior outside the synthetic operations.",
+crates/cloud-api/src/library.rs,partial,"pages.public_docs display fields. No publication, content, slug, digest, history or owner access.",
 crates/cloud-api/src/library_digest_repair.rs,unchanged,"Original runtime, contract or service behavior outside the synthetic operations.",tests
 crates/cloud-api/src/local_backup.rs,blocked,"Requires trusted storage, publication or database lifecycle.",tests
 crates/cloud-api/src/local_objects.rs,unchanged,"Original runtime, contract or service behavior outside the synthetic operations.",
 crates/cloud-api/src/login_code.rs,blocked,"Requires existing identity, trust or privileged operations.",tests
-crates/cloud-api/src/main.rs,unchanged,"Original runtime, contract or service behavior outside the synthetic operations.",
+crates/cloud-api/src/main.rs,partial,"store.main, http.CatalogService. Loopback only, no full router, task supervision or readiness.",
 crates/cloud-api/src/media.rs,unchanged,"Original runtime, contract or service behavior outside the synthetic operations.",tests
 crates/cloud-api/src/moderation.rs,blocked,"Requires existing identity, trust or privileged operations.",tests
 crates/cloud-api/src/notifications.rs,unchanged,"Original runtime, contract or service behavior outside the synthetic operations.",
 crates/cloud-api/src/overlay_toolchain.rs,unchanged,"Original runtime, contract or service behavior outside the synthetic operations.",
-crates/cloud-api/src/overlays.rs,partial,"presentation.overlay_kind and portable.overlay_title. No scripts, validation of templates or writes.",tests
-crates/cloud-api/src/packages.rs,unchanged,"Original runtime, contract or service behavior outside the synthetic operations.",tests
+crates/cloud-api/src/overlays.rs,partial,"presentation.overlay_kind and portable.overlay_title. Public metadata via pages.public_docs. No scripts, content, approval or writes.",tests
+crates/cloud-api/src/packages.rs,partial,"business.check_bundle only. No owner lookup, pin locks, publication or installation.",tests
 crates/cloud-api/src/paging.rs,unchanged,"Original runtime, contract or service behavior outside the synthetic operations.",tests
-crates/cloud-api/src/plans.rs,unchanged,"Original runtime, contract or service behavior outside the synthetic operations.",tests usage_tests
+crates/cloud-api/src/plans.rs,partial,"client.plan_table and display_plan. Synthetic counts, no access, assignment or enforcement.",tests usage_tests
 crates/cloud-api/src/portable.rs,unchanged,"Original runtime, contract or service behavior outside the synthetic operations.",
 crates/cloud-api/src/portal_tests.rs,unchanged,Original harness retained. See tests.csv for adapted cases.,
 crates/cloud-api/src/publication.rs,blocked,"Requires trusted storage, publication or database lifecycle.",
@@ -89,7 +89,7 @@ crates/cloud-api/src/snapshot_worker.rs,blocked,"Requires existing identity, tru
 crates/cloud-api/src/sqlite_mode_tests.rs,unchanged,Original harness retained. See tests.csv for adapted cases.,
 crates/cloud-api/src/step_up.rs,blocked,"Requires existing identity, trust or privileged operations.",
 crates/cloud-api/src/step_up_tests.rs,unchanged,Original harness retained. See tests.csv for adapted cases.,
-crates/cloud-api/src/sync.rs,unchanged,"Original runtime, contract or service behavior outside the synthetic operations.",tests
+crates/cloud-api/src/sync.rs,partial,business.complete_page only. No protected feed.,tests
 crates/cloud-api/src/sync_credentials.rs,blocked,"Requires existing identity, trust or privileged operations.",tests
 crates/cloud-api/src/temporary_log_approval.rs,blocked,"Requires existing identity, trust or privileged operations.",tests
 crates/cloud-api/src/test_db.rs,unchanged,Original harness retained. See tests.csv for adapted cases.,
@@ -111,7 +111,7 @@ crates/cloud-client/src/backup.rs,unchanged,"Original SDK, local storage or netw
 crates/cloud-client/src/exports.rs,partial,selections.valid_snapshot only. No account export.,
 crates/cloud-client/src/keychain.rs,blocked,"Requires existing identity, trust or privileged operations.",tests
 crates/cloud-client/src/lib.rs,partial,"selections value, record, entry and pending models only. No session or transport.",
-crates/cloud-client/src/library_sync.rs,unchanged,"Original SDK, local storage or network lifecycle outside offline replay.",tests
+crates/cloud-client/src/library_sync.rs,partial,business.library_record schema decoder. No session or sync client.,tests
 crates/cloud-client/src/login.rs,blocked,"Requires existing identity, trust or privileged operations.",
 crates/cloud-client/src/login_code.rs,blocked,"Requires existing identity, trust or privileged operations.",
 crates/cloud-client/src/selection_state.rs,partial,"selections.apply_change, record validation and offline transitions. No live state.",
@@ -122,7 +122,7 @@ crates/cloud-client/src/transport.rs,unchanged,"Original SDK, local storage or n
 crates/cloud-client/src/workspace.rs,unchanged,"Original SDK, local storage or network lifecycle outside offline replay.",
 crates/cloud-client/src/workspace/bounded_catalog.rs,unchanged,"Original SDK, local storage or network lifecycle outside offline replay.",
 crates/cloud-client/src/workspace/capabilities.rs,unchanged,"Original SDK, local storage or network lifecycle outside offline replay.",
-crates/cloud-client/src/workspace/catalog_v3.rs,unchanged,"Original SDK, local storage or network lifecycle outside offline replay.",tests
+crates/cloud-client/src/workspace/catalog_v3.rs,partial,client.client_page and wire_token. Offline SDK response checks.,tests
 crates/cloud-client/src/workspace/tests.rs,unchanged,Original harness retained. See tests.csv for adapted cases.,
 crates/cloud-client/src/workspace/tests/write_epoch.rs,unchanged,Original harness retained. See tests.csv for adapted cases.,
 crates/cloud-client/src/workspace/validation.rs,unchanged,"Original SDK, local storage or network lifecycle outside offline replay.",
@@ -154,9 +154,9 @@ crates/cloud-persistence/src/admin.rs,blocked,"Requires existing identity, trust
 crates/cloud-persistence/src/assets.rs,blocked,"Requires database schema, driver and transactional repository semantics.",
 crates/cloud-persistence/src/auth_users.rs,blocked,"Requires existing identity, trust or privileged operations.",
 crates/cloud-persistence/src/backups.rs,blocked,"Requires database schema, driver and transactional repository semantics.",
-crates/cloud-persistence/src/catalog.rs,partial,catalog.Plugin and Release model subset. No repository or transaction.,
+crates/cloud-persistence/src/catalog.rs,partial,"catalog.Plugin and Release model subset. Lab transaction only, no production repository.",
 crates/cloud-persistence/src/catalog_pages.rs,partial,queries.Summary and ReleaseList subset. No SQL pages.,
-crates/cloud-persistence/src/catalog_v3.rs,partial,catalog.Document and Plugin model subset. No repository.,
+crates/cloud-persistence/src/catalog_v3.rs,partial,catalog.Document and Plugin model subset. Lab repository only.,
 crates/cloud-persistence/src/integration_entities.rs,blocked,"Requires database schema, driver and transactional repository semantics.",
 crates/cloud-persistence/src/integration_entities/connection.rs,blocked,"Requires database schema, driver and transactional repository semantics.",
 crates/cloud-persistence/src/integration_entities/event.rs,blocked,"Requires database schema, driver and transactional repository semantics.",
@@ -201,8 +201,8 @@ crates/cloud-persistence/src/sqlite_admin.rs,blocked,"Requires existing identity
 crates/cloud-persistence/src/sqlite_assets.rs,blocked,"Requires database schema, driver and transactional repository semantics.",tests
 crates/cloud-persistence/src/sqlite_auth_users.rs,blocked,"Requires existing identity, trust or privileged operations.",tests
 crates/cloud-persistence/src/sqlite_backups.rs,blocked,"Requires database schema, driver and transactional repository semantics.",tests
-crates/cloud-persistence/src/sqlite_catalog.rs,partial,releases target filtering and ordering over fixtures. No SQLite adapter.,tests
-crates/cloud-persistence/src/sqlite_catalog_pages.rs,partial,queries summary filtering over fixtures. No SQLite adapter.,tests
+crates/cloud-persistence/src/sqlite_catalog.rs,partial,releases target filtering and ordering over fixtures. store.load_lab synthetic SQLite snapshot only.,tests
+crates/cloud-persistence/src/sqlite_catalog_pages.rs,partial,queries summary filtering over fixtures. store.load_lab synthetic SQLite snapshot only.,tests
 crates/cloud-persistence/src/sqlite_catalog_v3.rs,partial,catalog.matches and ranked filtering over fixtures. No SQL joins.,tests
 crates/cloud-persistence/src/sqlite_driver.rs,blocked,"Requires database schema, driver and transactional repository semantics.",tests
 crates/cloud-persistence/src/sqlite_integrations.rs,blocked,"Requires database schema, driver and transactional repository semantics.",tests
@@ -275,14 +275,14 @@ crates/devtools/Cargo.toml,unchanged,Original repository support file or build c
 crates/devtools/src/cli.rs,unchanged,Original development CLI and service orchestration.,
 crates/devtools/src/main.rs,unchanged,Original development CLI and service orchestration.,
 crates/devtools/tests/cli.rs,unchanged,Original harness retained. See tests.csv for adapted cases.,
-deploy/Dockerfile,unchanged,"Deployment, supervision and related tests are outside the offline binary.",
-deploy/PEER-RELAY.md,unchanged,"Deployment, supervision and related tests are outside the offline binary.",
-deploy/admin-reverse-proxy.example.conf,unchanged,"Deployment, supervision and related tests are outside the offline binary.",
-deploy/clamd.conf.example,unchanged,"Deployment, supervision and related tests are outside the offline binary.",
-deploy/cloud-api-reverse-proxy.example.conf,unchanged,"Deployment, supervision and related tests are outside the offline binary.",
-deploy/peer-relay.Dockerfile,unchanged,"Deployment, supervision and related tests are outside the offline binary.",
-deploy/start-cloud,unchanged,"Deployment, supervision and related tests are outside the offline binary.",
-deploy/test_start_cloud.py,unchanged,"Deployment, supervision and related tests are outside the offline binary.",
+deploy/Dockerfile,unchanged,"Deployment, supervision and related tests are outside the loopback binary.",
+deploy/PEER-RELAY.md,unchanged,"Deployment, supervision and related tests are outside the loopback binary.",
+deploy/admin-reverse-proxy.example.conf,unchanged,"Deployment, supervision and related tests are outside the loopback binary.",
+deploy/clamd.conf.example,unchanged,"Deployment, supervision and related tests are outside the loopback binary.",
+deploy/cloud-api-reverse-proxy.example.conf,unchanged,"Deployment, supervision and related tests are outside the loopback binary.",
+deploy/peer-relay.Dockerfile,unchanged,"Deployment, supervision and related tests are outside the loopback binary.",
+deploy/start-cloud,unchanged,"Deployment, supervision and related tests are outside the loopback binary.",
+deploy/test_start_cloud.py,unchanged,"Deployment, supervision and related tests are outside the loopback binary.",
 devtools.toml,unchanged,Original repository support file or build configuration.,
 docs/ACCOUNT-PLANS.md,unchanged,Original project documentation.,
 docs/ADMIN-WEB-DEPLOYMENT.md,unchanged,Original project documentation.,

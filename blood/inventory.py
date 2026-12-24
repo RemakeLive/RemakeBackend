@@ -17,13 +17,72 @@ for line in Path(sys.argv[1]).read_text().splitlines():
 
 cases = {n: p.name for p in (root/'blood').glob('*_tests.blood')
          for n in re.findall(r'^test "([^"]+)"', p.read_text(), re.M)}
+additional=set(re.findall(r'^test (.*?) \.\.\. ok$',(results/'extra-rust.log').read_text(),re.M))
+blocked={
+    'google_jwks_live_refresh_smoke':'Live JWKS endpoint excluded',
+    'staging_official_packages_install_with_pinned_client':'Requires independent test root and staging registry',
+    'real_clamav_scans_staging_packages':'Requires disposable ClamAV and all nine staging packages',
+    'remote_sqld_runs_migrations_transactions_and_constraint_classification':'Requires separate disposable loopback sqld, not libsql embedded',
+}
+def scope(crate,name,case):
+    if case:
+        if name.endswith('sqlite_catalog_v3_plugins_filter_page_and_decode_metadata'):
+            return 'Partial. No yanked or trust metadata'
+        if 'sqlite_catalog' in name:
+            return 'Adapted. Lab tables and generation reads, no production joins'
+        if case in ('business_tests.blood','client_tests.blood','http_tests.blood'):
+            return 'Adapted. Pure contract examples with matching assertions, no live integrations'
+        return 'Adapted. Synthetic domain fixtures only'
+    if name.split('::')[-1] in blocked:
+        return blocked[name.split('::')[-1]]
+    if 'catalog_lists_published' in name:
+        return 'integration.py covers query binding and ordering only. No draft or publication boundary'
+    if 'product_catalog_pins' in name or 'v3_catalog_projects' in name:
+        return 'contract.py checks anonymous subsets only. Missing signed references, publication and revocations'
+    if re.search('auth|login|oauth|access|account|privilege|grant|role|keychain|session|token|cookie|jwks|signature|signed|trust|permission|scope|owner|step_up|moderation|approve|review|admission|credential|origin|fenc|identity',name):
+        return 'Blocked. Requires trusted identity, access control or verification path'
+    if re.search('peer|relay|socket|stream|rtc|webhook|remote|tunnel',name):
+        return 'Blocked. Requires scoped transport, streaming and lifecycle controls'
+    if re.search('snapshot|backup|publish|release|upload|quarantine|scanner|artifact|asset|media|manifest|package|staging',name):
+        return 'Blocked. Requires verified artifacts, storage, scanner or publication guarantees'
+    return {
+        'cloud-api':'Unported API or domain behavior. See route and module maps for dependencies',
+        'cloud-client':'Unported SDK transport, durable state or reconciliation behavior',
+        'cloud-contracts':'Unported full document shape and safe content validation',
+        'cloud-persistence':'Missing original transactional repository, constraints and driver behavior',
+        'devtools':'Original development command, outside server',
+        'devtools-core':'Original orchestration and toolchain support, outside server',
+        'cloud-verifier':'Requires original trusted package verification',
+        'cloud-storage':'Requires storage provider and durability semantics',
+        'cloud-snapshot':'Requires original trusted snapshot pipeline',
+        'cloud-peer-relay':'Requires authenticated peer lifecycle',
+    }[crate]
+
+def extra(name):
+    if name in additional: return 'pass (separate Rust run)'
+    if name=='real_backend_epoch_contract': return 'covered as SDK child of Rust epoch contract'
+    return ''
+
+sources={}
+for source in (root/'crates').rglob('*.rs'):
+    text=source.read_text()
+    for m in re.finditer(r'\bfn (\w+)\s*\(', text):
+        sources.setdefault((source.relative_to(root).parts[1],m[1]),[]).append(str(source.relative_to(root))+':'+str(text.count('\n',0,m.start())+1))
+def locations(crate,name):
+    matches=sources.get((crate,name.split('::')[-1]),[])
+    return ' '.join(matches)
+def case_line(case,name):
+    if not case: return ''
+    return next(i for i,line in enumerate((root/'blood'/case).read_text().splitlines(),1)
+                if line.startswith('test "'+name.split('::')[-1]+'"'))
+
 with (results/'tests.csv').open('w') as f:
     w = csv.writer(f, lineterminator='\n')
-    w.writerow(['crate','target','test','rust','blood_case','scope'])
+    w.writerow(['crate','target','test','rust','blood_case','scope','additional_rust','rust_source','blood_line'])
     for (crate,target,name),status in sorted(rust.items()):
         case = cases.get(name.split('::')[-1], '')
         w.writerow([crate,target,name,status,case,
-                    'Behavior adapted to offline fixtures' if case else 'Rust only'])
+                    scope(crate,name,case),extra(name),locations(crate,name),case_line(case,name)])
 
 # File-level map for the entire pinned source tree, including inline modules.
 import subprocess
@@ -31,16 +90,24 @@ paths = subprocess.check_output(
     ['git','ls-tree','-r','--name-only','cfa05cee6e5b82bd93f90935e144b9b9f36123bb'],
     cwd=root, text=True).splitlines()
 ports = {
+    'cloud-api/src/main': 'store.main, http.CatalogService. Loopback only, no full router, task supervision or readiness.',
+    'cloud-api/src/api_error': 'business.envelope and status mapping. No middleware, UUIDs or retry headers.',
+    'cloud-api/src/library': 'pages.public_docs display fields. No publication, content, slug, digest, history or owner access.',
+    'cloud-api/src/packages': 'business.check_bundle only. No owner lookup, pin locks, publication or installation.',
+    'cloud-api/src/plans': 'client.plan_table and display_plan. Synthetic counts, no access, assignment or enforcement.',
+    'cloud-api/src/sync': 'business.complete_page only. No protected feed.',
+    'cloud-client/src/library_sync': 'business.library_record schema decoder. No session or sync client.',
+    'cloud-client/src/workspace/catalog_v3': 'client.client_page and wire_token. Offline SDK response checks.',
     'cloud-api/src/assets': 'portable.asset_label only. No media, ownership, storage or HTTP.',
-    'cloud-api/src/overlays': 'presentation.overlay_kind and portable.overlay_title. No scripts, validation of templates or writes.',
-    'cloud-api/src/cloud_v2': 'releases.versions and stable. No authenticated or HTTP operations.',
-    'cloud-api/src/catalog_pages': 'queries.summaries and releases ASCII order. No wire cursors, signed paths or advisory byte accounting.',
+    'cloud-api/src/overlays': 'presentation.overlay_kind and portable.overlay_title. Public metadata via pages.public_docs. No scripts, content, approval or writes.',
+    'cloud-api/src/cloud_v2': 'releases.versions and stable. pages.cards over HTTP. No publication or trust fields.',
+    'cloud-api/src/catalog_pages': 'queries.summaries and releases ASCII order. pages provides wire cursors and metadata path strings. No registry serving or advisory byte accounting.',
     'cloud-api/src/catalog_v3': 'catalog and queries. Synthetic projection, list, get and resolve only.',
-    'cloud-persistence/src/catalog': 'catalog.Plugin and Release model subset. No repository or transaction.',
+    'cloud-persistence/src/catalog': 'catalog.Plugin and Release model subset. Lab transaction only, no production repository.',
     'cloud-persistence/src/catalog_pages': 'queries.Summary and ReleaseList subset. No SQL pages.',
-    'cloud-persistence/src/catalog_v3': 'catalog.Document and Plugin model subset. No repository.',
-    'cloud-persistence/src/sqlite_catalog': 'releases target filtering and ordering over fixtures. No SQLite adapter.',
-    'cloud-persistence/src/sqlite_catalog_pages': 'queries summary filtering over fixtures. No SQLite adapter.',
+    'cloud-persistence/src/catalog_v3': 'catalog.Document and Plugin model subset. Lab repository only.',
+    'cloud-persistence/src/sqlite_catalog': 'releases target filtering and ordering over fixtures. store.load_lab synthetic SQLite snapshot only.',
+    'cloud-persistence/src/sqlite_catalog_pages': 'queries summary filtering over fixtures. store.load_lab synthetic SQLite snapshot only.',
     'cloud-persistence/src/sqlite_catalog_v3': 'catalog.matches and ranked filtering over fixtures. No SQL joins.',
     'cloud-verifier/src/presentation': 'presentation.sanitize display metadata only. No package verification.',
     'cloud-contracts/src/portable': 'portable.variable and decimal equivalence only. No general document validation or sync.',
@@ -55,7 +122,7 @@ def classification(path):
         return 'unchanged', {
             'migrations':'SQL schema and migration history require the original transactional backend.',
             'web':'Web UI, tooling and tests require the original API.',
-            'deploy':'Deployment, supervision and related tests are outside the offline binary.',
+            'deploy':'Deployment, supervision and related tests are outside the loopback binary.',
             'scripts':'Existing infrastructure, fixture or operational tooling.',
             'vendor':'External submodule pin. Contents not included in the source tree.',
             'docs':'Original project documentation.',
@@ -108,3 +175,78 @@ with (results/'other-tests.csv').open('w') as f:
             if m: w.writerow([path,i,m[2],'UI or Node'])
             m=re.match(r'\s*def (test_\w+)',line)
             if m: w.writerow([path,i,m[1],'Python'])
+
+# Statically declared routes. Axum's auth_routes() merger is opaque here.
+from collections import Counter
+http=(root/'blood/http.blood').read_text()
+endpoints={(verb.upper(),path) for verb,path in re.findall(r'http\.(get|post)_route\("([^"]+)"',http)}
+routes=[]
+def gap(path):
+    if path=='/health/ready': return 'Missing real database, scanner, configuration and worker readiness'
+    if path.startswith('/api/v1/registry'): return 'Requires signed registry, storage integrity and live publication state'
+    if re.search('auth|login|admin|publisher|account|role|session|step-up|secret|operator|grant|oauth|moderation|review',path):
+        return 'Identity, policy or privileged workflow not ported'
+    if re.search('peer|relay|signal|socket|rtc|tunnel|remote|integration|webhook',path):
+        return 'Authenticated transport or provider lifecycle missing'
+    if re.search('library|workspace|sync|backup|export|me/|overlay|asset|package|fork|document|notification',path):
+        return 'Requires owner access and durable repository or write transaction'
+    if not path.startswith('/api/'): return 'Original web assets or supporting services only'
+    return 'Original API and its backing services absent'
+for source in sorted((root/'crates/cloud-api/src').rglob('*.rs')):
+    if 'test' in source.name or source.name=='security_headers.rs': continue
+    code=source.read_text()
+    for m in re.finditer(r'\.(route|route_service|nest_service)\(\s*"([^"]+)"\s*,',code):
+        end=m.end()
+        level=1
+        while level and end<len(code):
+            level+=(code[end]=='(')-(code[end]==')')
+            end+=1
+        path=m[2]
+        verbs=re.findall(r'\b(get|post|put|patch|delete|head|options|any)\s*\(',code[m.end():end])
+        for method in verbs or ['service']:
+            verb=method.upper()
+            ok=(verb,path) in endpoints
+            status='absent'
+            reason=gap(path)
+            if ok:
+                status='projection'
+                reason='Synthetic public display metadata only. No signed or private content'
+                if path in ('/health/live','/api/v2/catalog/pagination-capabilities'):
+                    status='matched'
+                    reason='Status and parsed body match in contract.py'
+                if path.endswith('/plugin-summaries'):
+                    reason='Matching sample body. Only lab generations, no registry files'
+            routes.append([str(source.relative_to(root)),code.count('\n',0,m.start())+1,verb,path,status,reason])
+assert endpoints <= {(r[2],r[3]) for r in routes}
+with (results/'routes.csv').open('w') as f:
+    w=csv.writer(f,lineterminator='\n')
+    w.writerow(['path','line','method','route','blood','scope'])
+    w.writerows(routes)
+print(Counter(row[4] for row in routes))
+
+with (results/'other-tests.csv').open() as f: other=list(csv.reader(f))
+with (results/'other-tests.csv').open('w') as f:
+    w=csv.writer(f,lineterminator='\n')
+    w.writerow(other[0]+['reference','blood'])
+    for path,line,name,suite in other[1:]:
+        status='pass'
+        reason='Original UI, supervisor or infrastructure test. No standalone equivalent'
+        if suite=='native-peer-acceptance':
+            status='blocked. Requires companion native app and collaboration-cloud-lab.py'
+            reason='No authenticated peer lifecycle'
+        if suite=='os-keychain': reason='No credential store or SDK session'
+        if suite=='turso': reason='No transactional Turso repository'
+        if 'playwright' in path: reason='Requires real admin UI, identity and moderation API'
+        w.writerow([path,line,name,suite,status,reason])
+with (results/'tests.csv').open() as f: cases=list(csv.DictReader(f))
+with (results/'modules.csv').open() as f: files=list(csv.DictReader(f))
+with (results/'parity.csv').open('w') as f:
+    w=csv.writer(f,lineterminator='\n')
+    w.writerow(['crate','Rust files','partial files','default tests','Rust pass','separate Rust pass including SDK child','blocked Rust','Blood adaptations','no corresponding Blood test'])
+    for crate in sorted(set(x['crate'] for x in cases)):
+        group=[x for x in cases if x['crate']==crate]
+        modules=[x for x in files if x['path'].startswith('crates/'+crate+'/') and x['path'].endswith('.rs')]
+        n=sum(bool(x['blood_case']) for x in group)
+        passed=sum(x['rust']=='ok' for x in group)
+        more=sum(bool(x['additional_rust']) for x in group)
+        w.writerow([crate,len(modules),sum(x['status']=='partial' for x in modules),len(group),passed,more,len(group)-passed-more,n,len(group)-n])

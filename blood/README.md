@@ -1,12 +1,12 @@
 # RemakeBackend in standalone Blood
 
-**Full migration is blocked.** This branch runs a native offline subset. The executable uses Blood and its standard library plus the pinned first-party semver package. It has no Rust dependency, FFI adapter, interpreter, sidecar or HTTP listener. It reads one synthetic JSON request from standard input, writes one response and exits. There is no deployment target.
+**Full migration is blocked.** The standalone Blood executable runs a loopback HTTP catalog with SQLite storage and a separate offline command mode. The server is a research target for synthetic data. Production features are incomplete. See the [viability report](VIABILITY.md) for results and gaps.
 
 The earlier hybrid was removed from the working tree. All ten Rust workspace members, Cargo files, original tests, database migrations and deployment configuration match [the original master commit](https://github.com/RemakeLive/RemakeBackend/tree/cfa05cee6e5b82bd93f90935e144b9b9f36123bb). They remain available as a reference. The Blood package can be copied to an empty directory without them.
 
 ## Build and run
 
-Use the [official Blood 0.0.22 release](https://github.com/anomalyco/blood/releases/tag/v0.0.22), [tagged installer](https://github.com/anomalyco/blood/blob/v0.0.22/tools/install/install.sh), and Clang 16 or later. For the tested Linux x86-64 installation the tarball SHA-256 was `f2189452575967f00d754e8a9c67dc6a915f9d8e8110b65514dcf52547e20b7b`, checked against the release's SHA256SUMS.txt and asset digest. Used the installer with --version 0.0.22, --archive and --checksums. This verifies consistency with the release. The [package lock](package.lock) pins Blood's semver source and content hash.
+Use the [official Blood 0.0.22 release](https://github.com/anomalyco/blood/releases/tag/v0.0.22), [tagged installer](https://github.com/anomalyco/blood/blob/v0.0.22/tools/install/install.sh), and Clang 16 or later. For the tested Linux x86-64 installation the tarball SHA-256 was `f2189452575967f00d754e8a9c67dc6a915f9d8e8110b65514dcf52547e20b7b`, checked against the release's SHA256SUMS.txt and asset digest. Used the installer with --version 0.0.22, --archive and --checksums. This verifies consistency with the release. The [package lock](package.lock) pins eight official dependencies, including semver, HTTP and SQL adapters. Authority grants include transitive TLS dependencies even though this application never initiates TLS.
 
 ```sh
 cd blood
@@ -22,7 +22,7 @@ echo '{"op":"equivalent","values":[{"n":1e18},{"n":1000000000000000000}]}' | ./r
 echo '{"op":"selections","changes":[{"key":"tts","action":"stage","value":{"schemaVersion":1,"pluginId":"tts","version":"1.0.0","enabled":true}}]}' | ./remake
 ```
 
-Use synthetic input only, up to 16 KiB per invocation. Invalid JSON and unknown fields yield invalidRequest. An input exceeding the read limit can fail at the I/O boundary. Unsupported operations return unsupportedOperation. Domain errors appear in JSON. Each request is stateless and the only capability granted to the program is Stdio. No external client access, service readiness endpoint, production account data, credentials or local database are involved.
+Use only disposable synthetic data. Standard input is bounded at 1 MiB per invocation. Offline JSON requests create no files. Unknown operations return unsupportedOperation. The server and import commands use the same binary with broader capabilities declared in package.blood.
 
 ## Implemented behavior
 
@@ -32,34 +32,62 @@ Use synthetic input only, up to 16 KiB per invocation. Invalid JSON and unknown 
 | releases, versions, summaries | Descending total SemVer order with build metadata and stable ties, ASCII version/target order, latest stable by plugin, invalid release handling | Input describes display samples only. No publisher/key status, yanks, advisories, hashes or install references. Summaries and ASCII pages over 50 items return fixtureTooLarge. No SQL or wire continuation protocol for these operations. |
 | present, assetLabel, overlayTitle | Unicode trimming and clipping, display categories, authors, dependencies, homepage display checks, label and title bounds. Overlay cards derive a display kind. | No package verification, script compilation or media handling. |
 | variable, equivalent | Variable key/type/size rules and recursive JSON comparison by exact decimal digits and exponent, including nested arrays and objects | No sync write, general document admission or secret screening. Decimal exponents beyond ±1,000,000 are outside the model. Use unique JSON object keys. |
+| checkPackage, completeFeed | Structural package pins and contiguous revision checks | No installation, synchronization or trusted preflight |
+| libraryRecord, clientPage | Library schema, origin and v3 SDK page shape | Offline only. The original SDK rejects overlays. Missing updatedAt may serialize as null |
+| planView | Format plan limits with explicit synthetic usage | No account lookup, assignment or enforcement |
 | selections | Local plugin-selection snapshot validation, staging updates and deletes, monotonic remote observations, matching-edit resolution, explicit conflicts, rebase and discard | An ordered list of synthetic events, with optional initial snapshot. No account, credential store, durable writes, cloud transport or broader workspace sync. |
 
 The built-in [sample](sample.blood) is used when data is absent. To replace it, supply a data object with generation (optional), plugins and documents arrays. The [models](catalog.blood) give their fields. IDs must be unique within kind. A previewVersion is a display value and conveys no trust or permission. [CLI transcripts](results/cli.json) show all 12 operations plus rejected requests. The client state model and event shapes are in [selections.blood](selections.blood).
 
+## Loopback server
+
+Build with the commands above. From this directory, use a newly created disposable directory. The server accepts no bind address, production environment configuration, account or secret. Commands are one line on standard input followed by EOF. Only the literal command `serve` listens, on 127.0.0.1 port 18967, over cleartext HTTP. Stop with Ctrl-C. Any local process can read the synthetic display data.
+
+```sh
+exe="$PWD/remake"
+lab=$(mktemp -d)
+cd "$lab"
+echo migrate | "$exe"
+echo sample | "$exe"
+echo serve | "$exe"
+# From another local terminal
+curl 'http://127.0.0.1:18967/api/v3/catalog/items?limit=2'
+curl 'http://127.0.0.1:18967/api/v2/catalog/plugins/sample.demo/version-pages'
+curl -H 'Content-Type: application/json' -d '{"items":[{"kind":"plugin","id":"sample.demo"}]}' http://127.0.0.1:18967/api/v3/catalog/items/resolve
+```
+
+`migrate` initializes four **lab-only** tables in remake-lab.sqlite. `sample` atomically imports [generation 1](sample.blood). Use `echo 'import {"generation":2,"plugins":[],"documents":[]}' | "$exe"` while stopped for another generation. Each successful import switches the active pointer and retains older generations. Import only synthetic public metadata. No network writes, credentials or real registry files. The application reads a whole immutable generation for a request and filters in memory. V2 pagination uses exclusive keys, V3 binds the opaque cursor to search, target, kind and generation. A newer generation expires V3 cursors. Documents expose display data and current revisions only. The laboratory accepts fixture IDs that are not production UUIDs. Metadata paths are strings for comparison. The corresponding registry files are unavailable.
+
+[Route inventory](results/routes.csv) traces literal method and service declarations, including the admin static mount. It excludes implicit HEAD, dynamically supplied Better Auth routes, test servers and middleware. Of 214 entries, 15 have handlers. Liveness and pagination capabilities matched directly. Thirteen serve projections. [All 199 other sampled paths](results/absent.csv) returned 404, including readiness. The route sample is a regression check, not a security audit. The server omits signed release references, publication status, moderation, advisories, media and full document payloads. Error envelopes cover common V3 errors and use local monotonic timestamps. They offer no request-ID uniqueness guarantee. Payload bounds, content negotiation, invalid input behavior and routing middleware differ from Rust.
+
 ## Verification and scope
 
-* [Native log](results/native.log) captures an isolated build from just *.blood and package.lock with neither cargo nor rustc on PATH. Blood 0.0.22 (#22a8a91f, store #97d9c993), Debian 13.7, x86-64 Linux 6.18.64, Clang/LLVM 19.1.7. Release binary 596,784 bytes. ldd listed libc and the Linux loader. The executable was run only on Linux x86-64. No other runtime target has been verified for this program.
-* 28/28 native tests passed with verdict caching disabled in both dev and release. [verify.py](verify.py) executed 20 requests from an empty directory with an empty environment. Responses matched across dev, release and the independently built release. The script checks shared fields against [captured synthetic Rust catalog responses](results/catalog.json) for six versions, including prerelease ordering and stable selection. Omitted fields are not counted as equivalent.
-* [Source inventory](results/modules.csv) covers all 510 tracked paths at the base commit, including 248 Rust files and inline module names. 16 files have partial counterparts or model overlap. This is a scope map, not line coverage. Zero entire crates, HTTP endpoints or production workflows are certified equivalent. The [normal dependency tree](results/dependencies.txt) shows the Rust dependency closure, including Git-pinned components.
-* [Test inventory](results/tests.csv) records all 470 default Cargo cases. The untouched Rust workspace rerun passed 342 with 128 ignored and zero failed. 18 same-named cases have Blood adaptations, with smaller assertions in some cases. The other 452 have no named Blood counterpart. Ten more Blood tests exercise the offline behavior. [Additional inventory](results/other-tests.csv) lists five feature-gated Rust tests and 81 UI, Node and Python test cases outside default Cargo. These were not ported or executed for the standalone run. The vendor submodule is inventoried as a pin.
-* Rerun the standalone checks with `python3 verify.py ./remake` after the build. Regenerate the inventory with `python3 inventory.py /path/to/cargo-test.log` from this folder using the combined stdout/stderr from `cargo test --workspace --offline --locked --no-fail-fast` at the root, with the pinned widget toolchain installed as in CI. The inventory parser uses Cargo 1.100.0's Linux output paths.
+* [Native log](results/native.log) covers Linux x86-64, Debian 13.7, Clang 19.1.7, Blood 0.0.22, with Rust tools absent from PATH. Native executable and tests use no interpreter, Rust FFI, sidecar, application-level C adapter or network dependency. System dynamic libraries are listed by ldd. No other runtime target or cross-build was verified.
+* [CLI checks](results/cli.json) and [HTTP checks](results/integration.log) use isolated temporary directories. The latter force a mid-transaction failure, independently read the database, exercise restart, page 51 records, check changed filters and verify generation expiry. [Actual response pairs](results/wire.json) preserve both projections. In a ten-request workload, four complete JSON responses matched, including two empty collections. Six others matched on the fields selected in [contract.py](contract.py). The Rust side uses the reference binary's migrate command, then synthetic rows and a newly generated local secret. Blood never calls it.
+* [SQLite DDL probe](results/schema.json) replays 64 explicit tables and 42 indexes in schema order against a fresh database using native sql.sqlite. All 106 executed and persisted, with SQLite integrity_check returning ok. This tests schema creation from Rust's final DDL. The test excludes sqlite_sequence and implicit indexes. It checks neither equivalent upgrades, constraint enforcement across every table, triggers, data migration, nor runtime repository parity. The server deliberately uses a separate database.
+* [Source map](results/modules.csv) lists 510 tracked paths and 248 Rust files, with inline modules and broad gap classifications. [Tests](results/tests.csv) links all 470 default cases to source lines, additional execution status and adaptations. [Per-crate counts](results/parity.csv) are case counts, not line coverage. Names identify related assertions. A matching name never certifies full functional parity. No original suite was replaced.
+* The original default workspace recorded 342 passes and 128 ignored. [Separate original runs](results/extra-rust.log) passed 120 PostgreSQL tests, the SDK epoch integration with its client child, and two startup tests. Four cases still require a live JWKS provider, staging registry with independent root, disposable ClamAV with staging packages, or a loopback sqld server. The separate runs were not one simultaneous workspace run.
+* [Other tests](results/other-tests.csv) and [suite output](results/other-suites.log) cover the mock keychain, embedded Turso, Python supervisor, Node checks, admin Vitest and Playwright. The three browser tests used system Chromium, the original production UI build, real Rust API and a disposable postgres:18-bookworm database on loopback. Two native peer acceptance cases require the companion application and its lab launcher. No Blood credit is assigned to these suites.
 
-## Timing
+## Reproduction
 
-On this four-CPU, 16 GiB VM the [raw measurements](results/times.csv) cover five iterations, alternating the order of the two focused test commands. Run `python3 -u measure.py` from this directory after fetching dependencies for both reference and experiment. The Python scripts are research tools only.
+From the repository root with the original pinned dependencies and toolchain available, use the following. The Rust test log must include Cargo's combined output. The comparative commands use an already installed compiler and disposable data. No production settings are needed.
 
-| Phase | Median | Range |
-|---|---:|---:|
-| Blood fresh project dev build | 1.600 s | 1.427–1.789 s |
-| Blood unchanged build | 7.17 ms | 6.70–7.62 ms |
-| Blood native process to one local reply | 1.22 ms | 1.11–1.45 ms |
-| Blood locale source edit to changed reply | 308 ms | 260–500 ms |
-| Blood CLI, 18 focused adapted tests | 290 ms | 281–300 ms |
-| Cargo workspace CLI, 18 corresponding Rust tests | 1.943 s | 1.875–2.301 s |
+```sh
+cargo build --locked --offline -p cloud-api
+cargo test --workspace --offline --locked --no-fail-fast >/tmp/remake-cargo.log 2>&1
+cd blood
+python3 inventory.py /tmp/remake-cargo.log
+python3 verify.py ./remake
+python3 integration.py ./remake
+python3 absence.py ./remake
+python3 contract.py ./remake
+python3 schema_probe.py
+python3 measure.py
+python3 build_pairs.py
+```
 
-Each project build used a new temporary source copy after package fetch. Warm builds reused the project cache. The edit changes the preferred locale from en to fr and checks that the rebuilt binary changes its answer from Portrait to Mobile. The focused tests run with warm artifacts and fresh verdicts. Cargo starts multiple test harnesses across the workspace while Blood tests one package. These timings include tool and process overhead. No compiler install time is included.
-
-For context the [earlier Rust-only observations](results/rust-builds.csv) on this VM recorded a 163.53 s empty-target offline cloud-api build, 29.17 s median package rebuild, 307 ms unchanged build and 3.77 s edit to HTTP liveness. The workloads differ radically. A small CLI returning fixture data cannot establish a faster backend, lower request latency or production throughput. No full-service performance ratio is available.
+The [dependency tree](results/dependencies.txt) and root README document the Rust reference. `cargo remake` drives the existing development tooling. Rust's cloud-api migrate and server commands remain the reference for real operations. The standalone experiment has no deploy command.
 
 ## Why full parity is blocked
 

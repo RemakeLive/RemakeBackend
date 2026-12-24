@@ -60,6 +60,9 @@ with tempfile.TemporaryDirectory() as tmp:
     assert call("completeFeed",feed=dict(after=0,current=3,revisions=[1,3],hasMore=False)) is False
     assert call("checkPackage",bundle=dict(title="Pack",items=[dict(kind="plugin",id="acme.alert",version="1.0.0",required=True)])) == "ok"
     assert call("libraryRecord",values=[dict(schemaVersion=2,origin="ui",revision="r1",snapshot={})])["revision"] == "r1"
+    assert call("clientPage",values=[dict(items=[dict(identity=dict(kind="plugin",id="a.b"))])]) is True
+    usage=dict(records=0,recordBytes=0,assets=0,assetBytes=0,overlays=0,overlayBytes=0,backups=0,backupBytes=0)
+    assert call("planView",usage=usage)["limits"]["maxRecords"] == 1000
     for name in ['login','grant-role','serve','sign','migrate']:
         assert call(name) == {'error':'unsupportedOperation'}
     assert not list(Path(tmp).iterdir())
