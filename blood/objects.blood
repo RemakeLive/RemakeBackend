@@ -1,0 +1,90 @@
+namespace remake
+
+// Offline fixture store. Only quarantine UUID pairs are accepted. Nothing
+// stored here is served, published, inspected as code or eligible for install.
+const OBJECT_ROOT: str = "remake-object-lab"
+const ARTIFACT_LIMIT: u64 = 134217728
+@derive(std.Json)
+struct LabVersion { versionId: str, size: u64 }
+
+fn fixture_digest(data: [u8]) -> str needs { std.sys.Process } fails { std.sys.IoError } {
+    let cmd = std.sys.command("/usr/bin/sha256sum")
+    cmd.timeout_ns = 10000000000u64
+    cmd.env = .Some([])
+    let proc = std.sys.spawn_io(cmd,std.sys.SpawnOptions.piped())?
+    proc.write_all(data) catch { e => { proc.abort(); fail e } }
+    let done = proc.close()?
+    let digest = std.text.split(done.stdout," ")[0]
+    if !(done.status is .Code(0)) || !hex_shape(digest,64) { fail std.sys.io(.Invalid,"digest") }
+    digest.clone()
+}
+
+fn fixture_key(key: str) -> bool {
+    let parts = std.text.split(key,"/")
+    if parts.len() != 3 || parts[0] != "quarantine" { return false }
+    for i in 1..3 {
+        if parts[i].len() != 36 { return false }
+        let _ = std.Uuid.parse(parts[i]) catch { _ => return false }
+    }
+    true
+}
+
+fn verified_object(path: str, size: u64, expected: Option<str>) -> (std.bytes.Bytes,str) needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError } {
+    let fd = std.sys.Fs.open(path,.ReadNonBlockNoFollow)?
+    defer std.sys.Fs.close_quiet(move fd)
+    let meta = std.sys.Fs.stat_fd(fd)?
+    if !private_regular(meta) || meta.nlink != 1 || meta.len != size { fail std.sys.io(.Invalid,path) }
+    let data = std.sys.Fs.read_regular_bounded_fd(fd,size)?
+    if data.len() != size { fail std.sys.io(.Invalid,path) }
+    // Verify the exact buffer sent to the caller, without reopening its path.
+    let digest = fixture_digest(data.view_of())?
+    if expected is .Some(hash) && digest != hash { fail std.sys.io(.Invalid,path) }
+    (move data,digest)
+}
+
+fn put_object(path: str, size: u64, expected: str) needs { std.sys.Fs, std.sys.Random, std.sys.Process, std.sys.Stdio } fails { std.sys.IoError } {
+    let data = std.sys.Stdio.read_all_bytes(size+1)?
+    if data.len() != size || fixture_digest(data.view_of())? != expected { fail std.sys.io(.Invalid,path) }
+    let .Some(id) = fresh_id() else { fail std.sys.io(.Denied,path) }
+    let temp = "$OBJECT_ROOT/.tmp-$id"
+    let fd = std.sys.Fs.open_mode_os(std.path.OsPath.from_str(temp),.CreateNew,384)?
+    defer { std.sys.Fs.remove(temp) ?? () }
+    defer std.sys.Fs.close_quiet(move fd)
+    std.sys.Fs.write_all(fd,data.view_of())?
+    std.sys.Fs.sync(fd,.Stable)?
+    if digest_file(temp)? != expected { fail std.sys.io(.Invalid,path) }
+    // FailIfExists uses atomic link publication on Linux. A concurrent
+    // winner is acceptable only after the same size and digest checks.
+    let _ = std.sys.Fs.copy_file_with(temp,path,std.sys.CopyOptions { overwrite: .FailIfExists }) catch {
+        std.sys.IoError { kind, path: failed } => {
+            if !(kind is .Exists) { fail std.sys.io(kind,failed) }
+            0u64
+        }
+    }
+    std.sys.Fs.sync_dir_os(std.path.OsPath.from_str(OBJECT_ROOT))?
+}
+
+fn object_command(args: Vec<str>) -> u8 needs { std.sys.Fs, std.sys.Random, std.sys.Process, std.sys.Stdio } fails { std.sys.IoError } {
+    if args.len() < 4 || !fixture_key(args[2]) { return 2u8 }
+    let op = args[1]
+    let size = std.num.parse_u64(args[3]) ?? 0u64
+    if size == 0 || size > ARTIFACT_LIMIT { return 2u8 }
+    let expected: Option<str> = .None
+    if op == "put" || op == "download" {
+        if args.len() != 5 || !hex_shape(args[4],64) { return 2u8 }
+        expected = .Some(args[4].clone())
+    } else if op != "capture" || args.len() != 4 { return 2u8 }
+    if !std.sys.Fs.exists(OBJECT_ROOT)? {
+        std.sys.Fs.create_dir_mode(OBJECT_ROOT,448) catch {
+            std.sys.IoError { kind, path } => if !(kind is .Exists) { fail std.sys.io(kind,path) }
+        }
+    }
+    let lock = storage_lock(OBJECT_ROOT,false)?
+    defer std.sys.Fs.close_quiet(move lock)
+    let path = "$OBJECT_ROOT/object-${fixture_digest(args[2])?}"
+    if op == "put" { put_object(path,size,args[4])? }
+    let (data,hash) = verified_object(path,size,expected)?
+    if op == "download" { std.sys.Stdio.write_out(data.view_of())? }
+    else { std.sys.Stdio.write_out(std.json.encode(LabVersion { versionId: hash, size }))? }
+    0u8
+}

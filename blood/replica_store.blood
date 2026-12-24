@@ -1,6 +1,6 @@
 namespace remake
 
-// Single synthetic partition. Neither the directory nor the record layout
+// Default synthetic partition. Explicit identities have their own workspace-v2 namespace. Neither the directory nor the record layout
 // overlaps the desktop client. A missing file has generation zero.
 const LAB_DIR: str = "remake-replica-lab"
 const LAB_STATE: str = "remake-replica-lab/workspace-state.json"
@@ -13,13 +13,17 @@ struct DiskCopy { formatVersion: u64, generation: u64, state: Replica }
 struct LocalSave { expected: u64, state: Replica }
 
 fn disk_valid(s: Replica) -> bool {
+    s.origin == "https://cloud.example" && s.account == "account" && valid_contents(s)
+}
+
+fn valid_contents(s: Replica) -> bool {
     for i in 0..s.receipts.len() {
         let r = s.receipts[i]
         if !replica_key(r.collection,r.key) || !hex_shape(r.digest,64) || r.source < 1 || r.generation < 1 || r.generation > s.generation || !s.bootstrapped { return false }
         if r.value is .Some(body) { if !replica_body(r.collection,r.key,body) { return false } }
         for j in 0..i { if r.collection == s.receipts[j].collection && r.key == s.receipts[j].key { return false } }
     }
-    if s.origin != "https://cloud.example" || s.account != "account" || s.generation < 0 || s.cursor < 0 || check_replica(s) != "" { return false }
+    if s.generation < 0 || s.cursor < 0 || check_replica(s) != "" { return false }
     for i in 0..s.entries.len() {
         let e = s.entries[i]
         if !replica_key(e.collection,e.key) { return false }
@@ -52,25 +56,25 @@ fn disk_valid(s: Replica) -> bool {
 
 fn private_regular(st: std.sys.Stat) -> bool { st.kind is .File && (st.mode & 511u16) == 384u16 }
 
-fn store_load() -> Option<DiskCopy> needs { std.sys.Fs } fails { std.sys.IoError } {
-    let st = std.sys.Fs.stat(LAB_STATE) catch {
+fn store_load(file: str, origin: str, account: str) -> Option<DiskCopy> needs { std.sys.Fs } fails { std.sys.IoError } {
+    let st = std.sys.Fs.lstat(file) catch {
         std.sys.IoError { kind, path } => {
-            if kind is .NotFound { return .Some(DiskCopy { generation: 0, formatVersion: 2, state: new_replica("https://cloud.example","account") }) }
+            if kind is .NotFound { return .Some(DiskCopy { generation: 0, formatVersion: 2, state: new_replica(origin,account) }) }
             return .None
         }
     }
     if !private_regular(st) || st.len > MAX_REPLICA { return .None }
-    let fd = std.sys.Fs.open(LAB_STATE,.ReadNonBlockNoFollow)?
+    let fd = std.sys.Fs.open(file,.ReadNonBlockNoFollow)?
     defer std.sys.Fs.close_quiet(move fd)
     if !private_regular(std.sys.Fs.stat_fd(fd)?) { return .None }
     let bytes = std.sys.Fs.read_regular_bounded_fd(fd,MAX_REPLICA)?
     let raw = std.bytes.to_str(bytes.view_of()) ?? ""
     let copy = std.json.decode<DiskCopy>(raw) catch { _ => return .None }
-    if copy.generation == 0 || copy.formatVersion != (if (copy.state.guarded ?? false) { 3u64 } else { 2u64 }) || !disk_valid(copy.state) { return .None }
+    if copy.generation == 0 || copy.formatVersion != (if (copy.state.guarded ?? false) { 3u64 } else { 2u64 }) || !valid_contents(copy.state) { return .None }
     .Some(copy)
 }
 
-fn store_replace(pathname: str, raw: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+fn store_replace(pathname: str, raw: str, directory: str = LAB_DIR) needs { std.sys.Fs } fails { std.sys.IoError } {
     let path = "$pathname.staged"
     let fd = std.sys.Fs.open_mode_os(std.path.OsPath.from_str(path),.CreateNew,384)?
     defer std.sys.Fs.close_quiet(move fd)
@@ -78,42 +82,94 @@ fn store_replace(pathname: str, raw: str) needs { std.sys.Fs } fails { std.sys.I
     std.sys.Fs.write_all(fd,bytes)?
     std.sys.Fs.sync(fd,.Stable)?
     std.sys.Fs.rename(path,pathname)?
-    std.sys.Fs.sync_dir_os(std.path.OsPath.from_str(LAB_DIR))?
+    std.sys.Fs.sync_dir_os(std.path.OsPath.from_str(directory))?
 }
 
-fn store_request(op: str, raw: str) -> str needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
-    if !std.sys.Fs.exists(LAB_DIR)? { std.sys.Fs.create_dir_mode(LAB_DIR,448)? }
-    let dir = std.sys.Fs.stat(LAB_DIR)?
-    if !(dir.kind is .Dir) || (dir.mode & 511u16) != 448u16 { return error("unsafeDirectory") }
+fn private_partition(dir: str) -> bool needs { std.sys.Fs } fails { std.sys.IoError } {
+    if !std.sys.Fs.exists(dir)? {
+        std.sys.Fs.create_dir_mode(dir,448) catch {
+            std.sys.IoError { kind, path } => if !(kind is .Exists) { fail std.sys.io(kind,path) }
+        }
+    }
+    let st = std.sys.Fs.lstat(dir)?
+    st.kind is .Dir && (st.mode & 511u16) == 448u16
+}
+
+// The command accepts synthetic .example origins and portable account labels.
+// No user-controlled filesystem paths, network I/O or session lookup.
+fn workspace_command(args: Vec<str>) -> u8 needs { std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { std.sys.IoError } {
+    if args.len() != 4 { return 2u8 }
+    let op = args[1]
+    let origin = args[2]
+    let account = args[3]
+    let host = std.text.strip_prefix(origin,"https://") catch { _ => return 2u8 }
+    let name = std.text.strip_suffix(host,".example") catch { _ => return 2u8 }
+    if !slug_shape(name) || !slug_shape(account) { return 2u8 }
+    if op != "load" && op != "save" && op != "edit" && op != "operation" && op != "snapshot" && op != "hold" { return 2u8 }
+    let identity: Vec<str> = ["workspace-v2",origin.clone(),account.clone()]
+    let token = fixture_digest(std.json.encode(identity))?
+    let base = "$LAB_DIR/workspace-v2"
+    let directory = "$base/$token"
+    if !private_partition(LAB_DIR)? || !private_partition(base)? || !private_partition(directory)? { return 2u8 }
+    std.sys.Fs.sync_dir_os(std.path.OsPath.from_str(base))?
+    std.sys.Fs.sync_dir_os(std.path.OsPath.from_str(LAB_DIR))?
+    let raw = ""
+    if op == "save" || op == "edit" {
+        let bytes = std.sys.Stdio.read_all_bytes(MAX_REPLICA)?
+        raw = std.bytes.to_str(bytes.view_of()) ?? ""
+    }
+    if op == "edit" {
+        let work = std.json.decode<ReplicaWork>(raw) catch { _ => return 2u8 }
+        if work.state.origin != origin || work.state.account != account || !valid_contents(work.state) { return 2u8 }
+        std.sys.Stdio.write_out(run_steps(work.state.clone(),work.steps))?
+    } else {
+        std.sys.Stdio.write_out(store_request(op,raw,directory,origin,account))?
+    }
+    0u8
+}
+
+fn store_request(op: str, raw: str, directory: str = LAB_DIR, origin: str = "https://cloud.example", account: str = "account") -> str needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
+    if !private_partition(directory)? { return error("unsafeDirectory") }
+    let file = "$directory/workspace-state.json"
+    let scoped = directory != LAB_DIR
+    let operation = op == "operation" || op == "hold"
     let legacy = std.text.starts_with(op,"legacy-")
-    let lock = if legacy { "sync-state.lock" } else if op == "operation" { "operation.lock" } else { "state.lock" }
-    let fd = std.sys.Fs.open_mode_os(std.path.OsPath.from_str("$LAB_DIR/$lock"),.ReadWriteCreateNoFollow,384)?
+    let lock = if legacy { "sync-state.lock" } else if operation { if scoped { "workspace-operation.lock" } else { "operation.lock" } } else if scoped { "workspace-state.lock" } else { "state.lock" }
+    let fd = std.sys.Fs.open_mode_os(std.path.OsPath.from_str("$directory/$lock"),.ReadWriteCreateNoFollow,384)?
     defer std.sys.Fs.close_quiet(move fd)
     if !private_regular(std.sys.Fs.stat_fd(fd)?) { return error("unsafeDirectory") }
-    if op == "operation" || op == "snapshot" {
+    if operation || op == "snapshot" {
         std.sys.Fs.lock(fd,.ExclusiveNonBlocking) catch {
             std.sys.IoError { kind, path } => {
                 if kind is .WouldBlock { return error("busy") }
                 return error("io")
             }
         }
+        if op == "hold" {
+            std.sys.Stdio.write_out("locked\n")?
+            let input = std.bytes.Bytes.new()
+            let _ = std.sys.Stdio.read_in_max(mut input,1)?
+            return r#"{"released":true}"#
+        }
         if op == "operation" { return r#"{"locked":true}"# }
     } else { std.sys.Fs.lock(fd,.Exclusive)? }
     if legacy { return legacy_request(op,raw)? }
-    if std.sys.Fs.exists(LAB_STATE)? && !private_regular(std.sys.Fs.stat(LAB_STATE)?) { return error("unsafeDirectory") }
-    let .Some(current) = store_load()? else { return error("invalidState") }
+    if std.sys.Fs.exists(file)? && !private_regular(std.sys.Fs.lstat(file)?) { return error("unsafeDirectory") }
+    let .Some(current) = store_load(file,origin,account)? else { return error("invalidState") }
+    if current.state.origin != origin || current.state.account != account { return error("wrongIdentity") }
     if op == "load" || op == "snapshot" { return std.json.encode(current) }
     if op != "save" && op != "guarded-save" { return invalid() }
     let req = std.json.decode<LocalSave>(raw) catch { _ => return invalid() }
+    if req.state.origin != origin || req.state.account != account { return error("wrongIdentity") }
     if req.expected != current.generation { return error("stale") }
     if req.state.receipts.len() > 0 && !(req.state.guarded ?? false) { return error("invalidState") }
-    if ((current.state.guarded ?? false) && !(req.state.guarded ?? false)) || !disk_valid(req.state) || current.generation == std.u64.MAX { return error("invalidState") }
+    if ((current.state.guarded ?? false) && !(req.state.guarded ?? false)) || !valid_contents(req.state) || current.generation == std.u64.MAX { return error("invalidState") }
     let version = if (req.state.guarded ?? false) { 3u64 } else { 2u64 }
     let data = std.json.encode(DiskCopy { generation: current.generation+1, formatVersion: version, state: req.state.clone() })
     if data.len() > MAX_REPLICA { return error("tooLarge") }
     if op == "guarded-save" {
-        if !guarded_replace(data)? { return error("invalidState") }
-    } else { store_replace(LAB_STATE,data)? }
+        if scoped || !guarded_replace(data)? { return error("invalidState") }
+    } else { store_replace(file,data,directory)? }
     data
 }
 

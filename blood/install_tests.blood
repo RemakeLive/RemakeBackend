@@ -170,7 +170,13 @@ test "db_up_never_invokes_cargo" {
         assert port > 0
         assert std.text.contains(startup_trial(root,port,2000000000,path)?,"db install")
         trial_release(root)?
-        assert std.text.contains(startup_trial(root,port,2000000000,path)?,"timed out")
+        let next = unused_port()?
+        assert next > 0
+        assert std.text.contains(startup_trial(root,next,2000000000,path)?,"timed out")
+        assert managed_pid(root) is .None
+        let instance = std.json.decode<ManagedInstance>(std.sys.Fs.read_text("$root/.devtools/state/instance.json")?)?
+        assert instance.port == next && instance.pid > 0
+        assert !std.sys.Fs.exists("/proc/${instance.pid}")?
         assert !std.sys.Fs.exists("$root/.devtools/state/pgrust.pid")?
         assert std.sys.Fs.exists("$root/.devtools/database/dev/PG_VERSION")?
         assert !std.sys.Fs.exists("$root/calls")?
