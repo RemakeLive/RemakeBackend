@@ -660,3 +660,24 @@ test("SQLite restore rolls back previews, corrupt assets and foreign collisions"
   f.local.close();
 });
 import { Workspace } from "./workspace";
+import { legacyFlow } from "./legacy-flow";
+test("sync_conflicts_tombstones_and_user_isolation", async () => {
+  const a = await request("/api/auth/sign-up/email", "POST", "", {
+    email: crypto.randomUUID() + "@example.test",
+    password: secret,
+    name: "Legacy",
+  });
+  const b = await request("/api/auth/sign-up/email", "POST", "", {
+    email: crypto.randomUUID() + "@example.test",
+    password: secret,
+    name: "Other",
+  });
+  await legacyFlow(
+    origin,
+    a.headers.getSetCookie()[0].split(";")[0],
+    b.headers.getSetCookie()[0].split(";")[0],
+    (req) => app.fetch(req),
+  );
+  expect(a.status).toBe(200);
+  expect(b.status).toBe(200);
+});

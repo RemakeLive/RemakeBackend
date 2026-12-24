@@ -183,6 +183,14 @@ if (process.env.BUN_PG_FIXTURE) {
     expect(last).toBe(429);
   }, 15000);
   test("PostgreSQL owner notifications and plan", async () => {
+    const { legacyFlow } = await import("./legacy-flow");
+    await legacyFlow(
+      origin,
+      (await fixture()).cookie,
+      (await fixture()).cookie,
+      (req) => fetch(req),
+    );
+
     const a = await fixture(),
       b = await fixture(),
       id = crypto.randomUUID();

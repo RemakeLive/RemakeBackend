@@ -1,8 +1,8 @@
 import { connect } from "./postgres";
 import { Database } from "bun:sqlite";
 import { create } from "./app";
-import { lstatSync, mkdirSync } from "node:fs";
-import { join } from "node:path";
+import { connectLocal } from "./local";
+import { resolve } from "node:path";
 const {
   BUN_DATA_DIR: dir,
   BUN_BACKEND_SECRET: secret,
@@ -27,26 +27,9 @@ if (
   throw Error("Expected isolated loopback configuration and valid PORT");
 console.log('startup mode mode="' + mode + '"');
 process.umask(0o077);
-function local(dir: string) {
-  mkdirSync(dir, { recursive: true, mode: 0o700 });
-  const st = lstatSync(dir);
-  if (!st.isDirectory() || st.uid !== process.getuid!() || st.mode & 0o077)
-    throw Error("Private directory required");
-  const path = join(dir, "experimental.sqlite");
-  for (const suffix of ["", "-wal", "-shm", "-journal"]) {
-    const file = lstatSync(path + suffix, { throwIfNoEntry: false });
-    if (
-      file &&
-      (!file.isFile() ||
-        file.nlink !== 1 ||
-        file.uid !== st.uid ||
-        file.mode & 0o077)
-    )
-      throw Error("Unsafe database path");
-  }
-  return new Database(path, { create: true });
-}
-const db = pg ? connect(pg) : local(dir!);
+const db = pg
+  ? connect(pg)
+  : connectLocal("sqlite:" + resolve(dir!, "experimental.sqlite"));
 const close = () => (db instanceof Database ? db.close() : db.end());
 const origin = "http://127.0.0.1:" + port;
 const app = await create(db, origin, secret, ADMIN_DIST_DIR);

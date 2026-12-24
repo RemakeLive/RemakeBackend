@@ -1,3 +1,4 @@
+import { Legacy } from "./legacy";
 import { normalize, options, restore } from "./restore";
 import { fits } from "./wire";
 import type { Database } from "bun:sqlite";
@@ -74,7 +75,7 @@ export class Backups {
       const manifest = {
         schemaVersion: 1,
         createdAt: new Date().toISOString().replace("Z", "+00:00"),
-        legacySync: { records: [] },
+        legacySync: { records: new Legacy(db, owner).snapshot().records },
         workspaceSync,
         library,
         mediaLibrary: { documents: [] },

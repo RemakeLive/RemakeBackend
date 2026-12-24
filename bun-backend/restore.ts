@@ -1,9 +1,10 @@
+import { Legacy, legacyRecord } from "./legacy";
 import type { Database } from "bun:sqlite";
 import { z } from "zod";
 import { checked } from "./library";
 import { label } from "./assets";
 import { inspect } from "./media";
-import { canonical, keyOk, valid } from "./portable";
+import { canonical } from "./portable";
 import { digest, reject } from "./wire";
 import { view } from "./store";
 import { Workspace } from "./workspace";
@@ -35,7 +36,16 @@ import { snapshot } from "./contracts";
 const schema = z.object({
   schemaVersion: z.literal(1),
   createdAt: date,
-  legacySync: z.strictObject({ records: z.tuple([]) }),
+  legacySync: z.strictObject({
+    records: z
+      .array(legacyRecord)
+      .max(1000)
+      .refine(
+        (rows) =>
+          new Set(rows.map((r) => r.collection + "/" + r.key)).size ===
+          rows.length,
+      ),
+  }),
   mediaLibrary: z.strictObject({ documents: z.tuple([]) }),
   library: z.strictObject({ items: z.array(item).max(10000) }),
   assets: z.strictObject({ items: z.array(asset) }),
@@ -100,7 +110,7 @@ export function restore(
     mode,
     dryRun,
     applied: !dryRun,
-    legacySync: 0,
+    legacySync: m.legacySync.records.length,
     workspaceSync: s.records.length,
     library: new Set(m.library.items.map((i) => i.id)).size,
     mediaLibrary: 0,
@@ -109,6 +119,46 @@ export function restore(
   const rollback = Symbol();
   try {
     db.transaction(() => {
+      const legacy = new Legacy(db, user);
+      const previous = legacy.snapshot();
+      const before = new Map(
+        previous.records.map((r) => [r.collection + "/" + r.key, r]),
+      );
+      for (const r of m.legacySync.records) {
+        const old = before.get(r.collection + "/" + r.key);
+        if (
+          (old?.value as any)?.schemaVersion === 2 &&
+          (r.value as any)?.schemaVersion === 1
+        )
+          reject("conflict");
+      }
+      if (mode === "replace")
+        db.run("DELETE FROM cloud_sync_records WHERE user_id=?", [user]);
+      if (previous.records.length || m.legacySync.records.length) {
+        const head = Math.max(
+          previous.cursor + 1,
+          ...m.legacySync.records.map((r) => r.revision),
+        );
+        if (!Number.isSafeInteger(head)) reject();
+        db.run("DELETE FROM cloud_sync_changes WHERE user_id=?", [user]);
+        db.run(
+          "INSERT INTO cloud_sync_cursors VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET cursor=excluded.cursor",
+          [user, head],
+        );
+        for (const r of m.legacySync.records)
+          db.run(
+            "INSERT INTO cloud_sync_records VALUES(?,?,?,?,?,?) ON CONFLICT(user_id,collection,key) DO UPDATE SET revision=excluded.revision,value=excluded.value,deleted=excluded.deleted",
+            [
+              user,
+              r.collection,
+              r.key,
+              r.revision,
+              r.deleted ? null : JSON.stringify(r.value),
+              Number(r.deleted),
+            ],
+          );
+      }
+      legacy.snapshot();
       const cursor = Math.max(workspace.state().cursor + 1, s.cursor);
       if (!Number.isSafeInteger(cursor)) reject();
       if (mode === "replace")

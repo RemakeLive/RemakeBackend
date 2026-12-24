@@ -1,3 +1,4 @@
+import { legacy } from "./legacy";
 import { Pool } from "pg";
 import { pgReady, migratePg, pgRoutes, pgBudget } from "./postgres";
 import { backups } from "./backup";
@@ -30,6 +31,41 @@ const schema = readFileSync(join(import.meta.dir, "schema.sql"), "utf8");
 const tables = [...schema.matchAll(/CREATE TABLE IF NOT EXISTS (\w+)/g)]
   .map((m) => m[1])
   .concat(["session", "user", "account", "verification"]);
+function oldVersion(db: Database) {
+  try {
+    return (
+      !!db
+        .query("SELECT 1 FROM bun_schema WHERE hash=?")
+        .get(
+          "c3f9300d66eb895187793d2fc89d5ac42308f6f3df0db624b9b6db38eeb90f46",
+        ) &&
+      [
+        "session",
+        "user",
+        "account",
+        "verification",
+        "cloud_assets",
+        "cloud_workspace_cursors",
+        "cloud_workspace_records",
+        "cloud_workspace_changes",
+        "cloud_notifications",
+        "cloud_library_documents",
+        "cloud_library_versions",
+        "cloud_backups",
+        "cloud_account_roles",
+        "cloud_account_plan",
+        "cloud_audit_events",
+        "bun_throttle",
+      ].every((t) =>
+        db
+          .query("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?")
+          .get(t),
+      )
+    );
+  } catch {
+    return false;
+  }
+}
 export function ready(db: Database) {
   try {
     return (
@@ -57,7 +93,8 @@ export async function create(
     );
     if (
       db.query("SELECT 1 FROM sqlite_master WHERE type='table'").get() &&
-      !ready(db)
+      !ready(db) &&
+      !oldVersion(db)
     )
       throw Error("Unknown or incomplete experimental database");
   }
@@ -90,6 +127,7 @@ export async function create(
     db.transaction(() => {
       db.exec(schema);
       db.exec("CREATE TABLE IF NOT EXISTS bun_schema(hash TEXT PRIMARY KEY)");
+      db.run("DELETE FROM bun_schema");
       db.run("INSERT OR IGNORE INTO bun_schema VALUES(?)", [digest(schema)]);
     }).immediate();
   }
@@ -255,6 +293,7 @@ export async function create(
     }
     return c.json({ username });
   });
+  legacy(app, db, session);
   if (db instanceof Pool) {
     sync(app, db, session);
     pgRoutes(app, db, session);
@@ -290,6 +329,7 @@ export async function create(
     return c.body(null, 204);
   });
   sync(app, db, session);
+
   assets(app, db, session);
   library(app, db, session);
   catalog(app, db, session);
