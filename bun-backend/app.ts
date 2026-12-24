@@ -1,0 +1,221 @@
+import { Database } from "bun:sqlite";
+import { betterAuth } from "better-auth";
+import { getMigrations } from "better-auth/db/migration";
+import { Hono, type MiddlewareHandler } from "hono";
+import { lstatSync, realpathSync, readFileSync } from "node:fs";
+import { join, sep } from "node:path";
+import { z } from "zod";
+import { Failure, reject, status, envelope, digest } from "./wire";
+import {
+  view,
+  assign,
+  planSchema,
+  notifications,
+  read,
+  readAll,
+  throttle,
+} from "./store";
+export type Env = {
+  Variables: { user: { id: string; email: string; name: string }; rid: string };
+};
+const schema = readFileSync(join(import.meta.dir, "schema.sql"), "utf8");
+const tables = [...schema.matchAll(/CREATE TABLE IF NOT EXISTS (\w+)/g)]
+  .map((m) => m[1])
+  .concat(["session", "user", "account", "verification"]);
+export function ready(db: Database) {
+  try {
+    return (
+      tables.every((t) =>
+        db
+          .query("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?")
+          .get(t),
+      ) &&
+      !!db.query("SELECT 1 FROM bun_schema WHERE hash=?").get(digest(schema))
+    );
+  } catch {
+    return false;
+  }
+}
+export async function create(
+  db: Database,
+  origin: string,
+  secret: string,
+  admin?: string,
+) {
+  if (secret.length < 32) throw Error("Need a dedicated random secret");
+  db.exec(
+    "PRAGMA foreign_keys=ON; PRAGMA busy_timeout=2000; PRAGMA journal_mode=WAL",
+  );
+  if (
+    db.query("SELECT 1 FROM sqlite_master WHERE type='table'").get() &&
+    !ready(db)
+  )
+    throw Error("Unknown or incomplete experimental database");
+  const options = {
+    database: db,
+    baseURL: origin,
+    secret,
+    trustedOrigins: [origin],
+    emailAndPassword: { enabled: true },
+    advanced: {
+      useSecureCookies: origin.startsWith("https:"),
+      disableIPTracking: true,
+    },
+    telemetry: { enabled: false },
+  };
+  const migrations = await getMigrations(options);
+  await migrations.runMigrations();
+  db.transaction(() => {
+    db.exec(schema);
+    db.exec("CREATE TABLE IF NOT EXISTS bun_schema(hash TEXT PRIMARY KEY)");
+    db.run("INSERT OR IGNORE INTO bun_schema VALUES(?)", [digest(schema)]);
+  }).immediate();
+  const auth = betterAuth(options);
+  const app = new Hono<Env>();
+  app.use(async (c, next) => {
+    c.set("rid", crypto.randomUUID());
+    await next();
+    c.header("X-Content-Type-Options", "nosniff");
+    c.header("X-Frame-Options", "DENY");
+    c.header("Referrer-Policy", "no-referrer");
+    c.header(
+      "Permissions-Policy",
+      "camera=(), microphone=(), geolocation=(), payment=()",
+    );
+    if (origin.startsWith("https:"))
+      c.header(
+        "Strict-Transport-Security",
+        "max-age=63072000; includeSubDomains",
+      );
+    if (c.req.path.startsWith("/api/v3/")) c.header("x-request-id", c.var.rid);
+    if (!c.res.headers.has("cache-control"))
+      c.header("cache-control", "no-store");
+  });
+  app.onError((e, c) => {
+    const code =
+      e instanceof Failure
+        ? e.code
+        : e instanceof z.ZodError ||
+            e instanceof SyntaxError ||
+            e instanceof URIError
+          ? "invalidRequest"
+          : "temporaryFailure";
+    if (c.req.path.startsWith("/api/v3/"))
+      return c.json(envelope(code, c.var.rid), status[code]);
+    return c.body(null, code === "temporaryFailure" ? 500 : status[code]);
+  });
+  app.get("/health/live", (c) => c.body(null, 200));
+  app.get("/health/ready", (c) => c.body(null, ready(db) ? 200 : 503));
+  app.get("/api/v1/auth/providers", (c) => c.json({ google: false }));
+  app.get("/api/v3/integrations/providers", (c) =>
+    c.json({ apiVersion: 3, providers: [] }),
+  );
+  app.post(
+    "/api/v3/integrations/connections/:connection/operations/:operation",
+    () => reject("unsupported"),
+  );
+  const web = join(import.meta.dir, "../crates/cloud-api/web/dist");
+  for (const [path, file, mime] of [
+    ["/", "index.html", "text/html"],
+    ["/desktop/login", "index.html", "text/html"],
+    ["/desktop/login.js", "login.js", "text/javascript"],
+    ["/desktop/login.css", "login.css", "text/css"],
+  ]) {
+    const body = readFileSync(join(web, file), "utf8");
+    app.get(path, (c) =>
+      c.body(body, 200, {
+        "content-type": mime + "; charset=utf-8",
+        "content-security-policy":
+          "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+      }),
+    );
+  }
+  if (admin) {
+    const index = readFileSync(join(admin, "index.html"), "utf8");
+    const assets = join(realpathSync(admin), "assets");
+    if (!lstatSync(assets).isDirectory()) throw Error("Missing assets");
+    const csp =
+      "default-src 'none'; script-src 'self' 'sha256-s183EwDi/ZvUIL8bQcxVOuNRoXsPqlj8tuSYCYP5tgk='; style-src 'self' 'sha256-xkdVNFlc5CUuULQ3WqPWX1DyExQKr2xLsmTWkVJ3Pmg='; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+    for (const path of [
+      "/app",
+      "/app/*",
+      "/login",
+      "/logout",
+      "/403",
+      "/auth/callback",
+    ])
+      app.get(path, (c) =>
+        c.html(index, 200, { "content-security-policy": csp }),
+      );
+    app.get("/assets/*", async (c) => {
+      try {
+        const file = realpathSync(
+          join(assets, decodeURIComponent(c.req.path.slice(8))),
+        );
+        if (!file.startsWith(assets + sep) || !lstatSync(file).isFile())
+          return c.notFound();
+        return new Response(Bun.file(file), {
+          headers: { "content-security-policy": csp },
+        });
+      } catch {
+        return c.notFound();
+      }
+    });
+  }
+  app.use("/api/*", async (c, next) => {
+    if (c.req.header("authorization") !== undefined) reject("unauthorized");
+    const from = c.req.header("origin");
+    if (
+      (from !== undefined || !["GET", "HEAD"].includes(c.req.method)) &&
+      from !== origin
+    )
+      reject("forbidden");
+    await next();
+  });
+  app.get("/api/auth/get-session", (c) => auth.handler(c.req.raw));
+  for (const path of ["sign-up/email", "sign-in/email", "sign-out"]) {
+    app.post("/api/auth/" + path, (c) => {
+      if (path !== "sign-out") throttle(db, "auth", 10);
+      return auth.handler(c.req.raw);
+    });
+  }
+  const session: MiddlewareHandler<Env> = async (c, next) => {
+    const s = await auth.api.getSession({
+      headers: c.req.raw.headers,
+      query: { disableCookieCache: true, disableRefresh: true },
+    });
+    if (!s) reject("unauthorized");
+    c.set("user", s.user);
+    await next();
+  };
+  app.get("/api/v1/me", session, (c) => {
+    const { id, email, name } = c.var.user;
+    const roles = db
+      .query<{ role: string }, [string]>(
+        "SELECT role FROM cloud_account_roles WHERE user_id=? ORDER BY role",
+      )
+      .all(id)
+      .map((r) => r.role);
+    return c.json({ id, email, name, roles });
+  });
+  app.get("/api/v1/me/plan", session, (c) => c.json(view(db, c.var.user.id)));
+  app.post("/api/v1/admin/account-plan", session, async (c) => {
+    const input = z
+      .strictObject({ userId: z.string(), plan: planSchema })
+      .parse(await c.req.json());
+    assign(db, c.var.user.id, input.userId, input.plan);
+    return c.body(null, 204);
+  });
+  const base = "/api/v1/me/notifications";
+  app.get(base, session, (c) =>
+    c.json(notifications(db, c.var.user.id, new URL(c.req.url).search)),
+  );
+  app.post(base + "/read-all", session, (c) =>
+    c.json(readAll(db, c.var.user.id)),
+  );
+  app.post(base + "/:id/read", session, (c) => {
+    read(db, c.var.user.id, c.req.param("id")!);
+    return c.body(null, 204);
+  });
+  return app;
+}

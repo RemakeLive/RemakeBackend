@@ -1,0 +1,206 @@
+import { test, expect, afterAll } from "bun:test";
+import { Database } from "bun:sqlite";
+import {
+  mkdtempSync,
+  mkdirSync,
+  writeFileSync,
+  readFileSync,
+  rmSync,
+} from "node:fs";
+import { createHash, randomBytes } from "node:crypto";
+import { create } from "./app";
+import {
+  assign,
+  planFor,
+  limits,
+  planSchema,
+  view,
+  read,
+  readAll,
+  notify,
+  notifications,
+  reviewers,
+} from "./store";
+const dir = mkdtempSync("./test-");
+mkdirSync(dir + "/assets");
+writeFileSync(dir + "/index.html", "admin");
+writeFileSync(dir + "/assets/app.js", "script");
+const secret = randomBytes(32).toString("hex");
+const origin = "http://127.0.0.1:3097";
+const db = new Database(dir + "/db", { create: true });
+const app = await create(db, origin, secret, dir);
+afterAll(() => {
+  db.close();
+  rmSync(dir, { recursive: true });
+});
+const request = async (
+  path: string,
+  method = "GET",
+  cookie = "",
+  body?: unknown,
+) =>
+  app.request(origin + path, {
+    method,
+    headers: { cookie, origin, "content-type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+test("baseline_headers_are_always_present", async () => {
+  const r = await request("/");
+  expect(r.status).toBe(200);
+  const h = r.headers;
+  expect(h.get("x-content-type-options")).toBe("nosniff");
+  expect(h.get("x-frame-options")).toBe("DENY");
+  expect(h.get("referrer-policy")).toBe("no-referrer");
+  expect(h.has("permissions-policy")).toBeTrue();
+  expect(h.has("strict-transport-security")).toBeFalse();
+});
+test("hsts_is_emitted_only_for_https_origins", async () => {
+  const tls = await create(db, "https://cloud.example.test", secret);
+  const r = await tls.request("/");
+  expect(r.status).toBe(200);
+  expect(r.headers.get("strict-transport-security")).toBe(
+    "max-age=63072000; includeSubDomains",
+  );
+});
+test("auth_providers_hides_google_when_unconfigured", async () => {
+  const r = await request("/api/v1/auth/providers");
+  expect(r.status).toBe(200);
+  expect(await r.json()).toEqual({ google: false });
+});
+test("serves_ui_without_capturing_unknown_api_routes", async () => {
+  for (const [path, code] of [
+    ["/app/portal", 200],
+    ["/assets/app.js", 200],
+    ["/api/v1/missing", 404],
+    ["/assets/missing.js", 404],
+  ] as const)
+    expect((await request(path)).status).toBe(code);
+});
+test("csp_hashes_match_admin_bootstrap", async () => {
+  const html = readFileSync("../web/admin/index.html", "utf8");
+  const csp = (await request("/app")).headers.get("content-security-policy")!;
+  for (const tag of ["script", "style"]) {
+    const body = html.split("<" + tag + ">")[1].split("</" + tag + ">")[0];
+    expect(csp).toContain(
+      "sha256-" + createHash("sha256").update(body).digest("base64"),
+    );
+  }
+});
+test("request_ids_are_generated_and_unique", async () => {
+  const ids = await Promise.all(
+    [1, 2].map(async () =>
+      (await request("/api/v3/integrations/providers")).headers.get(
+        "x-request-id",
+      ),
+    ),
+  );
+  expect(ids[0]).toBeTruthy();
+  expect(ids[0]).not.toBe(ids[1]);
+});
+test("absent_plan_is_free_with_historical_limits", () => {
+  expect(planFor(db, "missing")).toBe("free");
+  const m = 1024 * 1024;
+  expect(limits("free")).toEqual({
+    maxRecords: 1000,
+    maxBytes: 8 * m,
+    maxChanges: 10000,
+    maxChangeBytes: 16 * m,
+    maxAssets: 200,
+    maxAssetsBytes: 32 * m,
+    maxOverlays: 50,
+    maxRevisionsPerOverlay: 100,
+    maxOverlayBytes: 16 * m,
+    maxBackups: 3,
+    maxBackupBytes: 16 * m,
+  });
+});
+test("plans_parse_and_are_monotonically_more_permissive", () => {
+  for (const p of ["free", "pro", "max"] as const)
+    expect(planSchema.parse(p)).toBe(p);
+  for (const p of ["team", "enterprise"])
+    expect(planSchema.safeParse(p).success).toBeFalse();
+  for (const k of ["maxRecords", "maxBytes"] as const) {
+    expect(limits("free")[k]).toBeLessThan(limits("pro")[k]);
+    expect(limits("pro")[k]).toBeLessThan(limits("max")[k]);
+  }
+});
+test("sqlite_plans_usage_and_admin_assignment", () => {
+  db.run("INSERT INTO cloud_account_roles VALUES('admin','admin')");
+  db.run(
+    `INSERT INTO cloud_workspace_records VALUES('user','preferences','desktop',1,'{"schemaVersion":1}',0)`,
+  );
+  db.run(
+    "INSERT INTO cloud_assets(id,owner_user_id,sha256,mime,width,height,size,content,created_at) VALUES('00000000-0000-0000-0000-000000000001','user',?,'image/png',1,1,3,x'010203',?)",
+    ["a".repeat(64), new Date().toISOString()],
+  );
+  expect(() => assign(db, "user", "user", "pro")).toThrow("forbidden");
+  assign(db, "admin", "user", "pro");
+  expect(planFor(db, "user")).toBe("pro");
+  const u = view(db, "user").usage;
+  expect(u.records).toBe(1);
+  expect(u.recordBytes).toBeGreaterThan(0);
+  expect([u.assets, u.assetBytes]).toEqual([1, 3]);
+});
+test("create_list_read_and_reviewer_fanout", () => {
+  const d = new Database();
+  d.exec(readFileSync("schema.sql", "utf8"));
+  d.run(
+    "INSERT INTO cloud_account_roles VALUES ('rev-a','moderator'),('rev-b','admin'),('author','moderator')",
+  );
+  const args: [string, string, string, string] = [
+    "overlay.submitted",
+    "Review requested",
+    "body",
+    crypto.randomUUID(),
+  ];
+  const id = notify(d, "author", ...args);
+  expect(reviewers(d, "author", ...args)).toBe(2);
+  for (const u of ["author", "rev-a"])
+    expect(notifications(d, u, "limit=10").items).toHaveLength(1);
+  read(d, "author", id);
+  expect(notifications(d, "author", "limit=10").items[0].isRead).toBeTrue();
+  expect(readAll(d, "rev-a").updated).toBe(1);
+  expect(() => read(d, "author", crypto.randomUUID())).toThrow("notFound");
+  d.close();
+});
+test("sqlite_auth_and_repositories_share_one_file_database", async () => {
+  const r = await request("/api/auth/sign-up/email", "POST", "", {
+    email: "sqlite-user@example.test",
+    name: "sqlite-user",
+    password: secret,
+  });
+  expect(r.status).toBe(200);
+  const { user } = (await r.json()) as { user: { id: string; email: string } };
+  const other = new Database(dir + "/db", { readonly: true });
+  const row = other
+    .query<{ email: string; id: string }, [string]>(
+      "SELECT email,id FROM user WHERE id=?",
+    )
+    .get(user.id)!;
+  expect(row.id).toBe(user.id);
+  expect(row.email.endsWith("@example.test")).toBeTrue();
+  other.close();
+  const cookie = r.headers.get("set-cookie")!.split(";")[0];
+  const me = "/api/v1/me";
+  expect((await request(me, "GET", cookie)).status).toBe(200);
+  const n = me + "/notifications";
+  const id = notify(db, user.id, "message", "hello", "", null);
+  notify(db, user.id, "message", "world", "", null);
+  expect(
+    (
+      (await (await request(n + "?limit=-1", "GET", cookie)).json()) as {
+        unread: number;
+      }
+    ).unread,
+  ).toBe(1);
+  expect((await request(n + "/" + id + "/read", "POST", cookie)).status).toBe(
+    204,
+  );
+  expect(await (await request(n + "/read-all", "POST", cookie)).json()).toEqual(
+    { updated: 1 },
+  );
+  expect((await request("/api/auth/sign-out", "POST", cookie)).status).toBe(
+    200,
+  );
+  expect((await request(me, "GET", cookie)).status).toBe(401);
+});
