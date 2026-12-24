@@ -244,43 +244,39 @@ export function sync(
       apiVersion: 2,
       instanceMode: "single",
       userConfigurableRegistries: false,
-      ...(db instanceof Pool
-        ? {}
-        : {
-            library: {
-              documents: "/api/v2/library/documents",
-              kinds: ["template", "profile"],
-              independentReview: true,
-              fork: {
-                path: "/api/v2/catalog/documents/{id}/fork",
-                method: "POST",
-                provenance: "metadata",
-                available: true,
-              },
-            },
-            presentationCatalog: {
-              apiVersion: 3,
-              itemsPath: "/api/v3/catalog/items",
-              resolvePath: "/api/v3/catalog/items/resolve",
-              kinds: ["template", "profile"],
-              available: true,
-            },
-            media: {
-              assetsPath: "/api/v3/assets",
-              formats: ["image/png", "image/jpeg", "image/webp"],
-              maxBytes: 524288,
-              available: true,
-              operations: ["upload", "list", "read", "rename", "delete"],
-              pageLimit: 50,
-              labelMaxChars: 120,
-              maxAssets: 200,
-              maxTotalBytes: 33554432,
-            },
-            integrations: {
-              providersPath: "/api/v3/integrations/providers",
-              providers: 0,
-            },
-          }),
+      library: {
+        documents: "/api/v2/library/documents",
+        kinds: ["template", "profile"],
+        independentReview: true,
+        fork: {
+          path: "/api/v2/catalog/documents/{id}/fork",
+          method: "POST",
+          provenance: "metadata",
+          available: true,
+        },
+      },
+      presentationCatalog: {
+        apiVersion: 3,
+        itemsPath: "/api/v3/catalog/items",
+        resolvePath: "/api/v3/catalog/items/resolve",
+        kinds: ["template", "profile"],
+        available: true,
+      },
+      media: {
+        assetsPath: "/api/v3/assets",
+        formats: ["image/png", "image/jpeg", "image/webp"],
+        maxBytes: 524288,
+        available: true,
+        operations: ["upload", "list", "read", "rename", "delete"],
+        pageLimit: 50,
+        labelMaxChars: 120,
+        maxAssets: 200,
+        maxTotalBytes: 33554432,
+      },
+      integrations: {
+        providersPath: "/api/v3/integrations/providers",
+        providers: 0,
+      },
       sync: {
         basePath: p,
         schemaVersion: 2,

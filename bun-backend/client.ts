@@ -1,3 +1,6 @@
+import { discovery, planResponse } from "./discovery";
+import { collection } from "./portable";
+import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
 import {
   catalogPage,
@@ -142,6 +145,91 @@ export async function client(root: string, origin: string, cookie: string) {
     return { collection, key, origin, accountId: id, remote };
   }
   return {
+    accountId: id,
+    origin,
+    plan: async () =>
+      planResponse.parse(await request(origin, "/api/v1/me/plan", headers)),
+    head: async () =>
+      z
+        .strictObject({ cursor: z.int().nonnegative() })
+        .parse(await request(origin, base + "head", headers)).cursor,
+    read: async (c: string, k: string) => (await point(c, k)).remote,
+    list: async (c: string, after?: string) => {
+      if (!collection(c) || (after !== undefined && !keyOk(c, after)))
+        throw Error("Invalid collection");
+      const path =
+        base +
+        "collections/" +
+        c +
+        (after === undefined ? "" : "?after=" + encodeURIComponent(after));
+      const page = z
+        .strictObject({
+          records: z.array(record).max(50),
+          nextAfter: z.string().nullable(),
+        })
+        .parse(await request(origin, path, headers));
+      let last = after ?? "";
+      for (const r of page.records) {
+        if (r.collection !== c || r.key <= last) throw Error("Protocol");
+        last = r.key;
+      }
+      if (
+        page.nextAfter !== null &&
+        (page.records.length !== 50 || page.nextAfter !== last)
+      )
+        throw Error("Protocol");
+      return page;
+    },
+    write: async (
+      c: string,
+      k: string,
+      value: unknown,
+      revision: number | null,
+      epoch?: string,
+    ) => {
+      if (
+        !keyOk(c, k) ||
+        (value === null ? !revision : !valid(c, k, value)) ||
+        (revision !== null && (!Number.isSafeInteger(revision) || revision < 1))
+      )
+        throw Error("Invalid edit");
+      if (epoch !== undefined && !/^(0|[1-9][0-9]{0,18})$/.test(epoch))
+        throw Error("Invalid epoch");
+      const path = base + "collections/" + c + "/" + encodeURIComponent(k);
+      const row = record.parse(
+        await request(
+          origin,
+          path,
+          {
+            ...headers,
+            ...(revision === null
+              ? { "if-none-match": "*" }
+              : { "if-match": '"' + revision + '"' }),
+            ...(epoch !== undefined
+              ? { "x-workspace-write-epoch": epoch }
+              : {}),
+          },
+          value === null ? "DELETE" : "PUT",
+          value === null ? undefined : JSON.stringify(value),
+        ),
+      );
+      if (
+        row.key !== k ||
+        row.collection !== c ||
+        row.revision < (revision ?? 0) ||
+        !isDeepStrictEqual(row.value, value)
+      )
+        throw Error("Protocol");
+      return row;
+    },
+    feed: async (after: number) =>
+      changes(after).parse(
+        await request(
+          origin,
+          base + "changes?cursor=" + z.int().nonnegative().parse(after),
+          headers,
+        ),
+      ),
     store,
     rebuild: () =>
       operation(async () => {
@@ -457,6 +545,18 @@ export class PublicCatalog {
       this.origin,
       "/api/v2/" + path + (search.size ? "?" + search : ""),
       {},
+    );
+  }
+  async workspaceCapabilities() {
+    return discovery.parse(
+      await request(
+        this.origin,
+        "/api/v2/capabilities",
+        {},
+        "GET",
+        undefined,
+        65536,
+      ),
     );
   }
   async capabilities() {

@@ -1,3 +1,4 @@
+import { Pool } from "pg";
 import type { Database } from "bun:sqlite";
 import type { Hono, MiddlewareHandler } from "hono";
 import type { Env } from "./app";
@@ -44,16 +45,40 @@ function item(row: Row) {
 const guid = (s: string) => z.guid().parse(s).toLowerCase();
 export class Catalog {
   constructor(
-    readonly db: Database,
+    readonly db: Database | Pool,
     readonly user: string | null = null,
   ) {}
-  rows(
+  async rows(
     kind: string | null,
     q: string | null,
     after: string,
     limit: number,
     id?: string,
   ) {
+    if (this.db instanceof Pool) {
+      const visible =
+        this.user === null
+          ? "v.status='published' AND v.revision=d.published_revision"
+          : "d.owner_user_id=$6 AND v.revision=d.revision";
+      const description =
+        this.user === null
+          ? " OR strpos(lower(coalesce(v.document->>'description','')),lower($3))>0"
+          : "";
+      return (
+        await this.db.query<Row>(
+          `SELECT d.id,d.slug,d.kind,v.title,v.revision::float8 revision,v.status,v.document::text document,v.sha256 FROM cloud_library_documents d JOIN cloud_library_versions v ON v.document_id=d.id
+      WHERE d.kind IN ('template','profile') AND ${visible} AND ($1::text IS NULL OR d.kind=$1) AND ($2::uuid IS NULL OR d.id>$2) AND ($3::text IS NULL OR strpos(lower(v.title),lower($3))>0 ${description}) AND ($4::uuid IS NULL OR d.id=$4) ORDER BY d.id LIMIT $5`,
+          [
+            kind,
+            after || null,
+            q,
+            id ?? null,
+            limit,
+            ...(this.user === null ? [] : [this.user]),
+          ],
+        )
+      ).rows;
+    }
     const visibility =
       this.user === null
         ? "v.status='published' AND v.revision=d.published_revision"
@@ -76,14 +101,14 @@ export class Catalog {
         ...(this.user === null ? [] : [this.user]),
       );
   }
-  get(id: string, kind: string | null) {
+  async get(id: string, kind: string | null) {
     if (kind === "plugin") return;
     if (kind !== null && !["profile", "template", "overlay"].includes(kind))
       reject();
-    const row = this.rows(kind, null, "", 1, guid(id))[0];
+    const row = (await this.rows(kind, null, "", 1, guid(id)))[0];
     if (row) return item(row);
   }
-  list(raw: string) {
+  async list(raw: string) {
     const priv = this.user !== null;
     const params = query(raw, [
       "q",
@@ -105,7 +130,7 @@ export class Catalog {
     if (priv) {
       if (kind && !["template", "profile", "overlay", "package"].includes(kind))
         reject();
-      const rows = this.rows(
+      const rows = await this.rows(
         kind || null,
         q,
         params.cursor === undefined ? "" : guid(params.cursor),
@@ -129,6 +154,14 @@ export class Catalog {
         reject();
       if (cursor.gen != null) reject("expired");
     }
+    const active =
+      "SELECT 1 FROM cloud_registry_generations WHERE status='active' LIMIT 1";
+    if (
+      this.db instanceof Pool
+        ? (await this.db.query(active)).rowCount
+        : this.db.query(active).get()
+    )
+      reject("unsupported");
     const rows: Row[] = [];
     for (const [rank, k] of kinds().entries()) {
       if (
@@ -139,12 +172,12 @@ export class Catalog {
       )
         continue;
       rows.push(
-        ...this.rows(
+        ...(await this.rows(
           k,
           q,
           cursor?.rank === rank ? guid(cursor.id) : "",
           limit + 1 - rows.length,
-        ),
+        )),
       );
     }
     const last = rows[limit - 1];
@@ -170,19 +203,21 @@ export class Catalog {
 }
 export function catalog(
   app: Hono<Env>,
-  db: Database,
+  db: Database | Pool,
   session: MiddlewareHandler<Env>,
 ) {
   const pub = "/api/v3/catalog/items",
     own = "/api/v3/library/items";
   const store = new Catalog(db);
-  app.get(pub, (c) => c.json(store.list(new URL(c.req.url).search)));
-  app.get(pub + "/:kind/:id", (c) => {
+  app.get(pub, async (c) =>
+    c.json(await store.list(new URL(c.req.url).search)),
+  );
+  app.get(pub + "/:kind/:id", async (c) => {
     query(new URL(c.req.url).search, ["target"]);
     return c.json({
       apiVersion: 3,
       item:
-        store.get(c.req.param("id")!, c.req.param("kind")!) ??
+        (await store.get(c.req.param("id")!, c.req.param("kind")!)) ??
         reject("notFound"),
     });
   });
@@ -205,20 +240,22 @@ export function catalog(
       const found =
         ["profile", "template"].includes(ref.kind) &&
         z.guid().safeParse(ref.id).success &&
-        store.get(ref.id, ref.kind);
+        (await store.get(ref.id, ref.kind));
       if (found) items.push(found);
       else missing.push(ref);
     }
     return c.json({ apiVersion: 3, items, missing });
   });
-  app.get(own, session, (c) =>
-    c.json(new Catalog(db, c.var.user.id).list(new URL(c.req.url).search)),
+  app.get(own, session, async (c) =>
+    c.json(
+      await new Catalog(db, c.var.user.id).list(new URL(c.req.url).search),
+    ),
   );
-  app.get(own + "/:id", session, (c) =>
+  app.get(own + "/:id", session, async (c) =>
     c.json({
       apiVersion: 3,
       item:
-        new Catalog(db, c.var.user.id).get(c.req.param("id")!, null) ??
+        (await new Catalog(db, c.var.user.id).get(c.req.param("id")!, null)) ??
         reject("notFound"),
     }),
   );

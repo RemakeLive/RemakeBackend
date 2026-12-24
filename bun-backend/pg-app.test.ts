@@ -427,6 +427,24 @@ if (process.env.BUN_PG_FIXTURE) {
     ).toBe(403);
     expect((await call(r, mod)).data.items.map((v: any) => v.id)).toContain(id);
     await approved(a, r, id);
+    const items = "/api/v3/catalog/items";
+    const identity = { kind: "template", id };
+    expect(
+      (await call(null, items + "/template/" + id)).data.item.identity,
+    ).toEqual(identity);
+    expect(
+      (await call(null, items + "?q=gift")).data.items.map(
+        (i: any) => i.identity.id,
+      ),
+    ).toContain(id);
+    expect(
+      (await call(null, items + "/resolve", "POST", { items: [identity] })).data
+        .items[0].identity,
+    ).toEqual(identity);
+    expect((await call(b, "/api/v3/library/items/" + id)).status).toBe(404);
+    expect(
+      (await call(a, "/api/v3/library/items")).data.items[0].identity,
+    ).toEqual(identity);
     expect((await call(b, pub + "/" + uuid() + "/fork", "POST")).status).toBe(
       404,
     );

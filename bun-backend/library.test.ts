@@ -68,17 +68,32 @@ test("sqlite_library_publication_requires_independent_reviewer_and_hides_provena
   expect(() => other.get(id, 1, true)).toThrow("notFound");
   db.close();
 });
-import {Catalog} from "./catalog"
-test("sqlite_catalog_v3_document_pages_filter_owner_and_publication",()=>{
- const {db}=fixture()
- const id=crypto.randomUUID(),now=new Date().toISOString()
- db.run("INSERT INTO cloud_library_documents(id,owner_user_id,kind,slug,revision,published_revision,created_at) VALUES(?,'owner','template','template-one',1,1,?)",[id,now])
- db.run("INSERT INTO cloud_library_versions(document_id,revision,title,document,sha256,status,created_at) VALUES(?,1,'Public',?,?,'published',?)",[id,JSON.stringify({id:"template-one",description:"Find me"}),"b".repeat(64),now])
- const pub=new Catalog(db),own=new Catalog(db,"owner")
- expect(pub.rows("template","find","",10)).toHaveLength(1)
- expect(pub.get(id,"template")?.identity.id).toBe(id)
- expect(own.rows("template","pub","",10)).toHaveLength(1)
- expect(own.rows(null,null,"",1,id)[0].slug).toBe("template-one")
- expect(new Catalog(db,"other").rows(null,null,"",1,id)).toHaveLength(0)
- db.close()
-})
+import { Catalog } from "./catalog";
+test("sqlite_catalog_v3_document_pages_filter_owner_and_publication", async () => {
+  const { db } = fixture();
+  const id = crypto.randomUUID(),
+    now = new Date().toISOString();
+  db.run(
+    "INSERT INTO cloud_library_documents(id,owner_user_id,kind,slug,revision,published_revision,created_at) VALUES(?,'owner','template','template-one',1,1,?)",
+    [id, now],
+  );
+  db.run(
+    "INSERT INTO cloud_library_versions(document_id,revision,title,document,sha256,status,created_at) VALUES(?,1,'Public',?,?,'published',?)",
+    [
+      id,
+      JSON.stringify({ id: "template-one", description: "Find me" }),
+      "b".repeat(64),
+      now,
+    ],
+  );
+  const pub = new Catalog(db),
+    own = new Catalog(db, "owner");
+  expect(await pub.rows("template", "find", "", 10)).toHaveLength(1);
+  expect((await pub.get(id, "template"))?.identity.id).toBe(id);
+  expect(await own.rows("template", "pub", "", 10)).toHaveLength(1);
+  expect((await own.rows(null, null, "", 1, id))[0].slug).toBe("template-one");
+  expect(
+    await new Catalog(db, "other").rows(null, null, "", 1, id),
+  ).toHaveLength(0);
+  db.close();
+});
