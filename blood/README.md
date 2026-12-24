@@ -22,7 +22,7 @@ echo '{"op":"equivalent","values":[{"n":1e18},{"n":1000000000000000000}]}' | ./r
 echo '{"op":"selections","changes":[{"key":"tts","action":"stage","value":{"schemaVersion":1,"pluginId":"tts","version":"1.0.0","enabled":true}}]}' | ./remake
 ```
 
-Use only disposable synthetic data. Standard input is bounded at 1 MiB per invocation. Offline JSON requests create no files. Unknown operations return unsupportedOperation. The server and import commands use the same binary with broader capabilities declared in package.blood.
+Use only disposable synthetic data. Ordinary JSON input is bounded at 1 MiB per invocation. Bare JSON operations create no files. The sync, draft and mirror prefixes open a local database. Unknown operations return unsupportedOperation. The server and import commands use the same binary with broader capabilities declared in package.blood.
 
 ## Implemented behavior
 
@@ -41,32 +41,44 @@ The built-in [sample](sample.blood) is used when data is absent. To replace it, 
 
 ## Loopback server
 
-Build with the commands above. From this directory, use a newly created disposable directory. The server accepts no bind address, production environment configuration, account or secret. Commands are one line on standard input followed by EOF. Only the literal command `serve` listens, on 127.0.0.1 port 18967, over cleartext HTTP. Stop with Ctrl-C. Any local process can read the synthetic display data.
+Build with the commands above. From this directory, use a newly created disposable directory. The server accepts no bind address, production environment configuration, account or secret. Use argv for migrate, sample, serve or inspect. The original stdin interface still accepts commands followed by EOF. Only the literal command `serve` listens, on 127.0.0.1 port 18967, over cleartext HTTP. Stop with Ctrl-C. Any local process can read the synthetic display data.
 
 ```sh
 exe="$PWD/remake"
 lab=$(mktemp -d)
 cd "$lab"
-echo migrate | "$exe"
-echo sample | "$exe"
-echo serve | "$exe"
+"$exe" migrate
+echo 'sync {"op":"put","legacy":false,"collection":"preferences","key":"desktop","value":{"schemaVersion":1,"theme":"dark"}}' | "$exe"
+echo 'sync {"op":"snapshot","legacy":false}' | "$exe"
+"$exe" sample
+"$exe" serve
 # From another local terminal
 curl 'http://127.0.0.1:18967/api/v3/catalog/items?limit=2'
 curl 'http://127.0.0.1:18967/api/v2/catalog/plugins/sample.demo/version-pages'
 curl -H 'Content-Type: application/json' -d '{"items":[{"kind":"plugin","id":"sample.demo"}]}' http://127.0.0.1:18967/api/v3/catalog/items/resolve
 ```
 
-`migrate` initializes four **lab-only** tables in remake-lab.sqlite. `sample` atomically imports [generation 1](sample.blood). Use `echo 'import {"generation":2,"plugins":[],"documents":[]}' | "$exe"` while stopped for another generation. Each successful import switches the active pointer and retains older generations. Import only synthetic public metadata. Durable imports require bounded semantic versions, unique release keys, and unambiguous document IDs. No network writes, credentials or real registry files. The application reads a whole immutable generation for a request and filters in memory. V2 pagination uses exclusive keys, V3 binds the opaque cursor to search, target, kind and generation. A newer generation expires V3 cursors. Documents expose display data and current revisions only. The laboratory accepts fixture IDs that are not production UUIDs. Metadata paths are strings for comparison. The corresponding registry files are unavailable.
+`migrate` atomically replays the empty SQLite schema under its own version ledger in remake-lab.sqlite and initializes four additional lab tables. `sample` atomically imports [generation 1](sample.blood). Use `echo 'import {"generation":2,"plugins":[],"documents":[]}' | "$exe"` while stopped for another generation. Each successful import switches the active pointer and retains older generations. Import only synthetic public metadata. Durable imports require bounded semantic versions, unique release keys, and unambiguous document IDs. No network writes, credentials or real registry files. The application reads a whole immutable generation for a request and filters in memory. V2 pagination uses exclusive keys, V3 binds the opaque cursor to search, target, kind and generation. A newer generation expires V3 cursors. Documents expose display data and current revisions only. The laboratory accepts fixture IDs that are not production UUIDs. Metadata paths are strings for comparison. The corresponding registry files are unavailable.
 
-[Route inventory](results/routes.csv) traces literal method and service declarations, including the admin static mount. It excludes implicit HEAD, dynamically supplied Better Auth routes, test servers and middleware. Of 214 entries, 15 have handlers. Liveness and pagination capabilities matched directly. Thirteen serve projections. [All 199 other sampled paths](results/absent.csv) returned 404, including readiness. The route sample is a regression check, not a security audit. The server omits signed release references, publication status, moderation, advisories, media and full document payloads. Error envelopes cover common V3 errors and use local monotonic timestamps. They offer no request-ID uniqueness guarantee. Payload bounds, content negotiation, invalid input behavior and routing middleware differ from Rust.
+[Route inventory](results/routes.csv) covers 214 literal registrations plus the merged Better Auth wildcard. Of 215 registrations, 16 have handlers. Two responses match directly, 13 are projections, and readiness returns 503 on the lab schema. The [199 absent samples](results/absent.csv) returned 404. Dynamic plugin dispatch and implicit HEAD are outside the count. V3 errors generate random correlation IDs with a timestamp fallback.
+
+## Additional native entry points
+
+Run in a **new disposable directory** each time. Never open an existing application database. The server has no protected routes or privileged actions. The local commands use one fixed synthetic partition named lab. They make no claim about who is running the program.
+
+* `./remake inspect` reads raw bytes from stdin and reports PNG, JPEG or WebP header dimensions. It does not validate entire images.
+* `sync` accepts a JSON [Edit](journal.blood). Operations include head, put, get, delete, list, snapshot, changes and advance. Set legacy to true for v1. See [restart and rollback checks](sync_contract.py).
+* `draft` accepts a [DraftEdit](drafts.blood) for create, update, history, prune or delete. Caller-supplied hashes are opaque synthetic data. No publication, rendering, signing or trusted content validation occurs. See [process examples](extended_contract.py).
+* `mirror` accepts a [MirrorQuery](mirror.blood) for local display inspection of release rows. Supplying sample populates separate display tables. An empty registry returns null. [The repository tests](mirror_tests.blood) create an isolated nonempty mirror.
+* Other bare JSON operations include pageQuery, publisherQuery, namespace, releaseQuery, commandId, libraryPaths, overview, planResponse, retryAfter and widget. The widget operation refuses all uncompiled templates.
 
 ## Verification and scope
 
-* [Native log](results/native.log) covers Linux x86-64, Debian 13.7, Clang 19.1.7, Blood 0.0.22, with Rust tools absent from PATH. Native executable and tests use no interpreter, Rust FFI, sidecar, application-level C adapter or network dependency. System dynamic libraries are listed by ldd. No other runtime target or cross-build was verified.
-* [CLI checks](results/cli.json) and [HTTP checks](results/integration.log) use isolated temporary directories. The latter force a mid-transaction failure, independently read the database, exercise restart, page 51 records, check changed filters and verify generation expiry. [Actual response pairs](results/wire.json) preserve both projections. In a ten-request workload, four complete JSON responses matched, including two empty collections. Six others matched on the fields selected in [contract.py](contract.py). The Rust side uses the reference binary's migrate command, then synthetic rows and a newly generated local secret. Blood never calls it.
+* [Native log](results/native.log) covers Linux x86-64, Debian 13.7, Clang 19.1.7, Blood 0.0.22. Native executable and tests use no interpreter, Rust FFI, sidecar, application-level C adapter or network dependency. System dynamic libraries are listed by ldd. No other runtime target or cross-build was verified.
+* [CLI checks](results/cli.json) and [HTTP checks](results/integration.log) use isolated temporary directories. The latter force a mid-transaction failure, independently read the database, exercise restart, page 51 records, check changed filters and verify generation expiry. [Historical response pairs](results/wire.json) preserve both projections. In a ten-request workload, four complete JSON responses matched, including two empty collections. Six others matched on the fields selected in [contract.py](contract.py). The Rust side uses the reference binary's migrate command, then synthetic rows and a newly generated local secret. Blood never calls it.
 * [SQLite DDL probe](results/schema.json) replays 64 explicit tables and 42 indexes in schema order against a fresh database using native sql.sqlite. All 106 executed and persisted, with SQLite integrity_check returning ok. This tests schema creation from Rust's final DDL. The test excludes sqlite_sequence and implicit indexes. It checks neither equivalent upgrades, constraint enforcement across every table, triggers, data migration, nor runtime repository parity. The server deliberately uses a separate database.
 * [Source map](results/modules.csv) lists 510 tracked paths and 248 Rust files, with inline modules and broad gap classifications. [Tests](results/tests.csv) links all 470 default cases to source lines, additional execution status and adaptations. [Per-crate counts](results/parity.csv) are case counts, not line coverage. Names identify related assertions. A matching name never certifies full functional parity. No original suite was replaced.
-* The original default workspace recorded 342 passes and 128 ignored. [Separate original runs](results/extra-rust.log) passed 120 PostgreSQL tests, the SDK epoch integration with its client child, and two startup tests. Four cases still require a live JWKS provider, staging registry with independent root, disposable ClamAV with staging packages, or a loopback sqld server. The separate runs were not one simultaneous workspace run.
+* The [current reference run](results/reference.log) recorded 342 passes and 128 ignored. [Separate original runs](results/extra-rust.log) passed 120 PostgreSQL tests, the SDK epoch integration with its client child, and two startup tests. Four cases still require a live JWKS provider, staging registry with independent root, disposable ClamAV with staging packages, or a loopback sqld server. The separate runs were not one simultaneous workspace run.
 * [Other tests](results/other-tests.csv) and [suite output](results/other-suites.log) cover the mock keychain, embedded Turso, Python supervisor, Node checks, admin Vitest and Playwright. The three browser tests used system Chromium, the original production UI build, real Rust API and a disposable postgres:18-bookworm database on loopback. Two native peer acceptance cases require the companion application and its lab launcher. No Blood credit is assigned to these suites.
 
 ## Reproduction
@@ -81,10 +93,16 @@ python3 inventory.py /tmp/remake-cargo.log
 python3 verify.py ./remake
 python3 integration.py ./remake
 python3 absence.py ./remake
-python3 contract.py ./remake
-python3 schema_probe.py
-python3 measure.py
-python3 build_pairs.py
+python3 lifecycle.py ./remake
+python3 sync_contract.py ./remake
+python3 extended_contract.py ./remake
+python3 public_contract.py ./remake
+BLOOD_NO_VERDICT_CACHE=1 blood test --engine native --json >results/dev.json
+BLOOD_NO_VERDICT_CACHE=1 blood test --engine native --release --json >results/release.json
+cp /tmp/remake-cargo.log results/reference.log
+python3 parity.py
+blood build remake.main --dev -o /tmp/remake-dev
+python3 measure.py /tmp/remake-dev
 ```
 
 The [dependency tree](results/dependencies.txt) and root README document the Rust reference. `cargo remake` drives the existing development tooling. Rust's cloud-api migrate and server commands remain the reference for real operations. The standalone experiment has no deploy command.
@@ -93,4 +111,4 @@ The [dependency tree](results/dependencies.txt) and root README document the Rus
 
 The original server uses Axum, Tokio, Hyper and Tower with authenticated extractors, session and origin checks, streaming bodies, relay sockets, request limits, cancellation and shutdown. [Blood HTTP](https://github.com/anomalyco/blood/tree/v0.0.22/pkg/http) has routing and streaming facilities. Earlier native upstream tests exercised chunked input and SSE frames. They establish neither middleware parity nor transport safety. The [compiler project](https://github.com/anomalyco/blood/blob/v0.0.22/README.md) warns about ownership gaps and unaudited cryptography and TLS. Its WebSocket handshake also uses that stack. No sensitive control, access decision, TLS or signing path has been reimplemented, faked as successful or exposed.
 
-[Blood SQL](https://github.com/anomalyco/blood/tree/v0.0.22/pkg/sql) and [PostgreSQL](https://github.com/anomalyco/blood/tree/v0.0.22/pkg/pg) libraries exist. Earlier smoke tests covered in-memory CRUD and simulated transactions. PostgreSQL authentication and optional TLS also rely on unaudited components. Those tests cannot establish Better Auth adapter behavior, SQLx/SeaORM transaction boundaries, locks, the 47 migration files, SQLite/libSQL remote behavior or atomic publication and recovery. The pinned Rust SDK, plugin verification, review workers, scanners, object storage and remote peer lifecycle need independent replacements and integration tests. Other ordinary application features remain unported as identified in the inventory. This is an engineering and trust-boundary limitation of this experiment, not a claim that the language can never implement those features.
+[Blood SQL](https://github.com/anomalyco/blood/tree/v0.0.22/pkg/sql) and [PostgreSQL](https://github.com/anomalyco/blood/tree/v0.0.22/pkg/pg) libraries exist. Earlier smoke tests covered in-memory CRUD and simulated transactions. PostgreSQL authentication and optional TLS also rely on unaudited components. Those tests cannot establish Better Auth adapter behavior, SQLx/SeaORM transaction boundaries, locks, the 47 migration files, SQLite/libSQL remote behavior or atomic publication and recovery. The pinned Rust SDK, plugin verification, review workers, scanners, object storage and remote peer lifecycle need independent replacements and integration tests. Other ordinary application features remain unported as identified in the inventory. These are limits of this implementation. No general language impossibility was demonstrated.

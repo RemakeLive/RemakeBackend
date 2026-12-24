@@ -1,56 +1,59 @@
-# Can a native Blood service replace RemakeBackend?
+# Native Blood migration status for issue #24
 
-**No-go for a full replacement today.** A standalone native process serves 15 loopback routes over a disposable SQLite database. It runs without Rust, a proxy or FFI. The original authenticated API, publishing pipeline and transaction semantics remain critical gaps. The branch changes no production defaults.
+**Full replacement remains incomplete.** The [tested implementation](https://github.com/RemakeLive/RemakeBackend/tree/ac30a90e4c13200e6ecf872b7afa7197a57a28ed/blood) passed 77 of 470 original test contracts under the equivalence criteria below. Another 14 have incomplete counterparts, 275 depend on unavailable integrations or protected workflows, and 104 remain unported. All 393 outstanding cases count against parity. No Rust fallback, proxy, FFI application, deployment or production configuration change is involved.
 
-## Evidence and test parity
+The branch continues [2961e0f](https://github.com/RemakeLive/RemakeBackend/commit/2961e0f) against [the unchanged reference](https://github.com/RemakeLive/RemakeBackend/tree/cfa05cee6e5b82bd93f90935e144b9b9f36123bb). The earlier 41 adaptations used a different counting rule. They cannot be subtracted from 77 to calculate progress.
 
-[Reference implementation](https://github.com/RemakeLive/RemakeBackend/tree/cfa05cee6e5b82bd93f90935e144b9b9f36123bb) · [Initial HTTP implementation](https://github.com/RemakeLive/RemakeBackend/commit/d105faba537a82b6def1a648200e68e70f52be50) · [Measured source](https://github.com/RemakeLive/RemakeBackend/commit/9557df496ed84df01b7c910259567fd54c313d38) · [Final tested source](https://github.com/RemakeLive/RemakeBackend/tree/d655b0cc1c8d9129cceb62e916a6a3cc112b4387/blood)
+## Test evidence
 
-[Module map](https://github.com/RemakeLive/RemakeBackend/blob/d655b0cc1c8d9129cceb62e916a6a3cc112b4387/blood/results/modules.csv) covers 248 Rust files. 24 have partial counterparts. [Default test map](https://github.com/RemakeLive/RemakeBackend/blob/d655b0cc1c8d9129cceb62e916a6a3cc112b4387/blood/results/tests.csv) gives original locations, corresponding Blood test lines, scope and gaps. A ported assertion may use different models and persistence. No complete crate has been replaced. “Without Blood equivalent” counts cases with no mapped native test, even when an integration check exercises part of the behavior.
+The [reference run](results/reference.log) contains 342 distinct passing tests and 128 ignored cases. One child repeats a case. [Earlier isolated runs](results/extra-rust.log) covered 123 more plus the SDK child. Live JWKS, staging with an independent root, ClamAV with nine staged packages and a separate sqld are excluded. The [86 additional cases](results/other-tests.csv) include feature gates, peer acceptance and external suites. Earlier evidence records 84 passes and two blocked peer cases. None earns native credit. This iteration ran no external integration suite.
 
-| Crate | Rust files with overlap / total | Default cases | Passed by default | Additional Rust cases covered | Blood adaptations | Without Blood equivalent |
-|---|---:|---:|---:|---:|---:|---:|
-| cloud-api | 11 / 87 | 258 | 132 | 123 | 18 | 240 |
-| cloud-client | 5 / 34 | 85 | 84 | 1 | 13 | 72 |
-| cloud-contracts | 1 / 2 | 9 | 9 | 0 | 3 | 6 |
-| cloud-peer-relay | 0 / 4 | 1 | 1 | 0 | 0 | 1 |
-| cloud-persistence | 6 / 93 | 47 | 46 | 0 | 3 | 44 |
-| cloud-snapshot | 0 / 1 | 6 | 6 | 0 | 0 | 6 |
-| cloud-storage | 0 / 3 | 7 | 7 | 0 | 0 | 7 |
-| cloud-verifier | 1 / 4 | 8 | 8 | 0 | 4 | 4 |
-| devtools | 0 / 3 | 8 | 8 | 0 | 0 | 8 |
-| devtools-core | 0 / 17 | 41 | 41 | 0 | 0 | 41 |
-| **Total** | **24 / 248** | **470** | **342** | **124** | **41** | **429** |
+[Dev](results/dev.json) and [release](results/release.json) each executed 103 Blood tests with zero failures, refusals, skips or cached results. These runs exercise the same cases twice. Only 86 have names corresponding to original cases. Nine of those are partial. Seventeen are additional native checks. Five other partial cases have process or related checks.
 
-The [additional runs](https://github.com/RemakeLive/RemakeBackend/blob/d655b0cc1c8d9129cceb62e916a6a3cc112b4387/blood/results/extra-rust.log) include 123 direct Rust passes and the SDK child covered by its parent contract. Four reference cases still require live JWKS, independent staging infrastructure, ClamAV with the nine packages, or a separate loopback sqld service. In [86 further cases](https://github.com/RemakeLive/RemakeBackend/blob/d655b0cc1c8d9129cceb62e916a6a3cc112b4387/blood/results/other-tests.csv), 84 passed on the reference side, including the mock keychain, embedded Turso and 81 UI, script and supervisor cases. Two require a separate native app checkout. None has a Blood equivalent. [Suite output](https://github.com/RemakeLive/RemakeBackend/blob/d655b0cc1c8d9129cceb62e916a6a3cc112b4387/blood/results/other-suites.log).
+| Reference crate | Cases | Equivalent pass | Partial | Blocked | Unported |
+|---|---:|---:|---:|---:|---:|
+| cloud-api | 258 | 42 | 5 | 199 | 12 |
+| cloud-client | 85 | 11 | 5 | 30 | 39 |
+| cloud-contracts | 9 | 4 | 1 | 1 | 3 |
+| cloud-peer-relay | 1 | 0 | 0 | 1 | 0 |
+| cloud-persistence | 47 | 16 | 3 | 27 | 1 |
+| cloud-snapshot | 6 | 0 | 0 | 6 | 0 |
+| cloud-storage | 7 | 0 | 0 | 7 | 0 |
+| cloud-verifier | 8 | 4 | 0 | 4 | 0 |
+| devtools | 8 | 0 | 0 | 0 | 8 |
+| devtools-core | 41 | 0 | 0 | 0 | 41 |
+| **Total** | **470** | **77** | **14** | **275** | **104** |
 
-Blood passed 52/52 native tests in both development and release mode, including 11 additional experiment checks. [Build and native output](https://github.com/RemakeLive/RemakeBackend/blob/d655b0cc1c8d9129cceb62e916a6a3cc112b4387/blood/results/native.log) · [25 CLI requests](https://github.com/RemakeLive/RemakeBackend/blob/d655b0cc1c8d9129cceb62e916a6a3cc112b4387/blood/results/cli.json) · [Persistence and HTTP integration](https://github.com/RemakeLive/RemakeBackend/blob/d655b0cc1c8d9129cceb62e916a6a3cc112b4387/blood/results/integration.log). The primary executable uses the official Blood 0.0.22 toolchain and Clang 19 on Linux x86-64. No cross-target runtime was verified.
+[Machine-readable manifest](results/equivalence.jsonl) · [Coverage](results/coverage.csv) · [Feature map](results/features.csv) · [Module map](results/modules.csv) · [Route map](results/routes.csv)
 
-## What actually ran
+The manifest uses crate, Cargo target and complete test name for default tests. Other suites use source path and case. It pairs whole source blocks with fixture and assertion line numbers and points into both native execution reports. A case counts when the reference passed and native assertions exercise the same observable outcomes on corresponding data. Random IDs, wall-clock values and driver-specific representations can differ. This is a source review with automated source indexing and run verification. It is not a formal equivalence proof. Assertion line indexes use lexical matches and can miss indirect checks in helpers. Blocked and unported reasons are grouped by dependencies in [parity.py](parity.py) and [inventory.py](inventory.py). Blocked means a missing prerequisite in this experiment. It does not mean the compiler rejected every case. The module map marks overlap in 42 of 248 Rust files. No complete crate has been replaced.
 
-* [Route map](https://github.com/RemakeLive/RemakeBackend/blob/d655b0cc1c8d9129cceb62e916a6a3cc112b4387/blood/results/routes.csv) has 214 explicit method and service registrations, excluding dynamically merged authentication endpoints. Liveness and pagination capabilities match directly. Thirteen routes provide public projections for plugin summaries, versions, documents, overlays, v3 items and batch resolution. All [199 unimplemented samples](https://github.com/RemakeLive/RemakeBackend/blob/d655b0cc1c8d9129cceb62e916a6a3cc112b4387/blood/results/absent.csv) returned 404. Full readiness is unavailable.
-* [Raw responses](https://github.com/RemakeLive/RemakeBackend/blob/d655b0cc1c8d9129cceb62e916a6a3cc112b4387/blood/results/wire.json) show the same six-release synthetic fixture on each backend. Four of ten comparison bodies match completely, including empty document and overlay lists. The other six match only the fields checked in [the comparison code](https://github.com/RemakeLive/RemakeBackend/blob/d655b0cc1c8d9129cceb62e916a6a3cc112b4387/blood/contract.py). Signed references, publication and approval flags, metadata file contents, media and other trust fields are absent. No installation or publication decision can be made from these responses.
-* [Schema probe](https://github.com/RemakeLive/RemakeBackend/blob/d655b0cc1c8d9129cceb62e916a6a3cc112b4387/blood/results/schema.json) accepted all 106 explicit table and index statements reconstructed from a fresh Rust migration. The database reopened in independent SQLite with integrity_check returning ok. This is evidence of DDL compatibility. The running server uses its own four-table snapshot schema. Generation pinning, transactional rollback after a mid-import conflict, cursor expiry and restart were tested. Production migrations, upgrades, concurrency, repository semantics and recovery remain unverified.
-* Other ordinary logic includes exact JSON numeric comparison, selection conflicts, presentation, package pin shapes, library record decoding, feed continuity, SDK page validation and plan display. These are synthetic or offline operations.
+## What runs
 
-## Five alternating pairs
+* [Startup](results/lifecycle.log) applies 64 empty tables and 42 explicit indexes under an isolated version ledger, rejects unknown future versions, rolls back conflicting DDL, persists across restarts and drains on SIGINT or SIGTERM. It never forges Rust migration stamps. Historical upgrades, data repair, PostgreSQL and managed libSQL remain unverified.
+* [Public contract](results/documents.json) uses the real Rust and Blood binaries and equivalent populated SQLite fixtures. Seven successful JSON responses matched fully, including pagination and resolution. Three errors matched status and code. Drafts were excluded. The authenticated owner assertion remains partial. Public template compilation and signed release metadata are missing.
+* [Journal](results/sync.log) covers revision and epoch preconditions, tombstones, retained feeds, partition exclusion and rollback across process restarts. [Local drafts](results/extended.log) support revision conflicts, history and deletion. The native repository suite also exercises BLOB deduplication, labels, pinned deletion and pruning. No private HTTP operation exposes these repositories.
+* Of 215 declared method or service registrations, two public responses match, 13 serve projections and readiness fails closed on a fresh database. [199 inert samples](results/absent.csv) returned 404. The count includes the wildcard registered by [Better Auth](https://github.com/RemakeLive/better-auth-rs/blob/a2bfb5d/crates/better-auth/src/axum_integration.rs) under its default base. It excludes implicit HEAD and individual plugin dispatch within that wildcard.
 
-Medians on the same four-CPU VM. Compiler installation and data preparation are excluded. The build series uses the initial HTTP implementation. The focused tests and HTTP workload use the measured revision before the last import validation change. The final revision repeats the functional checks in [dev](https://github.com/RemakeLive/RemakeBackend/blob/d655b0cc1c8d9129cceb62e916a6a3cc112b4387/blood/results/recheck-dev.csv) and [release](https://github.com/RemakeLive/RemakeBackend/blob/d655b0cc1c8d9129cceb62e916a6a3cc112b4387/blood/results/recheck-release.csv). The final incremental release build took 5.51 s with caches populated after native tests. The earlier [first release build after tests](https://github.com/RemakeLive/RemakeBackend/blob/9557df496ed84df01b7c910259567fd54c313d38/blood/results/native.log) took 44.63 s. Builds and some focused tests overlapped other validation workloads. The raw ranges matter. No engineer-time or deployment-time estimate was measured.
+## Matched local measurements
 
-| Phase | Rust | Native Blood |
+[Five alternating pairs](results/document-pairs.csv) compare prebuilt development binaries on Linux x86-64. Each run migrates and seeds an isolated database before timing. The start clock precedes process launch. First page includes liveness polling and one populated template query. Warm timing repeats the seven successful operations ten times with a new loopback connection per request, Python client overhead, JSON decoding and body equality checks. All ten outcomes were compared within every pair.
+
+| Median elapsed milliseconds | Rust dev | Blood dev |
 |---|---:|---:|
-| Application rebuild with cached Rust dependencies versus fresh Blood project after fetch | 44.89 s | 22.21 s |
-| Unchanged development build | 579 ms | 64 ms |
-| Same capability string edit through verified changed HTTP response | 7.07 s | 2.50 s |
-| Warm CLI test command for 41 corresponding cases | 2.22 s | 10.90 s |
-| Prebuilt dev process through liveness | 17.95 ms | 2.83 ms |
-| Prebuilt dev process through validated catalog response | 19.30 ms | 3.51 ms |
-| 100 sequential dev HTTP requests including client checks | 83.15 ms | 21.24 ms |
+| Launch to liveness | 26.583 | 27.473 |
+| Launch to first validated page | 28.489 | 28.488 |
+| 70 warm requests | 52.716 | 30.185 |
 
-The focused Blood command was slower than Cargo. This measures the tools as invoked, including the cost of filtering 41 test names. It cannot isolate the execution speed of the domain logic. The [build pairs](https://github.com/RemakeLive/RemakeBackend/blob/d655b0cc1c8d9129cceb62e916a6a3cc112b4387/blood/results/build-pairs.csv) also record one 177.05 s empty Cargo target build with cached sources, plus Blood package fetch separately. [Focused test pairs](https://github.com/RemakeLive/RemakeBackend/blob/d655b0cc1c8d9129cceb62e916a6a3cc112b4387/blood/results/times.csv) include test selection, engine startup and compilation with verdict caching disabled. [Development HTTP pairs](https://github.com/RemakeLive/RemakeBackend/blob/d655b0cc1c8d9129cceb62e916a6a3cc112b4387/blood/results/http-dev.csv) measure client-observed readiness, not the missing production readiness check. [Additional release run](https://github.com/RemakeLive/RemakeBackend/blob/d655b0cc1c8d9129cceb62e916a6a3cc112b4387/blood/results/http-release-vs-rust-dev.csv) uses an unmatched Rust development reference. The Blood service executes fewer checks and returns smaller objects. These numbers cannot establish a whole-backend speedup.
+Blood did less middleware work. These timings apply only to this synthetic workload. Readiness for a production service was never reached. The [older build measurements](https://github.com/RemakeLive/RemakeBackend/blob/2961e0f/blood/VIABILITY.md) belong to an earlier program. No fresh matched cold-build, edit cycle or installation timing is claimed.
 
-## Blocking requirements
+## Reproducible limitations
 
-[Blood's own documentation](https://github.com/anomalyco/blood/blob/v0.0.22/README.md) describes pre-alpha limitations and unaudited cryptography. No supported audited end-to-end replacement was established for Better Auth, privileged extractors, signing, TLS, authenticated PostgreSQL, relay or publication. Routing, streaming primitives and DDL support alone cannot preserve these guarantees. Other unported work includes SDK reconciliation, workers, storage, scanner and administrative workflows. A future attempt requires independent security review, exact migration and rollback comparisons, authenticated streaming and cancellation tests, and the missing contract tests before any production evaluation.
+[Native run](results/native.log) used Blood 0.0.22, Clang 19.1.7 and eight verified packages. The [build instructions](README.md) include the checked release digest and commands. Only native Linux x86-64 ran here.
 
-[Reproduction and precise limitations](https://github.com/RemakeLive/RemakeBackend/blob/d655b0cc1c8d9129cceb62e916a6a3cc112b4387/blood/README.md). Research branch only. No merge or deployment.
+* [Borrowed row writes](results/ownership-before.log) were fixed by owning copied strings. [Random service wiring](results/service-before.log) required declaring the service and supplying its layer at entry. Both now compile.
+* Adding the correlated predicate `OR EXISTS (SELECT 1 FROM json_each(r.categories) c WHERE instr(c.value,lower($q))>0)` to the registry search produced [sql.Error tag 1](results/sql-before.log) in three cases. Removing that predicate allowed all three to run. [The implementation](mirror.blood) now reads categories and filters in Blood before truncation. This trades extra reads for compatibility. The exact upstream cause is unconfirmed.
+* [A concurrent run](results/overlap.log) occupied the fixed port. All process checks and measurements passed serially. Run them one at a time in disposable directories.
+* [Blood's own warnings](https://github.com/anomalyco/blood/blob/v0.0.22/README.md) preclude assuming audited cryptography and TLS. No audited native integration for the original Better Auth, signing, authenticated peer lifecycle or remote database stack was established. The widget validator stops at compilerUnavailable without the pinned compiler protocol. Arbitrary documents, portable secret screening, storage, scanners, durable SDK state, full administration and operational tools are incomplete. No bypass or successful placeholder is exposed.
+
+The implementation demonstrates ordinary local computation, storage and HTTP behavior. The outstanding work includes ordinary engineering as well as trust dependencies. No hard language limit was demonstrated for all remaining functionality.
