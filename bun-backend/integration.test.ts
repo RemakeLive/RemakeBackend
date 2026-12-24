@@ -112,6 +112,73 @@ test("migrate, serve, isolate two users, fence writes, restart and sign in", asy
         })
       ).status,
     ).toBe(403);
+    const own = "/api/v2/library/documents",
+      cat = "/api/v2/catalog/documents",
+      mod = "/api/v2/moderation/documents";
+    const document = {
+      templateVersion: 1,
+      id: "template-one",
+      title: "Title",
+      event: { name: "Chat", trigger: "chat" },
+      actions: [{ name: "Log", typeId: "log", config: {} }],
+    };
+    expect((await call(own)).status).toBe(401);
+    const created = await call(own, a, "POST", { kind: "template", document });
+    expect(created.status).toBe(201);
+    const { id } = (await created.json()) as { id: string };
+    const itemPath = own + "/" + id,
+      rev = "/versions/1";
+    expect((await call(itemPath, b)).status).toBe(404);
+    expect((await call(itemPath, a)).status).toBe(200);
+    expect(
+      (
+        await call(
+          itemPath,
+          a,
+          "PUT",
+          { document: { ...document, title: "Second" } },
+          { "if-match": '"1"' },
+        )
+      ).status,
+    ).toBe(200);
+    for (const route of [own, itemPath + "/versions", itemPath + rev])
+      expect((await call(route, a)).status).toBe(200);
+    expect((await call(itemPath + rev + "/submit", a, "POST")).status).toBe(
+      204,
+    );
+    const decision = { decision: "approve", reason: "ok" };
+    const review = mod + "/" + id + rev;
+    expect((await call(review + "/decision", a, "POST", decision)).status).toBe(
+      403,
+    );
+    const fixture = new Database(dir + "/experimental.sqlite");
+    fixture.run(
+      "INSERT INTO cloud_account_roles SELECT id,'moderator' FROM user WHERE name='bob'",
+    );
+    fixture.close();
+    expect((await call(mod, b)).status).toBe(200);
+    expect((await call(review + "/decision", b, "POST", decision)).status).toBe(
+      204,
+    );
+    for (const route of [cat, cat + "/" + id, cat + "/" + id + rev])
+      expect((await call(route)).status).toBe(200);
+    expect((await call(cat + "/" + id + "/fork", b, "POST")).status).toBe(201);
+    expect(
+      (await call(review + "/withdraw", b, "POST", { reason: "retired" }))
+        .status,
+    ).toBe(204);
+    expect((await call(cat + "/" + id)).status).toBe(404);
+    expect(
+      (
+        await call(itemPath + rev + "/withdraw", a, "POST", {
+          reason: "retired",
+        })
+      ).status,
+    ).toBe(204);
+    expect(
+      (await call(itemPath, a, "DELETE", undefined, { "if-match": '"2"' }))
+        .status,
+    ).toBe(204);
     const assets = "/api/v3/assets";
     const png = Buffer.from(
       "89504e470d0a1a0a0000000d494844520000004000000020080600000000000000",

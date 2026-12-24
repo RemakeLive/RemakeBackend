@@ -17,6 +17,9 @@ if (
   port < 1 ||
   port > 65535 ||
   process.env.RAILWAY_ENVIRONMENT ||
+  process.env.RAILWAY_ENVIRONMENT_NAME ||
+  process.env.RAILWAY_PROJECT_ID ||
+  process.env.RAILWAY_SERVICE_ID ||
   process.env.DATABASE_URL
 )
   throw Error("Expected isolated local configuration");

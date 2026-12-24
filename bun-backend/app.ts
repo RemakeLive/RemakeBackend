@@ -1,3 +1,4 @@
+import { library } from "./library";
 import { assets } from "./assets";
 import { sync, HttpError } from "./workspace";
 import { Database } from "bun:sqlite";
@@ -222,5 +223,6 @@ export async function create(
   });
   sync(app, db, session);
   assets(app, db, session);
+  library(app, db, session);
   return app;
 }

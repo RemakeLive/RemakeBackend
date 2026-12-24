@@ -5,7 +5,7 @@ import { collection, collections, keyOk, valid, canonical } from "./portable";
 import { limits, planFor, throttle, view } from "./store";
 import { reject, integer, query } from "./wire";
 export class HttpError extends Error {
-  constructor(public status: 412 | 415 | 428 | 503) {
+  constructor(public status: 412 | 413 | 415 | 428 | 503) {
     super(String(status));
   }
 }
