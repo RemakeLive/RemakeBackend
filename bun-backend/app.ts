@@ -1,3 +1,4 @@
+import { adminRead } from "./admin-read";
 import { migrateHistory, completeHistory } from "./history";
 import { plugins } from "./plugin-catalog";
 import { pagination } from "./pages";
@@ -317,6 +318,7 @@ export async function create(
     }
     return c.json({ username });
   });
+  adminRead(app, db, session);
   catalog(app, db, session);
   plugins(app, db);
   library(app, db, session);
