@@ -57,6 +57,9 @@ with tempfile.TemporaryDirectory() as tmp:
     row = dict(collection='plugin-selections', key='tts', revision=4, deleted=True)
     entry = call('selections', changes=[staged,dict(action='apply',key='tts',record=row)])[0]
     assert entry['pending'] is None and entry['remote']['revision'] == 4
+    assert call("completeFeed",feed=dict(after=0,current=3,revisions=[1,3],hasMore=False)) is False
+    assert call("checkPackage",bundle=dict(title="Pack",items=[dict(kind="plugin",id="acme.alert",version="1.0.0",required=True)])) == "ok"
+    assert call("libraryRecord",values=[dict(schemaVersion=2,origin="ui",revision="r1",snapshot={})])["revision"] == "r1"
     for name in ['login','grant-role','serve','sign','migrate']:
         assert call(name) == {'error':'unsupportedOperation'}
     assert not list(Path(tmp).iterdir())

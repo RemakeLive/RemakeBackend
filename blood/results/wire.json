@@ -1,0 +1,700 @@
+{
+  "rust": [
+    {
+      "maxBytes": 524288,
+      "maxItems": 50,
+      "schemaVersion": 1,
+      "summaryPath": "/api/v2/catalog/plugin-summaries",
+      "versionOrder": "ascii-version-target",
+      "versionPagePath": "/api/v2/catalog/plugins/{id}/version-pages"
+    },
+    {
+      "generation": 1,
+      "items": [
+        {
+          "id": "sample.demo",
+          "latestStableVersion": "1.10.0",
+          "metadataPath": "/api/v1/registry/generations/1/files/index/sa/mp/sample.demo.json",
+          "versions": [
+            {
+              "advisory": null,
+              "keyRevoked": false,
+              "publisherApproved": true,
+              "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+              "size": 1,
+              "target": "any",
+              "version": "2.0.0-alpha",
+              "yanked": false
+            },
+            {
+              "advisory": null,
+              "keyRevoked": false,
+              "publisherApproved": true,
+              "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+              "size": 1,
+              "target": "any",
+              "version": "1.10.0",
+              "yanked": false
+            },
+            {
+              "advisory": null,
+              "keyRevoked": false,
+              "publisherApproved": true,
+              "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+              "size": 1,
+              "target": "any",
+              "version": "1.9.0",
+              "yanked": false
+            },
+            {
+              "advisory": null,
+              "keyRevoked": false,
+              "publisherApproved": true,
+              "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+              "size": 1,
+              "target": "any",
+              "version": "1.0.0+10",
+              "yanked": false
+            },
+            {
+              "advisory": null,
+              "keyRevoked": false,
+              "publisherApproved": true,
+              "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+              "size": 1,
+              "target": "any",
+              "version": "1.0.0+02",
+              "yanked": false
+            },
+            {
+              "advisory": null,
+              "keyRevoked": false,
+              "publisherApproved": true,
+              "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+              "size": 1,
+              "target": "any",
+              "version": "1.0.0",
+              "yanked": false
+            }
+          ]
+        }
+      ],
+      "nextCursor": null
+    },
+    {
+      "generation": 1,
+      "plugin": {
+        "id": "sample.demo",
+        "latestStableVersion": "1.10.0",
+        "metadataPath": "/api/v1/registry/generations/1/files/index/sa/mp/sample.demo.json",
+        "versions": [
+          {
+            "advisory": null,
+            "keyRevoked": false,
+            "publisherApproved": true,
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "size": 1,
+            "target": "any",
+            "version": "2.0.0-alpha",
+            "yanked": false
+          },
+          {
+            "advisory": null,
+            "keyRevoked": false,
+            "publisherApproved": true,
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "size": 1,
+            "target": "any",
+            "version": "1.10.0",
+            "yanked": false
+          },
+          {
+            "advisory": null,
+            "keyRevoked": false,
+            "publisherApproved": true,
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "size": 1,
+            "target": "any",
+            "version": "1.9.0",
+            "yanked": false
+          },
+          {
+            "advisory": null,
+            "keyRevoked": false,
+            "publisherApproved": true,
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "size": 1,
+            "target": "any",
+            "version": "1.0.0+10",
+            "yanked": false
+          },
+          {
+            "advisory": null,
+            "keyRevoked": false,
+            "publisherApproved": true,
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "size": 1,
+            "target": "any",
+            "version": "1.0.0+02",
+            "yanked": false
+          },
+          {
+            "advisory": null,
+            "keyRevoked": false,
+            "publisherApproved": true,
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "size": 1,
+            "target": "any",
+            "version": "1.0.0",
+            "yanked": false
+          }
+        ]
+      }
+    },
+    {
+      "generation": "1",
+      "items": [
+        {
+          "id": "sample.demo",
+          "latestStableVersion": "1.10.0",
+          "metadataPath": "/api/v1/registry/generations/1/files/index/sa/mp/sample.demo.json"
+        }
+      ],
+      "nextCursor": null
+    },
+    {
+      "generation": "1",
+      "id": "sample.demo",
+      "items": [
+        {
+          "advisory": null,
+          "keyRevoked": false,
+          "publisherApproved": true,
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "size": "1",
+          "target": "any",
+          "version": "1.0.0",
+          "yanked": false
+        },
+        {
+          "advisory": null,
+          "keyRevoked": false,
+          "publisherApproved": true,
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "size": "1",
+          "target": "any",
+          "version": "1.0.0+02",
+          "yanked": false
+        },
+        {
+          "advisory": null,
+          "keyRevoked": false,
+          "publisherApproved": true,
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "size": "1",
+          "target": "any",
+          "version": "1.0.0+10",
+          "yanked": false
+        },
+        {
+          "advisory": null,
+          "keyRevoked": false,
+          "publisherApproved": true,
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "size": "1",
+          "target": "any",
+          "version": "1.10.0",
+          "yanked": false
+        },
+        {
+          "advisory": null,
+          "keyRevoked": false,
+          "publisherApproved": true,
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "size": "1",
+          "target": "any",
+          "version": "1.9.0",
+          "yanked": false
+        },
+        {
+          "advisory": null,
+          "keyRevoked": false,
+          "publisherApproved": true,
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "size": "1",
+          "target": "any",
+          "version": "2.0.0-alpha",
+          "yanked": false
+        }
+      ],
+      "metadataPath": "/api/v1/registry/generations/1/files/index/sa/mp/sample.demo.json",
+      "nextCursor": null
+    },
+    {
+      "apiVersion": 3,
+      "dataState": "ready",
+      "generation": 1,
+      "items": [
+        {
+          "compatibility": {
+            "engine": null,
+            "homepage": null,
+            "targets": [
+              "any"
+            ]
+          },
+          "identity": {
+            "id": "sample.demo",
+            "kind": "plugin"
+          },
+          "media": {
+            "iconAssetId": null
+          },
+          "presentation": {
+            "authors": [],
+            "categories": [],
+            "publisher": "sample",
+            "summary": null,
+            "tags": [],
+            "title": "sample.demo"
+          },
+          "publication": {
+            "advisory": null,
+            "keyRevoked": false,
+            "publisherApproved": true,
+            "status": "published",
+            "yanked": false
+          },
+          "releaseRef": {
+            "generation": 1,
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "size": 1,
+            "target": "any",
+            "type": "pluginRelease",
+            "version": "1.10.0"
+          },
+          "requirements": {
+            "dependencies": {}
+          }
+        }
+      ],
+      "nextCursor": null
+    },
+    {
+      "apiVersion": 3,
+      "item": {
+        "compatibility": {
+          "engine": null,
+          "homepage": null,
+          "targets": [
+            "any"
+          ]
+        },
+        "identity": {
+          "id": "sample.demo",
+          "kind": "plugin"
+        },
+        "media": {
+          "iconAssetId": null
+        },
+        "presentation": {
+          "authors": [],
+          "categories": [],
+          "publisher": "sample",
+          "summary": null,
+          "tags": [],
+          "title": "sample.demo"
+        },
+        "publication": {
+          "advisory": null,
+          "keyRevoked": false,
+          "publisherApproved": true,
+          "status": "published",
+          "yanked": false
+        },
+        "releaseRef": {
+          "generation": 1,
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "size": 1,
+          "target": "any",
+          "type": "pluginRelease",
+          "version": "1.10.0"
+        },
+        "requirements": {
+          "dependencies": {}
+        }
+      }
+    },
+    {
+      "apiVersion": 3,
+      "items": [
+        {
+          "compatibility": {
+            "engine": null,
+            "homepage": null,
+            "targets": [
+              "any"
+            ]
+          },
+          "identity": {
+            "id": "sample.demo",
+            "kind": "plugin"
+          },
+          "media": {
+            "iconAssetId": null
+          },
+          "presentation": {
+            "authors": [],
+            "categories": [],
+            "publisher": "sample",
+            "summary": null,
+            "tags": [],
+            "title": "sample.demo"
+          },
+          "publication": {
+            "advisory": null,
+            "keyRevoked": false,
+            "publisherApproved": true,
+            "status": "published",
+            "yanked": false
+          },
+          "releaseRef": {
+            "generation": 1,
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "size": 1,
+            "target": "any",
+            "type": "pluginRelease",
+            "version": "1.10.0"
+          },
+          "requirements": {
+            "dependencies": {}
+          }
+        },
+        {
+          "compatibility": {
+            "engine": null,
+            "homepage": null,
+            "targets": [
+              "any"
+            ]
+          },
+          "identity": {
+            "id": "sample.demo",
+            "kind": "plugin"
+          },
+          "media": {
+            "iconAssetId": null
+          },
+          "presentation": {
+            "authors": [],
+            "categories": [],
+            "publisher": "sample",
+            "summary": null,
+            "tags": [],
+            "title": "sample.demo"
+          },
+          "publication": {
+            "advisory": null,
+            "keyRevoked": false,
+            "publisherApproved": true,
+            "status": "published",
+            "yanked": false
+          },
+          "releaseRef": {
+            "generation": 1,
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "size": 1,
+            "target": "any",
+            "type": "pluginRelease",
+            "version": "1.10.0"
+          },
+          "requirements": {
+            "dependencies": {}
+          }
+        }
+      ],
+      "missing": [
+        {
+          "id": "absent",
+          "kind": "plugin"
+        }
+      ]
+    },
+    {
+      "items": [],
+      "nextCursor": null
+    },
+    {
+      "items": [],
+      "nextCursor": null
+    }
+  ],
+  "blood": [
+    {
+      "schemaVersion": 1,
+      "summaryPath": "/api/v2/catalog/plugin-summaries",
+      "versionPagePath": "/api/v2/catalog/plugins/{id}/version-pages",
+      "maxItems": 50,
+      "maxBytes": 524288,
+      "versionOrder": "ascii-version-target"
+    },
+    {
+      "generation": 1,
+      "items": [
+        {
+          "id": "sample.demo",
+          "metadataPath": "/api/v1/registry/generations/1/files/index/sa/mp/sample.demo.json",
+          "latestStableVersion": "1.10.0",
+          "versions": [
+            {
+              "version": "2.0.0-alpha",
+              "target": "any",
+              "size": 1
+            },
+            {
+              "version": "1.10.0",
+              "target": "any",
+              "size": 1
+            },
+            {
+              "version": "1.9.0",
+              "target": "any",
+              "size": 1
+            },
+            {
+              "version": "1.0.0+10",
+              "target": "any",
+              "size": 1
+            },
+            {
+              "version": "1.0.0+02",
+              "target": "any",
+              "size": 1
+            },
+            {
+              "version": "1.0.0",
+              "target": "any",
+              "size": 1
+            }
+          ]
+        }
+      ],
+      "nextCursor": null
+    },
+    {
+      "generation": 1,
+      "plugin": {
+        "id": "sample.demo",
+        "metadataPath": "/api/v1/registry/generations/1/files/index/sa/mp/sample.demo.json",
+        "latestStableVersion": "1.10.0",
+        "versions": [
+          {
+            "version": "2.0.0-alpha",
+            "target": "any",
+            "size": 1
+          },
+          {
+            "version": "1.10.0",
+            "target": "any",
+            "size": 1
+          },
+          {
+            "version": "1.9.0",
+            "target": "any",
+            "size": 1
+          },
+          {
+            "version": "1.0.0+10",
+            "target": "any",
+            "size": 1
+          },
+          {
+            "version": "1.0.0+02",
+            "target": "any",
+            "size": 1
+          },
+          {
+            "version": "1.0.0",
+            "target": "any",
+            "size": 1
+          }
+        ]
+      }
+    },
+    {
+      "generation": "1",
+      "items": [
+        {
+          "id": "sample.demo",
+          "metadataPath": "/api/v1/registry/generations/1/files/index/sa/mp/sample.demo.json",
+          "latestStableVersion": "1.10.0"
+        }
+      ],
+      "nextCursor": null
+    },
+    {
+      "generation": "1",
+      "id": "sample.demo",
+      "metadataPath": "/api/v1/registry/generations/1/files/index/sa/mp/sample.demo.json",
+      "items": [
+        {
+          "version": "1.0.0",
+          "target": "any",
+          "size": "1"
+        },
+        {
+          "version": "1.0.0+02",
+          "target": "any",
+          "size": "1"
+        },
+        {
+          "version": "1.0.0+10",
+          "target": "any",
+          "size": "1"
+        },
+        {
+          "version": "1.10.0",
+          "target": "any",
+          "size": "1"
+        },
+        {
+          "version": "1.9.0",
+          "target": "any",
+          "size": "1"
+        },
+        {
+          "version": "2.0.0-alpha",
+          "target": "any",
+          "size": "1"
+        }
+      ],
+      "nextCursor": null
+    },
+    {
+      "apiVersion": 3,
+      "generation": 1,
+      "dataState": "ready",
+      "items": [
+        {
+          "identity": {
+            "kind": "plugin",
+            "id": "sample.demo"
+          },
+          "presentation": {
+            "title": "sample.demo",
+            "summary": null,
+            "publisher": "sample",
+            "authors": [],
+            "categories": [],
+            "tags": []
+          },
+          "compatibility": {
+            "targets": [
+              "any"
+            ],
+            "engine": null,
+            "homepage": null
+          },
+          "previewVersion": "1.10.0",
+          "revision": null,
+          "overlayKind": null
+        }
+      ],
+      "nextCursor": null
+    },
+    {
+      "apiVersion": 3,
+      "item": {
+        "identity": {
+          "kind": "plugin",
+          "id": "sample.demo"
+        },
+        "presentation": {
+          "title": "sample.demo",
+          "summary": null,
+          "publisher": "sample",
+          "authors": [],
+          "categories": [],
+          "tags": []
+        },
+        "compatibility": {
+          "targets": [
+            "any"
+          ],
+          "engine": null,
+          "homepage": null
+        },
+        "previewVersion": "1.10.0",
+        "revision": null,
+        "overlayKind": null
+      }
+    },
+    {
+      "apiVersion": 3,
+      "items": [
+        {
+          "identity": {
+            "kind": "plugin",
+            "id": "sample.demo"
+          },
+          "presentation": {
+            "title": "sample.demo",
+            "summary": null,
+            "publisher": "sample",
+            "authors": [],
+            "categories": [],
+            "tags": []
+          },
+          "compatibility": {
+            "targets": [
+              "any"
+            ],
+            "engine": null,
+            "homepage": null
+          },
+          "previewVersion": "1.10.0",
+          "revision": null,
+          "overlayKind": null
+        },
+        {
+          "identity": {
+            "kind": "plugin",
+            "id": "sample.demo"
+          },
+          "presentation": {
+            "title": "sample.demo",
+            "summary": null,
+            "publisher": "sample",
+            "authors": [],
+            "categories": [],
+            "tags": []
+          },
+          "compatibility": {
+            "targets": [
+              "any"
+            ],
+            "engine": null,
+            "homepage": null
+          },
+          "previewVersion": "1.10.0",
+          "revision": null,
+          "overlayKind": null
+        }
+      ],
+      "missing": [
+        {
+          "kind": "plugin",
+          "id": "absent"
+        }
+      ]
+    },
+    {
+      "items": [],
+      "nextCursor": null
+    },
+    {
+      "items": [],
+      "nextCursor": null
+    }
+  ]
+}

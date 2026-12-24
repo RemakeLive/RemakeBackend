@@ -1,0 +1,97 @@
+namespace remake
+
+test "cursor_roundtrips_with_its_filter_and_rejects_unbounded_or_unknown_fields" {
+    let raw = encoded(r#"{"kind":"summary","generation":9007199254740993,"q":"a.b","target":"any","last":"hotkeys"}"#)
+    let k = summary_key(raw)
+    assert k is .Some(_)
+    if k is .Some(key) {
+        assert key.generation == 9007199254740993
+        assert key.q == .Some("a.b") && key.target == .Some("any")
+        assert key.last == "hotkeys"
+        assert encoded(std.json.encode(key)) == raw
+    }
+    let long = "x"
+    while long.len() < 2049 { long = "$long$long" }
+    assert summary_key(long) is .None
+    assert summary_key(encoded(r#"{"kind":"summary","generation":1,"q":null,"target":null,"last":"hotkeys","extra":true}"#)) is .None
+}
+
+test "metadata_paths_use_canonical_dot_shard_and_preserve_safe_paths" {
+    assert metadata_path(5,"hotkeys") == .Some("/api/v1/registry/generations/5/files/index/ho/tk/hotkeys.json")
+    assert metadata_path(5,"ab..foo") == .Some("/api/v1/registry/generations/5/files/index/ab..foo.json")
+    assert metadata_path(5,"1bad") is .None
+}
+
+test "cursor_roundtrips_and_rejects_garbage" {
+    let c = WireCursor { v: 1, gen: .Some(7), q: .Some("gift"), kind: .None, target: .None, rank: 1, id: "abc" }
+    let raw = std.json.encode(c)
+    let result = read_cursor(encoded(raw))
+    assert result is .Some(_)
+    if result is .Some(key) { assert std.json.encode(key) == raw }
+    assert read_cursor("not base64 !!") is .None
+    assert read_cursor(encoded(r#"{"v":2,"gen":null,"q":null,"kind":null,"target":null,"rank":0,"id":""}"#)) is .None
+}
+
+test "query_keys_are_closed_and_duplicates_are_refused" {
+    assert parse_filters("q=a&kind=plugin", ["q","kind"]) is .Some(_)
+    assert parse_filters("q=a&bogus=1", ["q","kind"]) is .None
+    assert parse_filters("q=a&q=b", ["q"]) is .None
+    let result = parse_filters("q=gift%20alerts+x", ["q"])
+    assert result is .Some(_)
+    if result is .Some(f) { assert f.q == .Some("gift alerts x") }
+}
+
+fn demo_rows() -> Dataset fails { std.json.Bad } {
+    std.json.decode<Dataset>(r#"{"generation":1,"plugins":[{"id":"example.plugin","publisher":"example","manifest":{"name":"demo","categories":["chat"],"authors":["me"]},"versions":[{"version":"1.0.0","target":"any","size":1}]}],"documents":[]}"#)?
+}
+
+test "sqlite_catalog_page_is_pinned_to_requested_generation" {
+    provide { std.sys.Clock.Live, sql.sqlite.Memory } {
+        migrate_lab()?
+        assert ingest(demo_rows()?)?
+        let data = sample()
+        data.generation = .Some(2)
+        assert ingest(data)?
+        let pinned = load_lab(.Some(1))?
+        assert pinned is .Some(_)
+        if pinned is .Some(p) {
+            assert p.plugins.len() == 1 && p.plugins[0].id == "example.plugin"
+            assert p.plugins[0].versions.len() == 1
+        }
+        assert load_lab(.Some(99))? is .None
+    }
+}
+
+test "sqlite_catalog_pages_summaries_and_versions_are_generation_scoped" {
+    provide { std.sys.Clock.Live, sql.sqlite.Memory } {
+        migrate_lab()?
+        assert ingest(demo_rows()?)?
+        let active = load_lab(.None)?
+        assert active is .Some(_)
+        if active is .Some(p) {
+            let list = std.json.decode<Summaries>(summaries(p, "linux", "example"))?
+            assert list.generation == .Some("1")
+            assert list.items.len() == 1 && list.items[0].id == "example.plugin"
+            let page_rows = std.json.decode<ReleaseList>(releases(p, "example.plugin", "", true))?
+            assert page_rows.items.len() == 1 && page_rows.items[0].version == "1.0.0"
+        }
+        assert load_lab(.Some(99))? is .None
+    }
+}
+
+test "sqlite_catalog_v3_plugins_filter_page_and_decode_metadata" {
+    provide { std.sys.Clock.Live, sql.sqlite.Memory } {
+        migrate_lab()?
+        assert ingest(demo_rows()?)?
+        let active = load_lab(.None)?
+        assert active is .Some(_)
+        if active is .Some(p) {
+            assert p.generation == .Some(1)
+            let items = catalog(p, "linux")
+            assert items.len() == 1 && matches(items[0], "demo")
+            assert items[0].identity.id == "example.plugin"
+            assert items[0].presentation.categories[0] == "chat"
+            assert items[0].presentation.authors[0] == "me"
+        }
+    }
+}

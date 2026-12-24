@@ -1,0 +1,149 @@
+namespace remake
+
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct SummaryKey { kind: str, generation: u64, q: Option<str>, target: Option<str>, last: str }
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct VersionKey { kind: str, generation: u64, id: str, target: Option<str>, version: str, last_target: str }
+@derive(std.Json)
+struct Card { id: str, metadataPath: str, latestStableVersion: Option<str>, versions: Vec<Release> }
+@derive(std.Json)
+struct Cards { generation: Option<u64>, items: Vec<Card>, nextCursor: Option<str> }
+@derive(std.Json)
+struct CardDetail { generation: Option<u64>, plugin: Card }
+@derive(std.Json)
+struct ShortCard { id: str, metadataPath: str, latestStableVersion: Option<str> }
+@derive(std.Json)
+struct ShortPage { generation: Option<str>, items: Vec<ShortCard>, nextCursor: Option<str> }
+@derive(std.Json)
+struct VersionRow { version: str, target: str, size: str }
+@derive(std.Json)
+struct VersionPage { generation: str, id: str, metadataPath: str, items: Vec<VersionRow>, nextCursor: Option<str> }
+
+fn metadata_path(g: u64, id: str) -> Option<str> {
+    if !plugin_key(id) { return .None }
+    let padded = "${id}__"
+    let bytes: [u8] = padded
+    let a = std.text.from_utf8_slice(bytes[0..2]) ?? ""
+    let b = std.text.from_utf8_slice(bytes[2..4]) ?? ""
+    let base = "/api/v1/registry/generations/$g/files/index"
+    if b == ".." { return .Some("$base/$id.json") }
+    .Some("$base/$a/$b/$id.json")
+}
+
+fn summary_key(s: str) -> Option<SummaryKey> {
+    let .Some(raw) = decoded(s) else { return .None }
+    let k = std.json.decode<SummaryKey>(raw) catch { _ => return .None }
+    if k.kind != "summary" || !plugin_key(k.last) { return .None }
+    .Some(k)
+}
+
+fn cards(n: u32, id: str, f: Filters, data: Dataset) -> http.Response {
+    let q = f.q ?? ""
+    if q.len() > 100 || (n == 2 && !plugin_key(id)) { return http.Response.empty(400) }
+    let after = (f.after ?? "").clone()
+    if f.after is .Some(a) { if !plugin_key(a) { return http.Response.empty(400) } }
+    if f.cursor is .Some(s) {
+        let .Some(k) = summary_key(s) else { return http.Response.empty(400) }
+        if f.generation != .Some(k.generation) || k.q != f.q || k.target != f.target { return http.Response.empty(400) }
+        after = k.last.clone()
+    }
+    let g = data.generation ?? 0u64
+    let items: Vec<Card> = []
+    let summaries_out: Vec<ShortCard> = []
+    let next: Option<str> = .None
+    let last = ""
+    let count = 0u64
+    for p in data.plugins {
+        if p.id <= after || (n == 2 && p.id != id) || !contains(p.id, std.text.ascii_lower_str(q)) { continue }
+        let rows = versions(p.versions, f.target ?? "", false)
+        if rows.len() == 0 { continue }
+        if count == 50 {
+            next = if n == 4 {
+                .Some(encoded(std.json.encode(SummaryKey { kind: "summary", generation: g, q: f.q.clone(), target: f.target.clone(), last: last.clone() })))
+            } else { .Some(last.clone()) }
+            break
+        }
+        let .Some(path) = metadata_path(g, p.id) else { return http.Response.empty(503) }
+        if n == 4 {
+            for r in rows { if parse_version(r.version) is .None { return http.Response.empty(503) } }
+            summaries_out.push(ShortCard { id: p.id.clone(), metadataPath: path.clone(), latestStableVersion: stable(rows) })
+        } else {
+            let card = Card { id: p.id.clone(), metadataPath: path.clone(), latestStableVersion: stable(rows), versions: rows }
+            if n == 2 { return http.Response.json(200, CardDetail { generation: data.generation, plugin: card }) }
+            items.push(move card)
+        }
+        count += 1
+        last = p.id.clone()
+    }
+    if n == 2 { return http.Response.empty(404) }
+    if n == 4 {
+        let generation: Option<str> = if g == 0 { .None } else { .Some("$g") }
+        return http.Response.json(200, ShortPage { generation, items: summaries_out, nextCursor: next })
+    }
+    http.Response.json(200, Cards { generation: data.generation, items, nextCursor: next })
+}
+
+fn version_page(id: str, f: Filters, data: Dataset) -> http.Response {
+    let g = data.generation ?? 0u64
+    let .Some(path) = metadata_path(g, id) else { return http.Response.empty(400) }
+    let v = ""
+    let t = ""
+    if f.cursor is .Some(s) {
+        let .Some(raw) = decoded(s) else { return http.Response.empty(400) }
+        let k = std.json.decode<VersionKey>(raw) catch { _ => return http.Response.empty(400) }
+        if k.kind != "versions" || k.id != id || f.generation != .Some(k.generation) || k.target != f.target
+            || !valid_target(k.last_target) || k.version.len() > 128 || parse_version(k.version) is .None { return http.Response.empty(400) }
+        v = k.version.clone()
+        t = k.last_target.clone()
+    }
+    for p in data.plugins {
+        if p.id != id { continue }
+        let rows = versions(p.versions, f.target ?? "", true)
+        let items: Vec<VersionRow> = []
+        let next: Option<str> = .None
+        for r in rows {
+            if r.version < v || (r.version == v && r.target <= t) { continue }
+            if items.len() == 50 {
+                let last = items[49]
+                next = .Some(encoded(std.json.encode(VersionKey { kind: "versions", generation: g, id: id.clone(),
+                    target: f.target.clone(), version: last.version.clone(), last_target: last.target.clone() })))
+                break
+            }
+            items.push(VersionRow { version: r.version.clone(), target: r.target.clone(), size: "${r.size}" })
+        }
+        return http.Response.json(200, VersionPage { generation: "$g", id: id.clone(), metadataPath: path.clone(), items, nextCursor: next })
+    }
+    http.Response.empty(404)
+}
+
+@derive(std.Json)
+struct DocRow { id: str, title: str, kind: str, revision: u64 }
+@derive(std.Json)
+struct DocPage { items: Vec<DocRow>, nextCursor: Option<str> }
+
+fn public_docs(n: u32, id: str, revision: str, f: Filters, data: Dataset) -> http.Response {
+    let overlay = n >= 12
+    let list = n == 9 || n == 12
+    let query = std.text.ascii_lower_str(f.q ?? "")
+    if query.len() > 100 { return http.Response.empty(400) }
+    if f.kind is .Some(k) { if k != "profile" && k != "template" { return http.Response.empty(400) } }
+    let items: Vec<DocRow> = []
+    let next: Option<str> = .None
+    for d in data.documents {
+        if overlay != (d.kind == "overlay") { continue }
+        if f.kind is .Some(k) { if k != d.kind { continue } }
+        if d.id <= (f.after ?? "") || !contains(d.title, query) { continue }
+        let kind = if overlay { overlay_kind(d.legacy, d.behavior ?? "", d.event) } else { d.kind.clone() }
+        let row = DocRow { id: d.id.clone(), title: d.title.clone(), kind, revision: d.revision }
+        if !list {
+            if d.id == id && (revision == "" || revision == "${d.revision}") { return http.Response.json(200, row) }
+            continue
+        }
+        if items.len() == 50 { next = .Some(items[49].id.clone()); break }
+        items.push(move row)
+    }
+    if !list { return http.Response.empty(404) }
+    http.Response.json(200, DocPage { items, nextCursor: next })
+}

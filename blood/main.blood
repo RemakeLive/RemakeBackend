@@ -19,6 +19,8 @@ struct Cursor {
 @std.Json(deny_unknown_fields)
 struct Request {
     op: str
+    bundle: Option<Bundle>
+    feed: Option<Feed>
     snapshot: Option<Snapshot>
     changes: Option<Vec<Change>>
     values: Option<Vec<std.json.Value>>
@@ -35,6 +37,20 @@ struct Request {
 }
 
 fn dispatch(req: Request) -> str {
+    if req.op == "checkPackage" {
+        let .Some(b) = req.bundle else { return invalid() }
+        return std.json.encode(check_bundle(b.title, b.items))
+    }
+    if req.op == "libraryRecord" {
+        let .Some(rows) = req.values else { return invalid() }
+        if rows.len() != 1 { return invalid() }
+        let .Some(row) = library_record(std.json.encode(rows[0])) else { return invalid() }
+        return std.json.encode(row)
+    }
+    if req.op == "completeFeed" {
+        let .Some(f) = req.feed else { return invalid() }
+        return std.json.encode(complete_page(f.after, f.current, f.revisions, f.hasMore))
+    }
     if req.op == "selections" {
         let .Some(changes) = req.changes else { return invalid() }
         return replay(req.snapshot, changes)
@@ -88,9 +104,8 @@ fn dispatch(req: Request) -> str {
     releases(data, id, target, req.op == "versions")
 }
 
-pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
-    let raw = std.sys.Stdio.read_all_bytes(16384)?
-    let request = std.json.decode_bytes<Request>(raw.view_of()) catch {
+fn offline(command: str) needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let request = std.json.decode<Request>(command) catch {
         std.json.Bad { .. } => {
             std.sys.Stdio.write_out(r#"{"error":"invalidRequest"}"#)?
             return

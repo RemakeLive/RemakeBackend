@@ -1,0 +1,98 @@
+namespace remake
+
+// The laboratory stores immutable projections, never production registry tables.
+// Publishing the new current pointer and all rows is a single transaction.
+fn migrate_lab() needs { sql.Db } fails { sql.Error } {
+    sql.exec_script(r#"
+        CREATE TABLE IF NOT EXISTS lab_generations(g INTEGER PRIMARY KEY);
+        CREATE TABLE IF NOT EXISTS lab_plugins(g INTEGER NOT NULL, name TEXT NOT NULL,
+            payload TEXT NOT NULL, PRIMARY KEY(g,name));
+        CREATE TABLE IF NOT EXISTS lab_documents(g INTEGER NOT NULL, kind TEXT NOT NULL,
+            name TEXT NOT NULL, payload TEXT NOT NULL, PRIMARY KEY(g,kind,name));
+        CREATE TABLE IF NOT EXISTS lab_active(slot INTEGER PRIMARY KEY, g INTEGER NOT NULL);
+    "#)?
+}
+
+fn ingest(data: Dataset) -> bool needs { sql.Db } fails { sql.Error } {
+    let .Some(gen) = data.generation else { return false }
+    if !valid_fixture(data) || gen > 9223372036854775807u64 { return false }
+    let g = gen.to_i64()
+    sql.tx_write(|mut tx: sql.Tx| -> bool {
+        let _ = tx.exec(sql"INSERT INTO lab_generations(g) VALUES($g)")?
+        for p in data.plugins {
+            let raw = std.json.encode(p)
+            let _ = tx.exec(sql"INSERT INTO lab_plugins VALUES($g,${p.id},$raw)")?
+        }
+        for doc in data.documents {
+            let raw = std.json.encode(doc)
+            let _ = tx.exec(sql"INSERT INTO lab_documents VALUES($g,${doc.kind},${doc.id},$raw)")?
+        }
+        let _ = tx.exec(sql"DELETE FROM lab_active")?
+        let _ = tx.exec(sql"INSERT INTO lab_active VALUES(1,$g)")?
+        true
+    })?
+}
+
+@derive(sql.Row)
+struct Stored { payload: str }
+
+fn load_lab(requested: Option<u64>) -> Option<Dataset> needs { sql.Db } fails { sql.Error } {
+    let g = 0i64
+    if requested is .Some(n) {
+        if n == 0 || n > 9223372036854775807u64 { return .None }
+        g = n.to_i64()
+        if sql"SELECT count(*) FROM lab_generations WHERE g=$g".scalar<i64>()? != 1 { return .None }
+    } else {
+        let .Some(active) = sql"SELECT g FROM lab_active WHERE slot=1".scalar_opt<i64>()? else {
+            return .Some(Dataset { generation: .None, plugins: [], documents: [] })
+        }
+        g = active
+    }
+    let plugins: Vec<Plugin> = []
+    let documents: Vec<Document> = []
+    let rows = sql"SELECT payload FROM lab_plugins WHERE g=$g ORDER BY name".query_as<Stored>()?
+    for row in rows {
+        let p = std.json.decode<Plugin>(row.payload) catch { _ => return .None }
+        plugins.push(move p)
+    }
+    let docs = sql"SELECT payload FROM lab_documents WHERE g=$g ORDER BY name".query_as<Stored>()?
+    for row in docs {
+        let d = std.json.decode<Document>(row.payload) catch { _ => return .None }
+        documents.push(move d)
+    }
+    .Some(Dataset { generation: .Some(g.to_u64()), plugins, documents })
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        try {
+            let input = std.sys.Stdio.read_all_bytes(1048576)?
+            let command = trimmed(std.bytes.to_str(input.view_of()) ?? "")
+            if command != "serve" && command != "migrate" && command != "sample" && !std.text.starts_with(command, "import ") {
+                offline(command)?
+                return 0u8
+            }
+            provide { sql.sqlite.Open("remake-lab.sqlite", .{}) } {
+                migrate_lab()?
+                if command == "serve" {
+                    provide { CatalogService } {
+                        http.serve_with(18967, http.ServeOptions { addr: http.LOOPBACK }, |_ms: u64| -> http.TickAction { .Continue })?
+                        0u8
+                    }
+                } else if command == "migrate" { 0u8 }
+                else {
+                    let data = if command == "sample" { sample() } else {
+                        let bytes: [u8] = command
+                        std.json.decode<Dataset>(std.text.from_utf8_slice(bytes[7..bytes.len()]) ?? "") ?? Dataset { generation: .None, plugins: [], documents: [] }
+                    }
+                    if ingest(data)? { 0u8 } else { 2u8 }
+                }
+            }
+        } catch {
+            _ => {
+                std.sys.Stdio.eprintln("database or server failure")
+                1u8
+            }
+        }
+    }
+}

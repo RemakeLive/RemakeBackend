@@ -1,0 +1,170 @@
+namespace remake
+
+fn endpoints() -> Vec<http.Endpoint> {
+    [
+        http.get_route("/health/live"),
+        http.get_route("/api/v2/catalog/plugins"),
+        http.get_route("/api/v2/catalog/plugins/{id}"),
+        http.get_route("/api/v2/catalog/pagination-capabilities"),
+        http.get_route("/api/v2/catalog/plugin-summaries"),
+        http.get_route("/api/v2/catalog/plugins/{id}/version-pages"),
+        http.get_route("/api/v3/catalog/items"),
+        http.get_route("/api/v3/catalog/items/{kind}/{id}"),
+        http.post_route("/api/v3/catalog/items/resolve"),
+        http.get_route("/api/v2/catalog/documents"),
+        http.get_route("/api/v2/catalog/documents/{id}"),
+        http.get_route("/api/v2/catalog/documents/{id}/versions/{revision}"),
+        http.get_route("/api/v3/catalog/overlays"),
+        http.get_route("/api/v3/catalog/overlays/{id}"),
+        http.get_route("/api/v3/catalog/overlays/{id}/versions/{revision}"),
+    ]
+}
+
+pub layer CatalogService: http.App needs { sql.Db, std.sys.Clock } {
+    fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
+        let paths = endpoints()
+        for i in 0..paths.len() { b.add_endpoint(paths[i], i.to_u32())? }
+    }
+    fn handle(mut req: http.Request) -> http.Response {
+        if http.unmatched_response(req) is .Some(r) { return r }
+        let response = handle_catalog(req) catch { _ => http.Response.empty(503) }
+        let n = req.route_id()
+        if (n >= 6 && n <= 8) || n >= 12 {
+            let tick = std.sys.Clock.now()
+            if response.status == 400 { return api_failure("invalidRequest", tick) }
+            if response.status == 404 { return api_failure("notFound", tick) }
+            if response.status == 410 { return api_failure("expired", tick) }
+            if response.status == 503 { return api_failure("temporaryFailure", tick) }
+        }
+        response
+    }
+}
+
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct Filters {
+    kind: Option<str>
+    q: Option<str>
+    target: Option<str>
+    cursor: Option<str>
+    limit: Option<u64>
+    generation: Option<u64>
+    after: Option<str>
+}
+
+fn parse_filters(raw: str, allowed: Vec<str>) -> Option<Filters> {
+    let f = Filters { kind: .None, q: .None, target: .None, cursor: .None, limit: .None, generation: .None, after: .None }
+    let seen: Vec<str> = []
+    let at = 0u64
+    while at < raw.len() {
+        let p = std.url.next_param(raw, mut at) catch {
+            std.NotFound {} => break,
+            std.Malformed { .. } => return .None,
+        }
+        if !allowed.contains(p.key) || seen.contains(p.key) { return .None }
+        seen.push(p.key.clone())
+        if p.key == "limit" || p.key == "generation" {
+            let n = std.num.parse_u64(p.value) catch { _ => return .None }
+            if n == 0 || n > 9223372036854775807u64 { return .None }
+            if p.key == "generation" { f.generation = .Some(n) } else { f.limit = .Some(n) }
+        } else if p.key == "q" { f.q = .Some(p.value.clone()) }
+        else if p.key == "kind" {
+            if rank(p.value) > 3 { return .None }
+            f.kind = .Some(p.value.clone())
+        } else if p.key == "target" {
+            if !valid_target(p.value) { return .None }
+            f.target = .Some(p.value.clone())
+        } else if p.key == "after" { f.after = .Some(p.value.clone()) }
+        else { f.cursor = .Some(p.value.clone()) }
+    }
+    .Some(f)
+}
+
+fn encoded(raw: str) -> str {
+    let bytes: [u8] = raw
+    std.enc.base64_str(bytes, .UrlNoPad)
+}
+
+fn decoded(raw: str) -> Option<str> {
+    if raw.len() == 0 || raw.len() > 2048 { return .None }
+    let bytes: [u8] = raw
+    let bufbytes = std.enc.base64_decode_vec(bytes, .UrlNoPad) catch { _ => return .None }
+    let s = std.bytes.to_str(bufbytes.view_of()) catch { _ => return .None }
+    .Some(s.clone())
+}
+
+@derive(std.Json)
+struct WireCursor { v: u64, gen: Option<u64>, q: Option<str>, kind: Option<str>, target: Option<str>, rank: u64, id: str }
+
+fn read_cursor(raw: str) -> Option<WireCursor> {
+    let .Some(s) = decoded(raw) else { return .None }
+    let c = std.json.decode<WireCursor>(s) catch { _ => return .None }
+    if c.v != 1 { return .None }
+    .Some(c)
+}
+
+@derive(std.Json)
+struct ItemsPage { apiVersion: u64, generation: Option<u64>, dataState: str, items: Vec<Item>, nextCursor: Option<str> }
+@derive(std.Json)
+struct Detail { apiVersion: u64, item: Item }
+@derive(std.Json)
+struct Batch { items: Vec<Identity> }
+
+fn present_page(f: Filters, data: Dataset) -> http.Response {
+    let r = std.json.decode<Request>(r#"{"op":"list"}"#) catch { _ => return http.Response.empty(500) }
+    r.kind = f.kind.clone()
+    r.limit = f.limit
+    r.q = f.q.clone()
+    if f.cursor is .Some(raw) {
+        let .Some(c) = read_cursor(raw) else { return http.Response.empty(400) }
+        r.cursor = .Some(Cursor { generation: c.gen, query: c.q ?? "", kind: c.kind ?? "", target: c.target ?? "", rank: c.rank, id: c.id.clone() })
+    }
+    let raw_page = list_items(r, data, f.target ?? "")
+    if raw_page == error("expired") { return http.Response.empty(410) }
+    let p = std.json.decode<Page>(raw_page) catch { _ => return http.Response.empty(400) }
+    let next: Option<str> = .None
+    if p.nextCursor is .Some(c) {
+        let q: Option<str> = if c.query == "" { .None } else { .Some(c.query.clone()) }
+        next = .Some(encoded(std.json.encode(WireCursor { v: 1, gen: c.generation, q, kind: f.kind.clone(), target: f.target.clone(), rank: c.rank, id: c.id.clone() })))
+    }
+    http.Response.json(200, ItemsPage { apiVersion: 3, generation: p.generation, dataState: p.dataState.clone(), items: p.items.clone(), nextCursor: next })
+}
+
+fn handle_catalog(req: http.Request) -> http.Response needs { sql.Db } fails { sql.Error } {
+    let n = req.route_id()
+    if n == 0 { return http.Response.empty(200) }
+    if n == 3 {
+        return http.Response.text(200, move r#"{"schemaVersion":1,"summaryPath":"/api/v2/catalog/plugin-summaries","versionPagePath":"/api/v2/catalog/plugins/{id}/version-pages","maxItems":50,"maxBytes":524288,"versionOrder":"ascii-version-target"}"#).with_content_type("application/json")
+    }
+    let allowed: Vec<str> = match n {
+        1u32 | 2u32 => ["q","target","generation","after"],
+        4u32 => ["q","target","generation","cursor"],
+        5u32 => ["target","generation","cursor"],
+        6u32 => ["q","kind","target","cursor","limit"],
+        7u32 => ["target"],
+        9u32 => ["after","kind","q"],
+        12u32 => ["after"],
+        _ => [],
+    }
+    let raw = std.bytes.to_str(req.query()) catch { _ => return http.Response.empty(400) }
+    let .Some(f) = parse_filters(raw, allowed) else { return http.Response.empty(400) }
+    let .Some(data) = load_lab(f.generation)? else { return http.Response.empty(404) }
+    let id = req.param(0u64) ?? ""
+    if n == 1 || n == 2 || n == 4 { return cards(n, id, f, data) }
+    if n == 5 { return version_page(id, f, data) }
+    if n >= 9 { return public_docs(n, id, req.param(1u64) ?? "", f, data) }
+    if n == 6 { return present_page(f, data) }
+    if n == 7 {
+        let key = Identity { kind: id.clone(), id: req.param(1u64) ?? "" }
+        if rank(id) > 3 { return http.Response.empty(400) }
+        let .Some(item) = lookup(catalog(data, f.target ?? ""), key) else { return http.Response.empty(404) }
+        return http.Response.json(200, Detail { apiVersion: 3, item })
+    }
+    if n == 8 {
+        if req.body_bytes().len() > 16384 { return http.Response.empty(413) }
+        let b = std.json.decode_bytes<Batch>(req.body_bytes()) catch { _ => return http.Response.empty(400) }
+        if b.items.len() == 0 || b.items.len() > 50 { return http.Response.empty(400) }
+        return http.Response.json(200, resolve(catalog(data, ""), b.items))
+    }
+    http.Response.empty(404)
+}

@@ -1,0 +1,81 @@
+namespace remake
+
+// Data-only package inspection. Publication, ownership and installation are separate.
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct Pin { kind: str, id: str, version: Option<str>, revision: Option<i64>, required: bool }
+
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct Bundle { title: str, items: Vec<Pin> }
+
+fn check_bundle(title: str, items: Vec<Pin>) -> str {
+    if overlay_title(title) is .None { return "invalidTitle" }
+    if items.len() == 0 || items.len() > 50 { return "invalidItems" }
+    let seen: Vec<str> = []
+    for p in items {
+        let key = "${p.kind}/${p.id}"
+        if seen.contains(key) { return "duplicateItem" }
+        seen.push(move key)
+        if p.kind == "plugin" {
+            if !plugin_key(p.id) { return "invalidItem" }
+            let .Some(version) = p.version else { return "missingVersion" }
+            if p.revision is .Some(_) || version.len() > 128 || parse_version(version) is .None { return "invalidVersion" }
+        } else {
+            if rank(p.kind) > 3 { return "invalidItem" }
+            let _ = std.Uuid.parse(p.id) catch { _ => return "invalidItem" }
+            if p.version is .Some(_) || (p.revision ?? 0i64) < 1 { return "missingRevision" }
+        }
+    }
+    "ok"
+}
+
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct LibraryRecord { schemaVersion: u64, origin: str, revision: str, snapshot: std.json.Value, updatedAt: Option<u64> }
+
+fn library_record(raw: str) -> Option<LibraryRecord> {
+    let r = std.json.decode<LibraryRecord>(raw) catch { _ => return .None }
+    if r.schemaVersion != 1 && r.schemaVersion != 2 { return .None }
+    if r.origin != "ui" && r.origin != "agent" { return .None }
+    .Some(r)
+}
+
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct Feed { after: i64, current: i64, revisions: Vec<i64>, hasMore: bool }
+
+fn complete_page(after: i64, current: i64, revisions: Vec<i64>, more: bool) -> bool {
+    if after < 0 || after > current { return false }
+    let last = after
+    for rev in revisions {
+        if last == std.i64.MAX || last + 1 != rev || rev > current { return false }
+        last = rev
+    }
+    if more { last > after } else { last == current }
+}
+
+@derive(std.Json)
+struct ApiError { code: str, requestId: str, messageKey: str, retryable: bool }
+
+fn envelope(code: str, request_id: str) -> ApiError {
+    ApiError { code: code.clone(), requestId: request_id.clone(), messageKey: "api.$code",
+        retryable: code == "offline" || code == "rateLimited" || code == "temporaryFailure" }
+}
+
+fn api_status(code: str) -> u16 {
+    if code == "invalidRequest" { return 400 }
+    if code == "unauthorized" { return 401 }
+    if code == "forbidden" { return 403 }
+    if code == "notFound" { return 404 }
+    if code == "conflict" { return 409 }
+    if code == "expired" { return 410 }
+    if code == "unsupported" { return 501 }
+    if code == "rateLimited" { return 429 }
+    if code == "quotaExceeded" { return 507 }
+    503
+}
+
+fn api_failure(code: str, stamp: u64) -> http.Response {
+    http.Response.json(api_status(code), envelope(code,"lab-$stamp"))
+}

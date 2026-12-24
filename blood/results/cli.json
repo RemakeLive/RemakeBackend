@@ -493,6 +493,58 @@
   ],
   [
     {
+      "op": "completeFeed",
+      "feed": {
+        "after": 0,
+        "current": 3,
+        "revisions": [
+          1,
+          3
+        ],
+        "hasMore": false
+      }
+    },
+    false
+  ],
+  [
+    {
+      "op": "checkPackage",
+      "bundle": {
+        "title": "Pack",
+        "items": [
+          {
+            "kind": "plugin",
+            "id": "acme.alert",
+            "version": "1.0.0",
+            "required": true
+          }
+        ]
+      }
+    },
+    "ok"
+  ],
+  [
+    {
+      "op": "libraryRecord",
+      "values": [
+        {
+          "schemaVersion": 2,
+          "origin": "ui",
+          "revision": "r1",
+          "snapshot": {}
+        }
+      ]
+    },
+    {
+      "schemaVersion": 2,
+      "origin": "ui",
+      "revision": "r1",
+      "snapshot": {},
+      "updatedAt": null
+    }
+  ],
+  [
+    {
       "op": "login"
     },
     {
