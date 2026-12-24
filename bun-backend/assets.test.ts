@@ -47,3 +47,10 @@ test("sqlite_assets_upload_read_rename_and_guarded_delete", () => {
   expect(() => repo.remove(id)).toThrow("conflict");
   db.close();
 });
+import { uuidKey } from "./pg-media";
+test("uuid_key_expression_strips_every_accepted_spelling", () => {
+  const sql = uuidKey("x");
+  for (const text of ["'urn:uuid:'", "'{'", "'}'", "lower(x)"])
+    expect(sql).toContain(text);
+  expect(sql.startsWith("replace(")).toBe(true);
+});

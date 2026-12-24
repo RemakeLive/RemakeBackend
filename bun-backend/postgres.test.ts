@@ -538,6 +538,25 @@ if (process.env.BUN_PG_FIXTURE) {
     expect(
       await (await call("v2/sync/head", "GET", undefined, b.cookie)).json(),
     ).toEqual({ cursor: 0 });
+    const overlay = crypto.randomUUID();
+    await db.query(
+      "INSERT INTO cloud_library_documents(id,owner_user_id,kind,slug) VALUES($1,$2,'overlay','fixture')",
+      [overlay, a.id],
+    );
+    await db.query(
+      "INSERT INTO cloud_library_versions(document_id,revision,title,document,sha256) VALUES($1,1,'fixture',$2,$3)",
+      [
+        overlay,
+        JSON.stringify({
+          elements: [{ assetId: "urn:uuid:" + asset.id.toUpperCase() }],
+        }),
+        "a".repeat(64),
+      ],
+    );
+    expect((await call(media + "/" + asset.id, "DELETE")).status).toBe(409);
+    await db.query("DELETE FROM cloud_library_documents WHERE id=$1", [
+      overlay,
+    ]);
     expect((await call(media + "/" + asset.id, "DELETE")).status).toBe(200);
     const restore = (dryRun: boolean) =>
       call(saved + "/" + id + "/restore", "POST", { dryRun });

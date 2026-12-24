@@ -22,6 +22,9 @@ async function lock(tx: PoolClient, user: string) {
   )
     reject("unauthorized");
 }
+export function uuidKey(expression: "x" | "e->>'assetId'") {
+  return `replace(replace(replace(replace(lower(${expression}),'urn:uuid:',''),'{',''),'}',''),'-','')`;
+}
 export class PgAssets {
   constructor(
     readonly db: Pool,
@@ -115,12 +118,17 @@ export class PgAssets {
       if (
         (
           await tx.query(
-            "SELECT 1 FROM cloud_library_documents WHERE owner_user_id=$1 AND kind='overlay' LIMIT 1",
-            [this.user],
+            `SELECT 1 FROM cloud_library_documents d
+ JOIN cloud_library_versions v ON v.document_id=d.id
+ WHERE d.owner_user_id=$1 AND d.kind='overlay' AND
+ (jsonb_typeof(v.document->'elements') IS DISTINCT FROM 'array' OR EXISTS (
+ SELECT 1 FROM jsonb_array_elements(CASE WHEN jsonb_typeof(v.document->'elements')='array' THEN v.document->'elements' ELSE '[]'::jsonb END) e
+ WHERE ${uuidKey("e->>'assetId'")}=$2)) LIMIT 1`,
+            [this.user, id.replaceAll("-", "")],
           )
         ).rowCount
       )
-        reject("unsupported");
+        reject("conflict");
       if (
         !(
           await tx.query(

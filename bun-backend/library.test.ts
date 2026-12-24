@@ -97,3 +97,82 @@ test("sqlite_catalog_v3_document_pages_filter_owner_and_publication", async () =
   ).toHaveLength(0);
   db.close();
 });
+import { audit, repair, Integrations } from "./local-maintenance";
+import { canonical } from "./portable";
+import { digest } from "./wire";
+test("sqlite_audit_and_repair_only_rewrite_reviewed_digest_metadata", () => {
+  const { db, owner } = fixture();
+  const body = {
+    templateVersion: 1,
+    id: "digest-test",
+    title: { default: "Digest test" },
+    actions: [{ name: "Action", typeId: "test.action", config: {} }],
+    event: { name: "Event", trigger: "chat" },
+  };
+  const { id } = owner.create("template", body);
+  owner.create("template", {
+    ...body,
+    id: "digest-test-second",
+    title: { default: "Digest test second" },
+  });
+  const first = audit(db, 1);
+  expect(first.next).not.toBeNull();
+  expect(audit(db, 1, first.next!).next).toBeNull();
+  const old = "0".repeat(64),
+    normalized = digest(canonical(body)),
+    key = { documentId: id, revision: 1 };
+  db.run(
+    "UPDATE cloud_library_versions SET sha256=? WHERE document_id=? AND revision=1",
+    [old, id],
+  );
+  const page = audit(db, 100);
+  expect(page.items).toHaveLength(1);
+  expect(page.items[0]).toMatchObject({ ...key, stored: old, portable: true });
+  expect(() => repair(db, key, normalized, normalized, "operator")).toThrow(
+    "InvalidInput",
+  );
+  expect(() => repair(db, key, "1".repeat(64), normalized, "operator")).toThrow(
+    "Conflict",
+  );
+  expect(repair(db, key, old, normalized, "operator").normalized).toBe(
+    normalized,
+  );
+  expect(
+    db
+      .query(
+        "SELECT sha256,document FROM cloud_library_versions WHERE document_id=? AND revision=1",
+      )
+      .get(id),
+  ).toEqual({ sha256: normalized, document: canonical(body) });
+  expect(
+    db
+      .query(
+        "SELECT count(*) n FROM cloud_library_digest_repairs WHERE document_id=? AND revision=1 AND operator='operator'",
+      )
+      .get(id),
+  ).toEqual({ n: 1 });
+  expect(audit(db, 100).items).toEqual([]);
+  db.close();
+});
+test("sqlite_integrations_deduplicate_redact_and_retain_events", () => {
+  const { db } = fixture(),
+    repo = new Integrations(db, "owner"),
+    other = new Integrations(db, "other"),
+    id = crypto.randomUUID();
+  repo.create(id, "github", "main", Buffer.from("secret"));
+  expect(Buffer.from(repo.active(id)!).toString()).toBe("secret");
+  expect(repo.list(10)[0]).not.toHaveProperty("secret_sealed");
+  expect(other.active(id)).toBeNull();
+  expect(other.revoke(id)).toBe("NotFound");
+  expect(repo.record(id, "d1", { n: 1 }, 1)).toBe("Inserted");
+  expect(repo.record(id, "d1", { n: 2 }, 1)).toBe("Duplicate");
+  expect(repo.events(id, 10)[0].payload).toEqual({ n: 1 });
+  expect(repo.record(id, "d2", { n: 2 }, 1)).toBe("Inserted");
+  expect(repo.events(id, 10)).toHaveLength(1);
+  expect(repo.events(id, 10)[0].delivery).toBe("d2");
+  expect(other.events(id, 10)).toEqual([]);
+  expect(repo.revoke(id)).toBe("Revoked");
+  expect(repo.active(id)).toBeNull();
+  expect(() => repo.record(id, "d3", {}, 1)).toThrow();
+  db.close();
+});
