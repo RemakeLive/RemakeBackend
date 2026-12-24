@@ -1,0 +1,127 @@
+namespace remake
+
+@derive(std.Json)
+struct DevSettings {
+    engine: str
+    host: str
+    port: i64
+    database: str
+    username: str
+    test_database: str
+    auto_build: bool
+    timeout_seconds: i64
+    parallel: bool
+}
+
+fn dev_config(raw: str) -> Option<DevSettings> {
+    let config = toml.parse(raw) catch { _ => return .None }
+    let defaults = toml.parse(DEFAULT_DEV) catch { _ => return .None }
+    let .Some(base_db) = defaults.get("database") else { return .None }
+    let .Some(base_tests) = defaults.get("tests") else { return .None }
+    let db = config.get("database") ?? base_db.clone()
+    let tests = config.get("tests") ?? base_tests.clone()
+    .Some(DevSettings { engine: db.get_str("engine") ?? "pgrust", host: db.get_str("host") ?? "127.0.0.1",
+        port: db.get_int("port") ?? 55432i64, database: db.get_str("database") ?? "remake_dev",
+        username: db.get_str("username") ?? "postgres", test_database: db.get_str("test_database") ?? "cloud_test",
+        auto_build: db.get_bool("auto_build") ?? false, timeout_seconds: tests.get_int("timeout_seconds") ?? 120i64,
+        parallel: tests.get_bool("parallel") ?? true })
+}
+
+fn identifier(s: str) -> bool {
+    let b: [u8] = s
+    if b.len() < 1 || b.len() > 63 || std.text.is_ascii_digit(b[0]) { return false }
+    for c in b { if !std.text.is_ascii_lower(c) && !std.text.is_ascii_digit(c) && c != '_' { return false } }
+    true
+}
+
+fn dev_error(c: DevSettings) -> str {
+    if c.engine != "pgrust" { return "unsupported engine" }
+    if c.auto_build { return "database.auto_build is not supported" }
+    if c.host != "localhost" && c.host != "127.0.0.1" { return "localhost required" }
+    if c.port < 1 || c.port > 65535 || c.timeout_seconds < 1 || c.timeout_seconds > 86400 { return "port or timeout out of bounds" }
+    if !identifier(c.database) || !identifier(c.test_database) || !identifier(c.username) { return "invalid identifiers" }
+    if c.test_database == c.database { return "test database must differ" }
+    ""
+}
+
+fn reset_target(c: DevSettings, active: str, yes: bool) -> str {
+    if !yes { return "pass --yes to confirm" }
+    if !identifier(c.test_database) || c.test_database == active || c.test_database == c.database { return "refuse development database" }
+    c.test_database.clone()
+}
+
+fn quote_identifier(s: str) -> str {
+    let escaped = std.text.replace(s,"\"","\"\"")
+    "\"$escaped\""
+}
+
+// Parsing only. Never dial a database, interpolate credentials in diagnostics,
+// or give the connection type a generic serialization/debug implementation.
+struct LocalDb { user: str, password: str, port: u64, database: str }
+
+fn unquote_field(text: str) -> str {
+    let bytes: [u8] = text
+    let v = std.enc.percent_decode_bytes(bytes) catch { _ => return "" }
+    std.bytes.to_str(v.view_of()) ?? ""
+}
+
+fn parse_local(raw: str) -> (Option<LocalDb>,str) {
+    let parts = std.text.split(trimmed(raw),"://")
+    if parts.len() != 2 || (parts[0] != "postgres" && parts[0] != "postgresql") { return (.None,"localhost required") }
+    let path = std.text.split(parts[1],"/")
+    if path.len() != 2 || path[1] == "" || std.text.contains(raw,"?") || std.text.contains(raw,"#") { return (.None,"database required") }
+    let db = unquote_field(path[1])
+    let address = std.text.split(path[0],"@")
+    if address.len() != 2 { return (.None,"missing parameters") }
+    let auth = std.text.split(address[0],":")
+    if auth.len() != 2 { return (.None,"password required") }
+    let user = unquote_field(auth[0])
+    let password = unquote_field(auth[1])
+    if password == "" { return (.None,"password required") }
+    if !identifier(user) || !identifier(db) { return (.None,"use lowercase identifiers") }
+    let hp = std.text.split(address[1],":")
+    if hp.len() < 1 || hp.len() > 2 || (hp[0] != "127.0.0.1" && hp[0] != "localhost") { return (.None,"localhost required") }
+    let port = 5432u64
+    if hp.len() == 2 { port = std.num.parse_u64(hp[1]) ?? 0u64 }
+    if port == 0 || port > 65535 { return (.None,"invalid port") }
+    (.Some(LocalDb { user, password, port, database: db.clone() }),"")
+}
+
+fn local_description(c: LocalDb) -> str {
+    "${c.user}@127.0.0.1:${c.port}/${c.database}"
+}
+fn local_url(c: LocalDb, db: str) -> str {
+    "postgres://${component(c.user)}:${component(c.password)}@127.0.0.1:${c.port}/${component(db)}"
+}
+
+fn backend_members() -> Vec<str> {
+    ["cloud-api","cloud-contracts","cloud-verifier","cloud-client","cloud-storage","cloud-snapshot"]
+}
+fn backend_change(root: str, path: str) -> bool {
+    let rel = std.text.strip_prefix(path,"$root/") ?? path.clone()
+    let parts = std.text.split(rel,"/")
+    if parts.len() == 0 { return false }
+    for p in parts {
+        for skip in ["target",".devtools",".git","node_modules","dist",".local-dev","vendor"] {
+            if p == skip { return false }
+        }
+    }
+    if parts[0] == "migrations" { return std.text.ends_with(rel,".sql") }
+    if parts.len() == 1 { return rel == "Cargo.toml" || rel == "Cargo.lock" }
+    if parts[0] != "crates" || parts[1] == "devtools" || parts[1] == "devtools-core" || parts[1] == "pgrust-local" { return false }
+    for suffix in [".rs",".toml",".sql",".json"] { if std.text.ends_with(rel,suffix) { return true } }
+    false
+}
+
+fn pgrust_identity(version: str) -> bool { std.text.contains(std.text.ascii_lower_str(version),"pgrust") }
+
+fn test_threads(parallel: bool, cpus: u64) -> u64 {
+    if !parallel { return 1u64 }
+    if cpus >= 4 { return 8u64 }
+    if cpus == 0 { return 2u64 }
+    cpus * 2
+}
+
+fn rfc_time(seconds: i64) -> str {
+    std.time.format_rfc3339(std.time.Timestamp { ns: seconds * 1000000000i64 })
+}

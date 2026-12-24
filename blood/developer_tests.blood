@@ -1,0 +1,286 @@
+namespace remake
+
+const CARGO_SAMPLE: str = r#"running 3 tests
+test a::ok_one ... ok
+test a::bad ... FAILED
+test a::skipped ... ignored
+
+failures:
+
+---- a::bad stdout ----
+thread 'a::bad' panicked at src/a.rs:9:5:
+assertion `left == right` failed
+
+failures:
+    a::bad
+
+test result: FAILED. 1 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+running 2 tests
+test b::one ... ok
+test b::two ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+"#
+
+test "output_is_folded_across_suites" {
+    let r = fold_results(CARGO_SAMPLE,false)
+    assert r.passed == 3 && r.failed == 1 && r.ignored == 1 && r.suites == 2
+    assert r.failures.len() == 1 && r.failures[0].name == "a::bad"
+    assert std.text.contains(r.failures[0].message,"assertion")
+}
+
+test "overall_status_never_calls_an_empty_history_a_pass" {
+    assert overall_status([]) == "not_run" && overall_status(["not_run"]) == "not_run"
+    assert overall_status(["passed","unsupported"]) == "passed"
+    assert overall_status(["passed","failed"]) == "failed"
+    assert overall_status(["unsupported"]) == "unsupported"
+    assert overall_status(["skipped"]) == "skipped"
+}
+
+test "a_run_that_executed_nothing_is_not_a_pass" {
+    let empty = fold_results("test result: ok. 0 passed; 0 failed; 0 ignored;",true)
+    let good = fold_results("test result: ok. 4 passed; 0 failed; 0 ignored;",true)
+    let bad = fold_results("test result: FAILED. 1 passed; 1 failed; 0 ignored;",false)
+    assert empty.status == "skipped" && good.status == "passed" && bad.status == "failed"
+    assert result_code([good.status.clone()]) == 0
+    assert result_code([good.status.clone(),bad.status.clone()]) == 1
+    assert result_code([good.status.clone(),"not_run"]) == 1
+    assert result_code([good.status.clone(),"unsupported"]) == 0
+}
+
+test "statuses_serialize_as_stable_snake_case" {
+    assert std.json.encode(overall_status([])) == "\"not_run\""
+    assert std.json.encode(overall_status(["unsupported"])) == "\"unsupported\""
+}
+
+test "database_tests_run_serially_unless_parallel_is_enabled" {
+    for cores in [0u64,1u64,2u64,3u64,4u64,32u64] {
+        assert test_threads(false,cores) == 1
+        assert test_threads(true,cores) >= 2 && test_threads(true,cores) <= 8
+    }
+}
+
+test "rfc3339_known_values" {
+    assert rfc_time(0) == "1970-01-01T00:00:00Z"
+    assert rfc_time(951782400) == "2000-02-29T00:00:00Z"
+    assert rfc_time(1700000000) == "2023-11-14T22:13:20Z"
+}
+
+test "identifiers" {
+    assert identifier("remake_dev")
+    assert !identifier("Remake") && !identifier("a\"; drop") && !identifier("")
+}
+
+test "identifiers_are_quoted" {
+    assert quote_identifier("abc") == "\"abc\""
+    assert quote_identifier("a\"b") == "\"a\"\"b\""
+}
+
+test "config_defaults_follow_the_plan_and_reject_auto_build" {
+    let cfg = dev_config("")
+    assert cfg is .Some(_)
+    if cfg is .Some(c) {
+        assert c.port == 55432 && !c.auto_build && dev_error(c) == ""
+        c.auto_build = true
+        assert std.text.contains(dev_error(c),"auto_build")
+        c.auto_build = false
+        c.test_database = c.database.clone()
+        assert dev_error(c) != ""
+    }
+}
+
+test "partial_toml_uses_defaults" {
+    let cfg = dev_config("[database]\nport = 6000\n")
+    assert cfg is .Some(_)
+    if cfg is .Some(c) { assert c.port == 6000 && c.database == "remake_dev" && c.timeout_seconds == 120 }
+}
+
+test "database_url_valid" {
+    let (db,msg) = parse_local("postgres://cloud:local-only-password@localhost:5433/cloud")
+    assert msg == "" && db is .Some(_)
+    if db is .Some(c) {
+        assert c.user == "cloud" && c.password == "local-only-password"
+        assert c.database == "cloud" && c.port == 5433
+    }
+}
+
+test "database_url_default_port" {
+    let (db,_) = parse_local("postgres://cloud:pw@127.0.0.1/cloud")
+    assert db is .Some(_)
+    if db is .Some(c) { assert c.port == 5432 }
+}
+
+test "database_url_rejects_remote_injection_and_missing_password" {
+    let (a,x) = parse_local("postgres://cloud:pass@example.com/cloud")
+    let (b,y) = parse_local("postgres://cloud:pass@localhost/cloud%22%3Bdrop")
+    let (c,_) = parse_local("postgres://cloud@localhost/cloud")
+    assert a is .None && std.text.contains(x,"localhost")
+    assert b is .None && std.text.contains(y,"identifiers")
+    assert c is .None
+}
+
+test "url_options_require_a_database" {
+    let (a,_) = parse_local("postgres://u:p@localhost/db")
+    let (b,_) = parse_local("postgres://u:p@localhost/")
+    assert a is .Some(_) && b is .None
+}
+
+test "debug_never_prints_the_password" {
+    let (db,_) = parse_local("postgres://cloud:secret-pw@localhost/cloud")
+    assert db is .Some(_)
+    if db is .Some(c) { assert !std.text.contains(local_description(c),"secret-pw") }
+}
+
+test "database_urls_encode_credentials" {
+    let c = LocalDb { user: "cloud", password: "p@ss:w/rd", port: 55432, database: "x" }
+    assert local_url(c,"cloud_test") == "postgres://cloud:p%40ss%3Aw%2Frd@127.0.0.1:55432/cloud_test"
+}
+
+test "reset_needs_yes_and_never_names_the_dev_database" {
+    let cfg = dev_config("")
+    assert cfg is .Some(_)
+    if cfg is .Some(c) {
+        assert std.text.contains(reset_target(c,"remake_dev",false),"--yes")
+        assert reset_target(c,"remake_dev",true) == "cloud_test"
+        c.test_database = "remake_dev"
+        assert std.text.contains(reset_target(c,"remake_dev",true),"development database")
+        c.test_database = "cloud"
+        assert std.text.contains(reset_target(c,"cloud",true),"development database")
+    }
+}
+
+test "identity_requires_pgrust_in_version" {
+    assert pgrust_identity("PostgreSQL 18.6 (pgrust 0.4-beta, build abc) on x86_64")
+    assert !pgrust_identity("PostgreSQL 16.2 on x86_64-pc-linux-gnu")
+}
+
+test "the_backend_set_never_contains_the_tools_or_the_old_launcher" {
+    let members = backend_members()
+    assert members.contains("cloud-api")
+    for name in members { assert !std.text.contains(name,"devtools") && !std.text.contains(name,"pgrust") }
+}
+
+test "only_backend_changes_restart_the_backend" {
+    for path in ["crates/cloud-api/src/main.rs","crates/cloud-storage/Cargo.toml","migrations/20261102000001_publishers.sql","Cargo.lock"] {
+        assert backend_change("/repo","/repo/$path")
+    }
+    for path in ["crates/devtools/src/main.rs","crates/devtools-core/src/dev.rs","target/debug/foo.rs",".devtools/logs/pgrust.log",".git/HEAD","web/admin/src/app.ts","vendor/pgrust/crates/x/src/lib.rs","crates/cloud-api/src/notes.md"] {
+        assert !backend_change("/repo","/repo/$path")
+    }
+}
+
+test "our_own_pid_belongs_to_the_test_binary_and_not_to_something_else" {
+    provide { std.sys.Host } {
+        let pid = std.os.current_pid()
+        let exe = std.sys.Fs.read_link("/proc/self/exe")?
+        assert std.sys.Fs.exists("/proc/$pid")? && pid_matches(pid,exe)
+        assert !pid_matches(pid,"/bin/sh") && !pid_matches(4294967294u32,exe)
+    }
+}
+
+test "a_closed_port_is_unhealthy_without_a_sql_attempt" {
+    provide { std.sys.Host } {
+        let sock = std.sys.Net.listen(std.sys.SocketAddr.localhost(0),std.sys.ListenOptions { backlog: 1 })?
+        let port = std.sys.Net.local_port(sock) ?? 0u16
+        std.sys.Net.close(sock)?
+        assert port > 0
+        let result = db_probe(port)
+        assert !result.port_open && !result.sql_ok && !result.identity_ok && std.text.contains(result.error,"nothing is listening")
+    }
+}
+
+fn temp_workspace() -> str needs { std.sys.Random, std.sys.Fs } fails { std.sys.IoError } {
+    let .Some(id) = fresh_id() else { fail std.sys.io(std.sys.IoKind.Denied,"temp workspace") }
+    let path = "/tmp/remake-test-$id"
+    std.sys.Fs.create_dir_mode(path,448)?
+    path
+}
+
+test "marked_database_tests_are_discovered_by_name" {
+    provide { std.sys.Host } {
+        let root = temp_workspace()?
+        defer { std.sys.Fs.remove_tree(root) ?? () }
+        std.sys.Fs.make_dir_all("$root/crates/cloud-api/src")?
+        write_report("$root/crates/cloud-api/src/t.rs",r#"#[tokio::test]
+#[ignore = "requires a dedicated PostgreSQL database in CLOUD_TEST_DATABASE_URL"]
+async fn real_db_flow() {}
+#[test]
+#[ignore = "requires a running staging registry"]
+fn needs_registry() {}
+#[test]
+fn plain() {}"#)?
+        let rows = discover_tests(root)?
+        assert rows.len() == 1 && rows[0].name == "real_db_flow" && rows[0].packageName == "cloud-api" && rows[0].extra_env.len() == 0
+        let vars = markers("requires disposable CLOUD_TEST_DATABASE_URL and CLOUD_V2_APP_SDK_TEST_BIN")
+        assert vars.len() == 1 && vars[0] == "CLOUD_V2_APP_SDK_TEST_BIN"
+        assert markers("requires a dedicated PostgreSQL database in CLOUD_TEST_DATABASE_URL").len() == 0
+    }
+}
+
+test "features_are_detected_from_the_source_manifest" {
+    provide { std.sys.Host } {
+        let root = temp_workspace()?
+        defer { std.sys.Fs.remove_tree(root) ?? () }
+        let dir = "$root/crates/backend/main/main_main"
+        std.sys.Fs.make_dir_all(dir)?
+        write_report("$dir/Cargo.toml","[features]\nfull = [\"x\"]\n")?
+        let features = feature_list(root)
+        assert features.len() == 1 && features[0] == "main_main/full"
+        write_report("$dir/Cargo.toml","[features]\ndefault = []\n")?
+        assert feature_list(root).len() == 0
+    }
+}
+
+test "scripts_that_export_build_variables_are_reported_but_not_changed" {
+    provide { std.sys.Host } {
+        let root = temp_workspace()?
+        defer { std.sys.Fs.remove_tree(root) ?? () }
+        std.sys.Fs.make_dir_all("$root/scripts")?
+        let path = "$root/scripts/dev.sh"
+        let body = "#!/bin/bash\n# export RUSTFLAGS=ignored comment\nexport RUSTC_WRAPPER=kache\nexport RUSTFLAGS=\"$$RUSTFLAGS -C x\"\n"
+        write_report(path,body)?
+        let found = influences(root)?
+        assert found.len() == 2 && found[0].name == "RUSTC_WRAPPER" && found[1].name == "RUSTFLAGS"
+        assert found[0].source == "$path:3" && found[1].source == "$path:4"
+        assert std.sys.Fs.read_text(path)? == body
+    }
+}
+
+test "cargo_config_keys_that_affect_fingerprints_are_found" {
+    provide { std.sys.Host } {
+        let root = temp_workspace()?
+        defer { std.sys.Fs.remove_tree(root) ?? () }
+        std.sys.Fs.make_dir_all("$root/.cargo")?
+        write_report("$root/.cargo/config.toml","[build]\nrustc-wrapper = \"kache\"\n# linker = \"nope\"\n")?
+        let found = influences(root)?
+        assert found.len() == 1 && found[0].name == "rustc-wrapper"
+    }
+}
+
+test "missing_binary_gives_the_install_instruction_and_never_builds" {
+    provide { std.sys.Host } {
+        let root = temp_workspace()?
+        defer { std.sys.Fs.remove_tree(root) ?? () }
+        assert std.text.contains(installation_problem("$root/bin/pgrust")?,"db install")
+        assert !std.sys.Fs.exists("$root/bin/pgrust/postgres")?
+    }
+}
+
+test "clean_keeps_the_install_the_database_and_the_pid" {
+    provide { std.sys.Host } {
+        let root = temp_workspace()?
+        defer { std.sys.Fs.remove_tree(root) ?? () }
+        let dir = "$root/.devtools"
+        for sub in ["bin/pgrust","database/dev","reports","state","logs"] {
+            std.sys.Fs.make_dir_all("$dir/$sub")?
+        }
+        let keep: Vec<str> = ["bin/pgrust/postgres","database/dev/PG_VERSION","state/pgrust.pid","logs/pgrust.log"]
+        for path in keep { write_report("$dir/$path","fixture")? }
+        write_report("$dir/reports/latest.json","{}")?
+        write_report("$dir/state/last_tests.json","[]")?
+        assert clear_reports(root)? == 2
+        for path in keep { assert std.sys.Fs.exists("$dir/$path")? }
+        assert !std.sys.Fs.exists("$dir/reports/latest.json")?
+    }
+}

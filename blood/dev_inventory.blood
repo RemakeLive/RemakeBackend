@@ -1,0 +1,122 @@
+namespace remake
+
+@derive(std.Json)
+struct Influence { source: str, name: str }
+@derive(std.Json)
+struct DbTest { packageName: str, name: str, extra_env: Vec<str> }
+
+fn markers(note: str) -> Vec<str> {
+    let keys: Vec<str> = []
+    let value = ""
+    let input = "$note "
+    let bytes: [u8] = input
+    for c in bytes {
+        if (c >= 'A' && c <= 'Z') || c == '_' || std.text.is_ascii_digit(c) {
+            value.push(std.text.from_scalar(c.to_u32()))
+        } else {
+            if value.len() > 5 && value != "CLOUD_TEST_DATABASE_URL" && std.text.contains(value,"_") && !keys.contains(value) {
+                keys.push(value.clone())
+            }
+            value = ""
+        }
+    }
+    keys
+}
+
+fn scan_tests(dir: str, member: str, mut rows: Vec<DbTest>) needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    if !std.sys.Fs.exists(dir)? || !(std.sys.Fs.stat(dir)?.kind is .Dir) { return }
+    for entry in std.sys.Fs.list(dir)? {
+        let path = "$dir/${entry.name}"
+        if entry.kind is .Dir { scan_tests(path,member,mut rows)?; continue }
+        if !(entry.kind is .File) || !std.text.ends_with(path,".rs") { continue }
+        let note = ""
+        let text = std.sys.Fs.read_text(path)?
+        for line in std.text.split(text,"\n") {
+            let s = trimmed(line)
+            if std.text.starts_with(s,"#[ignore") && std.text.contains(s,"CLOUD_TEST_DATABASE_URL") { note = s.clone(); continue }
+            if note == "" || s == "" || std.text.starts_with(s,"#[") { continue }
+            let decl = std.text.strip_prefix(s,"async ") ?? s.clone()
+            if std.text.starts_with(decl,"fn ") {
+                let words = std.text.split(std.text.strip_prefix(decl,"fn ") ?? "","(")
+                rows.push(DbTest { packageName: member.clone(), name: words[0].clone(), extra_env: markers(note) })
+            }
+            note = ""
+        }
+    }
+}
+
+fn discover_tests(root: str) -> Vec<DbTest> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let found: Vec<DbTest> = []
+    for member in std.sys.Fs.list("$root/crates")? {
+        if !(member.kind is .Dir) { continue }
+        for folder in ["src","tests"] { scan_tests("$root/crates/${member.name}/$folder",member.name,mut found)? }
+    }
+    found
+}
+
+fn cargo_keys() -> Vec<str> { ["RUSTFLAGS","RUSTC_WRAPPER","CARGO_TARGET_DIR","CARGO_BUILD_RUSTFLAGS"] }
+
+fn influences(root: str) -> Vec<Influence> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let found: Vec<Influence> = []
+    for name in ["config.toml","config"] {
+        let path = "$root/.cargo/$name"
+        if !std.sys.Fs.exists(path)? || !(std.sys.Fs.stat(path)?.kind is .File) { continue }
+        for line in std.text.split(std.sys.Fs.read_text(path)?,"\n") {
+            let parts = std.text.split(line,"=")
+            if parts.len() < 2 { continue }
+            let key = trimmed(parts[0])
+            for k in ["rustc-wrapper","rustflags","linker","target-dir","rustc-workspace-wrapper"] {
+                if key == k { found.push(Influence { source: path.clone(), name: key.clone() }) }
+            }
+        }
+    }
+    if !std.sys.Fs.exists("$root/scripts")? { return found }
+    for f in std.sys.Fs.list("$root/scripts")? {
+        if !(f.kind is .File) || !std.text.ends_with(f.name,".sh") { continue }
+        let path = "$root/scripts/${f.name}"
+        let lines = std.text.split(std.sys.Fs.read_text(path)?,"\n")
+        for i in 0..lines.len() {
+            let s = trimmed(lines[i])
+            if std.text.starts_with(s,"#") { continue }
+            for k in cargo_keys() {
+                if std.text.contains(s,"export $k=") || std.text.contains(s,"$k=\"$$") {
+                    found.push(Influence { source: "$path:${i+1}", name: k.clone() })
+                }
+            }
+        }
+    }
+    found
+}
+
+fn feature_list(root: str) -> Vec<str> needs { std.sys.Fs } {
+    let raw = std.sys.Fs.read_text("$root/crates/backend/main/main_main/Cargo.toml") catch { _ => return [] }
+    let doc = toml.parse(raw) catch { _ => return [] }
+    if doc.get("features") is .Some(features) {
+        if features.get("full") is .Some(_) { return ["main_main/full"] }
+    }
+    []
+}
+
+fn port_open(port: u16) -> bool needs { std.sys.Net } {
+    let socket = std.sys.Net.connect(std.sys.SocketAddr.localhost(port),.None) catch { _ => return false }
+    std.sys.Net.close(socket) ?? ()
+    true
+}
+
+@derive(std.Json)
+struct HealthCheck { port_open: bool, sql_ok: bool, identity_ok: bool, error: str }
+fn db_probe(port: u16) -> HealthCheck needs { std.sys.Net } {
+    let open = port_open(port)
+    HealthCheck { port_open: open, sql_ok: false, identity_ok: false, error: if open { "SQL verification unavailable" } else { "nothing is listening" } }
+}
+
+fn pid_matches(pid: u32, expected: str) -> bool needs { std.sys.Fs } {
+    let exe = std.sys.Fs.read_link("/proc/$pid/exe") catch { _ => return false }
+    exe == expected
+}
+
+fn installation_problem(path: str) -> str needs { std.sys.Fs } fails { std.sys.IoError } {
+    if !std.sys.Fs.exists("$path/postgres")? { return "missing postgres, run db install" }
+    if !std.sys.Fs.exists("$path/share")? || !(std.sys.Fs.stat("$path/share")?.kind is .Dir) { return "incomplete installation, missing share" }
+    "unverified binary"
+}
