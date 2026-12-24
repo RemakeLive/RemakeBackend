@@ -1,0 +1,25 @@
+import {ClientStore} from './client-store'
+import {initial,stage} from './client-state'
+const origin='https://cloud.example'
+export const LIMIT=16
+export function open(dir:string,accountId='account'){return new ClientStore(dir,{origin,accountId})}
+export function fixture(dir:string){
+const store=open(dir),s=initial(origin,'account')
+for(let i=0;i<16;i++){
+const pluginId='test.plugin'+i
+stage(s,'plugin-selections',pluginId,{schemaVersion:1,pluginId,version:'1.0.0',enabled:true})
+}
+if(store.save(null,s).generation!==1)throw Error()
+}
+export function read(dir:string){
+const s=open(dir).load()!
+if(s.generation!==1)throw Error()
+return s.state.entries.filter(e=>e.pending).length
+}
+if(import.meta.main){
+switch(process.argv[2]){
+case 'seed':fixture('data');break
+case 'check':if(read('data')!==16)throw Error();break
+default:Bun.serve({port:39419,hostname:'127.0.0.1',fetch(){const n=read('data');return new Response(String(n),{status:n<=LIMIT?200:400,headers:{connection:'close'}})}})
+}
+}

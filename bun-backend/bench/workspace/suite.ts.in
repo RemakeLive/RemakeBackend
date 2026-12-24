@@ -1,0 +1,10 @@
+import {test,expect,afterEach} from 'bun:test'
+import {fixture,open,read,LIMIT} from './persisted'
+import {mkdtempSync,rmSync} from 'node:fs'
+let root:string
+function seed(){root=mkdtempSync('./state-');fixture(root);return root}
+afterEach(()=>{if(root)rmSync(root,{recursive:true,force:true})})
+test('restart',()=>expect(read(seed())).toBe(16))
+test('isolation',()=>expect(open(seed(),'other').load()).toBeNull())
+test('stale',()=>{const s=open(seed());expect(()=>s.save(null,s.load()!.state)).toThrow();expect(read(root)).toBe(16)})
+test('boundary',()=>{expect(LIMIT).toBeGreaterThanOrEqual(16);expect(LIMIT).toBeLessThan(20)})

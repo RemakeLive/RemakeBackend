@@ -77,9 +77,11 @@ for p, s in sorted(sources.items()):
                     status="unported",
                 )
             )
-    print(
-        p, len(re.findall(r"\.route\(", s)), len(re.findall(r'\.route\(\s*"', s))
-    ) if ".route(" in s else None
+    (
+        print(p, len(re.findall(r"\.route\(", s)), len(re.findall(r'\.route\(\s*"', s)))
+        if ".route(" in s
+        else None
+    )
 routes.append(
     dict(
         method="ANY",
@@ -117,7 +119,7 @@ tests = {}
 for file in Path(".").glob("*.test.ts"):
     lines = file.read_text().splitlines()
     for i, line in enumerate(lines):
-        m = re.match(r'^test\("([^"]+)"', line)
+        m = re.match(r'^\s*test\("([^"]+)"', line)
         if not m:
             continue
         name = m[1]
@@ -126,7 +128,10 @@ for file in Path(".").glob("*.test.ts"):
             (
                 j
                 for j in range(i + 1, len(lines))
-                if lines[j].startswith("})") or lines[j].startswith("}, ")
+                if re.match(
+                    r"^" + (" " * (len(line) - len(line.lstrip()))) + r"\}(\)|, )",
+                    lines[j],
+                )
             ),
             len(lines) - 1,
         )
@@ -138,15 +143,10 @@ for file in Path(".").glob("*.test.ts"):
 assert len(tests) == len(passed)
 flow = next(k for k in tests if k.startswith("migrate,"))
 partial = {
-    "migrate_mode_applies_schema_and_exits_without_listening": "SQLite one-shot exit only, no PostgreSQL schema or log checks",
-    "server_mode_listens_and_reports_ready_after_migrations": "SQLite loopback process, different config and readiness ledger",
-    "readiness_refuses_missing_or_incompatible_schema": "Missing table makes live readiness fail, no PostgreSQL checksums",
+    "sync_conflicts_tombstones_and_user_isolation": "Both drivers exercise cookie sync, tombstones and conflicts in legacy-flow.ts. Missing account export and native assertions.",
     "sqlite_mode_serves_local_sync_and_remote_authentication_boundary": "Local authenticated sync only, no remote control",
-    "workspace_barrier_fences_a_delayed_http_write_and_is_account_scoped": "Two users and stale epoch, no suspended request body",
-    "workspace_required_epoch_blocks_delayed_legacy_and_is_irreversible": "Missing epoch refusal after transition, no delayed stream",
     "library_independent_publication_immutable_versions_withdrawal_and_cleanup": "Two users, approval and withdrawal, incomplete cleanup assertions",
     "asset_labels_listing_rename_and_guarded_delete": "HTTP label and owner-bound pages, overlay reference tested separately at repository level",
-    "me_backup_and_restore_dry_run_report_a_versioned_summary": "Backup download only, no dry run or restore",
     "username_set_sign_in_and_availability": "Set, normalize, uniqueness, availability and valid login only",
 }
 blocked = {
@@ -166,50 +166,124 @@ for case in cases:
         if key not in tests:
             # The process fixture is shared. Only the assertions below are relevant.
             lo, hi = {
-                "migrate_mode": (60, 60),
-                "server_mode": (55, 60),
-                "readiness": (246, 246),
                 "sqlite_mode": (69, 91),
-                "workspace_barrier": (70, 91),
-                "workspace_required": (70, 79),
                 "library_independent": (125, 178),
                 "asset_labels": (188, 209),
-                "me_backup": (212, 212),
             }[
                 next(
                     prefix
                     for prefix in [
-                        "migrate_mode",
-                        "server_mode",
-                        "readiness",
                         "sqlite_mode",
-                        "workspace_barrier",
-                        "workspace_required",
                         "library_independent",
                         "asset_labels",
-                        "me_backup",
                     ]
                     if key.startswith(prefix)
                 )
             ]
             case["assertions"] = [n for n in case["assertions"] if lo <= n <= hi]
-            if key.startswith("server_mode"):
-                case["assertions"] = [62, 232]
             assert case["assertions"]
     elif key in tests:
         assert key not in mapped and tests[key]["assertions"]
         case.update(tests[key], status="passed")
         mapped.add(key)
     else:
-        case.update(gap="No equivalent Bun fixture and assertions")
+        area = Path(case["reference"][0].split(":")[0]).stem
+        case.update(gap=f"{area} lacks a verified Bun equivalent for {key}", area=area)
+    if key == "sync_conflicts_tombstones_and_user_isolation":
+        case.update(
+            sharedFixture="legacy-flow.ts",
+            sharedAssertions=[
+                i
+                for i, l in enumerate(
+                    Path("legacy-flow.ts").read_text().splitlines(), 1
+                )
+                if "expect(" in l
+            ],
+        )
+    if (
+        key in tests
+        and tests[key]["fixture"].startswith(("postgres.test", "epochs.test"))
+        and not key.startswith("railway")
+    ):
+        case["driver"] = "PostgreSQL 17.12"
 assert set(tests) - mapped == {
     flow,
+    "PostgreSQL owner notifications and plan",
+    "PostgreSQL snapshot restores workspace, legacy records and immutable asset ids",
+    "bounded HTTP catalog follows live status, ASCII order, target and response budget",
+    "SQLite restore rolls back previews, corrupt assets and foreign collisions",
+    "loopback client persists, pushes, reads anonymous catalog and pulls a deletion",
+    "sync_conflicts_tombstones_and_user_isolation",
     "username_set_sign_in_and_availability",
     "local public surface and disabled integrations",
     "Clever generated API over reference bounds",
     "Clever capacity rule against exact arithmetic and JS admission guard",
 }
+# Original Rust fixtures remain the authority for future ports.
+for case in cases:
+    path, line = case["reference"][0].rsplit(":", 1)
+    first = int(line)
+    source = sources[Path(path)].splitlines()
+    end = next(
+        (
+            n
+            for n in range(first, len(source))
+            if re.match(
+                r"^"
+                + re.escape(
+                    source[first - 1][
+                        : len(source[first - 1]) - len(source[first - 1].lstrip())
+                    ]
+                )
+                + r"\}\s*$",
+                source[n],
+            )
+        ),
+        len(source) - 1,
+    )
+    case["referenceAssertions"] = [
+        i + 1
+        for i in range(first - 1, end + 1)
+        if re.search(r"\bassert(?:_eq|_ne|_matches)?!", source[i])
+    ]
+    key = case["name"].split("::")[-1]
+    if key.startswith(("workspace_barrier_waits", "workspace_required_epoch_waits")):
+        lines = Path("epochs.test.ts").read_text().splitlines()
+        start = next(i for i, l in enumerate(lines) if "async function fence(" in l)
+        stop = next(
+            i for i, l in enumerate(lines[start:], start) if l.startswith("  test(")
+        )
+        case.update(
+            sharedFixture=f"epochs.test.ts:{start+1}-{stop}",
+            sharedAssertions=[
+                i + 1 for i in range(start, stop) if "expect(" in lines[i]
+            ],
+        )
+    if key in {
+        "state_survives_restart_and_stale_writers_cannot_overwrite",
+        "concurrent_generation_cas_has_one_winner_and_retains_the_other_staged_copy",
+    }:
+        lines = Path("client.test.ts").read_text().splitlines()
+        start = next(i for i, l in enumerate(lines) if "async function contend(" in l)
+        stop = next(
+            i for i, l in enumerate(lines[start:], start) if l.startswith("test(")
+        )
+        case.update(
+            sharedFixture=f"client.test.ts:{start+1}-{stop}, store-worker.ts",
+            sharedAssertions=[
+                i + 1 for i in range(start, stop) if "expect(" in lines[i]
+            ],
+        )
+    if case["status"] == "unported":
+        family = case["name"].split("::")[0]
+        case["area"] = case["target"].split("/")[0] + "/" + family
 save("parity", cases)
+save(
+    "remaining",
+    dict(
+        sorted(Counter(c["area"] for c in cases if c["status"] == "unported").items())
+    ),
+)
 registrations = json.loads((e / "hono.json").read_text())
 
 
@@ -217,6 +291,8 @@ def normalize(s):
     return re.sub(r"\{\*path\}", "*", re.sub(r"\{\w+\}|:\w+", ":param", s))
 
 
+pg = json.loads((e / "hono-pg.json").read_text())
+assert set(pg) <= set(registrations)
 matched = set()
 for r in routes:
     key = r["method"] + " " + r["path"]
@@ -227,11 +303,12 @@ for r in routes:
         or (r["method"] == "ANY" and " /api/auth/" in s)
     ]
     matched.update(bun)
-    r.update(bun=bun)
+    r.update(bun=bun, postgres=[s for s in bun if s in pg])
     if bun:
         r.update(status="registered", evidence="evidence/hono.json")
         if r["path"].startswith(
             (
+                "/api/v1/sync/",
                 "/api/v2/",
                 "/api/v3/",
                 "/api/auth/",

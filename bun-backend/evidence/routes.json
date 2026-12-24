@@ -7,6 +7,9 @@
     "bun": [
       "GET /app"
     ],
+    "postgres": [
+      "GET /app"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -15,6 +18,9 @@
     "source": "../crates/cloud-api/src/admin_static.rs:23",
     "status": "registered",
     "bun": [
+      "GET /app/*"
+    ],
+    "postgres": [
       "GET /app/*"
     ],
     "evidence": "evidence/hono.json"
@@ -27,6 +33,9 @@
     "bun": [
       "GET /login"
     ],
+    "postgres": [
+      "GET /login"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -35,6 +44,9 @@
     "source": "../crates/cloud-api/src/admin_static.rs:25",
     "status": "registered",
     "bun": [
+      "GET /logout"
+    ],
+    "postgres": [
       "GET /logout"
     ],
     "evidence": "evidence/hono.json"
@@ -47,6 +59,9 @@
     "bun": [
       "GET /403"
     ],
+    "postgres": [
+      "GET /403"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -55,6 +70,9 @@
     "source": "../crates/cloud-api/src/admin_static.rs:27",
     "status": "registered",
     "bun": [
+      "GET /auth/callback"
+    ],
+    "postgres": [
       "GET /auth/callback"
     ],
     "evidence": "evidence/hono.json"
@@ -67,6 +85,9 @@
     "bun": [
       "GET /assets/*"
     ],
+    "postgres": [
+      "GET /assets/*"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -75,6 +96,9 @@
     "source": "../crates/cloud-api/src/assets.rs:36",
     "status": "partial",
     "bun": [
+      "GET /api/v3/assets"
+    ],
+    "postgres": [
       "GET /api/v3/assets"
     ],
     "evidence": "evidence/hono.json"
@@ -87,6 +111,9 @@
     "bun": [
       "POST /api/v3/assets"
     ],
+    "postgres": [
+      "POST /api/v3/assets"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -95,6 +122,9 @@
     "source": "../crates/cloud-api/src/assets.rs:37",
     "status": "partial",
     "bun": [
+      "GET /api/v3/assets/:id"
+    ],
+    "postgres": [
       "GET /api/v3/assets/:id"
     ],
     "evidence": "evidence/hono.json"
@@ -107,6 +137,9 @@
     "bun": [
       "PATCH /api/v3/assets/:id"
     ],
+    "postgres": [
+      "PATCH /api/v3/assets/:id"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -115,6 +148,9 @@
     "source": "../crates/cloud-api/src/assets.rs:37",
     "status": "partial",
     "bun": [
+      "DELETE /api/v3/assets/:id"
+    ],
+    "postgres": [
       "DELETE /api/v3/assets/:id"
     ],
     "evidence": "evidence/hono.json"
@@ -127,6 +163,7 @@
     "bun": [
       "GET /api/v3/catalog/items"
     ],
+    "postgres": [],
     "evidence": "evidence/hono.json"
   },
   {
@@ -137,6 +174,7 @@
     "bun": [
       "GET /api/v3/catalog/items/:kind/:id"
     ],
+    "postgres": [],
     "evidence": "evidence/hono.json"
   },
   {
@@ -147,6 +185,7 @@
     "bun": [
       "POST /api/v3/catalog/items/resolve"
     ],
+    "postgres": [],
     "evidence": "evidence/hono.json"
   },
   {
@@ -157,6 +196,7 @@
     "bun": [
       "GET /api/v3/library/items"
     ],
+    "postgres": [],
     "evidence": "evidence/hono.json"
   },
   {
@@ -167,6 +207,7 @@
     "bun": [
       "GET /api/v3/library/items/:id"
     ],
+    "postgres": [],
     "evidence": "evidence/hono.json"
   },
   {
@@ -177,42 +218,69 @@
     "bun": [
       "GET /api/v2/capabilities"
     ],
+    "postgres": [
+      "GET /api/v2/capabilities"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
     "method": "GET",
     "path": "/api/v2/catalog/plugins",
     "source": "../crates/cloud-api/src/cloud_v2.rs:15",
-    "status": "unported",
-    "bun": []
+    "status": "partial",
+    "bun": [
+      "GET /api/v2/catalog/plugins"
+    ],
+    "postgres": [
+      "GET /api/v2/catalog/plugins"
+    ],
+    "evidence": "evidence/hono.json"
   },
   {
     "method": "GET",
     "path": "/api/v2/catalog/plugins/{id}",
     "source": "../crates/cloud-api/src/cloud_v2.rs:16",
-    "status": "unported",
-    "bun": []
+    "status": "partial",
+    "bun": [
+      "GET /api/v2/catalog/plugins/:id"
+    ],
+    "postgres": [
+      "GET /api/v2/catalog/plugins/:id"
+    ],
+    "evidence": "evidence/hono.json"
   },
   {
     "method": "GET",
     "path": "/api/v2/catalog/pagination-capabilities",
     "source": "../crates/cloud-api/src/cloud_v2.rs:17",
-    "status": "unported",
-    "bun": []
+    "status": "partial",
+    "bun": [
+      "GET /api/v2/catalog/pagination-capabilities"
+    ],
+    "postgres": [],
+    "evidence": "evidence/hono.json"
   },
   {
     "method": "GET",
     "path": "/api/v2/catalog/plugin-summaries",
     "source": "../crates/cloud-api/src/cloud_v2.rs:21",
-    "status": "unported",
-    "bun": []
+    "status": "partial",
+    "bun": [
+      "GET /api/v2/catalog/plugin-summaries"
+    ],
+    "postgres": [],
+    "evidence": "evidence/hono.json"
   },
   {
     "method": "GET",
     "path": "/api/v2/catalog/plugins/{id}/version-pages",
     "source": "../crates/cloud-api/src/cloud_v2.rs:25",
-    "status": "unported",
-    "bun": []
+    "status": "partial",
+    "bun": [
+      "GET /api/v2/catalog/plugins/:id/version-pages"
+    ],
+    "postgres": [],
+    "evidence": "evidence/hono.json"
   },
   {
     "method": "GET",
@@ -222,6 +290,7 @@
     "bun": [
       "GET /api/v2/catalog/documents"
     ],
+    "postgres": [],
     "evidence": "evidence/hono.json"
   },
   {
@@ -232,6 +301,7 @@
     "bun": [
       "GET /api/v2/catalog/documents/:id"
     ],
+    "postgres": [],
     "evidence": "evidence/hono.json"
   },
   {
@@ -242,6 +312,7 @@
     "bun": [
       "GET /api/v2/catalog/documents/:id/versions/:rev"
     ],
+    "postgres": [],
     "evidence": "evidence/hono.json"
   },
   {
@@ -252,6 +323,7 @@
     "bun": [
       "POST /api/v2/catalog/documents/:id/fork"
     ],
+    "postgres": [],
     "evidence": "evidence/hono.json"
   },
   {
@@ -262,6 +334,7 @@
     "bun": [
       "GET /api/v2/library/documents"
     ],
+    "postgres": [],
     "evidence": "evidence/hono.json"
   },
   {
@@ -272,6 +345,7 @@
     "bun": [
       "POST /api/v2/library/documents"
     ],
+    "postgres": [],
     "evidence": "evidence/hono.json"
   },
   {
@@ -282,6 +356,7 @@
     "bun": [
       "GET /api/v2/library/documents/:id"
     ],
+    "postgres": [],
     "evidence": "evidence/hono.json"
   },
   {
@@ -292,6 +367,7 @@
     "bun": [
       "PUT /api/v2/library/documents/:id"
     ],
+    "postgres": [],
     "evidence": "evidence/hono.json"
   },
   {
@@ -302,6 +378,7 @@
     "bun": [
       "DELETE /api/v2/library/documents/:id"
     ],
+    "postgres": [],
     "evidence": "evidence/hono.json"
   },
   {
@@ -312,6 +389,7 @@
     "bun": [
       "GET /api/v2/library/documents/:id/versions"
     ],
+    "postgres": [],
     "evidence": "evidence/hono.json"
   },
   {
@@ -322,6 +400,7 @@
     "bun": [
       "GET /api/v2/library/documents/:id/versions/:rev"
     ],
+    "postgres": [],
     "evidence": "evidence/hono.json"
   },
   {
@@ -332,6 +411,7 @@
     "bun": [
       "POST /api/v2/library/documents/:id/versions/:rev/submit"
     ],
+    "postgres": [],
     "evidence": "evidence/hono.json"
   },
   {
@@ -342,6 +422,7 @@
     "bun": [
       "POST /api/v2/library/documents/:id/versions/:rev/withdraw"
     ],
+    "postgres": [],
     "evidence": "evidence/hono.json"
   },
   {
@@ -352,6 +433,7 @@
     "bun": [
       "GET /api/v2/moderation/documents"
     ],
+    "postgres": [],
     "evidence": "evidence/hono.json"
   },
   {
@@ -362,6 +444,7 @@
     "bun": [
       "POST /api/v2/moderation/documents/:id/versions/:rev/decision"
     ],
+    "postgres": [],
     "evidence": "evidence/hono.json"
   },
   {
@@ -372,6 +455,7 @@
     "bun": [
       "POST /api/v2/moderation/documents/:id/versions/:rev/withdraw"
     ],
+    "postgres": [],
     "evidence": "evidence/hono.json"
   },
   {
@@ -380,6 +464,9 @@
     "source": "../crates/cloud-api/src/cloud_v2.rs:71",
     "status": "partial",
     "bun": [
+      "GET /api/v2/sync/collections/:name"
+    ],
+    "postgres": [
       "GET /api/v2/sync/collections/:name"
     ],
     "evidence": "evidence/hono.json"
@@ -392,6 +479,9 @@
     "bun": [
       "GET /api/v2/sync/collections/:name/:key"
     ],
+    "postgres": [
+      "GET /api/v2/sync/collections/:name/:key"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -400,6 +490,9 @@
     "source": "../crates/cloud-api/src/cloud_v2.rs:75",
     "status": "partial",
     "bun": [
+      "PUT /api/v2/sync/collections/:name/:key"
+    ],
+    "postgres": [
       "PUT /api/v2/sync/collections/:name/:key"
     ],
     "evidence": "evidence/hono.json"
@@ -412,6 +505,9 @@
     "bun": [
       "DELETE /api/v2/sync/collections/:name/:key"
     ],
+    "postgres": [
+      "DELETE /api/v2/sync/collections/:name/:key"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -420,6 +516,9 @@
     "source": "../crates/cloud-api/src/cloud_v2.rs:81",
     "status": "partial",
     "bun": [
+      "GET /api/v2/sync/head"
+    ],
+    "postgres": [
       "GET /api/v2/sync/head"
     ],
     "evidence": "evidence/hono.json"
@@ -432,6 +531,9 @@
     "bun": [
       "GET /api/v2/sync/write-epoch"
     ],
+    "postgres": [
+      "GET /api/v2/sync/write-epoch"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -440,6 +542,9 @@
     "source": "../crates/cloud-api/src/cloud_v2.rs:83",
     "status": "partial",
     "bun": [
+      "POST /api/v2/sync/write-barrier"
+    ],
+    "postgres": [
       "POST /api/v2/sync/write-barrier"
     ],
     "evidence": "evidence/hono.json"
@@ -452,6 +557,9 @@
     "bun": [
       "POST /api/v2/sync/require-write-epoch"
     ],
+    "postgres": [
+      "POST /api/v2/sync/require-write-epoch"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -460,6 +568,9 @@
     "source": "../crates/cloud-api/src/cloud_v2.rs:88",
     "status": "partial",
     "bun": [
+      "GET /api/v2/sync/changes"
+    ],
+    "postgres": [
       "GET /api/v2/sync/changes"
     ],
     "evidence": "evidence/hono.json"
@@ -472,6 +583,9 @@
     "bun": [
       "GET /api/v2/sync/export"
     ],
+    "postgres": [
+      "GET /api/v2/sync/export"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -479,7 +593,8 @@
     "path": "/api/v2/me/export",
     "source": "../crates/cloud-api/src/cloud_v2.rs:90",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
@@ -489,14 +604,23 @@
     "bun": [
       "GET /api/v2/me/backup"
     ],
+    "postgres": [
+      "GET /api/v2/me/backup"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
     "method": "POST",
     "path": "/api/v2/me/restore",
     "source": "../crates/cloud-api/src/cloud_v2.rs:92",
-    "status": "unported",
-    "bun": []
+    "status": "partial",
+    "bun": [
+      "POST /api/v2/me/restore"
+    ],
+    "postgres": [
+      "POST /api/v2/me/restore"
+    ],
+    "evidence": "evidence/hono.json"
   },
   {
     "method": "GET",
@@ -504,6 +628,9 @@
     "source": "../crates/cloud-api/src/cloud_v2.rs:97",
     "status": "partial",
     "bun": [
+      "GET /api/v2/me/backups"
+    ],
+    "postgres": [
       "GET /api/v2/me/backups"
     ],
     "evidence": "evidence/hono.json"
@@ -516,6 +643,9 @@
     "bun": [
       "POST /api/v2/me/backups"
     ],
+    "postgres": [
+      "POST /api/v2/me/backups"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -524,6 +654,9 @@
     "source": "../crates/cloud-api/src/cloud_v2.rs:103",
     "status": "partial",
     "bun": [
+      "GET /api/v2/me/backups/:id"
+    ],
+    "postgres": [
       "GET /api/v2/me/backups/:id"
     ],
     "evidence": "evidence/hono.json"
@@ -536,14 +669,23 @@
     "bun": [
       "DELETE /api/v2/me/backups/:id"
     ],
+    "postgres": [
+      "DELETE /api/v2/me/backups/:id"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
     "method": "POST",
     "path": "/api/v2/me/backups/{id}/restore",
     "source": "../crates/cloud-api/src/cloud_v2.rs:107",
-    "status": "unported",
-    "bun": []
+    "status": "partial",
+    "bun": [
+      "POST /api/v2/me/backups/:id/restore"
+    ],
+    "postgres": [
+      "POST /api/v2/me/backups/:id/restore"
+    ],
+    "evidence": "evidence/hono.json"
   },
   {
     "method": "GET",
@@ -553,6 +695,9 @@
     "bun": [
       "GET /api/v3/integrations/providers"
     ],
+    "postgres": [
+      "GET /api/v3/integrations/providers"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -560,28 +705,32 @@
     "path": "/api/v3/integrations/connections",
     "source": "../crates/cloud-api/src/integrations.rs:43",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v3/integrations/{provider_id}/connect",
     "source": "../crates/cloud-api/src/integrations.rs:44",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "DELETE",
     "path": "/api/v3/integrations/connections/{connection_id}",
     "source": "../crates/cloud-api/src/integrations.rs:45",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v3/integrations/connections/{connection_id}/events",
     "source": "../crates/cloud-api/src/integrations.rs:49",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
@@ -591,6 +740,9 @@
     "bun": [
       "POST /api/v3/integrations/connections/:connection/operations/:operation"
     ],
+    "postgres": [
+      "POST /api/v3/integrations/connections/:connection/operations/:operation"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -598,21 +750,24 @@
     "path": "/api/v3/integrations/webhook/{connection_id}/deliveries",
     "source": "../crates/cloud-api/src/integrations.rs:57",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "PUT",
     "path": "/api/v1/local-objects/quarantine/{publisher}/{upload}",
     "source": "../crates/cloud-api/src/main.rs:1526",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v1/local-inspection/quarantine/{publisher}/{upload}",
     "source": "../crates/cloud-api/src/main.rs:1530",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
@@ -620,6 +775,9 @@
     "source": "../crates/cloud-api/src/main.rs:1534",
     "status": "registered",
     "bun": [
+      "GET /"
+    ],
+    "postgres": [
       "GET /"
     ],
     "evidence": "evidence/hono.json"
@@ -632,6 +790,9 @@
     "bun": [
       "GET /desktop/login"
     ],
+    "postgres": [
+      "GET /desktop/login"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -640,6 +801,9 @@
     "source": "../crates/cloud-api/src/main.rs:1536",
     "status": "partial",
     "bun": [
+      "GET /desktop/login.js"
+    ],
+    "postgres": [
       "GET /desktop/login.js"
     ],
     "evidence": "evidence/hono.json"
@@ -652,6 +816,9 @@
     "bun": [
       "GET /desktop/login.css"
     ],
+    "postgres": [
+      "GET /desktop/login.css"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -660,6 +827,9 @@
     "source": "../crates/cloud-api/src/main.rs:1538",
     "status": "registered",
     "bun": [
+      "GET /health/live"
+    ],
+    "postgres": [
       "GET /health/live"
     ],
     "evidence": "evidence/hono.json"
@@ -672,6 +842,9 @@
     "bun": [
       "GET /health/ready"
     ],
+    "postgres": [
+      "GET /health/ready"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -679,35 +852,40 @@
     "path": "/api/v1/me/deletion-blockers",
     "source": "../crates/cloud-api/src/main.rs:1540",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v1/me/export",
     "source": "../crates/cloud-api/src/main.rs:1544",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "DELETE",
     "path": "/api/v1/me/roles/{role}",
     "source": "../crates/cloud-api/src/main.rs:1548",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v1/native/me/deletion-blockers",
     "source": "../crates/cloud-api/src/main.rs:1553",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v1/native/me/export",
     "source": "../crates/cloud-api/src/main.rs:1557",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
@@ -717,6 +895,9 @@
     "bun": [
       "GET /api/v1/me"
     ],
+    "postgres": [
+      "GET /api/v1/me"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -724,7 +905,8 @@
     "path": "/api/v1/me",
     "source": "../crates/cloud-api/src/main.rs:1561",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
@@ -734,6 +916,9 @@
     "bun": [
       "GET /api/v1/auth/providers"
     ],
+    "postgres": [
+      "GET /api/v1/auth/providers"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -741,28 +926,32 @@
     "path": "/api/v1/me/providers",
     "source": "../crates/cloud-api/src/main.rs:1569",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v1/me/providers/unlink",
     "source": "../crates/cloud-api/src/main.rs:1573",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v1/admin/publishers/{id}/approve",
     "source": "../crates/cloud-api/src/main.rs:1579",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v1/admin/overview",
     "source": "../crates/cloud-api/src/main.rs:1584",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
@@ -772,6 +961,9 @@
     "bun": [
       "POST /api/v1/admin/account-plan"
     ],
+    "postgres": [
+      "POST /api/v1/admin/account-plan"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -779,350 +971,430 @@
     "path": "/api/v1/admin/publishers",
     "source": "../crates/cloud-api/src/main.rs:1594",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v1/admin/audit",
     "source": "../crates/cloud-api/src/main.rs:1598",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v1/admin/registry/generations",
     "source": "../crates/cloud-api/src/main.rs:1602",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v1/moderation/releases",
     "source": "../crates/cloud-api/src/main.rs:1606",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v1/moderation/releases/{id}/inspection",
     "source": "../crates/cloud-api/src/main.rs:1610",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v1/moderation/releases/{id}/decision",
     "source": "../crates/cloud-api/src/main.rs:1615",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v1/moderation/releases/{id}/yank",
     "source": "../crates/cloud-api/src/main.rs:1621",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v1/moderation/releases/{id}/advisory",
     "source": "../crates/cloud-api/src/main.rs:1627",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v1/plugins/releases",
     "source": "../crates/cloud-api/src/main.rs:1633",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v1/plugins/releases/{id}",
     "source": "../crates/cloud-api/src/main.rs:1639",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v1/plugins/releases/{id}/publish",
     "source": "../crates/cloud-api/src/main.rs:1643",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v1/plugins/releases/{id}/review",
     "source": "../crates/cloud-api/src/main.rs:1648",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v1/plugins/releases/{id}/revocation",
     "source": "../crates/cloud-api/src/main.rs:1652",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v1/plugins/uploads",
     "source": "../crates/cloud-api/src/main.rs:1656",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v1/plugins/uploads/{id}/complete",
     "source": "../crates/cloud-api/src/main.rs:1662",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v1/registry/current",
     "source": "../crates/cloud-api/src/main.rs:1668",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v1/registry/generations/{generation}/files/{*path}",
     "source": "../crates/cloud-api/src/main.rs:1672",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v1/publishers",
     "source": "../crates/cloud-api/src/main.rs:1676",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v1/publishers",
     "source": "../crates/cloud-api/src/main.rs:1676",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v1/publishers/{id}/keys/challenges",
     "source": "../crates/cloud-api/src/main.rs:1683",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v1/publishers/{id}/keys",
     "source": "../crates/cloud-api/src/main.rs:1688",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v1/publishers/{id}/keys",
     "source": "../crates/cloud-api/src/main.rs:1688",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v1/publishers/{id}/keys/{key_id}/revoke",
     "source": "../crates/cloud-api/src/main.rs:1695",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v1/admin/publishers/{id}/keys",
     "source": "../crates/cloud-api/src/main.rs:1700",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v1/admin/publishers/{id}/keys/{key_id}/approve",
     "source": "../crates/cloud-api/src/main.rs:1704",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v1/admin/publishers/{id}/keys/{key_id}/revoke",
     "source": "../crates/cloud-api/src/main.rs:1709",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "DELETE",
     "path": "/api/v1/publishers/{id}",
     "source": "../crates/cloud-api/src/main.rs:1714",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v1/publishers/{id}/transfer",
     "source": "../crates/cloud-api/src/main.rs:1719",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v1/publishers/{id}/transfer",
     "source": "../crates/cloud-api/src/main.rs:1719",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "DELETE",
     "path": "/api/v1/publishers/{id}/transfer",
     "source": "../crates/cloud-api/src/main.rs:1719",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v1/publishers/{id}/transfer/{transfer_id}/accept",
     "source": "../crates/cloud-api/src/main.rs:1727",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "DELETE",
     "path": "/api/v1/publishers/{id}/membership",
     "source": "../crates/cloud-api/src/main.rs:1732",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v1/publishers/{id}/members",
     "source": "../crates/cloud-api/src/main.rs:1737",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v1/publishers/{id}/releases",
     "source": "../crates/cloud-api/src/main.rs:1738",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "PUT",
     "path": "/api/v1/publishers/{id}/members/{user_id}",
     "source": "../crates/cloud-api/src/main.rs:1742",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "DELETE",
     "path": "/api/v1/publishers/{id}/members/{user_id}",
     "source": "../crates/cloud-api/src/main.rs:1742",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v1/sync/collections/{name}",
     "source": "../crates/cloud-api/src/main.rs:1746",
-    "status": "unported",
-    "bun": []
+    "status": "partial",
+    "bun": [
+      "GET /api/v1/sync/collections/:name"
+    ],
+    "postgres": [
+      "GET /api/v1/sync/collections/:name"
+    ],
+    "evidence": "evidence/hono.json"
   },
   {
     "method": "PUT",
     "path": "/api/v1/sync/collections/{name}/{key}",
     "source": "../crates/cloud-api/src/main.rs:1750",
-    "status": "unported",
-    "bun": []
+    "status": "partial",
+    "bun": [
+      "PUT /api/v1/sync/collections/:name/:key"
+    ],
+    "postgres": [
+      "PUT /api/v1/sync/collections/:name/:key"
+    ],
+    "evidence": "evidence/hono.json"
   },
   {
     "method": "DELETE",
     "path": "/api/v1/sync/collections/{name}/{key}",
     "source": "../crates/cloud-api/src/main.rs:1750",
-    "status": "unported",
-    "bun": []
+    "status": "partial",
+    "bun": [
+      "DELETE /api/v1/sync/collections/:name/:key"
+    ],
+    "postgres": [
+      "DELETE /api/v1/sync/collections/:name/:key"
+    ],
+    "evidence": "evidence/hono.json"
   },
   {
     "method": "GET",
     "path": "/api/v1/sync/changes",
     "source": "../crates/cloud-api/src/main.rs:1757",
-    "status": "unported",
-    "bun": []
+    "status": "partial",
+    "bun": [
+      "GET /api/v1/sync/changes"
+    ],
+    "postgres": [
+      "GET /api/v1/sync/changes"
+    ],
+    "evidence": "evidence/hono.json"
   },
   {
     "method": "GET",
     "path": "/api/v1/sync/export",
     "source": "../crates/cloud-api/src/main.rs:1761",
-    "status": "unported",
-    "bun": []
+    "status": "partial",
+    "bun": [
+      "GET /api/v1/sync/export"
+    ],
+    "postgres": [
+      "GET /api/v1/sync/export"
+    ],
+    "evidence": "evidence/hono.json"
   },
   {
     "method": "GET",
     "path": "/api/v1/sync/head",
     "source": "../crates/cloud-api/src/main.rs:1765",
-    "status": "unported",
-    "bun": []
+    "status": "partial",
+    "bun": [
+      "GET /api/v1/sync/head"
+    ],
+    "postgres": [
+      "GET /api/v1/sync/head"
+    ],
+    "evidence": "evidence/hono.json"
   },
   {
     "method": "POST",
     "path": "/api/v1/desktop/handoff",
     "source": "../crates/cloud-api/src/main.rs:1769",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v1/native/handoff/redeem",
     "source": "../crates/cloud-api/src/main.rs:1775",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v1/native/login-code/reserve",
     "source": "../crates/cloud-api/src/main.rs:1781",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v1/native/login-code/relay",
     "source": "../crates/cloud-api/src/main.rs:1787",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v1/native/login-code/redeem",
     "source": "../crates/cloud-api/src/main.rs:1793",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v1/native/logout",
     "source": "../crates/cloud-api/src/main.rs:1799",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v1/native/me",
     "source": "../crates/cloud-api/src/main.rs:1804",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v1/native/plan",
     "source": "../crates/cloud-api/src/main.rs:1808",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
@@ -1132,6 +1404,9 @@
     "bun": [
       "GET /api/v1/me/plan"
     ],
+    "postgres": [
+      "GET /api/v1/me/plan"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -1139,105 +1414,120 @@
     "path": "/api/v1/native/sync/collections/{name}",
     "source": "../crates/cloud-api/src/main.rs:1816",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "PUT",
     "path": "/api/v1/native/sync/collections/{name}/{key}",
     "source": "../crates/cloud-api/src/main.rs:1820",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "DELETE",
     "path": "/api/v1/native/sync/collections/{name}/{key}",
     "source": "../crates/cloud-api/src/main.rs:1820",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v1/native/sync/changes",
     "source": "../crates/cloud-api/src/main.rs:1829",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v1/native/sync/export",
     "source": "../crates/cloud-api/src/main.rs:1833",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v1/native/sync/head",
     "source": "../crates/cloud-api/src/main.rs:1837",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v1/native/sync-credentials",
     "source": "../crates/cloud-api/src/main.rs:1841",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v1/native/sync-credentials/revoke",
     "source": "../crates/cloud-api/src/main.rs:1847",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v1/native/sync-credentials/jwks.json",
     "source": "../crates/cloud-api/src/main.rs:1852",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v1/step-up/password",
     "source": "../crates/cloud-api/src/main.rs:1856",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v1/step-up/oauth/start",
     "source": "../crates/cloud-api/src/main.rs:1862",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v1/admin/temporary-log-approvals",
     "source": "../crates/cloud-api/src/main.rs:1868",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v1/admin/temporary-log-approvals",
     "source": "../crates/cloud-api/src/main.rs:1868",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v1/admin/temporary-log-approvals/{id}/confirm",
     "source": "../crates/cloud-api/src/main.rs:1875",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v1/step-up/oauth/callback",
     "source": "../crates/cloud-api/src/main.rs:1881",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
@@ -1245,6 +1535,9 @@
     "source": "../crates/cloud-api/src/notifications.rs:18",
     "status": "partial",
     "bun": [
+      "GET /api/v1/me/notifications"
+    ],
+    "postgres": [
       "GET /api/v1/me/notifications"
     ],
     "evidence": "evidence/hono.json"
@@ -1257,6 +1550,9 @@
     "bun": [
       "POST /api/v1/me/notifications/read-all"
     ],
+    "postgres": [
+      "POST /api/v1/me/notifications/read-all"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -1267,6 +1563,9 @@
     "bun": [
       "POST /api/v1/me/notifications/:id/read"
     ],
+    "postgres": [
+      "POST /api/v1/me/notifications/:id/read"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -1274,420 +1573,480 @@
     "path": "/api/v3/overlays",
     "source": "../crates/cloud-api/src/overlays.rs:58",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v3/overlays",
     "source": "../crates/cloud-api/src/overlays.rs:58",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v3/overlays/{id}",
     "source": "../crates/cloud-api/src/overlays.rs:59",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "DELETE",
     "path": "/api/v3/overlays/{id}",
     "source": "../crates/cloud-api/src/overlays.rs:59",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v3/overlays/{id}/revisions",
     "source": "../crates/cloud-api/src/overlays.rs:63",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v3/overlays/{id}/revisions",
     "source": "../crates/cloud-api/src/overlays.rs:63",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v3/overlays/{id}/revisions/{revision}",
     "source": "../crates/cloud-api/src/overlays.rs:67",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v3/overlays/{id}/prune",
     "source": "../crates/cloud-api/src/overlays.rs:71",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v3/overlays/{id}/revisions/{revision}/submit",
     "source": "../crates/cloud-api/src/overlays.rs:75",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v3/overlays/{id}/revisions/{revision}/withdraw",
     "source": "../crates/cloud-api/src/overlays.rs:79",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v3/moderation/overlays",
     "source": "../crates/cloud-api/src/overlays.rs:86",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v3/moderation/overlays/{id}/versions/{revision}/decision",
     "source": "../crates/cloud-api/src/overlays.rs:90",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v3/moderation/overlays/{id}/versions/{revision}/withdraw",
     "source": "../crates/cloud-api/src/overlays.rs:94",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v3/catalog/overlays",
     "source": "../crates/cloud-api/src/overlays.rs:99",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v3/catalog/overlays/{id}",
     "source": "../crates/cloud-api/src/overlays.rs:103",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v3/catalog/overlays/{id}/versions/{revision}",
     "source": "../crates/cloud-api/src/overlays.rs:107",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v3/catalog/overlays/{id}/fork",
     "source": "../crates/cloud-api/src/overlays.rs:111",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v3/packages",
     "source": "../crates/cloud-api/src/packages.rs:34",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v3/packages",
     "source": "../crates/cloud-api/src/packages.rs:34",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v3/packages/{id}",
     "source": "../crates/cloud-api/src/packages.rs:35",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "DELETE",
     "path": "/api/v3/packages/{id}",
     "source": "../crates/cloud-api/src/packages.rs:35",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v3/packages/{id}/preflight",
     "source": "../crates/cloud-api/src/packages.rs:42",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v3/remote/people",
     "source": "../crates/cloud-api/src/remote/mod.rs:45",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v3/remote/peer-config",
     "source": "../crates/cloud-api/src/remote/mod.rs:46",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v3/remote/rtc-config",
     "source": "../crates/cloud-api/src/remote/mod.rs:47",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v3/remote/peers",
     "source": "../crates/cloud-api/src/remote/mod.rs:48",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v3/remote/peers/{device_id}",
     "source": "../crates/cloud-api/src/remote/mod.rs:49",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v3/remote/devices/{device_id}/peer-hosts",
     "source": "../crates/cloud-api/src/remote/mod.rs:50",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v3/remote/peer-grants/confirm",
     "source": "../crates/cloud-api/src/remote/mod.rs:54",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v3/remote/hosts/{host_id}/peers",
     "source": "../crates/cloud-api/src/remote/mod.rs:58",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v3/remote/hosts/{host_id}/peer-authorizations",
     "source": "../crates/cloud-api/src/remote/mod.rs:59",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v3/remote/challenges",
     "source": "../crates/cloud-api/src/remote/mod.rs:63",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v3/remote/devices",
     "source": "../crates/cloud-api/src/remote/mod.rs:64",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v3/remote/devices",
     "source": "../crates/cloud-api/src/remote/mod.rs:64",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "DELETE",
     "path": "/api/v3/remote/devices/{device_id}",
     "source": "../crates/cloud-api/src/remote/mod.rs:68",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v3/remote/hosts",
     "source": "../crates/cloud-api/src/remote/mod.rs:72",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v3/remote/hosts",
     "source": "../crates/cloud-api/src/remote/mod.rs:72",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v3/remote/hosts/{host_id}",
     "source": "../crates/cloud-api/src/remote/mod.rs:76",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "PATCH",
     "path": "/api/v3/remote/hosts/{host_id}",
     "source": "../crates/cloud-api/src/remote/mod.rs:76",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v3/remote/hosts/{host_id}/invitations",
     "source": "../crates/cloud-api/src/remote/mod.rs:80",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v3/remote/hosts/{host_id}/invitations",
     "source": "../crates/cloud-api/src/remote/mod.rs:80",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v3/remote/hosts/{host_id}/invitations/{invitation_id}/revoke",
     "source": "../crates/cloud-api/src/remote/mod.rs:84",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v3/remote/invitations/redeem",
     "source": "../crates/cloud-api/src/remote/mod.rs:88",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v3/remote/hosts/{host_id}/requests",
     "source": "../crates/cloud-api/src/remote/mod.rs:92",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v3/remote/hosts/{host_id}/requests/{request_id}/decision",
     "source": "../crates/cloud-api/src/remote/mod.rs:96",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v3/remote/hosts/{host_id}/grants",
     "source": "../crates/cloud-api/src/remote/mod.rs:100",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "PATCH",
     "path": "/api/v3/remote/hosts/{host_id}/grants/{grant_id}",
     "source": "../crates/cloud-api/src/remote/mod.rs:104",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v3/remote/hosts/{host_id}/grants/{grant_id}/revoke",
     "source": "../crates/cloud-api/src/remote/mod.rs:108",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v3/remote/hosts/{host_id}/sessions",
     "source": "../crates/cloud-api/src/remote/mod.rs:112",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v3/remote/hosts/{host_id}/sessions/{session_id}/revoke",
     "source": "../crates/cloud-api/src/remote/mod.rs:116",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v3/remote/tickets",
     "source": "../crates/cloud-api/src/remote/mod.rs:120",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v3/remote/socket",
     "source": "../crates/cloud-api/src/remote/mod.rs:121",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v3/remote/hosts/{host_id}/commands/{command_id}",
     "source": "../crates/cloud-api/src/remote/mod.rs:122",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v3/signer/connect",
     "source": "../crates/cloud-api/src/signer.rs:60",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v3/signer/snapshot",
     "source": "../crates/cloud-api/src/signer.rs:61",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v3/signer/discovery/channels",
     "source": "../crates/cloud-api/src/signer.rs:62",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v3/signer/live",
     "source": "../crates/cloud-api/src/signer.rs:63",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "GET",
     "path": "/api/v3/signer/api-keys",
     "source": "../crates/cloud-api/src/signer.rs:64",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "POST",
     "path": "/api/v3/signer/api-keys",
     "source": "../crates/cloud-api/src/signer.rs:64",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "DELETE",
     "path": "/api/v3/signer/api-keys/{id}",
     "source": "../crates/cloud-api/src/signer.rs:68",
     "status": "unported",
-    "bun": []
+    "bun": [],
+    "postgres": []
   },
   {
     "method": "ANY",
@@ -1695,6 +2054,15 @@
     "source": "better-auth-rs a2bfb5d axum_integration::auth_routes",
     "status": "partial",
     "bun": [
+      "GET /api/auth/get-session",
+      "POST /api/auth/is-username-available",
+      "POST /api/auth/sign-in/email",
+      "POST /api/auth/sign-in/username",
+      "POST /api/auth/sign-out",
+      "POST /api/auth/sign-up/email",
+      "POST /api/auth/username/set"
+    ],
+    "postgres": [
       "GET /api/auth/get-session",
       "POST /api/auth/is-username-available",
       "POST /api/auth/sign-in/email",
