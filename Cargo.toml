@@ -13,12 +13,12 @@ tiktools-plugin-installer = { git = "https://github.com/RemakeLive/tiktools-plug
 # The in-backend TikTok signer (crates/cloud-api/src/signer.rs) reuses the
 # same pinned tiktok-signer crates the desktop embeds, so signing is
 # byte-identical everywhere. Bump deliberately with the desktop pin.
-ttl-sign-core = { git = "https://github.com/nglmercer/tiktok-signer", rev = "fb16fee9840b218d72609cf7563548fbdbb01c2c" }
-ttl-sign-headless = { git = "https://github.com/nglmercer/tiktok-signer", rev = "fb16fee9840b218d72609cf7563548fbdbb01c2c" }
-ttl-sign-embedded = { git = "https://github.com/nglmercer/tiktok-signer", rev = "fb16fee9840b218d72609cf7563548fbdbb01c2c" }
-ttl-live-discovery = { git = "https://github.com/nglmercer/tiktok-signer", rev = "fb16fee9840b218d72609cf7563548fbdbb01c2c" }
-better-auth = { git = "https://github.com/nglmercer/better-auth-rs.git", rev = "a2bfb5d", default-features = false }
-better-auth-core = { git = "https://github.com/nglmercer/better-auth-rs.git", rev = "a2bfb5d" }
+ttl-sign-core = { git = "https://github.com/RemakeLive/tiktok-signer", rev = "fb16fee9840b218d72609cf7563548fbdbb01c2c" }
+ttl-sign-headless = { git = "https://github.com/RemakeLive/tiktok-signer", rev = "fb16fee9840b218d72609cf7563548fbdbb01c2c" }
+ttl-sign-embedded = { git = "https://github.com/RemakeLive/tiktok-signer", rev = "fb16fee9840b218d72609cf7563548fbdbb01c2c" }
+ttl-live-discovery = { git = "https://github.com/RemakeLive/tiktok-signer", rev = "fb16fee9840b218d72609cf7563548fbdbb01c2c" }
+better-auth = { git = "https://github.com/RemakeLive/better-auth-rs.git", rev = "a2bfb5d", default-features = false }
+better-auth-core = { git = "https://github.com/RemakeLive/better-auth-rs.git", rev = "a2bfb5d" }
 
 # Shared crates.io dependencies: minimal base — members add the features they
 # need with `dep = { workspace = true, features = [...] }`.
