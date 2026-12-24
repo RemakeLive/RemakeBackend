@@ -24,6 +24,7 @@ class Fixture(BaseHTTPRequestHandler):
         data=json.dumps(self.server.reply).encode()
         self.server.anonymous=not self.headers.get("cookie") and not self.headers.get("authorization") and not int(self.headers.get("Content-Length","0"))
         self.send_response(getattr(self.server,"status",200))
+        if hasattr(self.server,"location"):self.send_header("Location",self.server.location)
         self.send_header('Content-Type','application/json')
         self.send_header('Content-Length',str(len(data)))
         self.end_headers()
@@ -80,10 +81,13 @@ def protocol(server,resource,reply,expected=None,status=200,**params):
     assert len(server.calls)==before+1
     url,auth=server.calls[-1]
     path='/api/v2/catalog/'+resource
-    if resource=='capabilities':path='/api/v2/capabilities'
+    if resource in ("capabilities","catalog-info"):path='/api/v2/capabilities'
     if resource=='version-pages':path='/api/v2/catalog/plugins/'+params['id']+'/version-pages'
+    if resource in ("documents","plugins") and "id" in params:
+        path+="/"+params["id"]
+        if "revision" in params:path+="/versions/"+str(params["revision"])
     assert url.path==path and auth is None and server.anonymous
-    assert parse_qs(url.query)=={k:[str(v)] for k,v in params.items() if k!='id'}
+    assert parse_qs(url.query)=={k:[str(v)] for k,v in params.items() if k not in ("id","revision")}
     return value
 
 def announce(**changes):
@@ -147,12 +151,93 @@ def bounded_catalog_rejects_wrong_paths_extra_fields_and_oversized_bodies(server
     protocol(server,'plugin-summaries',plain|dict(items=[item|dict(metadataPath=root+'ab..foo.json')]),generation=17)
     protocol(server,'plugin-summaries',plain|dict(padding='x'*524288),bad,generation=17)
 
+def catalog_uses_manifest_ids_and_v2_sync_supports_legacy_plugins(server):
+    prefix='/api/v1/registry/generations/17/files/index/'
+    for key in ('foo','hotkeys','textintel','a..b','ab..c','a'+'b'*127):
+        first,second=(key+'__')[:2],(key+'__')[2:4]
+        shard='' if second=='..' else f'{first}/{second}/'
+        p=plugin()|dict(id=key,metadataPath=f'{prefix}{shard}{key}.json')
+        protocol(server,'plugins',page(p),generation=17)
+        protocol(server,'plugins',dict(generation=17,plugin=p),generation=17,id=key)
+        protocol(server,'plugins',page(),generation=17,after=key)
+    for key in ('hotkeys','a..b'):
+        edit=dict(op='stage',collection='plugin-selections',key=key)
+        with TemporaryDirectory() as root:
+            result=subprocess.check_output([binary,'reconcile'],input=json.dumps([edit]),text=True,cwd=root)
+        assert json.loads(result)['outcomes']==['']
+    unsafe=plugin()|dict(id='ab..c',metadataPath=prefix+'ab/../ab..c.json')
+    protocol(server,'plugins',page(unsafe),bad,generation=17)
+    for key in ('1foo','A.foo','a','a'+'b'*128):
+        protocol(server,'plugins',{},dict(error='configuration'),generation=17,id=key)
+        protocol(server,'plugins',{},dict(error='configuration'),generation=17,after=key)
+        protocol(server,'plugins',page(plugin()|dict(id=key)),bad,generation=17)
+
+def view(i,rev=2,config=None):
+    import hashlib
+    doc=dict(templateVersion=1,id='gift-rule',title='Gift rule',
+             actions=[dict(name='Log',typeId='core.log',enabled=False,config=config or dict(message='Hello'))],
+             event=dict(name='Chat',enabled=False,trigger='tiktok.chat',filters=[],cooldownMs=0,cooldownScope='global',runMode='all'))
+    digest=hashlib.sha256(json.dumps(doc,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
+    return document(i)|dict(document=doc,revision=rev,sha256=digest)
+
+def catalog_is_anonymous_and_pins_all_paths_to_one_origin(server):
+    protocol(server,'catalog-info',dict(untrustedUrl='https://other.example'))
+    protocol(server,'plugins',page(),q='rose & gift',after='acme.plugin',generation=17)
+    protocol(server,'plugins',dict(generation=17,plugin=plugin()),generation=17,id='acme.plugin')
+    protocol(server,'documents',dict(items=[],nextCursor=None),kind='template',after=uid(1))
+    assert server.calls[-1][0].query=='kind=template&after='+uid(1)
+    protocol(server,'documents',view(1),id=uid(1),revision=2)
+
+def library_documents_accept_fork_provenance_only_on_private_metadata(server):
+    public=view(77,1)|dict(forkOf=dict(documentId=uid(78),revision=1))
+    protocol(server,'documents',public,bad,id=uid(77),revision=1)
+
+def library_body_digest_links_private_public_and_exported_source(server):
+    import copy
+    item=view(1,2,dict(float=1.0,tiny=1e-6,exponent=1e21,normalizedIntegerExponent=1000000000000000000,
+                       normalizedZero=0.0,largeInteger=18446744073709551615,unicode='ñ\\\n',array=[2,1]))
+    protocol(server,'documents',item,id=uid(1),revision=2)
+    for key,value in [('array',[1,2]),('float',1)]:
+        changed=copy.deepcopy(item)
+        changed['document']['actions'][0]['config'][key]=value
+        protocol(server,'documents',changed,bad,id=uid(1))
+    protocol(server,'documents',item|dict(sha256='0'*64),bad,id=uid(1))
+
+def variables_are_discovered_as_an_optional_collection_and_staged_through_the_normal_path(server):
+    protocol(server,'capabilities',announce(),caps)
+    protocol(server,'capabilities',announce(optionalCollections=['variables','future-collection']),caps|dict(variables=True))
+    def selection(key,name,t,val):
+        return dict(op='stage',collection='variables',key=key,value=dict(schemaVersion=1,name=name,type=t,value=val))
+    commands=[selection('commandPort','commandPort','number',46665),selection('apiKey','apiKey','secret','x'),
+              selection('apiKey','other','text','x'),selection('apiKey','apiKey','text',1)]
+    with TemporaryDirectory() as root:
+        result=json.loads(subprocess.check_output([binary,'reconcile'],input=json.dumps(commands),text=True,cwd=root))
+    assert result['outcomes']==['','invalid','invalid','invalid']
+    assert result['state']['entries'][0]['pending']['value']==commands[0]['value']
+
+def native_and_anonymous_v2_requests_refuse_redirects_and_surface_server_outcomes(server):
+    import socket,select
+    with socket.socket() as other:
+        other.bind(('127.0.0.1',0))
+        other.listen(1)
+        server.location='http://127.0.0.1:'+str(other.getsockname()[1])+'/unused'
+        try:
+            protocol(server,'catalog-info',{},dict(error='http',status=307),307)
+            assert not select.select([other],[],[],0.1)[0]
+        finally:
+            del server.location
+            server.status=200
+
 with HTTPServer(('127.0.0.1',0),Fixture) as server:
     server.calls=[]
     t=threading.Thread(target=server.serve_forever,daemon=True)
     t.start()
     try:
-        for test in [catalog_accepts_release_semver_up_to_backend_128_byte_limit,
+        for test in [variables_are_discovered_as_an_optional_collection_and_staged_through_the_normal_path,
+                     native_and_anonymous_v2_requests_refuse_redirects_and_surface_server_outcomes,
+                     catalog_uses_manifest_ids_and_v2_sync_supports_legacy_plugins, catalog_is_anonymous_and_pins_all_paths_to_one_origin,
+                     library_documents_accept_fork_provenance_only_on_private_metadata, library_body_digest_links_private_public_and_exported_source,
+                     catalog_accepts_release_semver_up_to_backend_128_byte_limit,
                      filtered_public_catalog_uses_target_query_and_monotonic_pagination,
                      filtered_catalog_rejects_generation_cursor_target_and_trust_path_drift,
                      workspace_capability_discovery_is_anonymous_and_checks_contract,

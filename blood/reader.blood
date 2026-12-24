@@ -6,6 +6,7 @@ namespace remake
 struct ReadQuery {
     port: u64
     resource: str
+    revision: Option<u64>
     generation: Option<u64>
     id: Option<str>
     q: Option<str>
@@ -121,12 +122,21 @@ fn component(raw: str) -> str {
     out
 }
 
-fn fetch_public(r: ReadQuery) -> str needs { http.Client } {
+fn fetch_public(r: ReadQuery) -> str needs { http.Client, std.sys.Fs, std.sys.Process } {
     let bounded = r.resource == "plugin-summaries" || r.resource == "version-pages" || r.resource == "pagination-capabilities"
-    let caps = r.resource == "capabilities"
+    let caps = r.resource == "capabilities" || r.resource == "catalog-info"
+    if r.resource == "plugins" && r.after is .Some(after) { if !plugin_key(after) { return error("configuration") } }
     if r.port < 1024 || r.port > 65535 || (!caps && !bounded && r.resource != "plugins" && r.resource != "documents") { return invalid() }
     let url = "http://127.0.0.1:${r.port}/api/v2"
     if caps { url.push("/capabilities") }
+    else if r.resource == "documents" && r.id is .Some(docid) {
+        if !public_uuid(docid) { return error("configuration") }
+        url.push("/catalog/documents/$docid")
+        if r.revision is .Some(rev) {
+            if rev == 0 || rev > 100 { return error("configuration") }
+            url.push("/versions/$rev")
+        }
+    }
     else if r.resource == "version-pages" {
         let .Some(id) = r.id else { return invalid() }
         if !plugin_key(id) { return invalid() }
@@ -134,7 +144,7 @@ fn fetch_public(r: ReadQuery) -> str needs { http.Client } {
     } else {
         url.push("/catalog/${r.resource}")
         if r.id is .Some(id) {
-            if r.resource != "plugins" || !plugin_key(id) { return invalid() }
+            if r.resource != "plugins" || !plugin_key(id) { return error("configuration") }
             url.push("/$id")
         }
     }
@@ -147,7 +157,7 @@ fn fetch_public(r: ReadQuery) -> str needs { http.Client } {
         url.push("?generation=$g")
         sep = "&"
     }
-    for (key,value) in [("cursor",r.cursor.clone()),("q",r.q.clone()),("after",r.after.clone()),("target",r.target.clone()),("kind",r.kind.clone())] {
+    for (key,value) in [("cursor",r.cursor.clone()),("q",r.q.clone()),("kind",r.kind.clone()),("after",r.after.clone()),("target",r.target.clone())] {
         if value is .Some(v) {
             if v.len() > 2048 || (key != "cursor" && v.len() > 256) || (key == "target" && !valid_target(v)) { return invalid() }
             url.push("$sep$key=${component(v)}")
@@ -160,6 +170,15 @@ fn fetch_public(r: ReadQuery) -> str needs { http.Client } {
     if response.status != 200 { return "{\"error\":\"http\",\"status\":${response.status}}" }
     let raw = std.bytes.to_str(response.body.view_of()) ?? ""
     if raw.len() > limit { return error("protocol") }
+    if r.resource == "catalog-info" {
+        let doc = std.json.Value.parse(raw) catch { _ => return error("protocol") }
+        if !doc.is_object() { return error("protocol") }
+        return raw
+    }
+    if r.resource == "documents" && r.id is .Some(_) {
+        if !document_consistent(raw,r) { return error("protocol") }
+        return raw
+    }
     if caps { return discovery(raw) }
     if bounded {
         if !bounded_response(r,raw) { return error("protocol") }
@@ -167,4 +186,43 @@ fn fetch_public(r: ReadQuery) -> str needs { http.Client } {
     }
     if !valid_public_response(raw,r) { return error("protocol") }
     raw
+}
+
+// Match serde_json's sorted object fields. Preserve source number tokens.
+// Only a local consistency check. No import, execution or registry trust.
+fn ordered_json(value: std.json.Value) -> str {
+    let pieces: Vec<str> = []
+    if value is .Object { keys, values } {
+        let order: Vec<u64> = []
+        for i in 0..keys.len() { order.push(i) }
+        order.sort_by(|i,j| keys[i].cmp(keys[j]))
+        for i in order {
+            let key = std.json.encode(keys[i])
+            let text = ordered_json(values[i])
+            pieces.push("$key:$text")
+        }
+        let fields = std.text.join(pieces,",")
+        return "{$fields}"
+    }
+    if value is .List(xs) {
+        for i in 0..xs.len() { pieces.push(ordered_json(xs[i])) }
+        let items = std.text.join(pieces,",")
+        return "[$items]"
+    }
+    std.json.encode(value)
+}
+
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct PublicView { id: str, kind: str, slug: str, revision: u64, title: str, sha256: str, status: str, document: std.json.Value }
+fn document_consistent(raw: str, r: ReadQuery) -> bool needs { std.sys.Fs, std.sys.Process } {
+    let m = std.json.decode<PublicView>(raw) catch { _ => return false }
+    if m.status != "published" || r.id != .Some(m.id.clone()) || m.revision < 1 || m.revision > 100 || m.revision != (r.revision ?? m.revision) { return false }
+    let key = if m.kind == "profile" { "profiles" } else if m.kind == "template" { "rule-templates" } else { return false }
+    if !replica_body(key,m.slug,m.document) { return false }
+    let field = if m.kind == "profile" { "name" } else { "title" }
+    let .Some(title) = m.document.get_view(field) else { return false }
+    if (title.as_str() ?? field_text(title,"default")) != m.title { return false }
+    let actual = digest_text(ordered_json(m.document)) catch { _ => return false }
+    actual == m.sha256
 }

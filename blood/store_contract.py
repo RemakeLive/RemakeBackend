@@ -326,7 +326,34 @@ def legacy_unconfirmed_cannot_acquire_an_epoch_retroactively(root):
     reject_edit(root,restored,ticket(1,epoch(2)))
     assert restored['entries'][0]['pending'].get('writeEpoch') is None
 
-for test in [legacy_unconfirmed_cannot_acquire_an_epoch_retroactively, product_fenced_request_retains_original_epoch_across_restart_rebuild_and_next,
+def held_real_absence_response_cannot_clear_a_newer_durable_delete_after_reload(root):
+    # The read is represented locally. No authenticated transport or proof issuance.
+    delete=dict(**key,op='stage')
+    original=edit(root,run(root)['state'],delete)
+    captured=original['generation']
+    save(root,original)
+    latest=edit(root,run(root)['state'],delete)
+    assert latest['generation']>captured
+    save(root,latest,1)
+    loaded=edit(root,run(root)['state'],dict(**key,op='observe',rows=[]))
+    assert loaded==latest
+    assert reject_edit(root,loaded,dict(**key,op='absent',generation=captured))=='staleReview'
+    assert run(root)['state']==latest
+
+def workspace_write_acknowledgement_accepts_jsonb_decimal_normalization_without_rounding(root):
+    target=dict(collection='plugin-settings',key='acme.plugin')
+    sent='{"schemaVersion":1,"pluginId":"acme.plugin","settings":{"exponent":1e18,"precise":1.0000000000000001e18,"large":18446744073709551615,"nested":[-0.0,1.0]}}'
+    norm='{"schemaVersion":1,"pluginId":"acme.plugin","settings":{"exponent":1000000000000000000,"precise":1000000000000000100,"large":18446744073709551615,"nested":[0.0,1]}}'
+    for response in [norm,norm.replace('18446744073709551615','1.8446744073709552e19'),norm.replace('1000000000000000100','1000000000000000128')]:
+        row=dict(**target,revision=7,deleted=False,value='RESPONSE')
+        data=[dict(**target,op='stage',value='BODY'),dict(**target,op='prepare'),dict(**target,op='ack',expected=0,generation=1,rows=[row])]
+        raw=json.dumps(data).replace('"BODY"',sent).replace('"RESPONSE"',response)
+        result=json.loads(subprocess.check_output([exe,'reconcile'],input=raw,text=True,cwd=root))
+        assert result['outcomes']==['','', '' if response==norm else 'invalid']
+        if response==norm:assert result['state']['entries'][0]['remote']['value']==json.loads(norm)
+
+for test in [held_real_absence_response_cannot_clear_a_newer_durable_delete_after_reload,
+             workspace_write_acknowledgement_accepts_jsonb_decimal_normalization_without_rounding, legacy_unconfirmed_cannot_acquire_an_epoch_retroactively, product_fenced_request_retains_original_epoch_across_restart_rebuild_and_next,
              fenced_product_request_and_newer_edit_survive_restart_with_exact_epoch, guarded_publication_rejection_preserves_previous_generation, guard_cannot_hide_failed_or_repeated_publication,
              csp_hashes_match_admin_bootstrap, railway_configuration_is_rejected_before_connecting,
              state_survives_restart_and_stale_writers_cannot_overwrite, corrupt_or_future_state_is_not_overwritten,
