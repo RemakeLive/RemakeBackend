@@ -128,7 +128,7 @@ impl Store {
 mod tests {
     use super::*;
     #[test]
-    fn documents_and_portable_collections_validate() {
+    fn preferences_v1_accepts_only_typed_fields() {
         let doc = r#"{"schema":"preferences/v1","theme":"dark","reduced_motion":false}"#;
         assert!(serde_json::from_str::<Document>(doc).is_ok());
         for bad in [

@@ -84,6 +84,8 @@ class Entry(unittest.TestCase):
             call(b, "GET", "backup", 404)
             call(a, "POST", "backup", 409, backup)
         with server(cfg) as call:
+            call(a, "POST", "backup", 422, dict(backup, schema="backup/v2"))
+            call(a, "POST", "backup", 422, dict(backup, mac="00"*32))
             for patch in [dict(owner="bob"), dict(revision=3), dict(document=dict(DOC, theme="light"))]:
                 call(a, "POST", "backup", 422, dict(backup, snapshot=backup["snapshot"] | patch))
             call(a, "GET", "backup", 404)
@@ -122,6 +124,12 @@ class Entry(unittest.TestCase):
             review["approved"] = False
             self.assertFalse(verifies())
             review["approved"] = True
+            review["artifact"] = "https://example.invalid/unreviewed"
+            self.assertFalse(verifies())
+            del review["artifact"]
+            cfg["reviews"].append(review)
+            self.assertFalse(verifies())
+            cfg["reviews"].pop()
             release["commit"] = "b"*40
             self.assertFalse(verifies())
 

@@ -1,0 +1,487 @@
+adler2 v2.0.1
+aead v0.6.1
+aes v0.8.4
+aes v0.9.4
+aes-gcm v0.11.1
+aes-kw v0.3.1
+ahash v0.8.15
+aho-corasick v1.1.5
+allocator-api2 v0.2.21
+anyhow v1.0.104
+arc-swap v1.9.5
+argon2 v0.6.0
+asn1-rs v0.7.2
+asn1-rs-derive v0.6.0 (proc-macro)
+asn1-rs-impl v0.2.0 (proc-macro)
+async-compression v0.4.54
+async-stream v0.3.6
+async-stream-impl v0.3.6 (proc-macro)
+async-trait v0.1.92 (proc-macro)
+atoi v2.0.0
+atomic-waker v1.1.2
+autocfg v1.5.1
+aws-credential-types v1.3.1
+aws-lc-rs v1.19.0
+aws-lc-sys v0.47.0
+aws-runtime v1.10.4
+aws-sdk-s3 v1.161.0
+aws-sigv4 v1.6.6
+aws-smithy-async v1.3.1
+aws-smithy-checksums v0.65.1
+aws-smithy-eventstream v0.61.6
+aws-smithy-http v0.64.3
+aws-smithy-http-client v1.5.3
+aws-smithy-json v0.65.1
+aws-smithy-observability v0.3.1
+aws-smithy-runtime v1.16.4
+aws-smithy-runtime-api v1.22.0
+aws-smithy-runtime-api-macros v1.2.0 (proc-macro)
+aws-smithy-schema v1.2.0
+aws-smithy-types v1.9.4
+aws-smithy-xml v0.64.1
+aws-types v1.7.0
+axum v0.6.20
+axum v0.8.9
+axum-core v0.3.4
+axum-core v0.5.6
+base16ct v1.0.0
+base64 v0.21.7
+base64 v0.22.1
+base64 v0.23.1
+base64-simd v0.8.0
+base64ct v1.8.3
+better-auth v0.1.0 (https://github.com/RemakeLive/better-auth-rs.git?rev=a2bfb5d#a2bfb5d8)
+better-auth-core v0.1.0 (https://github.com/RemakeLive/better-auth-rs.git?rev=a2bfb5d#a2bfb5d8)
+bincode v1.3.3
+bindgen v0.66.1
+bitflags v1.3.2
+bitflags v2.13.2
+blake2 v0.11.0
+block-buffer v0.12.1
+block-padding v0.3.3
+block-padding v0.4.2
+bumpalo v3.20.4
+byteorder v1.5.0
+bytes v1.12.2
+bytes-utils v0.1.4
+cbc v0.1.2
+cbc v0.2.1
+cc v1.11.3
+cexpr v0.6.0
+cfg-if v1.0.5
+chacha20 v0.10.2
+chrono v0.4.45
+cipher v0.4.4
+cipher v0.5.2
+clang-sys v1.9.1
+cloud-api v0.1.0 (/workspace/RemakeBackend/crates/cloud-api)
+cloud-contracts v0.1.0 (/workspace/RemakeBackend/crates/cloud-contracts)
+cloud-persistence v0.1.0 (/workspace/RemakeBackend/crates/cloud-persistence)
+cloud-snapshot v0.1.0 (/workspace/RemakeBackend/crates/cloud-snapshot)
+cloud-storage v0.1.0 (/workspace/RemakeBackend/crates/cloud-storage)
+cloud-verifier v0.1.0 (/workspace/RemakeBackend/crates/cloud-verifier)
+cmake v0.1.58
+cmov v0.5.4
+compression-codecs v0.4.49
+compression-core v0.4.34
+const-oid v0.10.3
+constant_time_eq v0.6.1
+cookie v0.18.2
+cookie_store v0.22.1
+cpubits v0.1.1
+cpufeatures v0.2.17
+cpufeatures v0.3.1
+crc v3.4.0
+crc-catalog v2.5.0
+crc-fast v1.10.0
+crc32fast v1.5.5
+crossbeam-queue v0.3.14
+crossbeam-utils v0.8.23
+crypto-bigint v0.7.11
+crypto-common v0.1.7
+crypto-common v0.2.2
+crypto-glue v0.2.2 (https://github.com/nglmercer/crypto-glue?rev=eb80ef9adfee042c68939e79665e160649a1cc4b#eb80ef9a)
+crypto-primes v0.7.2
+ctr v0.10.1
+cts v0.7.0
+ctutils v0.4.8
+curve25519-dalek v5.0.0
+curve25519-dalek-derive v0.1.1 (proc-macro)
+darling v0.20.11
+darling v0.24.1
+darling_core v0.20.11
+darling_core v0.24.1
+darling_macro v0.20.11 (proc-macro)
+darling_macro v0.24.1 (proc-macro)
+data-encoding v2.11.1
+der v0.8.3
+der-parser v10.0.0
+der_derive v0.8.0 (proc-macro)
+deranged v0.5.9
+derive-where v1.7.0 (proc-macro)
+derive_more v2.1.1
+derive_more-impl v2.1.1 (proc-macro)
+digest v0.10.7
+digest v0.11.3
+displaydoc v0.2.7 (proc-macro)
+document-features v0.2.12 (proc-macro)
+dotenvy v0.15.7
+dunce v1.0.5
+dyn-clone v1.0.20
+ecdsa v0.17.0
+ed25519 v3.0.0
+ed25519-dalek v3.0.0
+either v1.19.0
+elliptic-curve v0.14.3
+equivalent v1.0.3
+errno v0.3.15
+event-listener v5.4.2
+fallible-iterator v0.2.0
+fallible-iterator v0.3.0
+fallible-streaming-iterator v0.1.9
+fastrand v2.5.0
+ff v0.14.0
+find-msvc-tools v0.1.15
+flagset v0.4.7
+flate2 v1.1.11
+fnv v1.0.7
+foldhash v0.2.0
+form_urlencoded v1.2.3
+fs2 v0.4.3
+fs_extra v1.3.0
+futures v0.3.34
+futures-channel v0.3.34
+futures-core v0.3.34
+futures-executor v0.3.34
+futures-intrusive v0.5.0
+futures-io v0.3.34
+futures-macro v0.3.34 (proc-macro)
+futures-sink v0.3.34
+futures-task v0.3.34
+futures-util v0.3.34
+generic-array v0.14.7
+getrandom v0.2.17
+getrandom v0.4.3
+ghash v0.6.0
+glob v0.3.4
+group v0.14.0
+h2 v0.3.27
+h2 v0.4.20
+half v2.7.1
+hashbrown v0.12.3
+hashbrown v0.14.5
+hashbrown v0.16.1
+hashbrown v0.17.2
+hashlink v0.11.1
+hashlink v0.8.4
+heck v0.4.1
+heck v0.5.0
+hex v0.4.3
+hkdf v0.13.0
+hmac v0.13.0
+home v0.5.12
+http v0.2.12
+http v1.5.0
+http-body v0.4.6
+http-body v1.1.0
+http-body-util v0.1.5
+http-range-header v0.3.1
+http-range-header v0.4.2
+httparse v1.10.1
+httpdate v1.0.3
+hybrid-array v0.4.15
+hyper v0.14.32
+hyper v1.12.0
+hyper-rustls v0.25.0
+hyper-rustls v0.27.10
+hyper-timeout v0.4.1
+hyper-util v0.1.21
+iana-time-zone v0.1.65
+icu_collections v2.4.0
+icu_locale_core v2.4.0
+icu_normalizer v2.4.0
+icu_normalizer_data v2.4.0
+icu_properties v2.4.0
+icu_properties_data v2.4.0
+icu_provider v2.4.0
+ident_case v1.0.1
+idna v1.1.0
+idna_adapter v1.2.2
+indexmap v1.9.3
+indexmap v2.14.2
+inout v0.1.4
+inout v0.2.6
+ipnet v2.12.2
+itertools v0.12.1
+itertools v0.14.0
+itoa v1.0.19
+jobserver v0.1.35
+jsonwebtoken v12.0.0
+kbkdf v0.1.0-rc.1
+lazy_static v1.5.1
+lazycell v1.3.0
+libc v0.2.191
+libloading v0.8.9
+libsql v0.10.0
+libsql-ffi v0.10.0
+libsql-hrana v0.10.0
+libsql-rusqlite v0.10.0
+libsql-sqlite3-parser v0.13.0
+libsql-sys v0.10.0
+libsql_replication v0.10.0
+linux-raw-sys v0.12.1
+linux-raw-sys v0.4.15
+litemap v0.8.3
+litrs v1.0.1
+lock_api v0.4.14
+log v0.4.35
+lru v0.18.5
+matchers v0.2.0
+matchit v0.7.3
+matchit v0.8.4
+md-5 v0.11.0
+md5 v0.8.1
+memchr v2.8.3
+mime v0.3.18
+mime_guess v2.0.5
+minimal-lexical v0.2.1
+miniz_oxide v0.9.1
+mio v1.2.5
+nom v7.1.3
+nu-ansi-term v0.50.3
+num-bigint v0.4.8
+num-conv v0.2.2
+num-integer v0.1.47
+num-traits v0.2.19
+oid-registry v0.8.1
+once_cell v1.21.4
+openssl-probe v0.1.6
+openssl-probe v0.2.2
+ordered-float v4.6.0
+outref v0.5.2
+p256 v0.14.0
+p384 v0.14.0
+p521 v0.14.0
+parking v2.2.1
+parking_lot v0.12.5
+parking_lot_core v0.9.12
+password-hash v0.6.1
+pbkdf2 v0.13.0
+peeking_take_while v0.1.2
+pem v4.0.0
+pem-rfc7468 v1.0.0
+percent-encoding v2.3.2
+phc v0.6.1
+phf v0.11.3
+phf_codegen v0.11.3
+phf_generator v0.11.3
+phf_shared v0.11.3
+pin-project v1.2.0
+pin-project-internal v1.2.0 (proc-macro)
+pin-project-lite v0.2.18
+pkcs1 v0.8.0
+pkcs5 v0.8.1
+pkcs8 v0.11.0
+pkg-config v0.3.34
+pluralizer v0.5.0
+polyval v0.7.3
+potential_utf v0.1.6
+powerfmt v0.2.1
+ppv-lite86 v0.2.21
+prettyplease v0.2.37
+primefield v0.14.0
+primeorder v0.14.0
+proc-macro2 v1.0.107
+prost v0.12.6
+prost-derive v0.12.6 (proc-macro)
+psl-types v2.0.11
+publicsuffix v2.3.0
+quote v1.0.47
+rand v0.10.4
+rand v0.8.8
+rand_chacha v0.10.0
+rand_chacha v0.3.1
+rand_core v0.10.1
+rand_core v0.6.4
+ref-cast v1.0.27
+ref-cast-impl v1.0.27 (proc-macro)
+regex v1.13.2
+regex-automata v0.4.19
+regex-lite v0.1.9
+regex-syntax v0.8.12
+reqwest v0.13.5
+rfc6979 v0.6.0
+ring v0.17.14
+rquickjs v0.14.0
+rquickjs-core v0.14.0
+rquickjs-sys v0.14.0
+rsa v0.10.0
+rustc-hash v1.1.0
+rustc_version v0.4.1
+rusticata-macros v4.1.0
+rustix v0.38.44
+rustix v1.1.6
+rustls v0.22.4
+rustls v0.23.46
+rustls-native-certs v0.7.3
+rustls-native-certs v0.8.5
+rustls-pemfile v2.2.0
+rustls-pki-types v1.16.0
+rustls-platform-verifier v0.7.1
+rustls-webpki v0.102.8
+rustls-webpki v0.103.17
+rustversion v1.0.23 (proc-macro)
+ryu v1.0.23
+salsa20 v0.11.0
+schemars v1.2.3
+schemars_derive v1.2.3 (proc-macro)
+scopeguard v1.2.0
+scrypt v0.12.0
+sea-bae v0.2.2 (proc-macro)
+sea-orm v2.0.4
+sea-orm-macros v2.0.4 (proc-macro)
+sea-query v1.0.2
+sea-query-derive v1.0.0 (proc-macro)
+sea-query-sqlx v0.9.1
+sec1 v0.8.1
+secrecy v0.10.3
+semver v1.0.28
+serde v1.0.229
+serde_cbor_2 v0.13.0
+serde_core v1.0.229
+serde_derive v1.0.229 (proc-macro)
+serde_derive_internals v0.30.0
+serde_json v1.0.157
+serde_path_to_error v0.1.20
+serde_urlencoded v0.7.1
+serde_with v3.25.0
+serde_with_macros v3.25.0 (proc-macro)
+sha1 v0.11.0
+sha1_smol v1.0.1
+sha2 v0.11.1
+sharded-slab v0.1.7
+shlex v1.3.0
+shlex v2.0.1
+signal-hook-registry v1.4.8
+signature v3.0.0
+simd-adler32 v0.3.10
+simple_asn1 v0.6.4
+siphasher v1.0.4
+slab v0.4.12
+smallvec v1.16.6
+socket2 v0.5.10
+socket2 v0.6.5
+spin v0.10.1
+spki v0.8.1
+sqlx v0.9.1
+sqlx-core v0.9.1
+sqlx-macros v0.9.1 (proc-macro)
+sqlx-macros-core v0.9.1
+sqlx-mysql v0.9.1
+sqlx-postgres v0.9.1
+stable_deref_trait v1.2.1
+stringprep v0.1.5
+strsim v0.11.1
+strum v0.28.0
+subtle v2.6.1
+syn v2.0.119
+syn v3.0.10
+sync_wrapper v0.1.2
+sync_wrapper v1.0.2
+synstructure v0.13.2
+synstructure v0.14.0
+tempfile v3.27.0
+thiserror v1.0.69
+thiserror v2.0.21
+thiserror-impl v1.0.69 (proc-macro)
+thiserror-impl v2.0.21 (proc-macro)
+thread_local v1.1.10
+tiktools-plugin-api v4.7.0 (https://github.com/RemakeLive/tiktools-plugin-sdk.git?rev=88363b3eaad85ac45036e93b1074e9748df134b7#88363b3e)
+tiktools-plugin-macros v4.7.0 (proc-macro) (https://github.com/RemakeLive/tiktools-plugin-sdk.git?rev=88363b3eaad85ac45036e93b1074e9748df134b7#88363b3e)
+tiktools-plugin-package v4.7.0 (https://github.com/RemakeLive/tiktools-plugin-runtime?rev=0e86bb1ecaadd4bc0b10b8c55860bee570ed79d5#0e86bb1e)
+tiktools-plugin-registry v4.7.0 (https://github.com/RemakeLive/tiktools-plugin-runtime?rev=0e86bb1ecaadd4bc0b10b8c55860bee570ed79d5#0e86bb1e)
+tiktools-plugin-sdk v4.7.0 (https://github.com/RemakeLive/tiktools-plugin-sdk.git?rev=88363b3eaad85ac45036e93b1074e9748df134b7#88363b3e)
+tiktools-plugin-store v4.7.0 (https://github.com/RemakeLive/tiktools-plugin-sdk.git?rev=88363b3eaad85ac45036e93b1074e9748df134b7#88363b3e)
+tiktools-toolchain-contract v4.7.0 (https://github.com/RemakeLive/tiktools-toolchain?rev=a6240a55e34f78763828a7880db988505bcfe357#a6240a55)
+time v0.3.55
+time-core v0.1.9
+time-macros v0.2.32 (proc-macro)
+tinystr v0.8.5
+tinyvec v1.13.3
+tokio v1.54.2
+tokio-io-timeout v1.2.1
+tokio-macros v2.7.2 (proc-macro)
+tokio-rustls v0.25.0
+tokio-rustls v0.26.6
+tokio-stream v0.1.19
+tokio-tungstenite v0.30.0
+tokio-util v0.7.20
+tonic v0.11.0
+tonic-web v0.11.0
+tower v0.4.13
+tower v0.5.3
+tower-http v0.4.4
+tower-http v0.6.11
+tower-http v0.7.1
+tower-layer v0.3.3
+tower-service v0.3.3
+tracing v0.1.44
+tracing-attributes v0.1.31 (proc-macro)
+tracing-core v0.1.36
+tracing-log v0.2.0
+tracing-subscriber v0.3.23
+try-lock v0.2.5
+ttl-live-discovery v0.1.0 (https://github.com/RemakeLive/tiktok-signer?rev=fb16fee9840b218d72609cf7563548fbdbb01c2c#fb16fee9)
+ttl-sign-core v0.1.0 (https://github.com/RemakeLive/tiktok-signer?rev=fb16fee9840b218d72609cf7563548fbdbb01c2c#fb16fee9)
+ttl-sign-embedded v0.1.0 (https://github.com/RemakeLive/tiktok-signer?rev=fb16fee9840b218d72609cf7563548fbdbb01c2c#fb16fee9)
+ttl-sign-headless v0.1.0 (https://github.com/RemakeLive/tiktok-signer?rev=fb16fee9840b218d72609cf7563548fbdbb01c2c#fb16fee9)
+tungstenite v0.30.0
+typed-path v0.13.0
+typenum v1.20.1
+uncased v0.9.10
+unicase v2.10.0
+unicode-bidi v0.3.18
+unicode-ident v1.0.27
+unicode-normalization v0.1.26
+unicode-properties v0.1.5
+unicode-segmentation v1.13.3
+unicode-xid v0.2.6
+universal-hash v0.6.1
+untrusted v0.9.0
+url v2.5.9
+utf8_iter v1.1.0
+utf_types v1.0.0
+uuid v1.29.3
+version_check v0.9.5
+vsimd v0.8.0
+want v0.3.2
+webauthn-attestation-ca v0.6.2
+webauthn-rs v0.6.2
+webauthn-rs-core v0.6.2
+webauthn-rs-proto v0.6.2
+webpki-roots v0.26.11
+webpki-roots v1.0.12
+which v4.4.2
+whoami v2.1.3
+wnaf v0.14.1
+writeable v0.6.4
+x509-cert v0.3.1
+x509-parser v0.18.1
+xmlparser v0.13.6
+yoke v0.8.4
+yoke-derive v0.8.4 (proc-macro)
+zerocopy v0.7.35
+zerocopy v0.8.64
+zerocopy-derive v0.7.35 (proc-macro)
+zerocopy-derive v0.8.64 (proc-macro)
+zerofrom v0.1.8
+zerofrom-derive v0.1.8 (proc-macro)
+zeroize v1.9.2
+zeroize_derive v1.5.0 (proc-macro)
+zerotrie v0.2.5
+zerovec v0.11.9
+zerovec-derive v0.11.7 (proc-macro)
+zip v9.8.1
+zlib-rs v0.6.8
+zmij v1.0.23
+zopfli v0.8.4

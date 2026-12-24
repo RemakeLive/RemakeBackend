@@ -1,0 +1,41 @@
+test_auth_schema_and_zero_providers (__main__.Entry.test_auth_schema_and_zero_providers) ... ok
+test_isolated_restore_and_restart (__main__.Entry.test_isolated_restore_and_restart) ... ok
+test_reject_ambiguous_identity (__main__.Entry.test_reject_ambiguous_identity) ... ok
+test_review_and_local_verification (__main__.Entry.test_review_and_local_verification) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.144s
+
+OK
+PUT document 401
+PUT document 401
+GET backup 401
+GET backup 401
+POST backup 401
+POST backup 401
+GET catalog 401
+GET catalog 401
+GET catalog 200
+GET providers 404
+PUT document 422
+PUT document 422
+PUT document 422
+PUT document 422
+PUT document 413
+GET backup 404
+PUT document 200
+PUT document 200
+GET backup 200
+POST backup 422
+GET backup 404
+POST backup 409
+POST backup 422
+POST backup 422
+POST backup 422
+POST backup 422
+POST backup 422
+GET backup 404
+POST backup 201
+GET backup 200
+GET catalog 200
+GET catalog 200

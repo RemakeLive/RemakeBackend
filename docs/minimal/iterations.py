@@ -1,0 +1,48 @@
+"""Run from repository root after warming dependencies. Never edit tracked source."""
+import pathlib
+import statistics
+import subprocess
+import time
+import contextlib
+
+CASES = {
+    "cloud-contracts": ("crates/cloud-contracts", '''
+    let doc = serde_json::json!({"schemaVersion":1,"theme":theme,"reducedMotion":true});
+    cloud_contracts::portable::validate("preferences","desktop",&doc)
+'''),
+    "minimal-cloud": ("minimal", '''
+    let doc = serde_json::json!({"schema":"preferences/v1","theme":theme,"reduced_motion":true});
+    serde_json::from_value::<minimal_cloud::Document>(doc).is_ok()
+''')
+}
+TEST = '''
+#[test]
+fn matched_preferences(){
+    for theme in ["light","dark","system"] { assert!(valid(theme)); }
+    assert!(!valid("pink"));
+}
+'''
+times = {}
+with contextlib.ExitStack() as cleanup:
+    for name, (folder, code) in CASES.items():
+        path = pathlib.Path(folder, "tests/paired_preferences.rs")
+        path.parent.mkdir(exist_ok=True)
+        with path.open("x") as f:
+            cleanup.callback(path.unlink)
+            f.write("fn valid(theme:&str)->bool{" + code + "}\n" + TEST)
+    for n in range(6):
+        for name in list(CASES)[::1 if n%2 == 0 else -1]:
+            folder = CASES[name][0]
+            for task in ("check", "test"):
+                with pathlib.Path(folder, "tests/paired_preferences.rs").open("a") as f:
+                    f.write(f"// {task} {n}\n")
+                cmd = ["cargo", task, "--locked", "--offline", "-p", name, "--test", "paired_preferences"]
+                print(folder, *cmd, flush=True)
+                start = time.perf_counter_ns()
+                subprocess.run(cmd, cwd=folder, check=True)
+                ms = (time.perf_counter_ns()-start)/1e6
+                print(name, task, n, f"{ms:.3f} ms", flush=True)
+                if n:
+                    times.setdefault((name, task), []).append(ms)
+for key, values in times.items():
+    print(*key, "median ms", round(statistics.median(values),3))
