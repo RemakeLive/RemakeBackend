@@ -18,16 +18,16 @@ crates/cloud-api/Cargo.toml,unchanged,Original repository support file or build 
 crates/cloud-api/examples/sign_publisher_key.rs,blocked,"Requires existing identity, trust or privileged operations.",
 crates/cloud-api/src/account.rs,blocked,"Requires existing identity, trust or privileged operations.",
 crates/cloud-api/src/admin.rs,partial,wire.Overview and page and publisher filters. No protected reads.,tests
-crates/cloud-api/src/admin_static.rs,blocked,"Requires existing identity, trust or privileged operations.",tests
+crates/cloud-api/src/admin_static.rs,partial,Inline bootstrap hashes and in-memory file preview. No admin server.,tests
 crates/cloud-api/src/api_error.rs,partial,"business.envelope and status mapping. No middleware, UUIDs or retry headers.",tests
-crates/cloud-api/src/assets.rs,partial,"portable.asset_label only. No media, ownership, storage or HTTP.",tests
+crates/cloud-api/src/assets.rs,partial,"drafts UUID syntax only, no uploads",tests
 crates/cloud-api/src/auth_tests.rs,unchanged,Original harness retained. See tests.csv for adapted cases.,
 crates/cloud-api/src/backup.rs,blocked,"Requires trusted storage, publication or database lifecycle.",
 crates/cloud-api/src/catalog_pages.rs,partial,queries.summaries and releases ASCII order. pages provides wire cursors and metadata path strings. No registry serving or advisory byte accounting.,tests
 crates/cloud-api/src/catalog_v3.rs,partial,"catalog and queries. Synthetic projection, list, get and resolve only.",tests
 crates/cloud-api/src/cloud_v2.rs,partial,releases.versions and stable. pages.cards over HTTP. No publication or trust fields.,
 crates/cloud-api/src/cloud_v2_tests.rs,unchanged,Original harness retained. See tests.csv for adapted cases.,
-crates/cloud-api/src/config.rs,unchanged,"Original runtime, contract or service behavior outside the synthetic operations.",tests
+crates/cloud-api/src/config.rs,partial,"configuration.local_plan offline bind, database and storage options only",tests
 crates/cloud-api/src/desktop.rs,unchanged,"Original runtime, contract or service behavior outside the synthetic operations.",tests
 crates/cloud-api/src/dual_auth.rs,blocked,"Requires existing identity, trust or privileged operations.",
 crates/cloud-api/src/integrations.rs,unchanged,"Original runtime, contract or service behavior outside the synthetic operations.",tests
@@ -43,7 +43,7 @@ crates/cloud-api/src/notifications.rs,unchanged,"Original runtime, contract or s
 crates/cloud-api/src/overlay_toolchain.rs,unchanged,"Original runtime, contract or service behavior outside the synthetic operations.",
 crates/cloud-api/src/overlays.rs,partial,validation.widget_error and title checks. No widget compiler.,tests
 crates/cloud-api/src/packages.rs,partial,"business.check_bundle only. No owner lookup, pin locks, publication or installation.",tests
-crates/cloud-api/src/paging.rs,partial,wire.parse_page. No authenticated cursor lookups.,tests
+crates/cloud-api/src/paging.rs,partial,wire.parse_page and positions cursor codec. No authenticated cursor lookups.,tests
 crates/cloud-api/src/plans.rs,partial,"client.plan_table and display_plan. Synthetic counts, no access, assignment or enforcement.",tests usage_tests
 crates/cloud-api/src/portable.rs,unchanged,"Original runtime, contract or service behavior outside the synthetic operations.",
 crates/cloud-api/src/portal_tests.rs,unchanged,Original harness retained. See tests.csv for adapted cases.,
@@ -77,7 +77,7 @@ crates/cloud-api/src/remote/relay/tunnel/routing.rs,blocked,Requires real-time t
 crates/cloud-api/src/remote/rtc_signaling_tests.rs,unchanged,Original harness retained. See tests.csv for adapted cases.,
 crates/cloud-api/src/remote/tickets.rs,blocked,Requires real-time transport and authenticated peer lifecycle.,
 crates/cloud-api/src/scanner.rs,unchanged,"Original runtime, contract or service behavior outside the synthetic operations.",tests
-crates/cloud-api/src/schema_v2_recovery_tests.rs,unchanged,Original harness retained. See tests.csv for adapted cases.,
+crates/cloud-api/src/schema_v2_recovery_tests.rs,partial,"configuration.fixture_shape only. No database, dump or restore.",
 crates/cloud-api/src/security_headers.rs,blocked,"Requires existing identity, trust or privileged operations.",tests
 crates/cloud-api/src/signer.rs,blocked,"Requires existing identity, trust or privileged operations.",tests
 crates/cloud-api/src/snapshot_export.rs,blocked,"Requires existing identity, trust or privileged operations.",tests
@@ -106,7 +106,7 @@ crates/cloud-api/web/dist/index.html,unchanged,Original repository support file 
 crates/cloud-api/web/dist/login.css,unchanged,Original repository support file or build configuration.,
 crates/cloud-api/web/dist/login.js,unchanged,Original repository support file or build configuration.,
 crates/cloud-client/Cargo.toml,unchanged,Original repository support file or build configuration.,
-crates/cloud-client/src/account.rs,partial,client.plan_response. AccountPlan data shape only.,plan_tests
+crates/cloud-client/src/account.rs,partial,Blocker page wire checks only. No authenticated account operations.,plan_tests
 crates/cloud-client/src/backup.rs,unchanged,"Original SDK, local storage or network lifecycle outside offline replay.",
 crates/cloud-client/src/exports.rs,partial,selections.valid_snapshot only. No account export.,
 crates/cloud-client/src/keychain.rs,blocked,"Requires existing identity, trust or privileged operations.",tests
@@ -116,28 +116,28 @@ crates/cloud-client/src/login.rs,blocked,"Requires existing identity, trust or p
 crates/cloud-client/src/login_code.rs,blocked,"Requires existing identity, trust or privileged operations.",
 crates/cloud-client/src/selection_state.rs,partial,"selections.apply_change, record validation and offline transitions. No live state.",
 crates/cloud-client/src/selection_sync.rs,unchanged,"Original SDK, local storage or network lifecycle outside offline replay.",
-crates/cloud-client/src/store.rs,unchanged,"Original SDK, local storage or network lifecycle outside offline replay.",tests
+crates/cloud-client/src/store.rs,partial,"cutover legacy restart, corruption and CAS. Disposable namespace.",tests
 crates/cloud-client/src/tests.rs,unchanged,Original harness retained. See tests.csv for adapted cases.,
 crates/cloud-client/src/transport.rs,partial,"client.retry_delay. Header decoding only, no network session.",
-crates/cloud-client/src/workspace.rs,unchanged,"Original SDK, local storage or network lifecycle outside offline replay.",
-crates/cloud-client/src/workspace/bounded_catalog.rs,unchanged,"Original SDK, local storage or network lifecycle outside offline replay.",
+crates/cloud-client/src/workspace.rs,partial,reader anonymous loopback catalog and discovery,
+crates/cloud-client/src/workspace/bounded_catalog.rs,partial,"bounded cursor scope and exact decimal strings, no advisories",
 crates/cloud-client/src/workspace/capabilities.rs,unchanged,"Original SDK, local storage or network lifecycle outside offline replay.",
 crates/cloud-client/src/workspace/catalog_v3.rs,partial,client.client_page and wire_token. Offline SDK response checks.,tests
 crates/cloud-client/src/workspace/tests.rs,unchanged,Original harness retained. See tests.csv for adapted cases.,
 crates/cloud-client/src/workspace/tests/write_epoch.rs,unchanged,Original harness retained. See tests.csv for adapted cases.,
-crates/cloud-client/src/workspace/validation.rs,unchanged,"Original SDK, local storage or network lifecycle outside offline replay.",
+crates/cloud-client/src/workspace/validation.rs,partial,reader public card and page validation subset,
 crates/cloud-client/src/workspace/write_epoch.rs,unchanged,"Original SDK, local storage or network lifecycle outside offline replay.",epoch_string
-crates/cloud-client/src/workspace_state.rs,unchanged,"Original SDK, local storage or network lifecycle outside offline replay.",
-crates/cloud-client/src/workspace_state/bootstrap.rs,unchanged,"Original SDK, local storage or network lifecycle outside offline replay.",
-crates/cloud-client/src/workspace_state/local.rs,unchanged,"Original SDK, local storage or network lifecycle outside offline replay.",
-crates/cloud-client/src/workspace_state/product.rs,unchanged,"Original SDK, local storage or network lifecycle outside offline replay.",
-crates/cloud-client/src/workspace_state/queries.rs,unchanged,"Original SDK, local storage or network lifecycle outside offline replay.",
-crates/cloud-client/src/workspace_state/remote.rs,unchanged,"Original SDK, local storage or network lifecycle outside offline replay.",
-crates/cloud-client/src/workspace_state/resolution.rs,unchanged,"Original SDK, local storage or network lifecycle outside offline replay.",
+crates/cloud-client/src/workspace_state.rs,partial,"replica synthetic offline pending intents, no dispatch",
+crates/cloud-client/src/workspace_state/bootstrap.rs,partial,Legacy pending choice import in cutover.,
+crates/cloud-client/src/workspace_state/local.rs,partial,"replica staging, review and rebuild. No authenticated product dispatch.",
+crates/cloud-client/src/workspace_state/product.rs,partial,Decision generation and receipt comparison in cutover. Offline only.,
+crates/cloud-client/src/workspace_state/queries.rs,partial,"replica staging, review and rebuild. No authenticated product dispatch.",
+crates/cloud-client/src/workspace_state/remote.rs,partial,"replica staging, review and rebuild. No authenticated product dispatch.",
+crates/cloud-client/src/workspace_state/resolution.rs,partial,"replica staging, review and rebuild. No authenticated product dispatch.",
 crates/cloud-client/src/workspace_state/tests.rs,unchanged,Original harness retained. See tests.csv for adapted cases.,
-crates/cloud-client/src/workspace_state/upload.rs,unchanged,"Original SDK, local storage or network lifecycle outside offline replay.",
-crates/cloud-client/src/workspace_state/validation.rs,unchanged,"Original SDK, local storage or network lifecycle outside offline replay.",
-crates/cloud-client/src/workspace_store.rs,unchanged,"Original SDK, local storage or network lifecycle outside offline replay.",
+crates/cloud-client/src/workspace_state/upload.rs,partial,"replica staging, review and rebuild. No authenticated product dispatch.",
+crates/cloud-client/src/workspace_state/validation.rs,partial,"replica staging, review and rebuild. No authenticated product dispatch.",
+crates/cloud-client/src/workspace_store.rs,partial,"replica_store disposable single partition, CAS and no-follow bounded files",
 crates/cloud-client/src/workspace_store/tests.rs,unchanged,Original harness retained. See tests.csv for adapted cases.,
 crates/cloud-client/tests/real_backend_epoch.rs,unchanged,Original harness retained. See tests.csv for adapted cases.,
 crates/cloud-contracts/Cargo.toml,unchanged,Original repository support file or build configuration.,
@@ -208,7 +208,7 @@ crates/cloud-persistence/src/sqlite_driver.rs,partial,sql.sqlite in-memory trans
 crates/cloud-persistence/src/sqlite_integrations.rs,blocked,"Requires database schema, driver and transactional repository semantics.",tests
 crates/cloud-persistence/src/sqlite_legacy_sync.rs,partial,journal repository queries and mutations. No network interface.,tests
 crates/cloud-persistence/src/sqlite_library.rs,partial,"drafts history, owner filters, draft mutations. No publishing or real digest.",tests
-crates/cloud-persistence/src/sqlite_local.rs,partial,"database.bootstrap. Empty DDL only, no historical upgrades.",tests
+crates/cloud-persistence/src/sqlite_local.rs,partial,"database.bootstrap and file URL startup. Empty DDL only, no historical upgrades.",tests
 crates/cloud-persistence/src/sqlite_moderation.rs,blocked,"Requires existing identity, trust or privileged operations.",
 crates/cloud-persistence/src/sqlite_notifications.rs,blocked,"Requires database schema, driver and transactional repository semantics.",tests
 crates/cloud-persistence/src/sqlite_overlays.rs,partial,"drafts revise, prune and pin checks. No review workflow.",tests
@@ -254,26 +254,26 @@ crates/cloud-verifier/examples/verify_registry_client.rs,blocked,"Requires exist
 crates/cloud-verifier/src/lib.rs,blocked,"Requires existing identity, trust or privileged operations.",tests
 crates/cloud-verifier/src/presentation.rs,partial,presentation.sanitize display metadata only. No package verification.,tests
 crates/devtools-core/Cargo.toml,unchanged,Original repository support file or build configuration.,
-crates/devtools-core/src/binary.rs,unchanged,Original development CLI and service orchestration.,tests
-crates/devtools-core/src/build.rs,unchanged,Original development CLI and service orchestration.,tests
-crates/devtools-core/src/clean.rs,unchanged,Original development CLI and service orchestration.,tests
-crates/devtools-core/src/config.rs,unchanged,Original development CLI and service orchestration.,tests
-crates/devtools-core/src/database.rs,unchanged,Original development CLI and service orchestration.,tests
-crates/devtools-core/src/dev.rs,unchanged,Original development CLI and service orchestration.,tests
-crates/devtools-core/src/env.rs,unchanged,Original development CLI and service orchestration.,tests
-crates/devtools-core/src/health.rs,unchanged,Original development CLI and service orchestration.,tests
+crates/devtools-core/src/binary.rs,partial,"developer, dev_config, dev_inventory, dev_install. Local operations only. No live managed service.",tests
+crates/devtools-core/src/build.rs,partial,"developer, dev_config, dev_inventory, dev_install. Local operations only. No live managed service.",tests
+crates/devtools-core/src/clean.rs,partial,"developer, dev_config, dev_inventory, dev_install. Local operations only. No live managed service.",tests
+crates/devtools-core/src/config.rs,partial,"developer, dev_config, dev_inventory, dev_install. Local operations only. No live managed service.",tests
+crates/devtools-core/src/database.rs,partial,"developer, dev_config, dev_inventory, dev_install. Local operations only. No live managed service.",tests
+crates/devtools-core/src/dev.rs,partial,"developer, dev_config, dev_inventory, dev_install. Local operations only. No live managed service.",tests
+crates/devtools-core/src/env.rs,partial,"developer, dev_config, dev_inventory, dev_install. Local operations only. No live managed service.",tests
+crates/devtools-core/src/health.rs,partial,"developer, dev_config, dev_inventory, dev_install. Local operations only. No live managed service.",tests
 crates/devtools-core/src/lib.rs,unchanged,Original development CLI and service orchestration.,
-crates/devtools-core/src/probe.rs,unchanged,Original development CLI and service orchestration.,tests
-crates/devtools-core/src/process.rs,unchanged,Original development CLI and service orchestration.,tests
-crates/devtools-core/src/report.rs,unchanged,Original development CLI and service orchestration.,tests
-crates/devtools-core/src/tests.rs,unchanged,Original harness retained. See tests.csv for adapted cases.,unit
-crates/devtools-core/src/util.rs,unchanged,Original development CLI and service orchestration.,tests
+crates/devtools-core/src/probe.rs,partial,"developer, dev_config, dev_inventory, dev_install. Local operations only. No live managed service.",tests
+crates/devtools-core/src/process.rs,partial,"developer, dev_config, dev_inventory, dev_install. Local operations only. No live managed service.",tests
+crates/devtools-core/src/report.rs,partial,"developer, dev_config, dev_inventory, dev_install. Local operations only. No live managed service.",tests
+crates/devtools-core/src/tests.rs,partial,"developer, dev_config, dev_inventory, dev_install. Local operations only. No live managed service.",unit
+crates/devtools-core/src/util.rs,partial,"developer, dev_config, dev_inventory, dev_install. Local operations only. No live managed service.",tests
 crates/devtools-core/tests/acceptance.rs,unchanged,Original harness retained. See tests.csv for adapted cases.,
 crates/devtools-core/tests/no_cargo.rs,unchanged,Original harness retained. See tests.csv for adapted cases.,
 crates/devtools-core/tests/support/mod.rs,unchanged,Original harness retained. See tests.csv for adapted cases.,
 crates/devtools/Cargo.toml,unchanged,Original repository support file or build configuration.,
 crates/devtools/src/cli.rs,unchanged,Original development CLI and service orchestration.,
-crates/devtools/src/main.rs,unchanged,Original development CLI and service orchestration.,
+crates/devtools/src/main.rs,partial,"developer subcommands, CLI harness and diagnostic reports",
 crates/devtools/tests/cli.rs,unchanged,Original harness retained. See tests.csv for adapted cases.,
 deploy/Dockerfile,unchanged,"Deployment, supervision and related tests are outside the loopback binary.",
 deploy/PEER-RELAY.md,unchanged,"Deployment, supervision and related tests are outside the loopback binary.",

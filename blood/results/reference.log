@@ -1,24 +1,24 @@
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.44s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.50s
      Running unittests src/main.rs (target/debug/build/cloud-api/8b63cc52ab1fc112/out/cloud_api-8b63cc52ab1fc112)
 
 running 255 tests
-test admin::tests::admin_page_limits_accept_only_bounded_values ... ok
 test admin::tests::publisher_status_filter_rejects_unknown_values ... ok
+test admin::tests::admin_page_limits_accept_only_bounded_values ... ok
 test admin::tests::overview_response_uses_stable_camel_case_keys ... ok
 test api_error::tests::envelope_uses_documented_names_and_omits_absent_retry_hint ... ok
 test api_error::tests::permanent_failures_are_not_retryable_and_map_to_distinct_statuses ... ok
-test api_error::tests::request_ids_are_generated_and_unique ... ok
+test admin_static::tests::csp_hashes_match_admin_bootstrap ... ok
 test assets::tests::labels_are_trimmed_bounded_and_free_of_control_characters ... ok
 test assets::tests::uuid_key_expression_strips_every_accepted_spelling ... ok
 test auth_tests::account_deletion_removes_identity_and_sync_state ... ignored, requires a dedicated PostgreSQL database in CLOUD_TEST_DATABASE_URL
 test auth_tests::admin_read_apis_authorize_paginate_and_redact ... ignored, requires a dedicated PostgreSQL database in CLOUD_TEST_DATABASE_URL
-test admin_static::tests::csp_hashes_match_admin_bootstrap ... ok
+test api_error::tests::request_ids_are_generated_and_unique ... ok
 test admin::tests::audit_event_projection_contains_no_secret_bearing_keys ... ok
 test admin_static::tests::serves_ui_without_capturing_unknown_api_routes ... ok
+test auth_tests::auth_providers_hides_google_when_unconfigured ... ok
 test auth_tests::better_auth_resolves_forwarded_ip_only_when_proxy_trust_is_enabled ... ok
 test auth_tests::desktop_handoff_is_pkce_bound_single_use_and_loopback_only ... ignored, requires a dedicated PostgreSQL database in CLOUD_TEST_DATABASE_URL
 test auth_tests::desktop_redeem_rate_limit_keys_trusted_client_ip ... ignored, requires a dedicated PostgreSQL database in CLOUD_TEST_DATABASE_URL
-test auth_tests::forwarded_headers_require_an_allowlisted_proxy_peer ... ok
 test auth_tests::google_jwks_live_refresh_smoke ... ignored, requires outbound network access to Google's JWKS endpoint
 test auth_tests::integrity_worker_verifies_exact_version_and_fences_retries ... ignored, requires a dedicated PostgreSQL database in CLOUD_TEST_DATABASE_URL
 test auth_tests::linked_providers_list_and_unlink_guardrails ... ignored, requires a dedicated PostgreSQL database in CLOUD_TEST_DATABASE_URL
@@ -44,7 +44,7 @@ test auth_tests::release_submission_binds_tenant_key_upload_and_version ... igno
 test auth_tests::release_yanks_and_advisories_are_moderated_and_block_publication ... ignored, requires a dedicated PostgreSQL database in CLOUD_TEST_DATABASE_URL
 test auth_tests::role_bootstrap_protects_last_admin_and_audits_changes ... ignored, requires a dedicated PostgreSQL database in CLOUD_TEST_DATABASE_URL
 test auth_tests::snapshot_capture_blocks_yanks_and_carries_advisories ... ignored, requires a dedicated PostgreSQL database in CLOUD_TEST_DATABASE_URL
-test auth_tests::social_get_limiter_uses_sanitized_peer_and_fails_closed ... ok
+test auth_tests::forwarded_headers_require_an_allowlisted_proxy_peer ... ok
 test auth_tests::social_get_rate_limit_applies_to_real_auth_router ... ignored, requires a dedicated PostgreSQL database in CLOUD_TEST_DATABASE_URL
 test auth_tests::sync_conflicts_tombstones_and_user_isolation ... ignored, requires a dedicated PostgreSQL database in CLOUD_TEST_DATABASE_URL
 test auth_tests::sync_write_rate_limit_is_shared_and_preserves_pending_edits ... ignored, requires a dedicated PostgreSQL database in CLOUD_TEST_DATABASE_URL
@@ -53,18 +53,18 @@ test auth_tests::upgrade_guards_preserve_existing_data_and_reject_inconsistent_s
 test auth_tests::upload_authorization_idempotency_and_quarantine ... ignored, requires a dedicated PostgreSQL database in CLOUD_TEST_DATABASE_URL
 test auth_tests::user_deletion_cannot_bypass_cloud_memberships_or_roles ... ignored, requires a dedicated PostgreSQL database in CLOUD_TEST_DATABASE_URL
 test auth_tests::username_set_sign_in_and_availability ... ignored, requires a dedicated PostgreSQL database in CLOUD_TEST_DATABASE_URL
-test auth_tests::auth_providers_hides_google_when_unconfigured ... ok
+test auth_tests::social_get_limiter_uses_sanitized_peer_and_fails_closed ... ok
 test catalog_pages::tests::cursor_roundtrips_with_its_filter_and_rejects_unbounded_or_unknown_fields ... ok
 test catalog_pages::tests::metadata_paths_use_canonical_dot_shard_and_preserve_safe_paths ... ok
+test catalog_v3::tests::cursor_roundtrips_and_rejects_garbage ... ok
 test catalog_v3::tests::kinds_default_to_all_and_reject_unknown ... ok
 test catalog_v3::tests::limits_are_bounded ... ok
-test catalog_v3::tests::cursor_roundtrips_and_rejects_garbage ... ok
 test catalog_v3::tests::localized_text_prefers_english_then_stable_order ... ok
 test cloud_v2_tests::actual_app_sdk_epoch_contract_against_postgres ... ignored, requires disposable CLOUD_TEST_DATABASE_URL and CLOUD_V2_APP_SDK_TEST_BIN
 test cloud_v2_tests::ascii_punctuation_key_and_plugin_pages_use_locale_independent_exclusive_cursors ... ignored, requires a dedicated PostgreSQL database in CLOUD_TEST_DATABASE_URL
+test catalog_v3::tests::query_keys_are_closed_and_duplicates_are_refused ... ok
 test cloud_v2_tests::fork_respects_library_quotas_and_the_write_rate_limit ... ignored, requires a dedicated PostgreSQL database in CLOUD_TEST_DATABASE_URL
 test cloud_v2_tests::forking_a_public_document_copies_it_privately_with_metadata_provenance ... ignored, requires a dedicated PostgreSQL database in CLOUD_TEST_DATABASE_URL
-test catalog_v3::tests::query_keys_are_closed_and_duplicates_are_refused ... ok
 test cloud_v2_tests::jsonb_numeric_normalization_preserves_library_identity_and_workspace_noops ... ignored, requires a dedicated PostgreSQL database in CLOUD_TEST_DATABASE_URL
 test cloud_v2_tests::legacy_library_digest_mismatch_fails_closed_and_repairs_only_reviewed_metadata ... ignored, requires a dedicated PostgreSQL database in CLOUD_TEST_DATABASE_URL
 test cloud_v2_tests::library_independent_publication_immutable_versions_withdrawal_and_cleanup ... ignored, requires a dedicated PostgreSQL database in CLOUD_TEST_DATABASE_URL
@@ -83,8 +83,8 @@ test cloud_v2_tests::workspace_required_epoch_blocks_delayed_legacy_and_is_irrev
 test cloud_v2_tests::workspace_required_epoch_waits_for_legacy_write_already_in_transaction ... ignored, requires a dedicated PostgreSQL database in CLOUD_TEST_DATABASE_URL
 test cloud_v2_tests::workspace_selection_accepts_legacy_ids_and_release_version_boundaries ... ignored, requires a dedicated PostgreSQL database in CLOUD_TEST_DATABASE_URL
 test cloud_v2_tests::workspace_two_sessions_conflicts_pagination_and_v1_isolation ... ignored, requires a dedicated PostgreSQL database in CLOUD_TEST_DATABASE_URL
-test config::tests::jwks_policy_default_skips_startup_reload ... ok
 test config::tests::jwks_policy_maps_env_values ... ok
+test config::tests::jwks_policy_default_skips_startup_reload ... ok
 test config::tests::libsql_urls_select_sqlite_backend_and_require_a_token ... ok
 test config::tests::local_development_keeps_loopback_defaults ... ok
 test config::tests::local_storage_is_explicit_and_exclusive_with_s3 ... ok
@@ -92,8 +92,8 @@ test config::tests::platform_port_and_explicit_bind ... ok
 test config::tests::sqlite_urls_select_the_embedded_backend ... ok
 test config::tests::railway_rules_bind_port_and_origin ... ok
 test config::tests::temporary_log_approval_is_explicit_and_disabled_by_default ... ok
-test config::tests::validates_origin_and_credentials ... ok
 test desktop::tests::handoff_index_keys_never_contain_the_raw_code ... ok
+test config::tests::validates_origin_and_credentials ... ok
 test desktop::tests::redeem_limit_identity_prefers_forwarded_client_ip ... ok
 test desktop::tests::sign_out_bumps_only_that_users_handoff_generation ... ok
 test integrations::tests::the_key_must_be_thirty_two_base64_bytes ... ok
@@ -148,16 +148,16 @@ test registry_tests::rollback_restores_safe_generation_and_refuses_unsafe ... ig
 test registry_tests::staging_official_packages_install_with_pinned_client ... ignored, requires a running disposable staging registry and independent test root pin
 test registry_tests::v3_catalog_projects_the_active_generation_with_verified_presentation ... ignored, requires a dedicated PostgreSQL database in CLOUD_TEST_DATABASE_URL
 test releases::tests::legacy_submission_requires_official_namespace_and_exact_id ... ok
-test overlays::tests::refuses_bad_behaviors_and_script_templates ... ok
 test remote::access::policy_tests::native_only_custom_policy_never_grants_legacy_relay_operations ... ok
 test remote::ice::tests::stun_configuration_is_explicit_bounded_and_has_no_credentials ... ok
 test remote::relay::heartbeat_tests::renewal_without_local_links_writes_no_node_heartbeat ... ok
+test overlays::tests::refuses_bad_behaviors_and_script_templates ... ok
 test remote::relay::heartbeat_tests::sqlite_node_heartbeat_is_coalesced_until_the_next_interval ... ok
 test remote::relay::signaling::tests::signaling_is_closed_bounded_and_requires_dtls_binding ... ok
 test remote::relay::tunnel::routing::tests::queued_records_cannot_enter_a_replacement_host_socket ... ok
 test remote::relay::tunnel::routing::tests::overflowing_a_remote_delivery_closes_the_slow_stream_instead_of_skipping_records ... ok
-test remote::tests::command_ids_are_bounded_and_restricted ... ok
 test remote::tests::canonical_json_sorts_keys_recursively ... ok
+test remote::tests::command_ids_are_bounded_and_restricted ... ok
 test remote::tests::custom_roles_use_only_listed_operations ... ok
 test remote::tests::roles_admit_only_their_operation_classes ... ok
 test remote::tests::secrets_are_random_and_hashed_not_stored_raw ... ok
@@ -186,8 +186,8 @@ test scanner::tests::unresponsive_scanner_times_out ... ok
 test local_backup::tests::sqlite_backup_verify_restore_round_trip_uses_database_bytes ... ok
 test sqlite_mode_tests::sqlite_auth_and_repositories_share_one_file_database ... ok
 test sqlite_mode_tests::sqlite_mode_serves_local_sync_and_remote_authentication_boundary ... ok
-test auth_tests::auth_sign_in_limiter_uses_peer_and_account_budgets ... ok
 test sqlite_mode_tests::sqlite_opaque_relay_tunnel_preserves_scope_sequence_and_fencing ... ok
+test auth_tests::auth_sign_in_limiter_uses_peer_and_account_budgets ... ok
 test step_up_tests::oauth_callback_rejects_invalid_tokens ... ignored, requires a dedicated PostgreSQL database in CLOUD_TEST_DATABASE_URL
 test step_up_tests::oauth_callback_requires_fresh_bound_authentication ... ignored, requires a dedicated PostgreSQL database in CLOUD_TEST_DATABASE_URL
 test step_up_tests::oauth_start_validates_target_return_and_availability ... ignored, requires a dedicated PostgreSQL database in CLOUD_TEST_DATABASE_URL
@@ -258,7 +258,7 @@ test sqlite_mode_tests::sqlite_peer_endpoints_and_webrtc_signaling_follow_scoped
 test sqlite_mode_tests::sqlite_publication_pipeline_releases_moderate_and_prepare_through_routes ... ok
 test sqlite_mode_tests::sqlite_remote_control_and_login_code_complete_their_websocket_lifecycle ... ok
 
-test result: ok. 131 passed; 0 failed; 124 ignored; 0 measured; 0 filtered out; finished in 1.82s
+test result: ok. 131 passed; 0 failed; 124 ignored; 0 measured; 0 filtered out; finished in 1.85s
 
      Running tests/startup.rs (target/debug/build/cloud-api/206841d19d0c575c/out/startup-206841d19d0c575c)
 
@@ -277,8 +277,8 @@ test account::plan_tests::plan_response_decodes_limits_and_usage ... ok
 test library_sync::tests::library_record_rejects_invalid_origin ... ok
 test library_sync::tests::library_record_accepts_schema_versions_one_and_two ... ok
 test library_sync::tests::library_record_rejects_other_schema_version ... ok
-test library_sync::tests::library_record_round_trip ... ok
 test library_sync::tests::library_record_rejects_unknown_field ... ok
+test library_sync::tests::library_record_round_trip ... ok
 test tests::account_export_is_account_bound_bounded_and_secret_free ... ok
 test store::tests::rejects_public_directory_and_symlinked_state ... ok
 test tests::bare_plugin_ids_stage_like_dotted_ones ... ok
@@ -287,30 +287,30 @@ test tests::differing_remote_still_requires_explicit_resolution ... ok
 test tests::offline_edits_require_explicit_resolution ... ok
 test store::tests::corrupt_or_future_state_is_not_overwritten ... ok
 test store::tests::state_survives_restart_and_stale_writers_cannot_overwrite ... ok
-test tests::push_conflict_with_a_different_remote_stays_manual ... ok
-test tests::rate_limit_retry_delay_is_bounded_and_unambiguous ... ok
 test tests::push_conflict_that_the_feed_resolves_identically_succeeds_automatically ... ok
+test tests::rate_limit_retry_delay_is_bounded_and_unambiguous ... ok
+test tests::pull_count_includes_final_and_empty_pages_and_preserves_legacy_api ... ok
 test tests::remote_identical_to_a_pending_edit_resolves_without_conflict ... ok
 test tests::remote_identical_tombstone_resolves_a_pending_delete ... ok
 test tests::sync_export_rejects_inconsistent_or_unrecognized_records ... ok
 test workspace::catalog_v3::tests::cursors_and_ids_are_bounded_to_the_wire_alphabet ... ok
 test workspace::catalog_v3::tests::page_shape_is_checked_before_forwarding ... ok
-test tests::pull_count_includes_final_and_empty_pages_and_preserves_legacy_api ... ok
+test tests::push_conflict_with_a_different_remote_stays_manual ... ok
 test workspace::tests::bounded_catalog_pages_validate_cursors_and_keep_integer_precision ... ok
 test tests::account_export_response_limit_allows_large_bounded_payloads ... ok
 test workspace::tests::added_methods_fail_closed_before_dispatch_and_require_real_no_content_success ... ok
-test workspace::tests::catalog_is_anonymous_and_pins_all_paths_to_one_origin ... ok
 test workspace::tests::catalog_accepts_release_semver_up_to_backend_128_byte_limit ... ok
+test workspace::tests::catalog_is_anonymous_and_pins_all_paths_to_one_origin ... ok
 test tests::refuses_redirects_before_forwarding_bearer ... ok
 test workspace::tests::bounded_catalog_rejects_wrong_paths_extra_fields_and_oversized_bodies ... ok
 test workspace::tests::filtered_public_catalog_uses_target_query_and_monotonic_pagination ... ok
 test workspace::tests::invalid_portable_input_never_dispatches_or_selects_an_external_origin ... ok
 test workspace::tests::filtered_catalog_rejects_generation_cursor_target_and_trust_path_drift ... ok
-test workspace::tests::document_pages_and_reads_reject_malformed_metadata_identity_and_source ... ok
 test workspace::tests::library_documents_accept_fork_provenance_only_on_private_metadata ... ok
-test workspace::tests::catalog_uses_manifest_ids_and_v2_sync_supports_legacy_plugins ... ok
 test workspace::tests::library_body_digest_links_private_public_and_exported_source ... ok
+test workspace::tests::document_pages_and_reads_reject_malformed_metadata_identity_and_source ... ok
 test workspace::tests::private_document_filters_versions_and_conditional_delete_follow_actual_routes ... ok
+test workspace::tests::catalog_uses_manifest_ids_and_v2_sync_supports_legacy_plugins ... ok
 test workspace::tests::private_library_mutations_use_native_session_and_strong_revision_headers ... ok
 test workspace::tests::v2_response_limit_checks_declared_and_streamed_bytes ... ok
 test workspace::tests::workspace_capability_discovery_is_anonymous_and_checks_contract ... ok
@@ -321,49 +321,49 @@ test workspace::tests::native_and_anonymous_v2_requests_refuse_redirects_and_sur
 test workspace::tests::workspace_head_and_key_pages_are_strict_and_keep_collection_identity ... ok
 test workspace::tests::workspace_write_acknowledgement_accepts_jsonb_decimal_normalization_without_rounding ... ok
 test workspace::tests::write_epoch::epoch_barrier_and_fenced_writes_preserve_identity_and_decimal_contract ... ok
-test workspace::tests::workspace_responses_reject_wrong_identity_body_and_regressing_revisions ... ok
+test workspace::tests::write_epoch::epoch_capability_is_optional_and_validates_fixed_contract ... ok
 test workspace_state::tests::all_five_collections_use_composite_keys_and_refuse_invalid_portable_data_atomically ... ok
 test workspace_state::tests::delete_without_base_requires_verified_absence_or_explicit_conflict_resolution ... ok
-test workspace::tests::write_epoch::epoch_capability_is_optional_and_validates_fixed_contract ... ok
+test workspace::tests::write_epoch::epoch_responses_reject_malformed_or_ambiguous_wire_values ... ok
 test workspace_state::tests::expired_cursor_blocks_dispatch_and_application_until_explicit_complete_snapshot_rebuild ... ok
 test workspace_state::tests::held_absence_proof_cannot_clear_a_newer_equal_delete_generation ... ok
 test workspace_state::tests::jsonb_normalized_ack_feed_rebuild_and_resolution_preserve_exact_decimal_values ... ok
+test workspace::tests::workspace_responses_reject_wrong_identity_body_and_regressing_revisions ... ok
 test workspace_state::tests::legacy_unconfirmed_cannot_acquire_an_epoch_retroactively ... ok
 test workspace_state::tests::lost_reply_equal_body_remains_unconfirmed_until_fresh_explicit_review ... ok
 test workspace_state::tests::prepared_request_is_frozen_and_own_ack_retains_newer_local_edit_without_skipping_cursor ... ok
 test workspace_state::tests::product_decision_receipt_survives_restart_and_snapshot_rebuild_without_restage ... ok
-test workspace_state::tests::product_fenced_request_retains_original_epoch_across_restart_rebuild_and_next ... ok
 test workspace_state::tests::product_guarded_state_keeps_identical_remote_edits_explicit ... ok
 test workspace_state::tests::product_recovery_proof_tracks_only_the_latest_uncertain_decision ... ok
-test workspace_state::tests::queued_edit_against_a_different_remote_stays_a_manual_conflict ... ok
+test workspace_state::tests::product_fenced_request_retains_original_epoch_across_restart_rebuild_and_next ... ok
 test workspace_state::tests::queued_edit_that_the_remote_already_holds_resolves_without_conflict ... ok
+test workspace_state::tests::queued_edit_against_a_different_remote_stays_a_manual_conflict ... ok
 test workspace_state::tests::resolution_is_bound_to_account_current_remote_and_latest_local_generation ... ok
 test workspace_state::tests::snapshot_review_cannot_rewind_cursor_point_reads_retained_ids_or_immutable_body ... ok
 test workspace_state::tests::source_pages_are_atomic_and_cannot_clear_unknown_or_rewind_ahead_ack ... ok
 test workspace_state::tests::v1_cutover_preserves_source_files_and_pending_choices_without_copying_base_or_cursor ... ok
-test workspace_store::tests::concurrent_generation_cas_has_one_winner_and_retains_the_other_staged_copy ... ok
-test workspace::tests::write_epoch::epoch_responses_reject_malformed_or_ambiguous_wire_values ... ok
 test workspace_store::tests::durable_unknown_and_frozen_base_survive_restart_and_v1_file_is_untouched ... ok
-test workspace_store::tests::fenced_product_request_and_newer_edit_survive_restart_with_exact_epoch ... ok
+test workspace_store::tests::concurrent_generation_cas_has_one_winner_and_retains_the_other_staged_copy ... ok
 test workspace_store::tests::guard_cannot_hide_failed_or_repeated_publication ... ok
+test workspace_store::tests::fenced_product_request_and_newer_edit_survive_restart_with_exact_epoch ... ok
 test workspace_store::tests::guarded_publication_rejection_preserves_previous_generation ... ok
-test workspace::tests::workspace_snapshot_and_changes_validate_complete_identity_and_cursor_links ... ok
+test workspace_store::tests::held_real_absence_response_cannot_clear_a_newer_durable_delete_after_reload ... ok
 test workspace_store::tests::operation_lock_serializes_network_work_but_not_state_staging_and_is_identity_scoped ... ok
 test workspace_store::tests::origin_account_partitions_preserve_all_pending_and_reject_foreign_state ... ok
-test workspace_store::tests::held_real_absence_response_cannot_clear_a_newer_durable_delete_after_reload ... ok
 test workspace_store::tests::product_workspace_upgrade_preserves_pending_and_rejects_downgrade ... ok
+test workspace_store::tests::state_namespace_and_files_refuse_nonprivate_paths_and_symlinks ... ok
 
 running 1 test
-test workspace_store::tests::state_namespace_and_files_refuse_nonprivate_paths_and_symlinks ... ok
 test workspace_store::tests::workspace_locks_contend_across_processes ... ok
 
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 83 filtered out; finished in 0.00s
 
 test workspace_store::tests::workspace_locks_contend_across_processes ... ok
+test workspace::tests::workspace_snapshot_and_changes_validate_complete_identity_and_cursor_links ... ok
 test workspace_store::tests::invalid_unknown_format_deep_or_oversized_files_fail_without_replacement ... ok
 test workspace_state::tests::entry_and_value_capacity_failures_leave_every_prior_edit_intact ... ok
 
-test result: ok. 84 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.31s
+test result: ok. 84 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.46s
 
      Running tests/real_backend_epoch.rs (target/debug/build/cloud-client/8e7796930e4fb4ff/out/real_backend_epoch-8e7796930e4fb4ff)
 
@@ -375,15 +375,15 @@ test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; fini
      Running unittests src/lib.rs (target/debug/build/cloud-contracts/b1cfd0cfb133d240/out/cloud_contracts-b1cfd0cfb133d240)
 
 running 9 tests
+test portable::tests::jsonb_numeric_equivalence_preserves_exact_decimal_wire_values ... ok
 test portable::tests::documents_and_portable_collections_validate ... ok
 test portable::tests::desktop_v1_interchange_fixture_is_accepted ... ok
-test portable::tests::jsonb_numeric_equivalence_preserves_exact_decimal_wire_values ... ok
 test portable::tests::variables_accept_each_type_with_a_matching_value ... ok
 test portable::tests::secrets_sources_and_unbounded_documents_are_refused ... ok
-test tests::snapshots_and_changes_refuse_duplicates_and_invalid_revisions ... ok
 test portable::tests::workspace_accepts_manifest_ids_and_existing_keys_without_truncating_versions ... ok
-test portable::tests::variables_refuse_secrets_wrong_types_bad_names_and_oversize_values ... ok
+test tests::snapshots_and_changes_refuse_duplicates_and_invalid_revisions ... ok
 test portable::tests::desktop_event_filters_survive_portable_validation ... ok
+test portable::tests::variables_refuse_secrets_wrong_types_bad_names_and_oversize_values ... ok
 
 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
@@ -413,17 +413,17 @@ test sqlite_catalog_pages::tests::sqlite_catalog_pages_summaries_and_versions_ar
 test sqlite_catalog_v3::tests::sqlite_catalog_v3_document_pages_filter_owner_and_publication ... ok
 test sqlite_driver::tests::connect_options_redact_remote_auth_tokens_in_debug_output ... ok
 test sqlite_driver::tests::memory_pool_reuses_shared_database_and_commits_transactions ... ok
-test sqlite_driver::tests::sqlite_constraint_errors_keep_sqlx_database_classification ... ok
 test sqlite_catalog_v3::tests::sqlite_catalog_v3_plugins_filter_page_and_decode_metadata ... ok
+test sqlite_driver::tests::sqlite_constraint_errors_keep_sqlx_database_classification ... ok
 test sqlite_integrations::tests::sqlite_integrations_deduplicate_redact_and_retain_events ... ok
 test sqlite_legacy_sync::tests::sqlite_legacy_sync_enforces_revision_preconditions ... ok
-test sqlite_legacy_sync::tests::sqlite_legacy_sync_rejects_v1_overwrite_of_v2_library ... ok
 test sqlite_legacy_sync::tests::sqlite_legacy_sync_mutates_lists_and_feeds_atomically ... ok
-test sqlite_library::tests::sqlite_library_create_update_versions_and_delete ... ok
-test sqlite_local::tests::remote_sqld_runs_migrations_transactions_and_constraint_classification ... ignored, requires a loopback sqld URL in CLOUD_TEST_SQLD_URL
-test sqlite_library::tests::sqlite_library_publication_requires_independent_reviewer_and_hides_provenance ... ok
-test sqlite_account::tests::sqlite_account_refuses_to_remove_last_admin ... ok
+test sqlite_legacy_sync::tests::sqlite_legacy_sync_rejects_v1_overwrite_of_v2_library ... ok
 test sqlite_account::tests::sqlite_account_exports_blockers_and_deletes_sync_atomically ... ok
+test sqlite_local::tests::remote_sqld_runs_migrations_transactions_and_constraint_classification ... ignored, requires a loopback sqld URL in CLOUD_TEST_SQLD_URL
+test sqlite_account::tests::sqlite_account_refuses_to_remove_last_admin ... ok
+test sqlite_library::tests::sqlite_library_publication_requires_independent_reviewer_and_hides_provenance ... ok
+test sqlite_library::tests::sqlite_library_create_update_versions_and_delete ... ok
 test sqlite_notifications::tests::create_list_read_and_reviewer_fanout ... ok
 test sqlite_overlays::tests::overlay_review_flow_submit_queue_decide_publish_withdraw ... ok
 test sqlite_overlays::tests::sqlite_overlays_create_revise_read_and_delete ... ok
@@ -447,23 +447,23 @@ test sqlite_temporary_log_approval::tests::sqlite_temporary_publisher_approval_i
 test sqlite_workspace::tests::sqlite_workspace_epochs_preconditions_and_noops_match_contracts ... ok
 test sqlite_workspace::tests::sqlite_workspace_mutates_feeds_and_snapshots_atomically ... ok
 test sqlite_workspace::tests::sqlite_workspace_retention_refuses_missing_suffix ... ok
-test sqlite_snapshot_publish::tests::sqlite_registry_generation_lifecycle_is_unique_and_listed ... ok
 test sqlite_remote_relay::tests::sqlite_relay_ticket_authentication_and_command_receipts ... ok
+test sqlite_snapshot_publish::tests::sqlite_registry_generation_lifecycle_is_unique_and_listed ... ok
 test sqlite_local::tests::sqlite_local_connects_file_urls ... ok
 
-test result: ok. 46 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.31s
+test result: ok. 46 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.29s
 
      Running unittests src/lib.rs (target/debug/build/cloud-snapshot/6238c595925555d7/out/cloud_snapshot-6238c595925555d7)
 
 running 6 tests
 test tests::rejects_revoked_inventory_before_building ... ok
-test tests::official_legacy_release_requires_independent_root_delegation ... ok
 test tests::rejects_symlinked_seed_documents ... ok
+test tests::official_legacy_release_requires_independent_root_delegation ... ok
 test tests::refuses_untrusted_inputs_and_duplicate_release ... ok
 test tests::signed_candidate_uses_canonical_parent_shard ... ok
 test tests::candidate_is_verified_by_pinned_tiktools_client ... ok
 
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
 
      Running unittests src/lib.rs (target/debug/build/cloud-storage/5c73c2cd04e5e1f3/out/cloud_storage-5c73c2cd04e5e1f3)
 
@@ -482,8 +482,8 @@ test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 running 8 tests
 test presentation::tests::trims_strips_controls_and_drops_empty_values ... ok
-test presentation::tests::categories_are_lowercase_ascii_and_bounded ... ok
 test presentation::tests::long_text_is_truncated_on_character_boundaries ... ok
+test presentation::tests::categories_are_lowercase_ascii_and_bounded ... ok
 test presentation::tests::https_homepage_and_bounded_dependencies_are_kept ... ok
 test tests::official_legacy_scopes_are_exact_and_not_available_to_other_publishers ... ok
 test tests::signed_official_legacy_package_verifies_only_with_explicit_scope ... ok
@@ -504,63 +504,63 @@ running 8 tests
 test db_up_without_an_install_explains_how_to_install_and_fails ... ok
 test doctor_fails_when_pgrust_is_missing_and_says_so_in_json ... ok
 test a_failing_test_gives_a_non_zero_exit_and_names_the_failure ... ok
-test a_run_with_no_tests_is_skipped_never_passed ... ok
 test passing_tests_exit_zero_with_real_counts ... ok
+test a_run_with_no_tests_is_skipped_never_passed ... ok
 test setup_creates_the_config_and_the_gitignore_entry_once ... ok
 test clean_removes_generated_files_and_keeps_the_install_and_data ... ok
 test report_is_versioned_json_and_does_not_invent_results ... ok
 
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.84s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.83s
 
      Running unittests src/lib.rs (target/debug/build/devtools-core/d82381952e3453f4/out/devtools_core-d82381952e3453f4)
 
 running 35 tests
 test binary::tests::a_release_without_share_is_refused ... ok
 test binary::tests::missing_binary_gives_the_install_instruction_and_never_builds ... ok
-test build::tests::the_backend_set_never_contains_the_tools_or_the_old_launcher ... ok
 test binary::tests::features_are_detected_from_the_source_manifest ... ok
-test clean::tests::clean_keeps_the_install_the_database_and_the_pid ... ok
-test config::tests::database_url_default_port ... ok
+test build::tests::the_backend_set_never_contains_the_tools_or_the_old_launcher ... ok
 test config::tests::config_defaults_follow_the_plan_and_reject_auto_build ... ok
+test config::tests::database_url_default_port ... ok
 test config::tests::database_url_rejects_remote_injection_and_missing_password ... ok
 test config::tests::database_url_valid ... ok
 test config::tests::debug_never_prints_the_password ... ok
-test database::tests::database_urls_encode_credentials ... ok
 test config::tests::partial_toml_uses_defaults ... ok
-test dev::tests::backend_env_never_carries_build_variables_and_respects_the_callers ... ok
+test clean::tests::clean_keeps_the_install_the_database_and_the_pid ... ok
+test database::tests::database_urls_encode_credentials ... ok
 test database::tests::reset_needs_yes_and_never_names_the_dev_database ... ok
+test dev::tests::backend_env_never_carries_build_variables_and_respects_the_callers ... ok
 test dev::tests::only_backend_changes_restart_the_backend ... ok
 test env::tests::cargo_config_keys_that_affect_fingerprints_are_found ... ok
 test env::tests::scripts_that_export_build_variables_are_reported_but_not_changed ... ok
 test health::tests::identity_requires_pgrust_in_version ... ok
 test probe::tests::identifiers_are_quoted ... ok
-test probe::tests::url_options_require_a_database ... ok
-test process::tests::cargo_commands_never_touch_the_users_build_environment ... ok
 test health::tests::a_closed_port_is_unhealthy_without_a_sql_attempt ... ok
+test process::tests::cargo_commands_never_touch_the_users_build_environment ... ok
+test probe::tests::url_options_require_a_database ... ok
 test process::tests::our_own_pid_belongs_to_the_test_binary_and_not_to_something_else ... ok
-test report::tests::overall_status_never_calls_an_empty_history_a_pass ... ok
 test process::tests::only_a_listening_port_is_reported_busy ... ok
-test binary::tests::a_failed_install_keeps_the_previous_one ... ok
+test report::tests::overall_status_never_calls_an_empty_history_a_pass ... ok
 test tests::unit::database_tests_run_serially_unless_parallel_is_enabled ... ok
+test tests::unit::marked_database_tests_are_discovered_by_name ... ok
 test tests::unit::output_is_folded_across_suites ... ok
 test tests::unit::statuses_serialize_as_stable_snake_case ... ok
 test util::tests::identifiers ... ok
-test binary::tests::install_verify_and_detect_tampering ... ok
 test util::tests::rfc3339_known_values ... ok
-test tests::unit::marked_database_tests_are_discovered_by_name ... ok
-test util::tests::tree_hash_ignores_skipped_names_and_is_stable ... ok
 test tests::unit::a_run_that_executed_nothing_is_not_a_pass ... ok
+test binary::tests::install_verify_and_detect_tampering ... ok
+test util::tests::tree_hash_ignores_skipped_names_and_is_stable ... ok
+test binary::tests::a_failed_install_keeps_the_previous_one ... ok
 
-test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
      Running tests/acceptance.rs (target/debug/build/devtools-core/232a85033fc2775f/out/acceptance-232a85033fc2775f)
 
 running 5 tests
-test modifying_the_backend_never_changes_the_installed_binary_or_its_hash ... ok
-test installing_twice_needs_force_and_a_failed_upgrade_keeps_the_working_install ... ok
-test status_of_an_uninstalled_database_is_a_clean_report_not_an_error ... ok
 test reset_refuses_without_yes_and_never_touches_the_dev_database ... ok
+test installing_twice_needs_force_and_a_failed_upgrade_keeps_the_working_install ... ok
 test a_port_held_by_another_server_is_neither_reused_nor_touched ... ok
+test modifying_the_backend_never_changes_the_installed_binary_or_its_hash ... ok
+test status_of_an_uninstalled_database_is_a_clean_report_not_an_error ... ok
 
 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 

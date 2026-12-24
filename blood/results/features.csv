@@ -6,7 +6,7 @@ Readiness,fail-closed,GET /health/ready,lifecycle.log,No trusted migration histo
 Public document catalog,partial,GET and POST /api/v3/catalog/items family,documents.json,No authenticated library or scripted documents
 Registry mirror,partial,mirror and mirror_page,dev.json,Display fields only without trust or publication
 Fixture catalog,partial,sample import and v2 and v3 routes,integration.log,No actual release installation or registry serving
-SDK DTOs,partial,planResponse retryAfter libraryRecord and clientPage,release.json,No session network or durable SDK state
+SDK DTOs,partial,planResponse retryAfter libraryRecord and clientPage,release.json,No authenticated SDK transport
 Offline selections,partial,selections,dev.json,No account partitioned session or device synchronization
 Legacy and workspace,partial,sync,sync.log,No owner HTTP API or complete portable document validation
 Assets,partial,inspect and SQLite asset repository,release.json,No protected download upload or general reference scanner
@@ -17,4 +17,10 @@ Authentication and sessions,blocked,none,absent.csv,No audited Better Auth adapt
 Storage and verification,blocked,none,modules.csv,No verified artifact pipeline or isolation guarantees
 PostgreSQL and remote libSQL,blocked,none,modules.csv,Unaudited remote authentication and TLS paths excluded
 Relay and remote devices,blocked,none,absent.csv,No authenticated socket lifecycle or scoped device controls
-Operational tools,unported,none,other-tests.csv,No supervisor admin UI devtools or deployment replacement
+Operational tools,partial,dev subcommands,dev-cli.log,No production supervisor or deployment replacement
+Offline replica,partial,reconcile and replica,store-release.log,One lab partition without authenticated proofs or production file compatibility
+Client catalog,partial,catalog-read,reader-release.log,Anonymous loopback only with bounded page subsets and no signed registry trust
+Developer database,partial,dev db status probe describe and library tests,release.json,No verified SQL readiness or real managed server
+Configuration,partial,config-plan and fixture-shape,tools-dev.log,Dry runs only with no production credentials
+Static UI,partial,inline-digests and unmounted preview,store-dev.log,No same-origin admin mount or security middleware
+Portable interchange,partial,interchange and replica,store-dev.log,Structural checks only without portable safety policy

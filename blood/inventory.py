@@ -25,6 +25,8 @@ blocked={
     'remote_sqld_runs_migrations_transactions_and_constraint_classification':'Requires separate disposable loopback sqld, not libsql embedded',
 }
 def scope(crate,name,case):
+    if crate=='devtools' or any('def '+name.split('::')[-1]+'(' in (root/'blood'/script).read_text() for script in ('reader_contract.py','store_contract.py')):
+        return 'Process candidate. See equivalence.jsonl for both profiles and assertions'
     if case:
         return "Native test candidate. See equivalence.jsonl for verdict and assertion sites"
     if name.split('::')[-1] in blocked:
@@ -113,12 +115,30 @@ ports = {
 }
 
 ports.update({
+    'cloud-client/src/account':'Blocker page wire checks only. No authenticated account operations.',
+    'cloud-client/src/store':'cutover legacy restart, corruption and CAS. Disposable namespace.',
+    'cloud-client/src/workspace_state/product':'Decision generation and receipt comparison in cutover. Offline only.',
+    'cloud-client/src/workspace_state/bootstrap':'Legacy pending choice import in cutover.',
+    'cloud-api/src/admin_static':'Inline bootstrap hashes and in-memory file preview. No admin server.',
+    'cloud-api/src/schema_v2_recovery_tests':'configuration.fixture_shape only. No database, dump or restore.',
+
+    'cloud-api/src/config':'configuration.local_plan offline bind, database and storage options only',
+    'cloud-api/src/assets':'drafts UUID syntax only, no uploads',
+    'cloud-client/src/workspace':'reader anonymous loopback catalog and discovery',
+    'cloud-client/src/workspace/validation':'reader public card and page validation subset',
+    'cloud-client/src/workspace/bounded_catalog':'bounded cursor scope and exact decimal strings, no advisories',
+    'cloud-client/src/workspace_store':'replica_store disposable single partition, CAS and no-follow bounded files',
+    'cloud-client/src/workspace_state':'replica synthetic offline pending intents, no dispatch',
+    **{'cloud-client/src/workspace_state/'+n:'replica staging, review and rebuild. No authenticated product dispatch.' for n in ['local','queries','remote','resolution','upload','validation']},
+    'devtools/src/main':'developer subcommands, CLI harness and diagnostic reports',
+    **{'devtools-core/src/'+n:'developer, dev_config, dev_inventory, dev_install. Local operations only. No live managed service.' for n in ['config','process','binary','database','tests','health','util','dev','build','probe','report','clean','env']},
+
     'cloud-api/src/main':'store.main, bootstrap and loopback signal handling. No production services.',
     'cloud-api/src/admin':'wire.Overview and page and publisher filters. No protected reads.',
     'cloud-api/src/publishers':'wire.publisher_namespace syntax only. No enrollment or ownership.',
     'cloud-api/src/publisher_releases':'releaseQuery limits only. No release workflow.',
     'cloud-api/src/remote/mod':'wire.command_id grammar only. No control channel.',
-    'cloud-api/src/paging':'wire.parse_page. No authenticated cursor lookups.',
+    'cloud-api/src/paging':'wire.parse_page and positions cursor codec. No authenticated cursor lookups.',
     'cloud-api/src/media':'media.inspect_bytes. Local inspection only.',
     'cloud-api/src/workspace':'wire.precondition and epoch_header. No protected endpoints.',
     'cloud-api/src/sync':'validation and journal. Offline fixtures only.',
@@ -126,7 +146,7 @@ ports.update({
     'cloud-api/src/library':'documents.public_item and published revision views. No writes over HTTP.',
     'cloud-contracts/src/lib':'journal snapshot and change validators for supported collections.',
     'cloud-contracts/src/portable':'portable and validation. Subset of value types. No safe-tree guarantee.',
-    'cloud-persistence/src/sqlite_local':'database.bootstrap. Empty DDL only, no historical upgrades.',
+    'cloud-persistence/src/sqlite_local':'database.bootstrap and file URL startup. Empty DDL only, no historical upgrades.',
     'cloud-persistence/src/sqlite_registry':'database generation and file pointer reads. No serving.',
     'cloud-persistence/src/sqlite_driver':'sql.sqlite in-memory transactions and error mapping. No SQLx pool or remote driver.',
     'cloud-persistence/src/sqlite_workspace':'journal repository operations on local fixtures. Partial value shapes.',
@@ -274,7 +294,7 @@ with (results/'tests.csv').open() as f: cases=list(csv.DictReader(f))
 with (results/'modules.csv').open() as f: files=list(csv.DictReader(f))
 with (results/'parity.csv').open('w') as f:
     w=csv.writer(f,lineterminator='\n')
-    w.writerow(['crate','Rust files','partial files','default tests','Rust pass','separate Rust pass including SDK child','blocked Rust','Blood adaptations','no corresponding Blood test'])
+    w.writerow(['crate','Rust files','partial files','default tests','Rust pass','separate Rust pass including SDK child','blocked Rust','same-name Blood tests only','no same-name Blood test (includes process cases)'])
     for crate in sorted(set(x['crate'] for x in cases)):
         group=[x for x in cases if x['crate']==crate]
         modules=[x for x in files if x['path'].startswith('crates/'+crate+'/') and x['path'].endswith('.rs')]

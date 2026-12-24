@@ -6,7 +6,7 @@ The earlier hybrid was removed from the working tree. All ten Rust workspace mem
 
 ## Build and run
 
-Use the [official Blood 0.0.22 release](https://github.com/anomalyco/blood/releases/tag/v0.0.22), [tagged installer](https://github.com/anomalyco/blood/blob/v0.0.22/tools/install/install.sh), and Clang 16 or later. For the tested Linux x86-64 installation the tarball SHA-256 was `f2189452575967f00d754e8a9c67dc6a915f9d8e8110b65514dcf52547e20b7b`, checked against the release's SHA256SUMS.txt and asset digest. Used the installer with --version 0.0.22, --archive and --checksums. This verifies consistency with the release. The [package lock](package.lock) pins eight official dependencies, including semver, HTTP and SQL adapters. Authority grants include transitive TLS dependencies even though this application never initiates TLS.
+Use the [official Blood 0.0.22 release](https://github.com/anomalyco/blood/releases/tag/v0.0.22), [tagged installer](https://github.com/anomalyco/blood/blob/v0.0.22/tools/install/install.sh), and Clang 16 or later. For the tested Linux x86-64 installation the tarball SHA-256 was `f2189452575967f00d754e8a9c67dc6a915f9d8e8110b65514dcf52547e20b7b`, checked against the release's SHA256SUMS.txt and asset digest. Used the installer with --version 0.0.22, --archive and --checksums. This verifies consistency with the release. The [package lock](package.lock) pins nine official dependencies, including TOML, semver, HTTP and SQL adapters. Authority grants include transitive TLS dependencies even though this application never initiates TLS.
 
 ```sh
 cd blood
@@ -72,9 +72,19 @@ Run in a **new disposable directory** each time. Never open an existing applicat
 * `mirror` accepts a [MirrorQuery](mirror.blood) for local display inspection of release rows. Supplying sample populates separate display tables. An empty registry returns null. [The repository tests](mirror_tests.blood) create an isolated nonempty mirror.
 * Other bare JSON operations include pageQuery, publisherQuery, namespace, releaseQuery, commandId, libraryPaths, overview, planResponse, retryAfter and widget. The widget operation refuses all uncompiled templates.
 
+## Local experiments added after f1b095e5
+
+Run the executable by absolute path in a new private temporary directory. Use only synthetic input. These commands are independent of the server and never change its listener or register private routes.
+
+* `config-plan` reads a [ConfigInput](configuration.blood) JSON object. It only describes bind, storage and database settings. `fixture-shape` reads a literal URL for offline grammar checks. No connection or restore operation follows.
+* `catalog-read` reads [ReadQuery](reader.blood) JSON for one anonymous request on an unprivileged port at literal IPv4 loopback. [Examples](reader_contract.py) exercise the exact catalog and capabilities paths, response limits, cursor validation, origin pinning, and decimal strings. Use only an isolated fixture listener. Public document checks are for display diagnostics only. The code does not import content.
+* `reconcile` reads an array of [ReplicaStep](replica.blood) values. `replica load`, `edit`, `save`, `snapshot`, `operation`, `guarded-save`, `legacy-load`, `legacy-edit` and `legacy-save` work under the fixed directory `remake-replica-lab`. Generation zero represents no saved workspace. A save uses the previous generation and complete candidate state. Guarded save reads a newline-terminated request, holds a lock and awaits coordinator instructions. See [store_contract.py](store_contract.py) for frame ordering, aborts and uncertain outcomes. This is a single synthetic partition with a separate file format. Never point it at desktop client state. No credential handling or authorization occurs.
+* `dev` accepts setup, inspect, discover, changes, doctor, report, clean, test and a subset of db commands. Use a disposable trusted Cargo workspace. Test executes its build scripts and tests offline. Clean removes generated reports. The install and startup library tests use locally generated scripts in temporary directories. No interactive installer, managed database, supervisor or production backend is supplied. [dev_contract.py](dev_contract.py) builds the unchanged Rust CLI assertions with the path to a Blood invocation supplied at compile time.
+* `inline-digests` uses Linux coreutils to check script and style bytes from the original HTML. The UI preview is unmounted. A system digest comparison establishes no trust in a release or document.
+
 ## Verification and scope
 
-* [Native log](results/native.log) covers Linux x86-64, Debian 13.7, Clang 19.1.7, Blood 0.0.22. Native executable and tests use no interpreter, Rust FFI, sidecar, application-level C adapter or network dependency. System dynamic libraries are listed by ldd. No other runtime target or cross-build was verified.
+* [Native log](results/native.log) covers Linux x86-64, Debian 13.7, Clang 19.1.7, Blood 0.0.22. No interpreter or Rust application fallback is used. The loopback reader needs local networking. Unix tooling uses system programs including sha256sum. The dev test command explicitly runs Cargo in the selected workspace. System dynamic libraries are listed by ldd. No other runtime target or cross-build was verified.
 * [CLI checks](results/cli.json) and [HTTP checks](results/integration.log) use isolated temporary directories. The latter force a mid-transaction failure, independently read the database, exercise restart, page 51 records, check changed filters and verify generation expiry. [Historical response pairs](results/wire.json) preserve both projections. In a ten-request workload, four complete JSON responses matched, including two empty collections. Six others matched on the fields selected in [contract.py](contract.py). The Rust side uses the reference binary's migrate command, then synthetic rows and a newly generated local secret. Blood never calls it.
 * [SQLite DDL probe](results/schema.json) replays 64 explicit tables and 42 indexes in schema order against a fresh database using native sql.sqlite. All 106 executed and persisted, with SQLite integrity_check returning ok. This tests schema creation from Rust's final DDL. The test excludes sqlite_sequence and implicit indexes. It checks neither equivalent upgrades, constraint enforcement across every table, triggers, data migration, nor runtime repository parity. The server deliberately uses a separate database.
 * [Source map](results/modules.csv) lists 510 tracked paths and 248 Rust files, with inline modules and broad gap classifications. [Tests](results/tests.csv) links all 470 default cases to source lines, additional execution status and adaptations. [Per-crate counts](results/parity.csv) are case counts, not line coverage. Names identify related assertions. A matching name never certifies full functional parity. No original suite was replaced.
@@ -100,8 +110,18 @@ python3 public_contract.py ./remake
 BLOOD_NO_VERDICT_CACHE=1 blood test --engine native --json >results/dev.json
 BLOOD_NO_VERDICT_CACHE=1 blood test --engine native --release --json >results/release.json
 cp /tmp/remake-cargo.log results/reference.log
-python3 parity.py
 blood build remake.main --dev -o /tmp/remake-dev
+for mode in dev release; do
+  executable=/tmp/remake-dev
+  if [ "$mode" = release ]; then executable=./remake; fi
+  python3 dev_contract.py "$executable" >"results/$mode-cli.log" 2>&1
+  python3 reader_contract.py "$executable" >"results/reader-$mode.log"
+  python3 store_contract.py "$executable" >"results/store-$mode.log"
+  python3 check_tools.py "$executable" >"results/tools-$mode.log"
+done
+python3 sql_repro.py
+python3 parity.py
+python3 delta.py
 python3 measure.py /tmp/remake-dev
 ```
 

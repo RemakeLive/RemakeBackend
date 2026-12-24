@@ -1,0 +1,8 @@
+PASS dev setup
+PASS dev inspect
+PASS dev discover
+PASS dev changes crates/cloud-api/src/check.rs README.md
+PASS dev db describe
+PASS fixture-shape
+PASS fixture-shape
+PASS config-plan

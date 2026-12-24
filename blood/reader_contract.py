@@ -45,7 +45,11 @@ class Fixture(BaseHTTPRequestHandler):
             return
         self.send_header('Content-Length',str(len(data)))
         self.end_headers()
-        self.wfile.write(data)
+        try:
+            self.wfile.write(data)
+        except (BrokenPipeError,ConnectionResetError):
+            if len(data)<=1048576: raise
+            self.close_connection=True
 
 def exchange(server,reply,valid=True,resource='plugins',**params):
     server.reply=reply

@@ -2,18 +2,20 @@ blood 0.0.22 (#22a8a91f, store vintage #97d9c993)
 Debian clang version 19.1.7 (3+b1)
 Target: x86_64-pc-linux-gnu
 Linux x86_64
-pkg: 8 verified dependencies
+pkg: 9 verified dependencies
+Native dev then release. Summary columns passed failed refused cached.
 ok: check
-dev passed=103 failed=0 refused=0 cached=0
+173 0 0 0
 ok: built remake.main -> /tmp/dev103
 PASS raw image bytes, publisher and page query, library paths and uncompiled widget
 PASS create-only, invalid condition, canonical revision and epoch on persistent writes
 PASS draft create, update, conflict, history, delete, integrity and absent registry
-release passed=103 failed=0 refused=0 cached=0
+173 0 0 0
 ok: built remake.main -> remake
 PASS 10 matched public document responses including draft isolation
 Counter({404: 199})
-	linux-vdso.so.1 (0x00007f03d5419000)
-	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f03d4bef000)
-	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f03d49fb000)
-	/lib64/ld-linux-x86-64.so.2 (0x00007f03d541b000)
+	linux-vdso.so.1 (0x00007fe10c8b3000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007fe10be4d000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007fe10bc59000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007fe10c8b5000)
+Reader fixtures rerun after handling client disconnect on oversized responses. See reader-{dev,release}.log.
