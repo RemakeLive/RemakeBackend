@@ -70,3 +70,20 @@ test "rate_limit_retry_delay_is_bounded_and_unambiguous" {
     assert retry_delay(["0"]) is .None
     assert retry_delay(["0","60"]) is .None
 }
+
+test "deletion_blocker_pages_reject_invalid_roles_and_cursors" {
+    let id = "00000000-0000-0000-0000-000000000001"
+    let m = BlockerMember { publisherId: id.clone(), namespaceName: "example", role: "owner" }
+    let p = BlockerPage { cloudRoles: ["admin"], memberships: [m.clone()], nextAfter: .None }
+    assert blocker_shape(p,.None)
+    p.memberships.push(m.clone())
+    assert !blocker_shape(p,.None)
+    p.memberships = [m.clone()]
+    p.nextAfter = .Some(id.clone())
+    assert !blocker_shape(p,.None)
+    p.nextAfter = .None
+    p.cloudRoles.push("admin")
+    assert !blocker_shape(p,.None)
+    p.cloudRoles = []
+    assert !blocker_shape(p,.Some(id.clone()))
+}

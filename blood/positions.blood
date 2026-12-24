@@ -49,3 +49,25 @@ fn inline_digests(html: str) -> str needs { std.sys.Fs, std.sys.Process } fails 
     }
     std.json.encode(digests)
 }
+
+// Unmounted preview renderer. Only in-memory files from a disposable fixture.
+// Never served over HTTP. The actual UI requires the security middleware.
+struct PreviewFiles { index: str, assets: Map<str,str> }
+fn read_preview(dir: str) -> Option<PreviewFiles> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    if !(std.sys.Fs.stat("$dir/index.html")?.kind is .File) || !(std.sys.Fs.stat("$dir/assets")?.kind is .Dir) { return .None }
+    let files: Map<str,str> = Map.new()
+    for item in std.sys.Fs.list("$dir/assets")? {
+        if item.kind is .File { files.insert(item.name.clone(),std.sys.Fs.read_text("$dir/assets/${item.name}")?) }
+    }
+    .Some(PreviewFiles { index: std.sys.Fs.read_text("$dir/index.html")?, assets: files })
+}
+fn preview_file(files: PreviewFiles, path: str) -> http.Response {
+    let routes: Vec<str> = ["/app","/login","/logout","/403","/auth/callback"]
+    if routes.contains(path) || std.text.starts_with(path,"/app/") { return http.Response.text(200,files.index.clone()) }
+    if std.text.starts_with(path,"/assets/") {
+        let name = std.text.strip_prefix(path,"/assets/") ?? ""
+        let data = files.assets.get(name) catch { _ => return http.Response.empty(404) }
+        return http.Response.text(200,data.clone())
+    }
+    http.Response.empty(404)
+}

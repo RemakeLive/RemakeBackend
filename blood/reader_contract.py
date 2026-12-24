@@ -26,6 +26,23 @@ class Fixture(BaseHTTPRequestHandler):
         self.send_response(getattr(self.server,"status",200))
         if hasattr(self.server,"location"):self.send_header("Location",self.server.location)
         self.send_header('Content-Type','application/json')
+        if hasattr(self.server,"overlarge"):
+            self.send_header('Content-Length',str(33554433))
+            self.send_header('Connection','close')
+            self.end_headers()
+            return
+        if hasattr(self.server,"chunked"):
+            self.send_header('Transfer-Encoding','chunked')
+            self.end_headers()
+            try:
+                for start in range(0,len(data),512):
+                    block=data[start:start+512]
+                    self.wfile.write(f"{len(block):x}\r\n".encode()+block+b"\r\n")
+                self.wfile.write(b"0\r\n\r\n")
+            except (BrokenPipeError,ConnectionResetError):
+                # The decoder aborts the stream as soon as it crosses 1 KiB.
+                self.close_connection=True
+            return
         self.send_header('Content-Length',str(len(data)))
         self.end_headers()
         self.wfile.write(data)
@@ -81,6 +98,7 @@ def protocol(server,resource,reply,expected=None,status=200,**params):
     assert len(server.calls)==before+1
     url,auth=server.calls[-1]
     path='/api/v2/catalog/'+resource
+    if resource.endswith('-json'):path='/'
     if resource in ("capabilities","catalog-info"):path='/api/v2/capabilities'
     if resource=='version-pages':path='/api/v2/catalog/plugins/'+params['id']+'/version-pages'
     if resource in ("documents","plugins") and "id" in params:
@@ -228,12 +246,31 @@ def native_and_anonymous_v2_requests_refuse_redirects_and_surface_server_outcome
             del server.location
             server.status=200
 
+def account_export_response_limit_allows_large_bounded_payloads(server):
+    data=dict(payload='x'*1048576)
+    decoded=protocol(server,'export-json',data)
+    assert len(decoded['payload'])==1048576
+    protocol(server,'standard-json',data,bad)
+
+def v2_response_limit_checks_declared_and_streamed_bytes(server):
+    server.overlarge=True
+    try:
+        protocol(server,'workspace-json',{},bad)
+    finally:
+        del server.overlarge
+    server.chunked=True
+    try:
+        protocol(server,'epoch-json',dict(source='x'*4096),bad)
+    finally:
+        del server.chunked
+
 with HTTPServer(('127.0.0.1',0),Fixture) as server:
     server.calls=[]
     t=threading.Thread(target=server.serve_forever,daemon=True)
     t.start()
     try:
-        for test in [variables_are_discovered_as_an_optional_collection_and_staged_through_the_normal_path,
+        for test in [account_export_response_limit_allows_large_bounded_payloads, v2_response_limit_checks_declared_and_streamed_bytes,
+                     variables_are_discovered_as_an_optional_collection_and_staged_through_the_normal_path,
                      native_and_anonymous_v2_requests_refuse_redirects_and_surface_server_outcomes,
                      catalog_uses_manifest_ids_and_v2_sync_supports_legacy_plugins, catalog_is_anonymous_and_pins_all_paths_to_one_origin,
                      library_documents_accept_fork_provenance_only_on_private_metadata, library_body_digest_links_private_public_and_exported_source,

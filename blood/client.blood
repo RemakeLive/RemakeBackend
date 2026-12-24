@@ -106,3 +106,27 @@ fn plan_response(raw: str) -> Option<AccountPlan> {
     let view = std.json.decode<AccountPlan>(raw) catch { _ => return .None }
     .Some(move view)
 }
+
+// Wire consistency only. Role strings here do not grant permissions.
+@derive(std.Json)
+struct BlockerMember { publisherId: str, namespaceName: str, role: str }
+@derive(std.Json)
+struct BlockerPage { cloudRoles: Vec<str>, memberships: Vec<BlockerMember>, nextAfter: Option<str> }
+fn blocker_shape(p: BlockerPage, after: Option<str>) -> bool {
+    if p.memberships.len() > 100 { return false }
+    let seen: Vec<str> = []
+    for role in p.cloudRoles {
+        if (role != "admin" && role != "moderator") || seen.contains(role) { return false }
+        seen.push(role.clone())
+    }
+    let roles: Vec<str> = ["owner","admin","publisher","viewer"]
+    let last = after.clone() ?? ""
+    for m in p.memberships {
+        if !public_uuid(m.publisherId) || m.publisherId <= last || !roles.contains(m.role) { return false }
+        let b: [u8] = m.namespaceName
+        if b.len() < 2 || b.len() > 63 || !std.text.is_ascii_lower(b[0]) || b[b.len()-1] == '-' { return false }
+        for c in b { if !std.text.is_ascii_lower(c) && !std.text.is_ascii_digit(c) && c != '-' { return false } }
+        last = m.publisherId.clone()
+    }
+    p.nextAfter is .None || (p.memberships.len() == 100 && p.nextAfter == .Some(last.clone()))
+}

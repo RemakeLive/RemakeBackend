@@ -123,6 +123,10 @@ fn component(raw: str) -> str {
 }
 
 fn fetch_public(r: ReadQuery) -> str needs { http.Client, std.sys.Fs, std.sys.Process } {
+    if r.resource == "export-json" { return local_decode(r.port,16777216) }
+    if r.resource == "standard-json" { return local_decode(r.port,1048576) }
+    if r.resource == "workspace-json" { return local_decode(r.port,33554432) }
+    if r.resource == "epoch-json" { return local_decode(r.port,1024) }
     let bounded = r.resource == "plugin-summaries" || r.resource == "version-pages" || r.resource == "pagination-capabilities"
     let caps = r.resource == "capabilities" || r.resource == "catalog-info"
     if r.resource == "plugins" && r.after is .Some(after) { if !plugin_key(after) { return error("configuration") } }
@@ -225,4 +229,18 @@ fn document_consistent(raw: str, r: ReadQuery) -> bool needs { std.sys.Fs, std.s
     if (title.as_str() ?? field_text(title,"default")) != m.title { return false }
     let actual = digest_text(ordered_json(m.document)) catch { _ => return false }
     actual == m.sha256
+}
+
+// Bounded anonymous JSON decoder. GET / on a disposable loopback origin only.
+fn local_decode(port: u64, limit: u64) -> str needs { http.Client } {
+    if port < 1024 || port > 65535 || limit < 1 || limit > 33554432 { return invalid() }
+    let req = http.ClientRequest.get("http://127.0.0.1:$port/").with_timeout(http.ClientTimeout { total_ms: 3000 }).with_max_response_bytes(limit)
+    let response = http.Client.execute(req) catch {
+        http.ClientError.Response { kind: http.ResponseError.BodyTooLarge { .. }, .. } => return error("protocol"),
+        _ => return error("transport"),
+    }
+    if response.status != 200 || response.body.len() > limit { return error("protocol") }
+    let raw = std.bytes.to_str(response.body.view_of()) ?? ""
+    let value = std.json.Value.parse(raw) catch { _ => return error("protocol") }
+    std.json.encode(value)
 }

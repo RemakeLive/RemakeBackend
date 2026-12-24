@@ -109,3 +109,21 @@ test "foreign_scope_owner_shape_and_garbage_are_refused" {
         assert parse_position(zero,"s","u1",true)? is .None
     }
 }
+
+test "serves_ui_without_capturing_unknown_api_routes" {
+    provide { std.sys.Host } {
+        let root = temp_workspace()?
+        defer { std.sys.Fs.remove_tree(root) ?? () }
+        std.sys.Fs.make_dir_all("$root/assets")?
+        write_report("$root/index.html","admin")?
+        write_report("$root/assets/app.js","script")?
+        let files = read_preview(root)?
+        assert files is .Some(_)
+        if files is .Some(dist) {
+            assert preview_file(dist,"/app/portal").status == 200
+            assert preview_file(dist,"/assets/app.js").status == 200
+            assert preview_file(dist,"/api/v1/missing").status == 404
+            assert preview_file(dist,"/assets/missing.js").status == 404
+        }
+    }
+}
