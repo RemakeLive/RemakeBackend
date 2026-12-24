@@ -147,6 +147,9 @@ test("sqlite_backup_verify_restore_round_trip_uses_database_bytes", async () => 
   const restored = connectLocal(dest);
   expect(ready(restored)).toBe(true);
   expect(
+    restored.query("SELECT count(*) n FROM cloud_sqlite_migrations").get(),
+  ).toEqual({ n: 22 });
+  expect(
     restored.query("select object_key from cloud_upload_sessions").get(),
   ).toEqual({ object_key: k });
   restored.close();

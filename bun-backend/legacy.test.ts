@@ -219,7 +219,7 @@ test("sqlite_local_runner_is_idempotent_and_exposes_repositories", async () => {
     db
       .query("SELECT count(*) n FROM sqlite_master WHERE name GLOB 'cloud_*'")
       .get(),
-  ).toEqual({ n: 91 });
+  ).toEqual({ n: 92 });
   db.close();
 });
 test("sqlite_local_connects_file_urls", async () => {

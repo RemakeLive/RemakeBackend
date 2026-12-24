@@ -1,0 +1,2 @@
+SELECT name,sql FROM sqlite_master WHERE name GLOB 'cloud_*' ORDER BY name 92 identical rows
+SELECT name FROM cloud_sqlite_migrations ORDER BY rowid 22 identical rows

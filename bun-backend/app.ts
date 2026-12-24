@@ -1,3 +1,4 @@
+import { migrateHistory, completeHistory } from "./history";
 import { plugins } from "./plugin-catalog";
 import { pagination } from "./pages";
 import { legacy } from "./legacy";
@@ -68,9 +69,22 @@ function oldVersion(db: Database) {
     return false;
   }
 }
+function historyReady(db: Database) {
+  const marker = db
+    .query(
+      "SELECT 1 FROM sqlite_schema WHERE type='table' AND name='bun_history'",
+    )
+    .get();
+  return (
+    !marker ||
+    (completeHistory(db) &&
+      !!db.query("SELECT 1 FROM bun_history WHERE version=22").get())
+  );
+}
 export function ready(db: Database) {
   try {
     return (
+      historyReady(db) &&
       tables.every((t) =>
         db
           .query("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?")
@@ -125,8 +139,16 @@ export async function create(
   };
   if (db instanceof Pool) await migratePg(db, authMigration);
   else {
+    const fresh = !db
+      .query("SELECT 1 FROM sqlite_schema WHERE type='table'")
+      .get();
     await authMigration();
     db.transaction(() => {
+      if (fresh) {
+        migrateHistory(db, 22, true);
+        db.run("CREATE TABLE bun_history(version INTEGER PRIMARY KEY)");
+        db.run("INSERT INTO bun_history VALUES(22)");
+      }
       db.exec(schema);
       db.exec("CREATE TABLE IF NOT EXISTS bun_schema(hash TEXT PRIMARY KEY)");
       db.run("DELETE FROM bun_schema");
