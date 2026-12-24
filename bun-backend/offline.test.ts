@@ -154,3 +154,101 @@ test("sqlite_backup_verify_restore_round_trip_uses_database_bytes", async () => 
   ).toEqual({ object_key: k });
   restored.close();
 });
+import { RestorePreview } from "./restore-preview";
+test("sqlite_backup_restores_and_exports_atomically", () => {
+  const preview = new RestorePreview();
+  const data = {
+    workspaceCursor: 7,
+    workspaceRecords: [
+      {
+        collection: "workspace",
+        key: "one",
+        revision: 3,
+        deleted: false,
+        value: { value: 1 },
+      },
+    ],
+    legacyRecords: [
+      {
+        collection: "plugin-selections",
+        key: "selected",
+        revision: 2,
+        deleted: false,
+        value: ["plugin"],
+      },
+    ],
+    library: [
+      {
+        id: crypto.randomUUID(),
+        kind: "automation",
+        slug: "auto",
+        revision: 2,
+        versions: [
+          {
+            revision: 1,
+            title: "v1",
+            document: { n: 1 },
+            sha256: "a".repeat(64),
+            status: "published",
+          },
+          {
+            revision: 2,
+            title: "v2",
+            document: { n: 2 },
+            sha256: "b".repeat(64),
+            status: "draft",
+          },
+        ],
+      },
+    ],
+    media: [
+      {
+        id: crypto.randomUUID(),
+        kind: "overlay",
+        slug: "overlay",
+        revision: 1,
+        version: {
+          revision: 1,
+          title: "overlay",
+          document: { elements: [] },
+          sha256: "c".repeat(64),
+          status: "published",
+        },
+      },
+    ],
+    assets: [
+      {
+        id: crypto.randomUUID(),
+        sha256: "d".repeat(64),
+        mime: "image/png",
+        width: 1,
+        height: 1,
+        size: 3,
+        content: Buffer.from("png"),
+        label: "label",
+      },
+    ],
+  };
+  try {
+    preview.apply("owner", true, data);
+    const parts = preview.parts("owner", 100);
+    expect(parts.legacyRecords).toHaveLength(1);
+    expect(parts.mediaRows).toHaveLength(1);
+    expect(parts.assets).toHaveLength(1);
+    expect(parts.mediaRows[0].version.status).toBe("draft");
+    expect(parts.cursor).toBe(7);
+    expect(parts.workspaceRecords).toEqual(data.workspaceRecords);
+    expect(parts.libraryRows.map((r) => r.version)).toEqual(
+      data.library[0].versions,
+    );
+    expect(parts.assets[0].id).toBe(data.assets[0].id);
+    expect(() =>
+      preview.apply("other", true, { ...data, library: [], media: [] }),
+    ).toThrow("Asset collision");
+    expect(preview.parts("other", 100).cursor).toBe(0);
+    expect(preview.parts("other", 100).workspaceRecords).toEqual([]);
+    expect(preview.parts("owner", 100)).toEqual(parts);
+  } finally {
+    preview.close();
+  }
+});

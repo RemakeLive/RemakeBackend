@@ -204,6 +204,7 @@
     "offline.test.ts::remote_libsql_is_rejected_instead_of_being_treated_as_postgres",
     "offline.test.ts::backup_verifier_rejects_corrupt_or_extra_objects",
     "offline.test.ts::sqlite_backup_verify_restore_round_trip_uses_database_bytes",
+    "offline.test.ts::sqlite_backup_restores_and_exports_atomically",
     "pages.test.ts::cursor_roundtrips_with_its_filter_and_rejects_unbounded_or_unknown_fields",
     "pages.test.ts::metadata_paths_use_canonical_dot_shard_and_preserve_safe_paths",
     "pages.test.ts::sqlite_catalog_page_is_pinned_to_requested_generation",
