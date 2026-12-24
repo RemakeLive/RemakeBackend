@@ -276,6 +276,22 @@ for case in cases:
                 i + 1 for i in range(start, stop) if "expect(" in lines[i]
             ],
         )
+    if key.startswith("push_conflict_"):
+        lines = Path("selections.test.ts").read_text().splitlines()
+        start = next(i for i, l in enumerate(lines) if "async function compete(" in l)
+        stop = next(
+            i for i, l in enumerate(lines[start:], start) if l.startswith("test(")
+        )
+        case.update(
+            sharedFixture=f"selections.test.ts:{start+1}-{stop}",
+            sharedAssertions=[
+                i + 1 for i in range(start, stop) if "expect(" in lines[i]
+            ],
+        )
+    if key.startswith(("push_conflict_", "pull_count_")):
+        case["transport"] = (
+            "Cookie v1 loopback counterpart. Native bearer transport excluded."
+        )
     if case["status"] == "unported":
         family = case["name"].split("::")[0]
         case["area"] = case["target"].split("/")[0] + "/" + family

@@ -18,7 +18,25 @@ function loopback(origin: string) {
   )
     throw Error("Expected isolated loopback origin");
 }
-async function request(
+export function retryDelay(headers: Headers) {
+  const value = headers.get("retry-after");
+  if (
+    value &&
+    /^\+?[0-9]+$/.test(value) &&
+    Number(value) >= 1 &&
+    Number(value) <= 86400
+  )
+    return Number(value);
+}
+export class ResponseError extends Error {
+  constructor(
+    readonly status: number,
+    readonly retryAfter?: number,
+  ) {
+    super("HTTP " + status);
+  }
+}
+export async function request(
   origin: string,
   path: string,
   headers: Record<string, string>,
@@ -27,6 +45,8 @@ async function request(
   maxBytes = 16 * 1024 * 1024,
 ) {
   loopback(origin);
+  if (!path.startsWith("/api/") || new URL(origin + path).origin !== origin)
+    throw Error("Invalid path");
   const r = await fetch(origin + path, {
     headers,
     method,
@@ -36,7 +56,14 @@ async function request(
   });
   if (!r.ok || !r.body) {
     await r.body?.cancel();
-    throw Error("HTTP " + r.status);
+    throw new ResponseError(
+      r.status,
+      r.status === 429 ? retryDelay(r.headers) : undefined,
+    );
+  }
+  if (Number(r.headers.get("content-length")) > maxBytes) {
+    await r.body.cancel();
+    throw Error("Oversized response");
   }
   let size = 0;
   const chunks = [];
