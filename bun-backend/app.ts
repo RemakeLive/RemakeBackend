@@ -1,3 +1,4 @@
+import { assets } from "./assets";
 import { sync, HttpError } from "./workspace";
 import { Database } from "bun:sqlite";
 import { betterAuth } from "better-auth";
@@ -220,5 +221,6 @@ export async function create(
     return c.body(null, 204);
   });
   sync(app, db, session);
+  assets(app, db, session);
   return app;
 }

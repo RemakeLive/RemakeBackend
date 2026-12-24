@@ -112,6 +112,34 @@ test("migrate, serve, isolate two users, fence writes, restart and sign in", asy
         })
       ).status,
     ).toBe(403);
+    const assets = "/api/v3/assets";
+    const png = Buffer.from(
+      "89504e470d0a1a0a0000000d494844520000004000000020080600000000000000",
+      "hex",
+    );
+    const uploaded = await call(assets + "?label=Hero", a, "POST", png);
+    expect(uploaded.status).toBe(201);
+    const item = (await uploaded.json()) as { id: string; label: string };
+    expect(item.label).toBe("Hero");
+    const pathAsset = assets + "/" + item.id;
+    expect((await call(assets, a, "POST", png)).status).toBe(200);
+    expect((await call(pathAsset, b)).status).toBe(404);
+    expect(Buffer.from(await (await call(pathAsset, a)).arrayBuffer())).toEqual(
+      png,
+    );
+    expect((await call(pathAsset, a, "PATCH", { label: null })).status).toBe(
+      200,
+    );
+    png.writeUInt32BE(80, 16);
+    expect((await call(assets, a, "POST", png)).status).toBe(201);
+    const first = (await (await call(assets + "?limit=1", a)).json()) as {
+      nextCursor: string;
+    };
+    expect(first.nextCursor).toBeTruthy();
+    const next = assets + "?cursor=" + first.nextCursor;
+    expect((await call(next, b)).status).toBe(400);
+    expect((await call(next, a)).status).toBe(200);
+    expect((await call(pathAsset, a, "DELETE")).status).toBe(200);
     proc.kill();
     expect(await proc.exited).toBe(0);
     proc = start("serve");
