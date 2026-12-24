@@ -90,12 +90,19 @@ pub fn main() -> u8 {
                 trimmed(std.bytes.to_str(input.view_of()) ?? "")
             }
             if args.len() == 1 && command != "migrate" && command != "serve" && command != "sample" { return 2u8 }
-            if command != "serve" && command != "migrate" && command != "sample" && !std.text.starts_with(command, "import ") {
+            if !std.text.starts_with(command,"sync ") && command != "serve" && command != "migrate" && command != "sample" && !std.text.starts_with(command, "import ") {
                 offline(command)?
                 return 0u8
             }
             provide { sql.sqlite.Open("remake-lab.sqlite", .{}) } {
                 bootstrap()?
+                if std.text.starts_with(command,"sync ") {
+                    let raw: [u8] = command
+                    let edit = std.json.decode<Edit>(std.text.from_utf8_slice(raw[5..raw.len()]) ?? "") catch { _ => return 2u8 }
+                    let answer = journal("lab",edit,Budget { records: 1000, bytes: 8388608, changes: 10000, change_bytes: 16777216 })?
+                    std.sys.Stdio.write_out(answer)?
+                    return 0u8
+                }
                 if command == "serve" {
                     provide { CatalogService } {
                         let sig = std.sys.Signals.open([std.sys.Signal.Int, std.sys.Signal.Term])?

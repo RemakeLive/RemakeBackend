@@ -1,0 +1,88 @@
+namespace remake
+
+const LIB: str = "automation-profiles"
+const SEL: str = "plugin-selections"
+const V1: str = r#"{"schemaVersion":1,"origin":"ui","revision":"rev-1","snapshot":{"flows":[{"id":"a","enabled":true}]},"updatedAt":1767225600}"#
+const V2: str = r#"{"schemaVersion":2,"origin":"ui","revision":"rev-2","snapshot":{"format":"automation-library-sync/v2","hostId":"host","hostInstanceId":"instance","revision":"2","manifest":{"activeProfile":"stage","profiles":[{"id":"stage","name":"Stage","description":""}],"templates":[]},"profiles":{"default":{"actions":[],"events":[]},"stage":{"actions":[],"events":[{"id":"event-a","name":"A"}]}},"templates":[]}}"#
+const PLUGIN: str = r#"{"schemaVersion":1,"pluginId":"acme.plugin","version":"1.2.3","enabled":true}"#
+
+fn library_ok(raw: str) -> bool fails { std.json.Bad } { sync_value(true,LIB,"library",json(raw)?) }
+
+test "allowlist_rejects_unknown_collections" {
+    assert allowed_collection(SEL) && allowed_collection(LIB)
+    for name in ["secrets","profiles","plugin-selections "] { assert !allowed_collection(name) }
+}
+
+test "rejects_credentials_and_unreviewed_fields" {
+    let p = json(PLUGIN)?
+    assert sync_value(true,SEL,"acme.plugin",p)
+    let bad = json(std.text.replace(PLUGIN,"}",r#","token":"secret"}"#))?
+    assert !sync_value(true,SEL,"acme.plugin",bad)
+    assert !sync_value(true,"profiles","acme.plugin",p)
+    assert !sync_value(true,SEL,"other.plugin",p)
+    assert !sync_value(true,SEL,"acme.plugin",json(V1)?)
+}
+
+test "automation_profiles_accepts_valid_library_record" {
+    assert library_ok(V1)?
+    assert library_ok(std.text.replace(V1,"ui","agent"))?
+    assert library_ok(std.text.replace(V1,r#","updatedAt":1767225600"#,""))?
+}
+
+test "automation_profiles_accepts_valid_v2_library_record" { assert library_ok(V2)? }
+
+test "automation_profiles_rejects_v2_duplicate_record_ownership" {
+    assert !library_ok(std.text.replace(V2,r#""events":[]"#,r#""events":[{"id":"event-a","name":"copy"}]"#))?
+}
+
+test "automation_profiles_rejects_mismatched_schema_and_snapshot_format" {
+    assert !library_ok(std.text.replace(V2,"Version\":2","Version\":1"))?
+    assert !library_ok(std.text.replace(V1,"Version\":1","Version\":2"))?
+}
+
+test "automation_profiles_rejects_keys_other_than_library" {
+    for key in ["","Library","library ","library-x","default","acme.plugin","a.b-c_123"] {
+        assert !sync_value(true,LIB,key,json(V1)?)
+    }
+}
+
+test "automation_profiles_rejects_invalid_library_records" {
+    for (a,b) in [
+        ("Version\":1","Version\":2"), ("Version\":1","Version\":\"1\""),
+        ("ui","cli"), (r#""snapshot":{"flows":[{"id":"a","enabled":true}]},"#,""),
+        (r#"{"flows":[{"id":"a","enabled":true}]}"#,"[]"),
+        ("rev-1",""),("rev-1",std.text.repeat("x",65)),("\"rev-1\"","1"),
+        ("1767225600","\"1767225600\""),
+        ("1767225600",r#"1767225600,"token":"secret""#),
+        ("1767225600",r#"1767225600,"profile":{"name":"default"}"#),
+        ("1767225600",r#"1767225600,"automations":{"name":"default"}"#)
+    ] { assert !library_ok(std.text.replace(V1,a,b))? }
+    assert !library_ok(PLUGIN)?
+}
+
+test "automation_profiles_rejects_value_over_one_mib" {
+    let template = std.text.replace(V1,r#"{"flows":[{"id":"a","enabled":true}]}"#,r#"{"blob":"payload"}"#)
+    assert !library_ok(std.text.replace(template,"payload",std.text.repeat("x",1048576)))?
+    assert library_ok(std.text.replace(template,"payload",std.text.repeat("x",1047552)))?
+}
+
+test "valid_record_accepts_both_allowed_collections" {
+    assert acceptable_record(true,SEL,"acme.plugin",1,1,false,.Some(json(PLUGIN)?))
+    assert acceptable_record(true,LIB,"library",1,1,false,.Some(json(V1)?))
+    assert acceptable_record(true,LIB,"library",2,2,true,.None)
+    assert !acceptable_record(true,LIB,"default",1,1,true,.None)
+    assert !acceptable_record(true,"secrets","default",1,1,true,.None)
+}
+
+test "workspace_accepts_manifest_ids_and_existing_keys_without_truncating_versions" {
+    let version = "1.0.0+${std.text.repeat("a",122)}"
+    assert version.len() == 128
+    for key in ["hotkeys","textintel","ab..foo","1.old"] {
+        assert collection_key(false,SEL,key) && collection_key(false,"plugin-settings",key)
+        let v = std.text.replace(std.text.replace(PLUGIN,"acme.plugin",key),"1.2.3",version)
+        assert sync_value(false,SEL,key,json(v)?)
+    }
+    assert !collection_key(false,SEL,"A.bad") && !collection_key(false,SEL,"../outside")
+    let long = std.text.replace(std.text.replace(PLUGIN,"acme.plugin","hotkeys"),"1.2.3","${version}a")
+    assert !sync_value(false,SEL,"hotkeys",json(long)?)
+}

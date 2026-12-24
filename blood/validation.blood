@@ -1,0 +1,181 @@
+namespace remake
+
+// Structural checks shared by the disposable database and the offline CLI.
+fn allowed_collection(name: str) -> bool { name == "plugin-selections" || name == "automation-profiles" }
+
+fn dotted(s: str) -> bool {
+    if s.len() > 128 { return false }
+    let bytes: [u8] = s
+    let part = false
+    let split = false
+    for b in bytes {
+        if b == '.' {
+            if !part { return false }
+            part = false
+            split = true
+        } else {
+            if !std.text.is_ascii_lower(b) && !std.text.is_ascii_digit(b) && b != '-' && b != '_' { return false }
+            part = true
+        }
+    }
+    split && part
+}
+
+fn collection_key(legacy: bool, name: str, key: str) -> bool {
+    if legacy {
+        if !allowed_collection(name) { return false }
+        if name == "automation-profiles" { return key == "library" }
+        return dotted(key)
+    }
+    if name == "preferences" { return key == "desktop" }
+    if name == "variables" { return variable_name(key) }
+    (name == "plugin-selections" || name == "plugin-settings") && (dotted(key) || plugin_key(key))
+}
+
+fn keys_only(doc: std.json.Value, allowed: Vec<str>) -> bool {
+    let .Object { keys, values } = doc else { return false }
+    for i in 0..keys.len() {
+        if !allowed.contains(keys[i]) { return false }
+    }
+    true
+}
+
+fn field_text(v: std.json.Value, key: str) -> str {
+    let .Some(x) = v.get_view(key) else { return "" }
+    (x.as_str() ?? "").clone()
+}
+
+fn id_text(id: str, limit: u64) -> bool {
+    if id == "" || trimmed(id) != id || std.text.char_count(id) > limit { return false }
+    let i = 0u64
+    while i < id.len() {
+        let d = std.text.decode_char(id,i)
+        if d.c < 32 || (d.c >= 127 && d.c <= 159) { return false }
+        i += d.len
+    }
+    true
+}
+
+fn library_v2_snapshot(root: std.json.Value) -> bool {
+    if !keys_only(root, ["format","hostId","hostInstanceId","revision","manifest","profiles","templates","migration"]) { return false }
+    if field_text(root,"format") != "automation-library-sync/v2" { return false }
+    for k in ["hostId","hostInstanceId","revision"] {
+        let v = field_text(root,k)
+        if v == "" || std.text.char_count(v) > 128 { return false }
+    }
+    if root.get_view("migration") is .Some(m) {
+        if !keys_only(m, ["fromSchemaVersion","sourceRevision","sourceToken","migratedByHostId"]) { return false }
+        let .Some(ver) = m.get_view("fromSchemaVersion") else { return false }
+        if ver.as_u64() != .Some(1) { return false }
+        for k in ["sourceRevision","sourceToken","migratedByHostId"] {
+            let .Some(v) = m.get_view(k) else { return false }
+            if v.as_str() is .None { return false }
+        }
+    }
+    let .Some(manifest) = root.get_view("manifest") else { return false }
+    if !keys_only(manifest,["activeProfile","profiles","templates"]) { return false }
+    let active = field_text(manifest,"activeProfile")
+    let .Some(metadata) = manifest.get_view("profiles") else { return false }
+    let .List(profiles) = metadata else { return false }
+    let ids: Vec<str> = ["default"]
+    for i in 0..profiles.len() {
+        let p = profiles[i]
+        if !keys_only(p,["id","name","description"]) { return false }
+        let id = field_text(p,"id")
+        let name = field_text(p,"name")
+        if !id_text(id,64) || ids.contains(id) || name == "" || std.text.char_count(name) > 256 { return false }
+        let .Some(desc) = p.get_view("description") else { return false }
+        if desc.as_str() is .None { return false }
+        ids.push(move id)
+    }
+    let .Some(sections) = root.get_view("profiles") else { return false }
+    if !ids.contains(active) || !sections.is_object() || sections.len() != ids.len() { return false }
+    let seen: Vec<str> = []
+    for id in ids {
+        let .Some(section) = sections.get_view(id) else { return false }
+        if !keys_only(section,["actions","events"]) { return false }
+        for group in ["actions","events"] {
+            let .Some(records) = section.get_view(group) else { return false }
+            let .List(items) = records else { return false }
+            for i in 0..items.len() {
+                let rid = field_text(items[i],"id")
+                let token = "$group:$rid"
+                if !id_text(rid,128) || std.text.contains(rid,"*") || seen.contains(token) { return false }
+                seen.push(move token)
+            }
+        }
+    }
+    let .Some(t) = root.get_view("templates") else { return false }
+    let .Some(names) = manifest.get_view("templates") else { return false }
+    let .List(templates) = t else { return false }
+    let .List(refs) = names else { return false }
+    if templates.len() != refs.len() { return false }
+    let declared: Vec<str> = []
+    let found: Vec<str> = []
+    for i in 0..refs.len() {
+        let id = refs[i].as_str() ?? ""
+        if id == "" || declared.contains(id) { return false }
+        declared.push(id.clone())
+    }
+    for i in 0..templates.len() {
+        let id = field_text(templates[i],"id")
+        if !declared.contains(id) || found.contains(id) { return false }
+        found.push(move id)
+    }
+    true
+}
+
+fn schema_version(v: std.json.Value) -> u64 {
+    let .Some(n) = v.get_view("schemaVersion") else { return 0 }
+    n.as_u64() ?? 0u64
+}
+
+fn valid_library(v: std.json.Value) -> bool {
+    if !keys_only(v,["schemaVersion","origin","revision","snapshot","updatedAt"]) { return false }
+    let origin = field_text(v,"origin")
+    let revision_text = field_text(v,"revision")
+    if origin != "ui" && origin != "agent" { return false }
+    if revision_text == "" || std.text.char_count(revision_text) > 64 { return false }
+    if v.get_view("updatedAt") is .Some(at) { if !at.is_number() { return false } }
+    let .Some(snapshot) = v.get_view("snapshot") else { return false }
+    if !snapshot.is_object() || std.json.encode(v).len() > 1048576 { return false }
+    if schema_version(v) == 1 { return snapshot.get_view("format") is .None }
+    schema_version(v) == 2 && library_v2_snapshot(snapshot)
+}
+
+fn preferences(v: std.json.Value) -> bool {
+    if !keys_only(v,["schemaVersion","theme","locale","reducedMotion","updateChannel"]) { return false }
+    if v.get_view("theme") is .Some(t) {
+        let theme = t.as_str() ?? ""
+        if theme != "system" && theme != "light" && theme != "dark" { return false }
+    }
+    if v.get_view("locale") is .Some(loc) {
+        let bytes: [u8] = loc.as_str() ?? ""
+        if bytes.len() < 2 || bytes.len() > 35 { return false }
+        for b in bytes { if !std.text.is_ascii_alnum(b) && b != '-' { return false } }
+    }
+    if v.get_view("reducedMotion") is .Some(m) { if !m.is_bool() { return false } }
+    if v.get_view("updateChannel") is .Some(c) {
+        let channel = c.as_str() ?? ""
+        if channel != "stable" && channel != "beta" { return false }
+    }
+    true
+}
+
+fn sync_value(legacy: bool, name: str, key: str, v: std.json.Value) -> bool {
+    if !collection_key(legacy,name,key) { return false }
+    if name == "automation-profiles" { return valid_library(v) }
+    if schema_version(v) != 1 { return false }
+    if name == "preferences" { return preferences(v) }
+    if name == "variables" { return variable(key,v) }
+    if name != "plugin-selections" { return false }
+    let value = std.json.decode<Selection>(std.json.encode(v)) catch { _ => return false }
+    let size = if legacy { 64u64 } else { 128u64 }
+    value.pluginId == key && value.version.len() <= size && parse_version(value.version) is .Some(_)
+}
+
+fn acceptable_record(legacy: bool, name: str, key: str, rev: i64, cursor: i64, deleted: bool, value: Option<std.json.Value>) -> bool {
+    if !collection_key(legacy,name,key) || rev <= 0 || rev > cursor { return false }
+    if value is .Some(v) { return !deleted && sync_value(legacy,name,key,v) }
+    deleted
+}

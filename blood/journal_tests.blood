@@ -1,0 +1,109 @@
+namespace remake
+
+const DARK: str = r#"{"op":"put","legacy":false,"collection":"preferences","key":"desktop","value":{"schemaVersion":1,"theme":"dark"}}"#
+const FIRST: str = r#"{"op":"put","legacy":true,"collection":"plugin-selections","key":"official.test","value":{"schemaVersion":1,"pluginId":"official.test","version":"1.0.0","enabled":true}}"#
+const JOURNAL_V1: str = r#"{"schemaVersion":1,"origin":"agent","revision":"1","snapshot":{"catalog":{"packs":[],"activeId":"default","templates":[]},"definitions":{"actions":[],"events":[]}}}"#
+const JOURNAL_V2: str = r#"{"schemaVersion":2,"origin":"ui","revision":"1","snapshot":{"format":"automation-library-sync/v2","hostId":"host","hostInstanceId":"instance","revision":"1","manifest":{"activeProfile":"default","profiles":[],"templates":[]},"profiles":{"default":{"actions":[],"events":[]}},"templates":[]}}"#
+
+fn budget() -> Budget { Budget { records: 4, bytes: 16384, changes: 3, change_bytes: 16384 } }
+
+fn run_edit(raw: str) -> str needs { sql.Db } fails { sql.Error, std.json.Bad } {
+    journal("user", std.json.decode<Edit>(raw)?, budget())?
+}
+
+fn check_mutation(raw: str, legacy: bool) needs { sql.Db } fails { sql.Error, std.json.Bad } {
+    let result = std.json.decode<ChangeResult>(run_edit(raw)?)?
+    assert result.outcome == "created"
+    let command = std.json.decode<Edit>(raw)?
+    command.op = "head"
+    assert journal("user",command,budget())? == "1"
+    if legacy {
+        command.op = "list"
+        assert std.json.decode<RecordPage>(journal("user",command,budget())?)?.records.len() == 1
+    } else {
+        command.op = "get"
+        assert std.json.decode<JournalRecord>(journal("user",command,budget())?)?.revision == 1
+    }
+    command.op = "changes"
+    let page_rows = std.json.decode<FeedPage>(journal("user",command,budget())?)?
+    assert page_rows.cursor == 1 && page_rows.changes.len() == 1
+    command.op = "snapshot"
+    if !legacy { command.limit = .Some(10) }
+    let snapshot = std.json.decode<RecordPage>(journal("user",command,budget())?)?
+    assert snapshot.cursor == 1 && snapshot.records.len() == 1
+    assert std.json.decode<RecordPage>(journal("different",command,budget())?)?.records.len() == 0
+}
+
+test "sqlite_workspace_mutates_feeds_and_snapshots_atomically" {
+    provide { std.sys.Clock.Live, sql.sqlite.Memory } {
+        bootstrap()?
+        check_mutation(DARK,false)?
+    }
+}
+
+test "sqlite_legacy_sync_mutates_lists_and_feeds_atomically" {
+    provide { std.sys.Clock.Live, sql.sqlite.Memory } {
+        bootstrap()?
+        check_mutation(FIRST,true)?
+    }
+}
+
+test "sqlite_legacy_sync_enforces_revision_preconditions" {
+    provide { std.sys.Clock.Live, sql.sqlite.Memory } {
+        bootstrap()?
+        let _ = run_edit(FIRST)?
+        let cmd = std.json.decode<Edit>(FIRST)?
+        cmd.value = .None
+        cmd.op = "delete"
+        cmd.expected = .Some(99)
+        assert journal("user",cmd,budget())? == error("conflict")
+        cmd.expected = .Some(1)
+        assert std.json.decode<ChangeResult>(journal("user",cmd,budget())?)?.outcome == "updated"
+        assert run_edit(r#"{"op":"head","legacy":true}"#)? == "2"
+    }
+}
+
+test "sqlite_legacy_sync_rejects_v1_overwrite_of_v2_library" {
+    provide { std.sys.Clock.Live, sql.sqlite.Memory } {
+        bootstrap()?
+        let cmd = std.json.decode<Edit>(r#"{"op":"put","legacy":true,"collection":"automation-profiles","key":"library"}"#)?
+        cmd.value = .Some(json(JOURNAL_V2)?)
+        let _ = journal("user",cmd,budget())?
+        cmd.expected = .Some(1)
+        cmd.value = .Some(json(JOURNAL_V1)?)
+        assert journal("user",cmd,budget())? == error("conflict")
+        cmd.value = .Some(json(JOURNAL_V2)?)
+        assert std.json.decode<ChangeResult>(journal("user",cmd,budget())?)?.outcome == "updated"
+    }
+}
+
+test "sqlite_workspace_epochs_preconditions_and_noops_match_contracts" {
+    provide { std.sys.Clock.Live, sql.sqlite.Memory } {
+        bootstrap()?
+        assert run_edit(r#"{"op":"advance","legacy":false,"requireEpoch":true}"#)? == "1"
+        assert run_edit(DARK)? == error("preconditionRequired")
+        let cmd = std.json.decode<Edit>(DARK)?
+        cmd.epoch = .Some(1)
+        assert std.json.decode<ChangeResult>(journal("user",cmd,budget())?)?.outcome == "created"
+        cmd.expected = .Some(1)
+        assert std.json.decode<ChangeResult>(journal("user",cmd,budget())?)?.outcome == "unchanged"
+        assert run_edit(r#"{"op":"head","legacy":false}"#)? == "1"
+    }
+}
+
+test "sqlite_workspace_retention_refuses_missing_suffix" {
+    provide { std.sys.Clock.Live, sql.sqlite.Memory } {
+        bootstrap()?
+        let cmd = std.json.decode<Edit>(r#"{"op":"put","legacy":false,"collection":"variables"}"#)?
+        for i in 0..4 {
+            cmd.key = .Some("key$i")
+            cmd.value = .Some(json(std.text.replace(r#"{"schemaVersion":1,"name":"keyN","type":"number","value":N}"#,"N","$i"))?)
+            assert std.json.decode<ChangeResult>(journal("user",cmd,budget())?)?.outcome == "created"
+        }
+        assert run_edit(r#"{"op":"head","legacy":false}"#)? == "4"
+        assert run_edit(r#"{"op":"changes","legacy":false,"cursor":0}"#)? == error("gone")
+        let feed = std.json.decode<FeedPage>(run_edit(r#"{"op":"changes","legacy":false,"cursor":1}"#)?)?
+        assert feed.changes.len() == 3
+        for row in feed.changes { assert row.revision > 1 }
+    }
+}

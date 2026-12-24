@@ -1,0 +1,218 @@
+namespace remake
+
+// Repository only. The CLI supplies one fixed synthetic partition, never a principal.
+// No HTTP endpoint dispatches journal operations.
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct Edit {
+    op: str
+    legacy: bool
+    collection: Option<str>
+    key: Option<str>
+    value: Option<std.json.Value>
+    expected: Option<i64>
+    epoch: Option<i64>
+    cursor: Option<i64>
+    limit: Option<i64>
+    after: Option<str>
+    requireEpoch: Option<bool>
+}
+
+@derive(sql.Row)
+struct StoredRecord {
+    collection: str
+    key: str
+    revision: i64
+    value: Option<str>
+    deleted: i64
+}
+
+@derive(std.Json)
+struct JournalRecord {
+    collection: str
+    key: str
+    revision: i64
+    deleted: bool
+    value: Option<std.json.Value>
+}
+
+@derive(std.Json)
+struct FeedPage { changes: Vec<JournalRecord>, cursor: i64, hasMore: bool }
+@derive(std.Json)
+struct RecordPage { records: Vec<JournalRecord>, cursor: i64, nextAfter: Option<str> }
+@derive(std.Json)
+struct ChangeResult { outcome: str, record: JournalRecord }
+@derive(sql.Row)
+struct Fence { write_epoch: i64, write_epoch_required: i64 }
+
+struct Budget { records: i64, bytes: i64, changes: i64, change_bytes: i64 }
+
+fn table_prefix(legacy: bool) -> str {
+    if legacy { "cloud_sync" } else { "cloud_workspace" }
+}
+
+fn read_record(legacy: bool, r: StoredRecord, head: i64) -> Option<JournalRecord> {
+    let value: Option<std.json.Value> = .None
+    if r.value is .Some(raw) {
+        let v = std.json.Value.parse(raw) catch { _ => return .None }
+        value = .Some(v)
+    }
+    if !acceptable_record(legacy,r.collection,r.key,r.revision,head,r.deleted == 1,value) { return .None }
+    .Some(JournalRecord { collection: r.collection.clone(), key: r.key.clone(), revision: r.revision, deleted: r.deleted == 1, value })
+}
+
+fn find_row(legacy: bool, user: str, name: str, key: str) -> Option<StoredRecord> needs { sql.Db } fails { sql.Error } {
+    let table = table_prefix(legacy)
+    sql.query_opt<StoredRecord>("SELECT collection,key,revision,value,deleted FROM ${table}_records WHERE user_id=? AND collection=? AND key=?",
+        [sql.text(user),sql.text(name),sql.text(key)])?
+}
+
+fn read_changes(user: str, e: Edit, head: i64, limit: i64) -> str needs { sql.Db } fails { sql.Error } {
+    let after = e.cursor ?? 0i64
+    if after < 0 || after > head { return invalid() }
+    let table = table_prefix(e.legacy)
+    let rows = sql.query_as<StoredRecord>("SELECT collection,key,cursor AS revision,value,deleted FROM ${table}_changes WHERE user_id=? AND cursor>? ORDER BY cursor LIMIT ?",
+        [sql.text(user),sql.int(after),sql.int(limit + 1)])?
+    if after < head {
+        if rows.len() == 0 || rows[0].revision != after + 1 { return error("gone") }
+    }
+    let more = rows.len() > limit.to_u64()
+    let cursor = after
+    let revisions: Vec<i64> = []
+    let changes: Vec<JournalRecord> = []
+    for r in rows {
+        if changes.len() == limit.to_u64() { break }
+        let .Some(row) = read_record(e.legacy,r,head) else { return error("corrupt") }
+        changes.push(move row)
+        revisions.push(r.revision)
+        cursor = r.revision
+    }
+    if !complete_page(after,head,revisions,more) { return error("corrupt") }
+    std.json.encode(FeedPage { changes, cursor, hasMore: more })
+}
+
+fn read_page(user: str, e: Edit, head: i64, limit: i64) -> str needs { sql.Db } fails { sql.Error } {
+    let table = table_prefix(e.legacy)
+    let snapshot = e.op == "snapshot"
+    let name = e.collection ?? ""
+    if !snapshot && name == "" { return invalid() }
+    let base = "SELECT collection,key,revision,value,deleted FROM ${table}_records WHERE user_id=?"
+    let rows = if snapshot {
+        sql.query_as<StoredRecord>("$base ORDER BY collection,key LIMIT ?", [sql.text(user),sql.int(limit + 1)])?
+    } else {
+        sql.query_as<StoredRecord>("$base AND collection=? AND key>? ORDER BY key LIMIT ?",
+            [sql.text(user),sql.text(name),sql.text(e.after ?? ""),sql.int(limit + 1)])?
+    }
+    let records: Vec<JournalRecord> = []
+    let next: Option<str> = .None
+    for r in rows {
+        if records.len() == limit.to_u64() {
+            if snapshot { return error("tooManyRecords") }
+            next = .Some(records[records.len()-1].key.clone())
+            break
+        }
+        let .Some(row) = read_record(e.legacy,r,head) else { return error("corrupt") }
+        records.push(move row)
+    }
+    std.json.encode(RecordPage { records, cursor: head, nextAfter: next })
+}
+
+fn mutate_record(user: str, e: Edit, head: i64, budget: Budget) -> str needs { sql.Db } fails { sql.Error } {
+    let name = e.collection ?? ""
+    let key = e.key ?? ""
+    if !collection_key(e.legacy,name,key) || name == "plugin-settings" { return invalid() }
+    let previous = find_row(e.legacy,user,name,key)?
+    let old: Option<JournalRecord> = .None
+    let prior: Option<i64> = .None
+    if previous is .Some(r) {
+        let .Some(row) = read_record(e.legacy,r,head) else { return error("corrupt") }
+        prior = .Some(row.revision)
+        old = .Some(row)
+    }
+    if e.op == "get" {
+        if old is .None { return error("notFound") }
+        return std.json.encode(old)
+    }
+    if e.op != "put" && e.op != "delete" { return invalid() }
+    let deleted = e.op == "delete"
+    if deleted != (e.value is .None) { return invalid() }
+    let raw = sql.null()
+    let bytes = 0i64
+    if e.value is .Some(v) {
+        if !sync_value(e.legacy,name,key,v) { return invalid() }
+        let s = std.json.encode(v)
+        bytes = s.len().to_i64()
+        raw = sql.text(s)
+    }
+    if !e.legacy {
+        let fence = sql"SELECT write_epoch,write_epoch_required FROM cloud_workspace_cursors WHERE user_id=$user".query_opt<Fence>()?
+        let epoch = 0i64
+        if fence is .Some(f) {
+            if f.write_epoch_required == 1 && e.epoch is .None { return error("preconditionRequired") }
+            epoch = f.write_epoch
+        }
+        if e.epoch is .Some(sent) { if sent != epoch { return error("preconditionFailed") } }
+    }
+    if e.expected != prior { return error("conflict") }
+    if old is .Some(r) {
+        let same = deleted && r.deleted
+        if e.value is .Some(v) {
+            if r.value is .Some(before) {
+                if name == "automation-profiles" && schema_version(before) == 2 && schema_version(v) == 1 { return error("conflict") }
+                same = equivalent(before,v)
+            }
+        }
+        if !e.legacy && same {
+            return std.json.encode(ChangeResult { outcome: "unchanged", record: r.clone() })
+        }
+    }
+    let table = table_prefix(e.legacy)
+    let count = sql.scalar<i64>("SELECT count(*) FROM ${table}_records WHERE user_id=?",[sql.text(user)])?
+    let max = if e.legacy { 1000i64 } else { budget.records }
+    if old is .None && count >= max { return error("insufficientStorage") }
+    if !e.legacy {
+        let used = sql"SELECT COALESCE(sum(length(CAST(value AS BLOB))),0) FROM cloud_workspace_records WHERE user_id=$user AND NOT (collection=$name AND key=$key)".scalar<i64>()?
+        if used + bytes > budget.bytes { return error("insufficientStorage") }
+    }
+    if head == std.i64.MAX { return error("unavailable") }
+    let rev = head + 1
+    let tomb = if deleted { 1i64 } else { 0i64 }
+    let _ = sql.exec("INSERT INTO ${table}_cursors(user_id,cursor) VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET cursor=excluded.cursor",[sql.text(user),sql.int(rev)])?
+    let _ = sql.exec("INSERT INTO ${table}_records(user_id,collection,key,revision,value,deleted) VALUES(?,?,?,?,?,?) ON CONFLICT(user_id,collection,key) DO UPDATE SET revision=excluded.revision,value=excluded.value,deleted=excluded.deleted",
+        [sql.text(user),sql.text(name),sql.text(key),sql.int(rev),raw.clone(),sql.int(tomb)])?
+    let _ = sql.exec("INSERT INTO ${table}_changes(user_id,cursor,collection,key,value,deleted) VALUES(?,?,?,?,?,?)",
+        [sql.text(user),sql.int(rev),sql.text(name),sql.text(key),raw.clone(),sql.int(tomb)])?
+    if e.legacy {
+        let floor = rev - 10000
+        let _ = sql"DELETE FROM cloud_sync_changes WHERE user_id=$user AND cursor<=$floor".exec()?
+    } else {
+        let _ = sql"DELETE FROM cloud_workspace_changes WHERE user_id=$user AND cursor IN (SELECT cursor FROM (SELECT cursor,row_number() OVER (ORDER BY cursor DESC) AS n,sum(COALESCE(length(CAST(value AS BLOB)),0)+256) OVER (ORDER BY cursor DESC) AS bytes FROM cloud_workspace_changes WHERE user_id=$user) retained WHERE n>${budget.changes} OR bytes>${budget.change_bytes})".exec()?
+    }
+    let outcome = if old is .None { "created" } else { "updated" }
+    std.json.encode(ChangeResult { outcome, record: JournalRecord { collection: name.clone(), key: key.clone(), revision: rev, deleted, value: e.value.clone() } })
+}
+
+fn execute_edit(user: str, e: Edit, budget: Budget) -> str needs { sql.Db } fails { sql.Error } {
+    let prefix = table_prefix(e.legacy)
+    let head = sql.scalar_opt<i64>("SELECT cursor FROM ${prefix}_cursors WHERE user_id=?", [sql.text(user)])? ?? 0i64
+    if e.op == "head" { return "$head" }
+    if e.op == "advance" && !e.legacy {
+        let required = if e.requireEpoch ?? false { 1i64 } else { 0i64 }
+        let _ = sql"INSERT INTO cloud_workspace_cursors(user_id) VALUES($user) ON CONFLICT DO NOTHING".exec()?
+        let count = sql"UPDATE cloud_workspace_cursors SET write_epoch=write_epoch+1,write_epoch_required=max(write_epoch_required,$required) WHERE user_id=$user AND write_epoch<9223372036854775807".exec()?
+        if count != 1 { return error("unavailable") }
+        let next = sql"SELECT write_epoch FROM cloud_workspace_cursors WHERE user_id=$user".scalar<i64>()?
+        return "$next"
+    }
+    let limit = e.limit ?? 50i64
+    if limit < 1 || limit > 1000 { return invalid() }
+    if e.op == "changes" { return read_changes(user,e,head,limit)? }
+    if e.op == "snapshot" || e.op == "list" { return read_page(user,e,head,limit)? }
+    mutate_record(user,e,head,budget)?
+}
+
+fn journal(user: str, e: Edit, budget: Budget) -> str needs { sql.Db } fails { sql.Error } {
+    sql.tx_write(|mut tx: sql.Tx| -> str {
+        provide { sql.InTx(tx.id()) } { execute_edit(user,e,budget)? }
+    })?
+}
