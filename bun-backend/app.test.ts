@@ -204,3 +204,98 @@ test("sqlite_auth_and_repositories_share_one_file_database", async () => {
   );
   expect((await request(me, "GET", cookie)).status).toBe(401);
 });
+test("catalog_lists_published_documents_with_cursors_bound_to_their_query", async () => {
+  const r = await request("/api/auth/sign-up/email", "POST", "", {
+    email: "catalog@example.test",
+    name: "catalog",
+    password: secret,
+  });
+  const { user } = (await r.json()) as { user: { id: string } };
+  const cookie = r.headers.get("set-cookie")!.split(";")[0];
+  const token = "catalog-fixture";
+  function insert(kind: string, title: string, published = true) {
+    const id = crypto.randomUUID();
+    db.run(
+      "INSERT INTO cloud_library_documents(id,owner_user_id,kind,slug,published_revision,created_at) VALUES(?,?,?,?,?,?)",
+      [id, user.id, kind, id, published ? 1 : null, new Date().toISOString()],
+    );
+    db.run(
+      "INSERT INTO cloud_library_versions(document_id,revision,title,document,sha256,status,created_at) VALUES(?,1,?,?,?,?,?)",
+      [
+        id,
+        token + " " + title,
+        JSON.stringify({ description: "About " + token + " " + title }),
+        "b".repeat(64),
+        published ? "published" : "draft",
+        new Date().toISOString(),
+      ],
+    );
+    return id;
+  }
+  const alpha = insert("template", "alpha rule"),
+    beta = insert("template", "beta rule"),
+    profile = insert("profile", "gamma profile");
+  insert("template", "draft rule", false);
+  const base = "/api/v3/catalog/items",
+    search = base + "?kind=template&q=" + token + "&limit=1";
+  type Page = {
+    items: { identity: { id: string }; presentation: { summary: string } }[];
+    nextCursor: string | null;
+  };
+  const get = async (path: string, c = "") => {
+    const r = await request(path, "GET", c);
+    expect(r.status).toBe(200);
+    return (await r.json()) as Page;
+  };
+  const first = await get(search);
+  expect(first.items).toHaveLength(1);
+  expect(first.nextCursor).toBeTruthy();
+  const second = await get(search + "&cursor=" + first.nextCursor);
+  expect(second.items).toHaveLength(1);
+  expect(second.nextCursor).toBeNull();
+  expect(
+    [first.items[0].identity.id, second.items[0].identity.id].sort(),
+  ).toEqual([alpha, beta].sort());
+  const bad = await request(
+    base + "?kind=template&q=beta&limit=1&cursor=" + first.nextCursor,
+  );
+  expect(bad.status).toBe(400);
+  expect(((await bad.json()) as { code: string }).code).toBe("invalidRequest");
+  const profiles = await get(base + "?kind=profile&q=" + token);
+  expect(profiles.items).toHaveLength(1);
+  expect(profiles.items[0].identity.id).toBe(profile);
+  expect(profiles.items[0].presentation.summary).toBe(
+    "About " + token + " gamma profile",
+  );
+  expect((await request(base + "?bogus=1")).status).toBe(400);
+  expect(
+    (await get("/api/v3/library/items?limit=50", cookie)).items,
+  ).toHaveLength(4);
+  expect(
+    (await request("/api/v3/library/items/" + profile, "GET", cookie)).status,
+  ).toBe(200);
+  expect((await request(base + "/template/" + alpha)).status).toBe(200);
+  const batch = await request(base + "/resolve", "POST", "", {
+    items: [
+      { kind: "template", id: alpha },
+      { kind: "plugin", id: "missing" },
+    ],
+  });
+  expect(((await batch.json()) as { missing: unknown[] }).missing).toHaveLength(
+    1,
+  );
+});
+import { Backups } from "./backup";
+test("sqlite_stored_backup_metadata_round_trips", () => {
+  const repo = new Backups(db, "owner");
+  const id = crypto.randomUUID();
+  const m = { schemaVersion: 1 };
+  expect(
+    repo.insert(id, "backup", JSON.stringify(m), 20, [1, 2, 3, 4]).id,
+  ).toBe(id);
+  expect(repo.get(id)).toEqual(m);
+  expect(view(db, "owner").usage.backups).toBe(1);
+  expect(repo.list()).toHaveLength(1);
+  repo.delete(id);
+  expect(() => repo.get(id)).toThrow("notFound");
+});

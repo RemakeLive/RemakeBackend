@@ -1,3 +1,5 @@
+import { backups } from "./backup";
+import { catalog } from "./catalog";
 import { library } from "./library";
 import { assets } from "./assets";
 import { sync, HttpError } from "./workspace";
@@ -224,5 +226,7 @@ export async function create(
   sync(app, db, session);
   assets(app, db, session);
   library(app, db, session);
+  catalog(app, db, session);
+  backups(app, db, session);
   return app;
 }

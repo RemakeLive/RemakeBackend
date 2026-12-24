@@ -207,6 +207,25 @@ test("migrate, serve, isolate two users, fence writes, restart and sign in", asy
     expect((await call(next, b)).status).toBe(400);
     expect((await call(next, a)).status).toBe(200);
     expect((await call(pathAsset, a, "DELETE")).status).toBe(200);
+    // snapshots
+    const backups = "/api/v2/me/backups";
+    expect((await call("/api/v2/me/backup", a)).status).toBe(200);
+    const saved = await call(backups, a, "POST", { name: "personal" });
+    expect(saved.status).toBe(200);
+    const savedMeta = (await saved.json()) as {
+      id: string;
+      workspaceSync: number;
+      assets: number;
+    };
+    expect(savedMeta.workspaceSync).toBe(1);
+    expect(savedMeta.assets).toBe(1);
+    const pathBackup = backups + "/" + savedMeta.id;
+    expect((await call(pathBackup, b)).status).toBe(404);
+    expect((await call(pathBackup, a)).status).toBe(200);
+    expect(
+      ((await (await call(backups, a)).json()) as { items: unknown[] }).items,
+    ).toHaveLength(1);
+    expect((await call(pathBackup, a, "DELETE")).status).toBe(200);
     proc.kill();
     expect(await proc.exited).toBe(0);
     proc = start("serve");
