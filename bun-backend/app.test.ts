@@ -299,3 +299,156 @@ test("sqlite_stored_backup_metadata_round_trips", () => {
   repo.delete(id);
   expect(() => repo.get(id)).toThrow("notFound");
 });
+test("username_set_sign_in_and_availability", async () => {
+  const password = "test password with enough characters";
+  const auth = async (path: string, data: unknown, cookie = "") =>
+    request("/api/auth/" + path, "POST", cookie, data);
+  const cookie = (r: Response) => r.headers.get("set-cookie")!.split(";")[0];
+  const signup = async () =>
+    cookie(
+      await auth("sign-up/email", {
+        email: crypto.randomUUID() + "@example.test",
+        name: "Test",
+        password,
+      }),
+    );
+  const mixed = "Tester." + crypto.randomUUID().slice(0, 8),
+    normalized = mixed.toLowerCase();
+  const set = await auth("username/set", { username: mixed }, await signup());
+  expect(set.status).toBe(200);
+  expect(await set.json()).toMatchObject({ username: normalized });
+  expect((await auth("username/set", { username: "other.name" })).status).toBe(
+    401,
+  );
+  for (const [username, available] of [
+    [normalized, false],
+    ["free.name", true],
+  ] as const) {
+    const r = await auth("is-username-available", { username });
+    expect(r.status).toBe(200);
+    expect(await r.json()).toMatchObject({ available });
+  }
+  expect((await auth("is-username-available", { username: "x" })).status).toBe(
+    400,
+  );
+  expect(
+    (
+      await auth(
+        "username/set",
+        { username: mixed.toUpperCase() },
+        await signup(),
+      )
+    ).status,
+  ).toBe(400);
+  const login = await auth("sign-in/username", { username: mixed, password });
+  expect(login.status).toBe(200);
+  expect((await request("/api/v1/me", "GET", cookie(login))).status).toBe(200);
+});
+async function assetFixture() {
+  const local = new Database();
+  const service = await create(local, origin, secret);
+  const send = (
+    path: string,
+    method: string,
+    cookie: string,
+    body?: BodyInit,
+  ) =>
+    service.request(origin + path, {
+      method,
+      headers: { origin, cookie, "content-type": "application/json" },
+      body,
+    });
+  async function signup(count: number) {
+    const response = await send(
+      "/api/auth/sign-up/email",
+      "POST",
+      "",
+      JSON.stringify({
+        name: "Test",
+        email: crypto.randomUUID() + "@example.test",
+        password: secret,
+      }),
+    );
+    const cookie = response.headers.get("set-cookie")!.split(";")[0];
+    const { user } = (await response.json()) as { user: { id: string } };
+    for (let i = 0; i < count; i++)
+      local.run(
+        "INSERT INTO cloud_assets VALUES(?,?,?,'image/png',1,1,1,X'00',NULL,?)",
+        [
+          crypto.randomUUID(),
+          user.id,
+          createHash("sha256").update(String(i)).digest("hex"),
+          new Date().toISOString(),
+        ],
+      );
+    return { cookie, id: user.id };
+  }
+  const upload = (cookie: string, size: number) => {
+    const b = Buffer.from(
+      "89504e470d0a1a0a0000000d494844520000004000000020080600000000000000",
+      "hex",
+    );
+    b.writeUInt32BE(size, 16);
+    b.writeUInt32BE(size, 20);
+    return send("/api/v3/assets", "POST", cookie, b);
+  };
+  return { local, send, signup, upload };
+}
+test("concurrent_uploads_cannot_pass_the_asset_quota_together", async () => {
+  const f = await assetFixture();
+  const { cookie, id } = await f.signup(198);
+  const results = await Promise.all(
+    [30, 31, 32, 33, 34, 35].map((n) => f.upload(cookie, n)),
+  );
+  expect(results.filter((r) => r.status === 201)).toHaveLength(2);
+  expect(
+    results.every((r) => r.ok || [503, 507].includes(r.status)),
+  ).toBeTrue();
+  expect(view(f.local, id).usage.assets).toBe(200);
+  f.local.close();
+});
+test("asset_quota_is_freed_by_delete_and_writes_are_rate_limited", async () => {
+  const f = await assetFixture();
+  const { cookie } = await f.signup(200);
+  const full = await f.upload(cookie, 20);
+  expect(full.status).toBe(507);
+  expect(await full.json()).toMatchObject({ code: "quotaExceeded" });
+  const base = "/api/v3/assets";
+  const list = async (q: string) =>
+    (await (await f.send(base + q, "GET", cookie)).json()) as {
+      items: { id: string }[];
+      nextCursor: string | null;
+    };
+  const victim = (await list("?limit=1")).items[0].id;
+  expect((await f.send(base + "/" + victim, "DELETE", cookie)).status).toBe(
+    200,
+  );
+  expect((await f.upload(cookie, 20)).status).toBe(201);
+  const seen = new Set<string>();
+  let q = "";
+  do {
+    const page = await list(q);
+    for (const row of page.items) {
+      expect(seen.has(row.id)).toBeFalse();
+      seen.add(row.id);
+    }
+    q = page.nextCursor ? "?cursor=" + page.nextCursor : "";
+  } while (q);
+  expect(seen.size).toBe(200);
+  const limited = await f.signup(0);
+  const path = base + "/" + crypto.randomUUID();
+  for (let i = 0; i < 60; i++)
+    expect((await f.send(path, "DELETE", limited.cookie)).status).toBe(404);
+  const r = await f.send(
+    path,
+    "PATCH",
+    limited.cookie,
+    JSON.stringify({ label: null }),
+  );
+  expect(r.status).toBe(429);
+  expect(await r.json()).toMatchObject({
+    code: "rateLimited",
+    retryable: true,
+  });
+  f.local.close();
+});

@@ -4,6 +4,7 @@ import { library } from "./library";
 import { assets } from "./assets";
 import { sync, HttpError } from "./workspace";
 import { Database } from "bun:sqlite";
+import { username } from "better-auth/plugins";
 import { betterAuth } from "better-auth";
 import { getMigrations } from "better-auth/db/migration";
 import { Hono, type MiddlewareHandler } from "hono";
@@ -62,6 +63,13 @@ export async function create(
     secret,
     trustedOrigins: [origin],
     emailAndPassword: { enabled: true },
+    plugins: [
+      username({
+        usernameValidator: (s) =>
+          /^[a-zA-Z0-9][a-zA-Z0-9_.]{2,29}$/.test(s.trim()),
+        usernameNormalization: (s) => s.trim().toLowerCase(),
+      }),
+    ] as [ReturnType<typeof username>],
     advanced: {
       useSecureCookies: origin.startsWith("https:"),
       disableIPTracking: true,
@@ -179,10 +187,19 @@ export async function create(
     await next();
   });
   app.get("/api/auth/get-session", (c) => auth.handler(c.req.raw));
-  for (const path of ["sign-up/email", "sign-in/email", "sign-out"]) {
-    app.post("/api/auth/" + path, (c) => {
+  for (const path of [
+    "sign-up/email",
+    "sign-in/email",
+    "sign-in/username",
+    "is-username-available",
+    "sign-out",
+  ]) {
+    app.post("/api/auth/" + path, async (c) => {
       if (path !== "sign-out") throttle(db, "auth", 10);
-      return auth.handler(c.req.raw);
+      const response = await auth.handler(c.req.raw);
+      return path === "is-username-available" && response.status === 422
+        ? c.body(null, 400)
+        : response;
     });
   }
   const session: MiddlewareHandler<Env> = async (c, next) => {
@@ -194,6 +211,32 @@ export async function create(
     c.set("user", s.user);
     await next();
   };
+  app.post("/api/auth/username/set", session, async (c) => {
+    const input = z
+      .strictObject({
+        username: z
+          .string()
+          .trim()
+          .regex(/^[a-zA-Z0-9][a-zA-Z0-9_.]{2,29}$/),
+      })
+      .parse(await c.req.json());
+    const username = input.username.toLowerCase();
+    try {
+      await auth.api.updateUser({
+        headers: c.req.raw.headers,
+        body: { username },
+      });
+    } catch (error) {
+      if (
+        error instanceof Error &&
+        "status" in error &&
+        error.status === "BAD_REQUEST"
+      )
+        reject();
+      throw error;
+    }
+    return c.json({ username });
+  });
   app.get("/api/v1/me", session, (c) => {
     const { id, email, name } = c.var.user;
     const roles = db
