@@ -1,4 +1,4 @@
-use minimal_provider_host::lookup;
+use minimal_provider_host::subscribe_once;
 use ring::{
     digest,
     signature::{Ed25519KeyPair, KeyPair},
@@ -11,7 +11,7 @@ async fn opt_in_signed_process_lifecycle() {
     let root = dir.path();
     let registry = ProviderRegistry::new(root, None);
     assert!(registry.list().unwrap().is_empty());
-    assert!(lookup(root, "fixture", "sample").await.is_err());
+    assert!(subscribe_once(root, "fixture", "sample").await.is_err());
 
     assert!(
         std::process::Command::new(env!("CARGO"))
@@ -40,7 +40,7 @@ async fn opt_in_signed_process_lifecycle() {
         }))
         .unwrap()
     };
-    let bytes = manifest("live.discovery");
+    let bytes = manifest("live.ingest");
     let signature = key.sign(&bytes);
     assert!(registry.install(&bytes, &binary, &[0; 64], &pin).is_err());
     assert!(
@@ -48,28 +48,28 @@ async fn opt_in_signed_process_lifecycle() {
             .install(&bytes, b"other", signature.as_ref(), &pin)
             .is_err()
     );
-    let other = manifest("live.ingest");
+    let other = manifest("live.discovery");
     registry
         .install(&other, &binary, key.sign(&other).as_ref(), &pin)
         .unwrap();
-    assert!(lookup(root, "fixture", "sample").await.is_err());
+    assert!(subscribe_once(root, "fixture", "sample").await.is_err());
     registry.remove("fixture").unwrap();
     registry
         .install(&bytes, &binary, signature.as_ref(), &pin)
         .unwrap();
-    assert_eq!(
-        lookup(root, "fixture", "sample").await.unwrap().as_deref(),
-        Some("synthetic")
-    );
+    let batch = subscribe_once(root, "fixture", "sample").await.unwrap();
+    assert_eq!(batch.messages.len(), 2);
+    assert!(root.join("runtime/fixture/closed").is_file());
     let cli = std::process::Command::new(env!("CARGO_BIN_EXE_minimal-provider-host"))
         .arg(root)
         .args(["fixture", "sample"])
         .output()
         .unwrap();
     assert!(cli.status.success());
-    assert_eq!(cli.stdout, b"\"synthetic\"\n");
+    let value: serde_json::Value = serde_json::from_slice(&cli.stdout).unwrap();
+    assert_eq!(value["messages"][1]["event"]["payload"]["kind"], "follow");
     registry.set_enabled("fixture", false).unwrap();
-    assert!(lookup(root, "fixture", "sample").await.is_err());
+    assert!(subscribe_once(root, "fixture", "sample").await.is_err());
     registry.remove("fixture").unwrap();
     assert!(registry.list().unwrap().is_empty());
 }
