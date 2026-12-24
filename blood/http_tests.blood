@@ -95,3 +95,12 @@ test "sqlite_catalog_v3_plugins_filter_page_and_decode_metadata" {
         }
     }
 }
+
+test "ambiguous release keys cannot enter the durable generation" {
+    provide { std.sys.Clock.Live, sql.sqlite.Memory } {
+        migrate_lab()?
+        let rows = std.json.decode<Dataset>(r#"{"generation":1,"plugins":[{"id":"a.b","publisher":"a","manifest":{"name":"demo"},"versions":[{"version":"1.0.0","target":"any","size":1},{"version":"1.0.0","target":"any","size":2}]}],"documents":[]}"#)?
+        assert !ingest(rows)?
+        assert load_lab(.Some(1))? is .None
+    }
+}

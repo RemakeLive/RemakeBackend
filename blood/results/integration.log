@@ -1,3 +1,4 @@
+PASS ambiguous document key refused
 PASS migration twice, initial import, duplicate transaction fails
 PASS generation filter, lookup, batch, invalid requests, absent private routes
 PASS mid-transaction constraint failure rolled back generation and plugin

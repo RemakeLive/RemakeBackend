@@ -11,6 +11,9 @@ import tempfile
 def run(binary, root):
     data = seed(binary,root)
     assert lab(binary,root,'import '+json.dumps(data),False) == 1
+    ambiguous=dict(data,generation=99,documents=[dict(id="same",kind=k,title="X",revision=1) for k in ("template","profile")])
+    assert lab(binary,root,"import "+json.dumps(ambiguous),False)==2
+    print("PASS ambiguous document key refused")
     print('PASS migration twice, initial import, duplicate transaction fails')
     with running(binary,root) as (port,*_):
         def get(path, expected=200, body=None):

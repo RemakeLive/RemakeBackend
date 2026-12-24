@@ -16,6 +16,23 @@ fn migrate_lab() needs { sql.Db } fails { sql.Error } {
 fn ingest(data: Dataset) -> bool needs { sql.Db } fails { sql.Error } {
     let .Some(gen) = data.generation else { return false }
     if !valid_fixture(data) || gen > 9223372036854775807u64 { return false }
+    // Bound the wire rows and guarantee exclusive pagination keys.
+    for p in data.plugins {
+        let keys: Vec<str> = []
+        for release in p.versions {
+            if release.version.len() > 128 || parse_version(release.version) is .None { return false }
+            let key = "${release.version}/${release.target}"
+            if keys.contains(key) { return false }
+            keys.push(move key)
+        }
+    }
+    let documents: Vec<str> = []
+    for d in data.documents {
+        if !wire_token(d.id, false) { return false }
+        if d.kind == "overlay" { continue }
+        if documents.contains(d.id) { return false }
+        documents.push(d.id.clone())
+    }
     let g = gen.to_i64()
     sql.tx_write(|mut tx: sql.Tx| -> bool {
         let _ = tx.exec(sql"INSERT INTO lab_generations(g) VALUES($g)")?
