@@ -638,14 +638,29 @@ fn entry_and_value_capacity_failures_leave_every_prior_edit_intact() {
     let settings: serde_json::Map<String, Value> = (0..30)
         .map(|index| (format!("field{index}"), Value::String("x".repeat(8192))))
         .collect();
-    for index in 0..34 {
+    // Build the valid near-limit state directly: staging every entry through the
+    // public API costs a full state clone plus validation per write, which is
+    // incidental to what this test protects.
+    for index in 0..34u64 {
         let id = format!("test.p{index:02}");
-        s.stage(
-            WorkspaceKey::new("plugin-settings", &id).unwrap(),
-            WorkspaceEdit::Put(json!({"schemaVersion":1,"pluginId":id,"settings":settings})),
-        )
-        .unwrap();
+        s.entries.push(WorkspaceEntry {
+            target: WorkspaceKey::new("plugin-settings", &id).unwrap(),
+            remote: None,
+            pending: Some(WorkspacePending {
+                base_revision: None,
+                base_record: None,
+                edit: WorkspaceEdit::Put(
+                    json!({"schemaVersion":1,"pluginId":id,"settings":settings}),
+                ),
+                local_generation: index + 1,
+                status: WorkspacePendingStatus::Queued,
+                write_epoch: None,
+            }),
+            next: None,
+        });
     }
+    s.next_local_generation = 35;
+    s.validate().unwrap();
     let before = s.clone();
     assert!(matches!(
         s.stage(
