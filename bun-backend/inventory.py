@@ -143,6 +143,7 @@ for file in Path(".").glob("*.test.ts"):
 assert len(tests) == len(passed)
 flow = next(k for k in tests if k.startswith("migrate,"))
 partial = {
+    "sqlite_backup_verify_restore_round_trip_uses_database_bytes": "SQLite CLI restores the referenced bytes and verifies Bun readiness and the upload record. No Rust migration ledger count.",
     "sync_conflicts_tombstones_and_user_isolation": "Both drivers exercise cookie sync, tombstones and conflicts in legacy-flow.ts. Missing account export and native assertions.",
     "sqlite_mode_serves_local_sync_and_remote_authentication_boundary": "Local authenticated sync only, no remote control",
     "library_independent_publication_immutable_versions_withdrawal_and_cleanup": "Two users, approval and withdrawal, incomplete cleanup assertions",
@@ -207,6 +208,7 @@ for case in cases:
     ):
         case["driver"] = "PostgreSQL 17.12"
 assert set(tests) - mapped == {
+    "sqlite_backup_verify_restore_round_trip_uses_database_bytes",
     flow,
     "PostgreSQL owner notifications and plan",
     "PostgreSQL snapshot restores workspace, legacy records and immutable asset ids",
