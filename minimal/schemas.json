@@ -1,0 +1,202 @@
+{
+  "backup": {
+    "$defs": {
+      "BackupVersion": {
+        "enum": [
+          "backup/v1"
+        ],
+        "type": "string"
+      },
+      "Document": {
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "reduced_motion": {
+                "type": "boolean"
+              },
+              "schema": {
+                "const": "preferences/v1",
+                "type": "string"
+              },
+              "theme": {
+                "$ref": "#/$defs/Theme"
+              }
+            },
+            "required": [
+              "schema",
+              "theme",
+              "reduced_motion"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "Snapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "document": {
+            "$ref": "#/$defs/Document"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "revision": {
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "owner",
+          "revision",
+          "document"
+        ],
+        "type": "object"
+      },
+      "Theme": {
+        "enum": [
+          "light",
+          "dark",
+          "system"
+        ],
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "mac": {
+        "type": "string"
+      },
+      "schema": {
+        "$ref": "#/$defs/BackupVersion"
+      },
+      "snapshot": {
+        "$ref": "#/$defs/Snapshot"
+      }
+    },
+    "required": [
+      "schema",
+      "snapshot",
+      "mac"
+    ],
+    "title": "Backup",
+    "type": "object"
+  },
+  "catalog": {
+    "$defs": {
+      "Release": {
+        "additionalProperties": false,
+        "properties": {
+          "commit": {
+            "type": "string"
+          },
+          "plugin": {
+            "type": "string"
+          },
+          "publisher": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "version": {
+            "items": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+          }
+        },
+        "required": [
+          "publisher",
+          "plugin",
+          "version",
+          "commit",
+          "sha256"
+        ],
+        "type": "object"
+      },
+      "Review": {
+        "additionalProperties": false,
+        "properties": {
+          "approved": {
+            "type": "boolean"
+          },
+          "release": {
+            "$ref": "#/$defs/Release"
+          },
+          "signature": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "release",
+          "signature",
+          "approved"
+        ],
+        "type": "object"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "artifact": {
+        "type": "string"
+      },
+      "review": {
+        "$ref": "#/$defs/Review"
+      },
+      "source": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "source",
+      "artifact",
+      "review"
+    ],
+    "title": "Listing",
+    "type": "object"
+  },
+  "document": {
+    "$defs": {
+      "Theme": {
+        "enum": [
+          "light",
+          "dark",
+          "system"
+        ],
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "reduced_motion": {
+            "type": "boolean"
+          },
+          "schema": {
+            "const": "preferences/v1",
+            "type": "string"
+          },
+          "theme": {
+            "$ref": "#/$defs/Theme"
+          }
+        },
+        "required": [
+          "schema",
+          "theme",
+          "reduced_motion"
+        ],
+        "type": "object"
+      }
+    ],
+    "title": "Document"
+  }
+}
