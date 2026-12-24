@@ -79,7 +79,11 @@ async function applied(c: Pool | PoolClient) {
     throw Error("Unexpected migration history");
   return rows.length;
 }
-export async function migratePg(db: Pool, auth: () => Promise<void>) {
+export async function migratePg(
+  db: Pool,
+  auth: () => Promise<void>,
+  through = Number.MAX_SAFE_INTEGER,
+) {
   const lock = await db.connect();
   try {
     await lock.query("SELECT pg_advisory_lock(404113)");
@@ -97,7 +101,9 @@ export async function migratePg(db: Pool, auth: () => Promise<void>) {
     await auth();
     await lock.query(`CREATE TABLE IF NOT EXISTS _sqlx_migrations(version bigint PRIMARY KEY,description text NOT NULL,installed_on timestamptz NOT NULL DEFAULT now(),success boolean NOT NULL,checksum bytea NOT NULL,execution_time bigint NOT NULL);
  CREATE TABLE IF NOT EXISTS bun_throttle(scope text PRIMARY KEY,started timestamptz NOT NULL,hits int NOT NULL)`);
-    for (const m of migrations.slice(await applied(lock)))
+    for (const m of migrations
+      .slice(await applied(lock))
+      .filter((m) => Number(m.version) <= through))
       await transaction(db, async (c) => {
         const start = process.hrtime.bigint();
         await c.query(m.sql);
@@ -235,5 +241,36 @@ export function pgRoutes(
     )
       reject("notFound");
     return c.body(null, 204);
+  });
+}
+// Only a blocked decision can be recorded without an independently verified manifest.
+export async function recordBlocked(
+  db: Pool,
+  candidate: string,
+  operator: string,
+  reason: string,
+) {
+  if (
+    !/^[a-zA-Z0-9_.@-]{1,80}$/.test(operator) ||
+    !reason ||
+    Buffer.byteLength(reason) > 1024
+  )
+    reject();
+  return transaction(db, async (tx) => {
+    const { rows } = await tx.query(
+      "SELECT inventory_sha256 FROM cloud_snapshot_candidates WHERE id=$1 FOR UPDATE",
+      [candidate],
+    );
+    if (!rows.length) reject("notFound");
+    const id = crypto.randomUUID();
+    await tx.query(
+      "INSERT INTO cloud_snapshot_promotion_checks(id,candidate_id,inventory_sha256,decision,operator,reason) VALUES($1,$2,$3,'blocked',$4,$5)",
+      [id, candidate, rows[0].inventory_sha256, operator, reason],
+    );
+    await tx.query(
+      "INSERT INTO cloud_audit_events(id,actor_user_id,subject_id,action) VALUES($1,$2,$3,'snapshot.candidate_verification_blocked')",
+      [crypto.randomUUID(), "operator:" + operator, candidate],
+    );
+    return id;
   });
 }

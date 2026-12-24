@@ -292,4 +292,164 @@ if (process.env.BUN_PG_FIXTURE) {
     expect(await ready()).toBe(503);
     expect(await live()).toBe(200);
   });
+  test("migration_upgrade_preserves_data_through_revocation_tables", async () => {
+    const { migratePg, recordBlocked } = await import("./postgres");
+    const { getMigrations } = await import("better-auth/db/migration");
+    const { betterAuth } = await import("better-auth");
+    const drill = name + "_drill";
+    await admin.query("CREATE DATABASE " + drill);
+    const pool = connect(url.href + "_drill");
+    try {
+      const options = {
+        database: pool,
+        secret,
+        baseURL: origin,
+        emailAndPassword: { enabled: true },
+        telemetry: { enabled: false },
+      };
+      const upgrade = (through?: number) =>
+        migratePg(
+          pool,
+          async () => {
+            await (await getMigrations(options)).runMigrations();
+          },
+          through,
+        );
+      await upgrade(20261102000016);
+      const auth = betterAuth(options);
+      const signup = async () =>
+        (
+          await auth.api.signUpEmail({
+            body: {
+              name: "Drill",
+              email: crypto.randomUUID() + "@example.test",
+              password: randomBytes(16).toString("hex"),
+            },
+          })
+        ).user.id;
+      const user = await signup(),
+        reviewer = await signup();
+      const uuid = () => crypto.randomUUID();
+      const publisher = uuid(),
+        key = uuid(),
+        upload = uuid(),
+        release = uuid(),
+        candidate = uuid(),
+        legacy = uuid();
+      const query = (sql: string, args: string[] = []) => pool.query(sql, args);
+      await query(
+        "INSERT INTO cloud_publishers(id,namespace,status) VALUES($1,'drill','approved')",
+        [publisher],
+      );
+      await query(
+        "INSERT INTO cloud_publisher_memberships(publisher_id,user_id,role) VALUES($1,$2,'owner')",
+        [publisher, user],
+      );
+      await query(
+        "INSERT INTO cloud_account_roles(user_id,role) VALUES($1,'admin')",
+        [reviewer],
+      );
+      await query(
+        "INSERT INTO cloud_publisher_keys(id,publisher_id,key_id,public_key,fingerprint,status,requested_by) VALUES($1,$2,$3,'cGtleQ',$4,'approved',$5)",
+        [
+          key,
+          publisher,
+          "k" + uuid().replaceAll("-", ""),
+          "f".repeat(64),
+          user,
+        ],
+      );
+      await query(
+        "INSERT INTO cloud_upload_sessions(id,publisher_id,requested_by,idempotency_key,expected_size,expected_sha256,object_key,status,expires_at,version_id) VALUES($1,$2,$3,$4,5,$5,'quarantine/drill','quarantined',now(),'version')",
+        [
+          upload,
+          publisher,
+          user,
+          "drill" + upload.replaceAll("-", ""),
+          "a".repeat(64),
+        ],
+      );
+      await query(
+        "INSERT INTO cloud_plugin_releases(id,publisher_id,upload_id,publisher_key_id,plugin_id,version,target,status,requested_by) VALUES($1,$2,$3,$4,'drill.plugin','1.0.0','any','review_approved',$5)",
+        [release, publisher, upload, key, user],
+      );
+      await query(
+        "INSERT INTO cloud_verification_jobs(upload_id,release_id,status,attempts,result_class) VALUES($1,$2,'antivirus_passed',1,'antivirus_passed')",
+        [upload, release],
+      );
+      await query(
+        "INSERT INTO cloud_moderation_events(id,release_id,actor_user_id,decision,reason_code) VALUES($1,$2,$3,'approve','policy_reviewed')",
+        [uuid(), release, reviewer],
+      );
+      await query(
+        "INSERT INTO cloud_publication_jobs(id,release_id,requested_by,status) VALUES($1,$2,$3,'queued')",
+        [uuid(), release, reviewer],
+      );
+      await query(
+        "INSERT INTO cloud_snapshot_candidates(id,status,root_fingerprint,inventory_sha256,release_count,file_count) VALUES($1,'candidate',$2,$3,1,1)",
+        [candidate, "b".repeat(64), "c".repeat(64)],
+      );
+      await query(
+        "INSERT INTO cloud_snapshot_candidate_files(candidate_id,path,sha256,size,object_key,version_id) VALUES($1,'root.json',$2,1,'drill-object','v1')",
+        [candidate, "d".repeat(64)],
+      );
+      await upgrade(20261102000017);
+      await query(
+        "INSERT INTO cloud_snapshot_promotion_checks(id,candidate_id,decision,operator,reason) VALUES($1,$2,'verified','drill','pre-upgrade')",
+        [legacy, candidate],
+      );
+      await upgrade(20261102000019);
+      const check = async () =>
+        (
+          await query(
+            "SELECT * FROM cloud_snapshot_promotion_checks WHERE id=$1",
+            [legacy],
+          )
+        ).rows[0];
+      expect((await check()).inventory_sha256).toBe("c".repeat(64));
+      await upgrade(20261102000020);
+      expect((await check()).manifest_sha256).toBeNull();
+      for (const table of [
+        "publishers",
+        "publisher_memberships",
+        "account_roles",
+        "publisher_keys",
+        "upload_sessions",
+        "plugin_releases",
+        "verification_jobs",
+        "moderation_events",
+        "publication_jobs",
+        "snapshot_candidates",
+        "snapshot_candidate_files",
+        "snapshot_promotion_checks",
+      ])
+        expect((await query("SELECT * FROM cloud_" + table)).rowCount).toBe(1);
+      await query(
+        "INSERT INTO cloud_release_yanks(release_id,yanked_by,reason) VALUES($1,$2,'drill')",
+        [release, reviewer],
+      );
+      await query(
+        "INSERT INTO cloud_release_advisories(release_id,severity,message,url,created_by) VALUES($1,'high','drill',NULL,$2)",
+        [release, reviewer],
+      );
+      await recordBlocked(pool, candidate, "drill", "upgrade drill");
+      expect(
+        (await query("SELECT * FROM cloud_snapshot_promotion_checks")).rowCount,
+      ).toBe(2);
+      for (const t of ["release_yanks", "release_advisories"])
+        expect((await query("SELECT * FROM cloud_" + t)).rowCount).toBe(1);
+      expect(
+        (
+          await query(
+            "SELECT * FROM cloud_audit_events WHERE action='snapshot.candidate_verification_blocked'",
+          )
+        ).rowCount,
+      ).toBe(1);
+      await upgrade();
+      expect((await query("SELECT * FROM _sqlx_migrations")).rowCount).toBe(47);
+    } finally {
+      await pool.end();
+      await admin.query("DROP DATABASE " + drill);
+    }
+  }, 15000);
 }
