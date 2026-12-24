@@ -1,5 +1,0 @@
-Package {
-    name: "catalog"
-    deps: [Dep { name: "semver", source: .Blood }]
-    ffi: Ffi { symbols: ["catalog_order", "catalog_ping", "catalog_latest", "catalog_locale"] }
-}

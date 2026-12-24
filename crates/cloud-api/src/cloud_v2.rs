@@ -249,9 +249,6 @@ async fn catalog_data(
                 })
             })
             .collect();
-        #[cfg(blood_catalog)]
-        crate::blood_catalog::sort(&mut versions, |v| v["version"].as_str().unwrap());
-        #[cfg(not(blood_catalog))]
         versions.sort_by(|a, b| {
             semver::Version::parse(b["version"].as_str().unwrap())
                 .ok()

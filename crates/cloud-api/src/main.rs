@@ -4,8 +4,6 @@ mod admin_static;
 mod api_error;
 mod assets;
 mod backup;
-#[cfg(blood_catalog)]
-mod blood_catalog;
 mod catalog_pages;
 mod catalog_v3;
 mod cloud_v2;

@@ -1,0 +1,178 @@
+namespace remake
+
+// Offline rows have no publisher keys, approval flags or install references.
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct Release { version: str, target: str, size: u64 }
+
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct Plugin {
+    id: str
+    publisher: str
+    manifest: Manifest
+    versions: Vec<Release>
+}
+
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct Document {
+    kind: str
+    id: str
+    title: str
+    revision: u64
+    description: Option<std.json.Value>
+    behavior: Option<str>
+    event: Option<str>
+    legacy: Option<str>
+}
+
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct Dataset {
+    generation: Option<u64>
+    plugins: Vec<Plugin>
+    documents: Vec<Document>
+}
+
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct Display {
+    title: str
+    summary: Option<str>
+    publisher: Option<str>
+    authors: Vec<str>
+    categories: Vec<str>
+    tags: Vec<str>
+}
+
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct Compatibility { targets: Vec<str>, engine: Option<str>, homepage: Option<str> }
+
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct Item {
+    identity: Identity
+    presentation: Display
+    compatibility: Compatibility
+    previewVersion: Option<str>
+    revision: Option<u64>
+    overlayKind: Option<str>
+}
+
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct Page {
+    apiVersion: u64
+    generation: Option<u64>
+    dataState: str
+    items: Vec<Item>
+    nextCursor: Option<Cursor>
+}
+
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct Resolution { apiVersion: u64, items: Vec<Item>, missing: Vec<Identity> }
+
+fn rank(kind: str) -> u64 {
+    if kind == "plugin" { return 0 }
+    if kind == "profile" { return 1 }
+    if kind == "template" { return 2 }
+    if kind == "overlay" { return 3 }
+    4
+}
+
+fn target_matches(row: str, target: str) -> bool {
+    target == "" || row == "any" || row == target
+}
+
+fn contains(text: str, needle: str) -> bool {
+    needle == "" || std.text.contains(std.text.ascii_lower_str(text), needle)
+}
+
+fn matches(item: Item, query: str) -> bool {
+    let q = std.text.ascii_lower_str(query)
+    let d = item.presentation
+    if contains(d.title, q) || contains(d.summary ?? "", q) { return true }
+    if item.identity.kind != "plugin" { return false }
+    if contains(item.identity.id, q) || contains(d.publisher ?? "", q) { return true }
+    for c in d.categories { if contains(c, q) { return true } }
+    false
+}
+
+fn document_item(row: Document) -> Item {
+    let summary: Option<str> = .None
+    if row.description is .Some(d) { summary = localized(d, 500) }
+    let label: Option<str> = .None
+    if row.kind == "overlay" {
+        label = .Some(overlay_kind(row.legacy, row.behavior ?? "", row.event))
+    }
+    Item {
+        identity: Identity { kind: row.kind.clone(), id: row.id.clone() },
+        presentation: Display {
+            title: row.title.clone(), summary, publisher: .None,
+            authors: Vec.new(), categories: Vec.new(), tags: Vec.new(),
+        },
+        compatibility: Compatibility { targets: Vec.new(), engine: .None, homepage: .None },
+        previewVersion: .None, revision: .Some(row.revision), overlayKind: label,
+    }
+}
+
+fn plugin_item(row: Plugin, target: str) -> Option<Item> {
+    let sorted = versions(row.versions, target, false)
+    if sorted.len() == 0 { return .None }
+    let targets: Vec<str> = Vec.new()
+    for r in sorted {
+        if !targets.contains(r.target) { targets.push(r.target.clone()) }
+    }
+    targets.sort_by(|a, b| a.cmp(b))
+    let p = sanitize(row.manifest)
+    let title = if p.name == "" { row.id.clone() } else { p.name.clone() }
+    let best = stable(sorted) ?? sorted[0].version.clone()
+    .Some(Item {
+        identity: Identity { kind: "plugin", id: row.id.clone() },
+        presentation: Display {
+            title, summary: p.summary, publisher: .Some(row.publisher.clone()),
+            authors: p.authors, categories: p.categories, tags: Vec.new(),
+        },
+        compatibility: Compatibility { targets, engine: p.engine, homepage: p.homepage },
+        previewVersion: .Some(best), revision: .None, overlayKind: .None,
+    })
+}
+
+fn catalog(data: Dataset, target: str) -> Vec<Item> {
+    let rows: Vec<Item> = Vec.new()
+    if data.generation is .Some(_) {
+        for plugin in data.plugins {
+            if plugin_item(plugin, target) is .Some(item) { rows.push(item) }
+        }
+    }
+    for doc in data.documents {
+        if rank(doc.kind) > 0 && rank(doc.kind) < 4 { rows.push(document_item(doc)) }
+    }
+    rows.sort_by(|a, b| {
+        let r = rank(a.identity.kind).cmp(rank(b.identity.kind))
+        if r == .Equal { a.identity.id.cmp(b.identity.id) } else { r }
+    })
+    rows
+}
+
+fn lookup(rows: Vec<Item>, reference: Identity) -> Option<Item> {
+    for row in rows {
+        if row.identity.kind == reference.kind && row.identity.id == reference.id {
+            return .Some(row.clone())
+        }
+    }
+    .None
+}
+
+fn resolve(rows: Vec<Item>, refs: Vec<Identity>) -> Resolution {
+    let items: Vec<Item> = Vec.new()
+    let missing: Vec<Identity> = Vec.new()
+    for reference in refs {
+        if lookup(rows, reference) is .Some(item) { items.push(item) }
+        else { missing.push(reference.clone()) }
+    }
+    Resolution { apiVersion: 3, items, missing }
+}

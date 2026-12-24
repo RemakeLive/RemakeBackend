@@ -1,0 +1,6 @@
+Package {
+    name: "remake"
+    entry: "remake.main"
+    caps: [.Stdio]
+    deps: [Dep { name: "semver", source: .Blood }]
+}

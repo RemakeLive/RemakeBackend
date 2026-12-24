@@ -1,0 +1,136 @@
+namespace remake
+
+// Compare decimal JSON tokens without ever passing through binary floats.
+// The input is already a JSON number. Limit pathological exponent work.
+@derive(Eq)
+struct Decimal { negative: bool, digits: str, exponent: i64 }
+
+fn decimal(token: str) -> Option<Decimal> {
+    let bytes: [u8] = token
+    if bytes.len() == 0 { return .None }
+    let neg = bytes[0] == '-'
+    let i = if neg { 1u64 } else { 0u64 }
+    let digits = ""
+    let fraction = false
+    let places = 0i64
+    while i < bytes.len() && bytes[i] != 'e' && bytes[i] != 'E' {
+        if bytes[i] == '.' { fraction = true }
+        else {
+            if fraction { places += 1 }
+            if bytes[i] != '0' || digits.len() > 0 { std.text.push_scalar(mut digits, bytes[i].to_u32()) }
+        }
+        i += 1
+    }
+    let exp = 0i64
+    if i < bytes.len() {
+        i += 1
+        let minus = i < bytes.len() && bytes[i] == '-'
+        if i < bytes.len() && (minus || bytes[i] == '+') { i += 1 }
+        while i < bytes.len() {
+            exp = exp * 10 + (bytes[i] - '0').to_i64()
+            if exp > 1000000 { return .None }
+            i += 1
+        }
+        if minus { exp = -exp }
+    }
+    if digits == "" { return .Some(Decimal { negative: false, digits: "0", exponent: 0 }) }
+    let raw: [u8] = digits
+    let end = raw.len()
+    while end > 0 && raw[end - 1] == '0' {
+        end -= 1
+        exp += 1
+    }
+    .Some(Decimal {
+        negative: neg, digits: std.text.from_utf8_slice(raw[0..end]) ?? "", exponent: exp - places,
+    })
+}
+
+fn equivalent(a: std.json.Value, b: std.json.Value) -> bool {
+    if a is .Number(x) {
+        let .Number(y) = b else { return false }
+        let .Some(left) = decimal(x.text) else { return false }
+        let .Some(right) = decimal(y.text) else { return false }
+        return left == right
+    }
+    if a is .List(xs) {
+        let .List(ys) = b else { return false }
+        if xs.len() != ys.len() { return false }
+        for i in 0..xs.len() { if !equivalent(xs[i], ys[i]) { return false } }
+        return true
+    }
+    if a is .Object { keys, values } {
+        if !b.is_object() || a.len() != b.len() { return false }
+        for i in 0..keys.len() {
+            let .Some(other) = b.get_view(keys[i]) else { return false }
+            if !equivalent(values[i], other) { return false }
+        }
+        return true
+    }
+    if a is .Str(s) { return b.as_str() == .Some(s.clone()) }
+    if a is .Bool(v) { return b.as_bool() == .Some(v) }
+    b.is_null()
+}
+
+fn variable_name(s: str) -> bool {
+    let bytes: [u8] = s
+    if bytes.len() == 0 || bytes.len() > 64 { return false }
+    if !std.text.is_ascii_alpha(bytes[0]) && bytes[0] != '_' { return false }
+    for b in bytes {
+        if !std.text.is_ascii_alnum(b) && b != '_' && b != '.' && b != '-' { return false }
+    }
+    true
+}
+
+fn variable_type(kind: str, value: std.json.Value) -> bool {
+    if kind == "boolean" { return value.is_bool() }
+    if kind == "number" {
+        let .Some(n) = value.as_f64() else { return false }
+        return std.f64.is_finite(n)
+    }
+    if kind == "text" {
+        let .Str(s) = value else { return false }
+        return s.len() <= 4096
+    }
+    if kind == "list" {
+        let .List(items) = value else { return false }
+        if items.len() > 100 { return false }
+        for i in 0..items.len() {
+            let .Str(s) = items[i] else { return false }
+            if std.text.char_count(s) > 256 { return false }
+        }
+        return true
+    }
+    false
+}
+
+fn variable(key: str, doc: std.json.Value) -> bool {
+    if !variable_name(key) || doc.len() != 4 { return false }
+    let .Some(schema) = doc.get_view("schemaVersion") else { return false }
+    let .Some(name) = doc.get_view("name") else { return false }
+    let .Some(kind) = doc.get_view("type") else { return false }
+    let .Some(value) = doc.get_view("value") else { return false }
+    schema.as_u64() == .Some(1) && name.as_str() == .Some(key.clone()) && variable_type(kind.as_str() ?? "", value)
+}
+
+fn asset_label(raw: str) -> Option<str> {
+    let label = trimmed(raw)
+    if std.text.char_count(label) > 120 { return .None }
+    let i = 0u64
+    while i < label.len() {
+        let d = std.text.decode_char(label, i)
+        if d.c == 8232 || d.c == 8233 { return .None }
+        i += d.len
+    }
+    clipped(label, 120, true)
+}
+
+fn overlay_title(raw: str) -> Option<str> {
+    if trimmed(raw) == "" || std.text.char_count(raw) > 120 { return .None }
+    let i = 0u64
+    while i < raw.len() {
+        let d = std.text.decode_char(raw, i)
+        if d.c < 32 || (d.c >= 127 && d.c <= 159) { return .None }
+        i += d.len
+    }
+    .Some(trimmed(raw))
+}

@@ -1,0 +1,534 @@
+[
+  [
+    {
+      "op": "releases",
+      "id": "sample.demo"
+    },
+    {
+      "id": "sample.demo",
+      "items": [
+        {
+          "version": "2.0.0-alpha",
+          "target": "any",
+          "size": 1
+        },
+        {
+          "version": "1.10.0",
+          "target": "any",
+          "size": 1
+        },
+        {
+          "version": "1.9.0",
+          "target": "any",
+          "size": 1
+        },
+        {
+          "version": "1.0.0+10",
+          "target": "any",
+          "size": 1
+        },
+        {
+          "version": "1.0.0+02",
+          "target": "any",
+          "size": 1
+        },
+        {
+          "version": "1.0.0",
+          "target": "any",
+          "size": 1
+        }
+      ],
+      "latestStableVersion": "1.10.0"
+    }
+  ],
+  [
+    {
+      "op": "versions",
+      "id": "sample.demo"
+    },
+    {
+      "id": "sample.demo",
+      "items": [
+        {
+          "version": "1.0.0",
+          "target": "any",
+          "size": 1
+        },
+        {
+          "version": "1.0.0+02",
+          "target": "any",
+          "size": 1
+        },
+        {
+          "version": "1.0.0+10",
+          "target": "any",
+          "size": 1
+        },
+        {
+          "version": "1.10.0",
+          "target": "any",
+          "size": 1
+        },
+        {
+          "version": "1.9.0",
+          "target": "any",
+          "size": 1
+        },
+        {
+          "version": "2.0.0-alpha",
+          "target": "any",
+          "size": 1
+        }
+      ],
+      "latestStableVersion": "1.10.0"
+    }
+  ],
+  [
+    {
+      "op": "summaries"
+    },
+    {
+      "generation": "1",
+      "items": [
+        {
+          "id": "sample.demo",
+          "latestStableVersion": "1.10.0"
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "op": "list",
+      "kind": "plugin"
+    },
+    {
+      "apiVersion": 3,
+      "generation": 1,
+      "dataState": "ready",
+      "items": [
+        {
+          "identity": {
+            "kind": "plugin",
+            "id": "sample.demo"
+          },
+          "presentation": {
+            "title": "sample.demo",
+            "summary": null,
+            "publisher": "sample",
+            "authors": [],
+            "categories": [],
+            "tags": []
+          },
+          "compatibility": {
+            "targets": [
+              "any"
+            ],
+            "engine": null,
+            "homepage": null
+          },
+          "previewVersion": "1.10.0",
+          "revision": null,
+          "overlayKind": null
+        }
+      ],
+      "nextCursor": null
+    }
+  ],
+  [
+    {
+      "op": "get",
+      "kind": "plugin",
+      "id": "sample.demo"
+    },
+    {
+      "identity": {
+        "kind": "plugin",
+        "id": "sample.demo"
+      },
+      "presentation": {
+        "title": "sample.demo",
+        "summary": null,
+        "publisher": "sample",
+        "authors": [],
+        "categories": [],
+        "tags": []
+      },
+      "compatibility": {
+        "targets": [
+          "any"
+        ],
+        "engine": null,
+        "homepage": null
+      },
+      "previewVersion": "1.10.0",
+      "revision": null,
+      "overlayKind": null
+    }
+  ],
+  [
+    {
+      "op": "resolve",
+      "items": [
+        {
+          "kind": "plugin",
+          "id": "sample.demo"
+        }
+      ]
+    },
+    {
+      "apiVersion": 3,
+      "items": [
+        {
+          "identity": {
+            "kind": "plugin",
+            "id": "sample.demo"
+          },
+          "presentation": {
+            "title": "sample.demo",
+            "summary": null,
+            "publisher": "sample",
+            "authors": [],
+            "categories": [],
+            "tags": []
+          },
+          "compatibility": {
+            "targets": [
+              "any"
+            ],
+            "engine": null,
+            "homepage": null
+          },
+          "previewVersion": "1.10.0",
+          "revision": null,
+          "overlayKind": null
+        }
+      ],
+      "missing": []
+    }
+  ],
+  [
+    {
+      "op": "list",
+      "cursor": null,
+      "limit": 2
+    },
+    {
+      "apiVersion": 3,
+      "generation": 1,
+      "dataState": "ready",
+      "items": [
+        {
+          "identity": {
+            "kind": "plugin",
+            "id": "sample.demo"
+          },
+          "presentation": {
+            "title": "sample.demo",
+            "summary": null,
+            "publisher": "sample",
+            "authors": [],
+            "categories": [],
+            "tags": []
+          },
+          "compatibility": {
+            "targets": [
+              "any"
+            ],
+            "engine": null,
+            "homepage": null
+          },
+          "previewVersion": "1.10.0",
+          "revision": null,
+          "overlayKind": null
+        },
+        {
+          "identity": {
+            "kind": "profile",
+            "id": "profile-1"
+          },
+          "presentation": {
+            "title": "Mobile",
+            "summary": "Portrait",
+            "publisher": null,
+            "authors": [],
+            "categories": [],
+            "tags": []
+          },
+          "compatibility": {
+            "targets": [],
+            "engine": null,
+            "homepage": null
+          },
+          "previewVersion": null,
+          "revision": 1,
+          "overlayKind": null
+        }
+      ],
+      "nextCursor": {
+        "generation": 1,
+        "kind": "",
+        "query": "",
+        "target": "",
+        "rank": 1,
+        "id": "profile-1"
+      }
+    }
+  ],
+  [
+    {
+      "op": "list",
+      "cursor": {
+        "generation": 1,
+        "kind": "",
+        "query": "",
+        "target": "",
+        "rank": 1,
+        "id": "profile-1"
+      },
+      "limit": 2
+    },
+    {
+      "apiVersion": 3,
+      "generation": 1,
+      "dataState": "ready",
+      "items": [
+        {
+          "identity": {
+            "kind": "profile",
+            "id": "profile-2"
+          },
+          "presentation": {
+            "title": "Studio",
+            "summary": "Café",
+            "publisher": null,
+            "authors": [],
+            "categories": [],
+            "tags": []
+          },
+          "compatibility": {
+            "targets": [],
+            "engine": null,
+            "homepage": null
+          },
+          "previewVersion": null,
+          "revision": 5,
+          "overlayKind": null
+        },
+        {
+          "identity": {
+            "kind": "template",
+            "id": "template-1"
+          },
+          "presentation": {
+            "title": "Alerts",
+            "summary": "Hallo",
+            "publisher": null,
+            "authors": [],
+            "categories": [],
+            "tags": []
+          },
+          "compatibility": {
+            "targets": [],
+            "engine": null,
+            "homepage": null
+          },
+          "previewVersion": null,
+          "revision": 3,
+          "overlayKind": null
+        }
+      ],
+      "nextCursor": {
+        "generation": 1,
+        "kind": "",
+        "query": "",
+        "target": "",
+        "rank": 2,
+        "id": "template-1"
+      }
+    }
+  ],
+  [
+    {
+      "op": "list",
+      "cursor": {
+        "generation": 1,
+        "kind": "",
+        "query": "",
+        "target": "",
+        "rank": 2,
+        "id": "template-1"
+      },
+      "limit": 2
+    },
+    {
+      "apiVersion": 3,
+      "generation": 1,
+      "dataState": "ready",
+      "items": [
+        {
+          "identity": {
+            "kind": "overlay",
+            "id": "overlay-1"
+          },
+          "presentation": {
+            "title": "Gifts",
+            "summary": null,
+            "publisher": null,
+            "authors": [],
+            "categories": [],
+            "tags": []
+          },
+          "compatibility": {
+            "targets": [],
+            "engine": null,
+            "homepage": null
+          },
+          "previewVersion": null,
+          "revision": 2,
+          "overlayKind": "gift"
+        }
+      ],
+      "nextCursor": null
+    }
+  ],
+  [
+    {
+      "op": "assetLabel",
+      "text": "  Café  "
+    },
+    "Café"
+  ],
+  [
+    {
+      "op": "overlayTitle",
+      "text": "a\nb"
+    },
+    null
+  ],
+  [
+    {
+      "op": "present",
+      "manifest": {
+        "name": " A ",
+        "categories": [
+          "Audio"
+        ]
+      }
+    },
+    {
+      "name": "A",
+      "summary": null,
+      "categories": [
+        "audio"
+      ],
+      "authors": [],
+      "engine": null,
+      "homepage": null,
+      "dependencies": {}
+    }
+  ],
+  [
+    {
+      "op": "equivalent",
+      "values": [
+        {
+          "x": 1
+        },
+        {
+          "x": 1.0
+        }
+      ]
+    },
+    true
+  ],
+  [
+    {
+      "op": "variable",
+      "id": "n",
+      "values": [
+        {
+          "schemaVersion": 1,
+          "name": "n",
+          "type": "number",
+          "value": 12
+        }
+      ]
+    },
+    true
+  ],
+  [
+    {
+      "op": "selections",
+      "changes": [
+        {
+          "action": "stage",
+          "key": "tts"
+        },
+        {
+          "action": "apply",
+          "key": "tts",
+          "record": {
+            "collection": "plugin-selections",
+            "key": "tts",
+            "revision": 4,
+            "deleted": true
+          }
+        }
+      ]
+    },
+    [
+      {
+        "key": "tts",
+        "remote": {
+          "collection": "plugin-selections",
+          "key": "tts",
+          "revision": 4,
+          "deleted": true,
+          "value": null
+        },
+        "pending": null
+      }
+    ]
+  ],
+  [
+    {
+      "op": "login"
+    },
+    {
+      "error": "unsupportedOperation"
+    }
+  ],
+  [
+    {
+      "op": "grant-role"
+    },
+    {
+      "error": "unsupportedOperation"
+    }
+  ],
+  [
+    {
+      "op": "serve"
+    },
+    {
+      "error": "unsupportedOperation"
+    }
+  ],
+  [
+    {
+      "op": "sign"
+    },
+    {
+      "error": "unsupportedOperation"
+    }
+  ],
+  [
+    {
+      "op": "migrate"
+    },
+    {
+      "error": "unsupportedOperation"
+    }
+  ]
+]

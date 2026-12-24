@@ -1,0 +1,47 @@
+namespace remake
+
+fn parse_version(text: str) -> Option<semver.Version> {
+    let parsed = semver.Version.parse(text) catch {
+        semver.Error { .. } => { return .None }
+    }
+    .Some(parsed)
+}
+
+fn descending(a: Option<semver.Version>, b: Option<semver.Version>) -> Ordering {
+    match a {
+        .None => if b is .None { .Equal } else { .Greater }
+        .Some(x) => match b {
+            .None => .Less
+            .Some(y) => y.cmp(x)
+        }
+    }
+}
+
+// The bounded version endpoint uses ASCII order. Product cards use
+// descending total SemVer order, retaining source order for equal keys.
+fn versions(rows: Vec<Release>, target: str, ascii: bool) -> Vec<Release> {
+    let indices: Vec<u64> = Vec.new()
+    let keys: Vec<Option<semver.Version>> = Vec.new()
+    for i in 0..rows.len() {
+        keys.push(parse_version(rows[i].version))
+        if target_matches(rows[i].target, target) { indices.push(i) }
+    }
+    indices.sort_by(|i, j| {
+        let c = if ascii { rows[i].version.cmp(rows[j].version) } else { descending(keys[i], keys[j]) }
+        if c != .Equal { c }
+        else if ascii { rows[i].target.cmp(rows[j].target) }
+        else { i.cmp(j) }
+    })
+    let result: Vec<Release> = Vec.new()
+    for i in indices { result.push(rows[i].clone()) }
+    result
+}
+
+fn stable(sorted: Vec<Release>) -> Option<str> {
+    for row in sorted {
+        if parse_version(row.version) is .Some(v) {
+            if !v.is_prerelease() { return .Some(row.version.clone()) }
+        }
+    }
+    .None
+}

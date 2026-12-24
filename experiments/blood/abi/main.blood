@@ -1,2 +1,0 @@
-namespace demo
-@export("probe") pub fn probe(x: [u8]) -> u64 { x.len() }

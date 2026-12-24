@@ -1,0 +1,120 @@
+namespace remake
+
+fn ask(input: str) -> str {
+    let r = std.json.decode<Request>(input) catch { std.json.Bad { .. } => { return invalid() } }
+    dispatch(r)
+}
+
+fn page(input: str) -> Page fails { std.json.Bad } { std.json.decode<Page>(ask(input))? }
+fn json(input: str) -> std.json.Value fails { std.json.Bad } { std.json.Value.parse(input)? }
+
+test "limits_are_bounded" {
+    assert page(r#"{"op":"list"}"#)?.items.len() == 5
+    assert ask(r#"{"op":"list","limit":0}"#) == invalid()
+    assert ask(r#"{"op":"list","limit":51}"#) == invalid()
+    assert page(r#"{"op":"list","limit":50}"#)?.items.len() == 5
+}
+
+test "kinds_default_to_all_and_reject_unknown" {
+    let p = page(r#"{"op":"list"}"#)?
+    assert p.items[0].identity.kind == "plugin"
+    assert p.items[1].identity.kind == "profile"
+    assert p.items[2].identity.id == "profile-2"
+    assert p.items[3].identity.kind == "template"
+    assert p.items[4].identity.kind == "overlay"
+    assert page(r#"{"op":"list","kind":"overlay"}"#)?.items.len() == 1
+    assert ask(r#"{"op":"list","kind":"unknown"}"#) == invalid()
+}
+
+test "localized_text_prefers_english_then_stable_order" {
+    assert localized(json(r#""  Hello  ""#)?, 100) == .Some("Hello")
+    assert localized(json(r#"{"es":"Hola","en":"Hi"}"#)?, 100) == .Some("Hi")
+    assert localized(json(r#"{"fr":"Bonjour","de":"Hallo"}"#)?, 100) == .Some("Hallo")
+    assert localized(json("7")?, 100) == .None
+    assert localized(json(r#"{"en":false,"a":"OK"}"#)?, 100) == .Some("OK")
+    assert localized(json(r#"{"en":" ","de":"OK"}"#)?, 100) == .None
+}
+
+test "ranked continuation and query binding" {
+    let p = page(r#"{"op":"list","limit":2}"#)?
+    assert p.items.len() == 2 && p.items[1].identity.id == "profile-1"
+    let req = std.json.decode<Request>(r#"{"op":"list","limit":2}"#)?
+    req.cursor = p.nextCursor
+    let second = std.json.decode<Page>(dispatch(req))?
+    assert second.items[0].identity.id == "profile-2"
+    assert second.items[1].identity.kind == "template"
+    req.cursor = second.nextCursor
+    let last = std.json.decode<Page>(dispatch(req))?
+    assert last.items.len() == 1 && last.nextCursor is .None
+    req.q = .Some("gift")
+    assert dispatch(req) == invalid()
+    req.q = .None
+    let fixture = sample()
+    fixture.generation = .Some(2)
+    req.data = .Some(fixture)
+    assert dispatch(req) == error("expired")
+}
+
+test "query and target filters" {
+    assert page(r#"{"op":"list","q":"  PORTRAIT "}"#)?.items.len() == 1
+    assert page(r#"{"op":"list","target":"linux_x64","kind":"plugin"}"#)?.items.len() == 1
+    assert ask(r#"{"op":"list","target":"bad target"}"#) == invalid()
+    assert !valid_query(std.text.repeat("ñ", 101))
+    assert valid_query(std.text.repeat("ñ", 100))
+    assert !valid_query("ab\ncd")
+}
+
+test "no generation still returns documents" {
+    let p = page(r#"{"op":"list","data":{"plugins":[],"documents":[{"kind":"profile","id":"1","title":"A","revision":1}]}}"#)?
+    assert p.dataState == "noActiveGeneration" && p.items.len() == 1
+}
+
+test "batch lookup keeps missing identities and preserves duplicates" {
+    let result = ask(r#"{"op":"resolve","items":[{"kind":"profile","id":"profile-2"},{"kind":"other","id":"1"},{"kind":"profile","id":"profile-2"}]}"#)
+    let batch = std.json.decode<Resolution>(result)?
+    assert batch.items.len() == 2 && batch.missing.len() == 1
+    assert batch.missing[0].id == "1"
+    assert ask(r#"{"op":"resolve","items":[]}"#) == invalid()
+    assert ask(r#"{"op":"get","kind":"profile","id":"missing"}"#) == error("notFound")
+}
+
+test "product and ASCII version orders differ" {
+    let a = std.json.decode<ReleaseList>(ask(r#"{"op":"releases","id":"sample.demo"}"#))?
+    let b = std.json.decode<ReleaseList>(ask(r#"{"op":"versions","id":"sample.demo"}"#))?
+    assert a.items[0].version == "2.0.0-alpha" && a.latestStableVersion == .Some("1.10.0")
+    assert a.items[3].version == "1.0.0+10" && a.items[4].version == "1.0.0+02"
+    assert b.items[3].version == "1.10.0" && b.items[4].version == "1.9.0"
+}
+
+test "invalid versions sort last but invalidate a summary" {
+    let p = std.json.decode<Dataset>(r#"{"generation":3,"plugins":[{"id":"ab","publisher":"a","manifest":{"name":"X"},"versions":[{"version":"bad","target":"linux","size":1},{"version":"1.0.0","target":"any","size":2}]}],"documents":[]}"#)?
+    assert versions(p.plugins[0].versions, "", false)[1].version == "bad"
+    assert summaries(p, "", "") == error("malformedVersion")
+    assert versions(p.plugins[0].versions, "win", false).len() == 1
+    assert catalog(p, "")[0].compatibility.targets.len() == 2
+}
+
+test "overlay display labels" {
+    assert overlay_kind(.Some("legacy"), "alert", .None) == "legacy"
+    assert overlay_kind(.None, "alert", .None) == "follow"
+    assert overlay_kind(.None, "alert", .Some("like")) == "like"
+    assert overlay_kind(.None, "gift-combo", .None) == "gift"
+    assert overlay_kind(.None, "reveal", .None) == "ranking"
+    assert overlay_kind(.None, "leaderboard", .None) == "likes"
+    assert overlay_kind(.None, "", .None) == "chat"
+}
+
+test "unsupported commands are explicit" {
+    for op in ["migrate", "login", "sign", "grant-role", "serve", "run-workers"] {
+        assert ask("{\"op\":\"$op\"}") == error("unsupportedOperation")
+    }
+}
+
+test "ambiguous synthetic data and unknown fields are rejected" {
+    assert ask(r#"{"op":"list","unexpected":1}"#) == invalid()
+    assert ask(r#"{"op":"list","data":{"generation":0,"plugins":[],"documents":[]}}"#) == invalid()
+    let data = sample()
+    let doc = data.documents[0].clone()
+    data.documents.push(doc)
+    assert !valid_fixture(data)
+}

@@ -1,0 +1,24 @@
+namespace remake
+
+// Synthetic, read-only fixtures. Never open a real registry or a local profile.
+fn sample() -> Dataset {
+    let input = r#"{
+      "generation":1,
+      "plugins":[{"id":"sample.demo","publisher":"sample","manifest":{"name":""},
+        "versions":[
+          {"version":"1.0.0","target":"any","size":1},
+          {"version":"1.0.0+02","target":"any","size":1},
+          {"version":"1.0.0+10","target":"any","size":1},
+          {"version":"1.9.0","target":"any","size":1},
+          {"version":"1.10.0","target":"any","size":1},
+          {"version":"2.0.0-alpha","target":"any","size":1}
+        ]}],
+      "documents":[
+        {"id":"overlay-1","kind":"overlay","revision":2,"title":"Gifts","behavior":"gift-combo"},
+        {"id":"profile-2","kind":"profile","revision":5,"title":"Studio","description":"  Café  "},
+        {"id":"profile-1","kind":"profile","revision":1,"title":"Mobile","description":{"fr":"Mobile","en":"Portrait"}},
+        {"id":"template-1","kind":"template","revision":3,"title":"Alerts","description":{"fr":"Bonjour","de":"Hallo"}}
+      ]
+    }"#
+    std.json.decode<Dataset>(input) ?? Dataset { generation: .None, plugins: Vec.new(), documents: Vec.new() }
+}

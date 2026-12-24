@@ -1,0 +1,100 @@
+namespace remake
+
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct Identity { kind: str, id: str }
+
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct Cursor {
+    generation: Option<u64>
+    kind: str
+    query: str
+    target: str
+    rank: u64
+    id: str
+}
+
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct Request {
+    op: str
+    snapshot: Option<Snapshot>
+    changes: Option<Vec<Change>>
+    values: Option<Vec<std.json.Value>>
+    text: Option<str>
+    data: Option<Dataset>
+    manifest: Option<Manifest>
+    kind: Option<str>
+    id: Option<str>
+    target: Option<str>
+    q: Option<str>
+    limit: Option<u64>
+    cursor: Option<Cursor>
+    items: Option<Vec<Identity>>
+}
+
+fn dispatch(req: Request) -> str {
+    if req.op == "selections" {
+        let .Some(changes) = req.changes else { return invalid() }
+        return replay(req.snapshot, changes)
+    }
+    if req.op == "assetLabel" || req.op == "overlayTitle" {
+        let .Some(raw) = req.text else { return invalid() }
+        let result = if req.op == "assetLabel" { asset_label(raw) } else { overlay_title(raw) }
+        return std.json.encode(result)
+    }
+    if req.op == "equivalent" || req.op == "variable" {
+        let .Some(values) = req.values else { return invalid() }
+        if req.op == "variable" {
+            if values.len() != 1 { return invalid() }
+            return std.json.encode(variable(req.id ?? "", values[0]))
+        }
+        if values.len() != 2 { return invalid() }
+        return std.json.encode(equivalent(values[0], values[1]))
+    }
+    if req.op == "present" {
+        let .Some(m) = req.manifest else { return invalid() }
+        return std.json.encode(sanitize(m))
+    }
+    if req.op != "list" && req.op != "get" && req.op != "resolve"
+        && req.op != "summaries" && req.op != "versions" && req.op != "releases" {
+        return error("unsupportedOperation")
+    }
+    if req.target is .Some(t) { if !valid_target(t) { return invalid() } }
+    let target = req.target ?? ""
+    let data = req.data ?? sample()
+    if !valid_fixture(data) { return invalid() }
+    if req.op == "list" { return list_items(req, data, target) }
+    if req.cursor is .Some(_) { return invalid() }
+    if req.op == "summaries" {
+        let query = req.q ?? ""
+        if query.len() > 100 { return invalid() }
+        return summaries(data, target, query)
+    }
+    if req.op == "resolve" {
+        let .Some(refs) = req.items else { return invalid() }
+        if refs.len() == 0 || refs.len() > 50 || target != "" { return invalid() }
+        return std.json.encode(resolve(catalog(data, ""), refs))
+    }
+    let .Some(id) = req.id else { return invalid() }
+    if req.op == "get" {
+        let .Some(kind) = req.kind else { return invalid() }
+        if rank(kind) == 4 { return invalid() }
+        let ref = Identity { kind: kind.clone(), id: id.clone() }
+        let .Some(item) = lookup(catalog(data, target), ref) else { return error("notFound") }
+        return std.json.encode(item)
+    }
+    releases(data, id, target, req.op == "versions")
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let raw = std.sys.Stdio.read_all_bytes(16384)?
+    let request = std.json.decode_bytes<Request>(raw.view_of()) catch {
+        std.json.Bad { .. } => {
+            std.sys.Stdio.write_out(r#"{"error":"invalidRequest"}"#)?
+            return
+        }
+    }
+    std.sys.Stdio.write_out("${dispatch(request)}\n")?
+}

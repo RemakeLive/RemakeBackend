@@ -1,0 +1,123 @@
+namespace remake
+
+@derive(std.Json)
+struct Problem { error: str }
+
+fn error(code: str) -> str { std.json.encode(Problem { error: code.clone() }) }
+fn invalid() -> str { error("invalidRequest") }
+
+fn valid_target(target: str) -> bool {
+    if target.len() == 0 || target.len() > 128 { return false }
+    let bytes: [u8] = target
+    for c in bytes {
+        if !std.text.is_ascii_alnum(c) && c != '_' && c != '-' { return false }
+    }
+    true
+}
+
+fn valid_query(q: str) -> bool {
+    if q == "" { return true }
+    std.text.char_count(q) <= 100 && clipped(q, 100, true) is .Some(_)
+}
+
+fn list_items(req: Request, data: Dataset, target: str) -> str {
+    let kind = req.kind ?? ""
+    let query = trimmed(req.q ?? "")
+    let limit = req.limit ?? 50u64
+    if limit == 0 || limit > 50 || !valid_query(query) { return invalid() }
+    if kind != "" && rank(kind) == 4 { return invalid() }
+    if req.cursor is .Some(c) {
+        if c.kind != kind || c.query != query || c.target != target || c.rank > 3 || c.id == "" {
+            return invalid()
+        }
+        if c.generation != data.generation { return error("expired") }
+    }
+    let rows = catalog(data, target)
+    let items: Vec<Item> = Vec.new()
+    let next: Option<Cursor> = .None
+    for row in rows {
+        let r = rank(row.identity.kind)
+        if kind != "" && row.identity.kind != kind { continue }
+        if req.cursor is .Some(c) {
+            if r < c.rank || (r == c.rank && row.identity.id <= c.id) { continue }
+        }
+        if !matches(row, query) { continue }
+        if items.len() == limit {
+            let last = items[limit - 1].identity
+            next = .Some(Cursor {
+                generation: data.generation, kind: kind.clone(), query: query.clone(),
+                target: target.clone(), rank: rank(last.kind), id: last.id.clone(),
+            })
+            break
+        }
+        items.push(row.clone())
+    }
+    let state = if data.generation is .Some(_) { "ready" } else { "noActiveGeneration" }
+    std.json.encode(Page {
+        apiVersion: 3, generation: data.generation, dataState: state, items, nextCursor: next,
+    })
+}
+
+@derive(std.Json)
+struct Summary { id: str, latestStableVersion: Option<str> }
+
+@derive(std.Json)
+struct Summaries { generation: Option<str>, items: Vec<Summary> }
+
+fn summaries(data: Dataset, target: str, query: str) -> str {
+    let items: Vec<Summary> = Vec.new()
+    let .Some(gen) = data.generation else {
+        return std.json.encode(Summaries { generation: .None, items })
+    }
+    for plugin in data.plugins {
+        if !contains(plugin.id, std.text.ascii_lower_str(query)) { continue }
+        let rows = versions(plugin.versions, target, false)
+        if rows.len() == 0 { continue }
+        for row in rows {
+            if parse_version(row.version) is .None { return error("malformedVersion") }
+        }
+        items.push(Summary { id: plugin.id.clone(), latestStableVersion: stable(rows) })
+    }
+    items.sort_by(|a, b| a.id.cmp(b.id))
+    if items.len() > 50 { return error("fixtureTooLarge") }
+    std.json.encode(Summaries { generation: .Some("$gen"), items })
+}
+
+@derive(std.Json)
+struct ReleaseList { id: str, items: Vec<Release>, latestStableVersion: Option<str> }
+
+fn releases(data: Dataset, id: str, target: str, ascii: bool) -> str {
+    if data.generation is .None { return error("notFound") }
+    for plugin in data.plugins {
+        if plugin.id != id { continue }
+        let sorted = versions(plugin.versions, target, false)
+        if sorted.len() == 0 { return error("notFound") }
+        if ascii && sorted.len() > 50 { return error("fixtureTooLarge") }
+        let latest = stable(sorted)
+        let rows = if ascii { versions(plugin.versions, target, true) } else { sorted }
+        return std.json.encode(ReleaseList { id: id.clone(), items: rows, latestStableVersion: latest })
+    }
+    error("notFound")
+}
+
+// Keyset traversal needs unique identities. Database-backed code gets
+// this invariant from the schema. Reject ambiguous offline fixtures.
+fn valid_fixture(data: Dataset) -> bool {
+    if data.generation is .Some(g) { if g == 0 { return false } }
+    let ids: Vec<str> = Vec.new()
+    for p in data.plugins {
+        if !plugin_key(p.id) || ids.contains(p.id) { return false }
+        ids.push(p.id.clone())
+        for v in p.versions {
+            if !valid_target(v.target) { return false }
+        }
+    }
+    let docs: Vec<str> = Vec.new()
+    for d in data.documents {
+        if rank(d.kind) == 0 || rank(d.kind) > 3 || d.id == "" || d.revision == 0 { return false }
+        let identity = "${d.kind}/${d.id}"
+        if docs.contains(identity) { return false }
+        docs.push(identity)
+    }
+    true
+}

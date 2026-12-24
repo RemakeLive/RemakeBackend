@@ -1,0 +1,99 @@
+namespace remake
+
+test "trims_strips_controls_and_drops_empty_values" {
+    let input = std.json.decode<Manifest>(r#"{"name":"  Gift Alerts  ","description":"Plays a sound\u0007 on gifts","authors":["Ana",""," Bo "],"homepage":"http://example.test"}"#)?
+    let p = sanitize(input)
+    assert p.name == "Gift Alerts" && p.summary == .None
+    assert p.authors.len() == 2 && p.authors[0] == "Ana" && p.authors[1] == "Bo"
+    assert p.homepage == .None
+}
+
+test "categories_are_lowercase_ascii_and_bounded" {
+    let input = std.json.decode<Manifest>(r#"{"name":"demo","categories":["Audio","bad category","moderation","xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"]}"#)?
+    let p = sanitize(input)
+    assert p.categories.len() == 2 && p.categories[0] == "audio" && p.categories[1] == "moderation"
+    assert category("à") == .None && category("  A-1 ") == .Some("a-1")
+}
+
+test "long_text_is_truncated_on_character_boundaries" {
+    let text = std.text.repeat("é", 200)
+    assert clipped(text, 120, true) == .Some(std.text.repeat("é", 120))
+    assert clipped("😀abc", 2, true) == .Some("😀a")
+    assert clipped("abc\nx", 2, true) == .None
+}
+
+test "https_homepage_and_bounded_dependencies_are_kept" {
+    let raw = "{"
+    for i in 0..40 {
+        if i != 0 { raw.push(",") }
+        raw.push("\"dep$i\":\"^1\"")
+    }
+    raw.push("}")
+    let input = std.json.decode<Manifest>(r#"{"name":"demo","homepage":"https://example.test/plugin"}"#)?
+    input.dependencies = .Some(json(raw)?)
+    let p = sanitize(input)
+    assert p.dependencies.len() == 32
+    assert p.homepage == .Some("https://example.test/plugin")
+    assert homepage("https://user@example.test") == .None
+    assert homepage("https:///file") == .None
+}
+
+test "labels_are_trimmed_bounded_and_free_of_control_characters" {
+    assert asset_label("  Logo  ") == .Some("Logo")
+    assert asset_label("Logotipo ñ 🎉") == .Some("Logotipo ñ 🎉")
+    assert asset_label(std.text.repeat("a", 120)) is .Some(_)
+    for s in ["","  ","a\nb","tab\there","nul\u{0}","esc\u{1b}","c1\u{85}x","se\u{2028}p"] {
+        assert asset_label(s) == .None
+    }
+    assert asset_label(std.text.repeat("a", 121)) == .None
+}
+
+test "titles_follow_the_same_rules_as_before" {
+    assert overlay_title("   ") == .None
+    assert overlay_title("a\u{0}b") == .None
+    assert overlay_title("\tDemo") == .None
+    assert overlay_title(" Demo ") == .Some("Demo")
+}
+
+test "variables_accept_each_type_with_a_matching_value" {
+    for s in ["commandPort","ratio","negative","_flag","greeting.text-1_a","A1._-b"] {
+        assert variable_name(s)
+    }
+    for n in ["46665","0.25","-3"] { assert variable_type("number",json(n)?) }
+    assert variable_type("boolean",json("false")?)
+    assert variable_type("text",json(r#""hola""#)?)
+    assert variable_type("text",json(r#""""#)?)
+    assert variable_type("list",json(r#"["a","b"]"#)?)
+    assert variable_type("list",json("[]")?)
+    assert variable("tags",json(r#"{"schemaVersion":1,"name":"tags","type":"list","value":["abc"]}"#)?)
+}
+
+test "variables_refuse_secrets_wrong_types_bad_names_and_oversize_values" {
+    for key in ["","9lives","has space","semi;colon","slash/a","{{ x }}","é"] { assert !variable_name(key) }
+    assert variable_name(std.text.repeat("k",64)) && !variable_name(std.text.repeat("k",65))
+    assert !variable_type("secret",json(r#""test""#)?)
+    assert !variable_type("number",json(r#""1""#)?)
+    assert !variable_type("list",json("[1]")?)
+    assert !variable_type("text",.Str(std.text.repeat("x",4097)))
+    assert variable_type("text",.Str(std.text.repeat("x",4096)))
+    assert !variable("a",json(r#"{"schemaVersion":1,"name":"b","type":"text","value":"x"}"#)?)
+    assert !variable("a",json(r#"{"schemaVersion":1,"name":"a","type":"text","value":"x","extra":1}"#)?)
+}
+
+test "jsonb_numeric_equivalence_preserves_exact_decimal_wire_values" {
+    for (x,y) in [
+        ("1e18","1000000000000000000"),("1.0000000000000001e18","1000000000000000100"),
+        ("1.0","1"),("-0.0","0"),("1e-6","0.000001"),
+        (r#"{"data":[1e18,-0.0,{"n":1.0}],"text":"ñ"}"#,r#"{"text":"ñ","data":[1000000000000000000,0,{"n":1}]}"#)
+    ] {
+        assert equivalent(json(x)?,json(y)?) && equivalent(json(y)?,json(x)?)
+    }
+    for (x,y) in [
+        ("18446744073709551615","18446744073709551614"),
+        ("18446744073709551615","1.8446744073709552e19"),
+        ("1.0000000000000001e18","1000000000000000128"),("1e18","1000000000000000001"),
+        ("[1,2]","[2,1]"),(r#"{"n":1}"#,r#"{"n":"1"}"#),(r#"{"n":1}"#,r#"{"n":1,"extra":null}"#)
+    ] {
+        assert !equivalent(json(x)?,json(y)?) && !equivalent(json(y)?,json(x)?)
+    }
+}

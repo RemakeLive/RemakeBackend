@@ -1,0 +1,128 @@
+namespace remake
+
+// Only in-memory, single-process selections. A null value denotes deletion.
+@derive(std.Json, Eq)
+@std.Json(deny_unknown_fields)
+struct Selection { schemaVersion: u64, pluginId: str, version: str, enabled: bool }
+
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct Record {
+    collection: str
+    key: str
+    revision: i64
+    deleted: bool
+    value: Option<Selection>
+}
+
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct Snapshot { schemaVersion: u64, cursor: i64, records: Vec<Record> }
+
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct Change {
+    action: str
+    key: str
+    value: Option<Selection>
+    record: Option<Record>
+}
+
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct Pending { baseRevision: Option<i64>, edit: Option<Selection>, conflict: bool }
+
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct Entry { key: str, remote: Option<Record>, pending: Option<Pending> }
+
+fn plugin_key(key: str) -> bool {
+    let bytes: [u8] = key
+    if bytes.len() < 2 || bytes.len() > 128 || !std.text.is_ascii_lower(bytes[0]) { return false }
+    for c in bytes {
+        if !std.text.is_ascii_lower(c) && !std.text.is_ascii_digit(c)
+            && c != '.' && c != '_' && c != '-' { return false }
+    }
+    true
+}
+
+fn valid_selection(key: str, value: Option<Selection>) -> bool {
+    if !plugin_key(key) { return false }
+    if value is .Some(v) {
+        return v.schemaVersion == 1 && v.pluginId == key && v.version.len() <= 64
+            && parse_version(v.version) is .Some(_)
+    }
+    true
+}
+
+fn valid_record(r: Record) -> bool {
+    r.collection == "plugin-selections" && r.revision > 0
+        && r.deleted == (r.value is .None) && valid_selection(r.key, r.value)
+}
+
+fn valid_snapshot(s: Snapshot) -> bool {
+    if s.schemaVersion != 1 || s.cursor < 0 || s.records.len() > 1000 { return false }
+    let seen: Vec<str> = Vec.new()
+    for r in s.records {
+        if !valid_record(r) || r.revision > s.cursor || seen.contains(r.key) { return false }
+        seen.push(r.key.clone())
+    }
+    true
+}
+
+fn revision(entry: Entry) -> Option<i64> {
+    if entry.remote is .Some(old) { return .Some(old.revision) }
+    .None
+}
+
+fn apply_change(mut entry: Entry, event: Change) -> str {
+    let base = revision(entry)
+    if event.action == "stage" {
+        if !valid_selection(event.key, event.value) { return "configuration" }
+        let pending = entry.pending.clone() ?? Pending { baseRevision: base, edit: .None, conflict: false }
+        pending.edit = event.value.clone()
+        entry.pending = .Some(pending)
+        return ""
+    }
+    if event.action == "apply" {
+        let .Some(row) = event.record else { return "protocol" }
+        if row.key != event.key || !valid_record(row) { return "protocol" }
+        if base is .Some(old) { if old >= row.revision { return "" } }
+        if entry.pending.clone() is .Some(p) {
+            if p.edit == row.value { entry.pending = .None }
+            else {
+                let next = p.clone()
+                if next.baseRevision != .Some(row.revision) { next.conflict = true }
+                entry.pending = .Some(next)
+            }
+        }
+        entry.remote = .Some(row.clone())
+        return ""
+    }
+    if event.action != "discard" && event.action != "rebase" { return "invalidRequest" }
+    let .Some(edit) = entry.pending.clone() else { return "noPendingEdit" }
+    if event.action == "discard" { entry.pending = .None }
+    else { entry.pending = .Some(Pending { baseRevision: base, edit: edit.edit.clone(), conflict: false }) }
+    ""
+}
+
+fn replay(initial: Option<Snapshot>, events: Vec<Change>) -> str {
+    let entries: Vec<Entry> = Vec.new()
+    if initial is .Some(s) {
+        if !valid_snapshot(s) { return error("protocol") }
+        for r in s.records {
+            entries.push(Entry { key: r.key.clone(), remote: .Some(r.clone()), pending: .None })
+        }
+    }
+    for event in events {
+        let i = 0u64
+        while i < entries.len() && entries[i].key != event.key { i += 1 }
+        if i == entries.len() {
+            entries.push(Entry { key: event.key.clone(), remote: .None, pending: .None })
+        }
+        let problem = apply_change(mut entries[i], event)
+        if problem != "" { return error(problem) }
+    }
+    entries.sort_by(|a,b| a.key.cmp(b.key))
+    std.json.encode(entries)
+}

@@ -162,9 +162,6 @@ fn store_error(rid: &RequestId, error: CatalogV3StoreError) -> V3Error {
 fn localized_text(value: &Value, max: usize) -> Option<String> {
     let text = match value {
         Value::String(s) => Some(s.as_str()),
-        #[cfg(blood_catalog)]
-        Value::Object(map) => crate::blood_catalog::locale(map),
-        #[cfg(not(blood_catalog))]
         Value::Object(map) => map.get("en").and_then(Value::as_str).or_else(|| {
             let mut keys: Vec<&String> = map.keys().collect();
             keys.sort();
@@ -191,9 +188,6 @@ fn installable(row: &CatalogV3PluginRow) -> bool {
 /// version; a plugin with none is listed but not offered for installation.
 fn plugin_item(plugin_id: &str, generation: i64, rows: &[&CatalogV3PluginRow]) -> Value {
     let mut versions: Vec<&CatalogV3PluginRow> = rows.to_vec();
-    #[cfg(blood_catalog)]
-    crate::blood_catalog::sort(&mut versions, |v| &v.version);
-    #[cfg(not(blood_catalog))]
     versions.sort_by(|a, b| {
         let av = semver::Version::parse(&a.version).ok();
         let bv = semver::Version::parse(&b.version).ok();

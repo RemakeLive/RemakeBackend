@@ -1,0 +1,158 @@
+namespace remake
+
+// Unicode scalars, not bytes. Keep the original byte offsets so we can
+// truncate once, without splitting a multibyte scalar.
+fn trimmed(s: str) -> str {
+    let start = s.len()
+    let end = 0u64
+    let at = 0u64
+    while at < s.len() {
+        let d = std.text.decode_char(s, at)
+        if !std.text.is_whitespace(d.c) {
+            if start == s.len() { start = at }
+            end = at + d.len
+        }
+        at += d.len
+    }
+    if start >= end { return "" }
+    let bytes: [u8] = s
+    std.text.from_utf8_slice(bytes[start..end]) ?? ""
+}
+
+fn clipped(s: str, max: u64, reject_controls: bool) -> Option<str> {
+    let value = trimmed(s)
+    if value == "" { return .None }
+    let at = 0u64
+    let cut = 0u64
+    let count = 0u64
+    while at < value.len() {
+        let d = std.text.decode_char(value, at)
+        if reject_controls && (d.c < 32 || (d.c >= 127 && d.c <= 159)) { return .None }
+        at += d.len
+        if count < max { cut = at }
+        count += 1
+    }
+    let bytes: [u8] = value
+    .Some(std.text.from_utf8_slice(bytes[0..cut]) ?? "")
+}
+
+fn localized(v: std.json.Value, max: u64) -> Option<str> {
+    if v is .Str(s) { return clipped(s, max, false) }
+    if v is .Object { keys, values } {
+        let best: Option<u64> = .None
+        for i in 0..keys.len() {
+            if values[i] is .Str(s) {
+                if keys[i] == "en" { return clipped(s, max, false) }
+                if best is .Some(j) {
+                    if keys[i] < keys[j] { best = .Some(i) }
+                } else { best = .Some(i) }
+            }
+        }
+        if best is .Some(i) {
+            if values[i] is .Str(s) { return clipped(s, max, false) }
+        }
+    }
+    .None
+}
+
+fn category(raw: str) -> Option<str> {
+    let key = std.text.ascii_lower_str(trimmed(raw))
+    if key == "" || key.len() > 32 { return .None }
+    let bytes: [u8] = key
+    for b in bytes {
+        if !std.text.is_ascii_alnum(b) && b != '-' { return .None }
+    }
+    .Some(key)
+}
+
+fn homepage(raw: str) -> Option<str> {
+    let .Some(url) = clipped(raw, 200, true) else { return .None }
+    if !std.text.starts_with(url, "https://") || url.len() == 8 { return .None }
+    let pos = 8u64
+    let host = true
+    while pos < url.len() {
+        let d = std.text.decode_char(url, pos)
+        if std.text.is_whitespace(d.c) || (host && d.c == 64) { return .None }
+        if d.c == 47 || d.c == 63 || d.c == 35 {
+            if pos == 8 { return .None }
+            host = false
+        }
+        pos += d.len
+    }
+    .Some(url)
+}
+
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct Manifest {
+    name: str
+    description: Option<str>
+    categories: Option<Vec<str>>
+    authors: Option<Vec<str>>
+    engine: Option<str>
+    homepage: Option<str>
+    dependencies: Option<std.json.Value>
+}
+
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct Presentation {
+    name: str
+    summary: Option<str>
+    categories: Vec<str>
+    authors: Vec<str>
+    engine: Option<str>
+    homepage: Option<str>
+    dependencies: Map<str, str>
+}
+
+fn sanitize(raw: Manifest) -> Presentation {
+    let cats: Vec<str> = Vec.new()
+    if raw.categories is .Some(entries) {
+        for entry in entries {
+            if category(entry) is .Some(c) { cats.push(c) }
+            if cats.len() == 8 { break }
+        }
+    }
+    let authors: Vec<str> = Vec.new()
+    if raw.authors is .Some(entries) {
+        for entry in entries {
+            if clipped(entry, 80, true) is .Some(a) { authors.push(a) }
+            if authors.len() == 8 { break }
+        }
+    }
+    let deps: Map<str, str> = Map.new()
+    if raw.dependencies is .Some(obj) {
+        if obj is .Object { keys, values } {
+            let order: Vec<u64> = Vec.new()
+            for i in 0..keys.len() { order.push(i) }
+            order.sort_by(|i, j| keys[i].cmp(keys[j]))
+            let count = 0u64
+            for i in order {
+                let .Some(key) = clipped(keys[i], 128, true) else { continue }
+                let .Str(val) = values[i] else { continue }
+                let .Some(text) = clipped(val, 128, true) else { continue }
+                deps.insert(key, text)
+                count += 1
+                if count == 32 { break }
+            }
+        }
+    }
+    Presentation {
+        name: clipped(raw.name, 120, true) ?? "",
+        summary: clipped(raw.description ?? "", 500, true),
+        categories: cats, authors,
+        engine: clipped(raw.engine ?? "", 64, true),
+        homepage: homepage(raw.homepage ?? ""),
+        dependencies: deps,
+    }
+}
+
+fn overlay_kind(legacy: Option<str>, behavior: str, event: Option<str>) -> str {
+    if legacy is .Some(k) { return k.clone() }
+    if behavior == "alert" { return (event ?? "follow").clone() }
+    if behavior == "gift-combo" { return "gift" }
+    if behavior == "leaderboard" { return "likes" }
+    if behavior == "ranking" || behavior == "reveal" { return "ranking" }
+    "chat"
+}
