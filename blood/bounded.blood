@@ -1,0 +1,119 @@
+namespace remake
+
+@derive(std.Json)
+struct EpochPaths {
+    epochPath: str, barrierPath: str, header: str, staleStatus: u64
+    requireEpochPath: Option<str>, missingEpochStatus: Option<u64>
+}
+@derive(std.Json)
+struct RemoteSync {
+    basePath: str, schemaVersion: u64, collections: Vec<str>, maxRecords: u64
+    maxBytes: u64, maxDocumentBytes: u64, conflictStatus: u64, expiredCursorStatus: u64
+    preconditionsRequired: bool, optionalCollections: Option<Vec<str>>, writeEpochBarrier: Option<EpochPaths>
+}
+@derive(std.Json)
+struct Announced { apiVersion: u64, instanceMode: str, userConfigurableRegistries: bool, sync: RemoteSync }
+@derive(std.Json)
+struct Capabilities { maxRecords: u64, maxDocumentBytes: u64, variables: bool, writeEpochBarrier: bool, requireWriteEpoch: bool }
+
+fn discovery(raw: str) -> str {
+    let bad = error("protocol")
+    let doc = std.json.decode<Announced>(raw) catch { _ => return bad }
+    if doc.apiVersion != 2 || doc.instanceMode != "single" || doc.userConfigurableRegistries { return bad }
+    let s = doc.sync
+    if s.basePath != "/api/v2/sync" || s.schemaVersion != 2 || s.collections.len() != 5 || s.maxRecords != 1000 || s.maxBytes != 8388608 || s.maxDocumentBytes != 262144 || s.conflictStatus != 409 || s.expiredCursorStatus != 410 || !s.preconditionsRequired { return bad }
+    for name in ["plugin-selections","rule-templates","profiles","plugin-settings","preferences"] {
+        if !s.collections.contains(name) { return bad }
+    }
+    let extra = s.optionalCollections.clone() ?? []
+    let caps = Capabilities { maxRecords: s.maxRecords, maxDocumentBytes: s.maxDocumentBytes, variables: extra.contains("variables"), writeEpochBarrier: false, requireWriteEpoch: false }
+    if s.writeEpochBarrier is .Some(e) {
+        if e.epochPath != "/api/v2/sync/write-epoch" || e.barrierPath != "/api/v2/sync/write-barrier" || e.header != "X-Workspace-Write-Epoch" || e.staleStatus != 412 { return bad }
+        caps.writeEpochBarrier = true
+        if e.requireEpochPath is .Some(_) || e.missingEpochStatus is .Some(_) {
+            if e.requireEpochPath != .Some("/api/v2/sync/require-write-epoch") || e.missingEpochStatus != .Some(428) { return bad }
+            caps.requireWriteEpoch = true
+        }
+    }
+    std.json.encode(caps)
+}
+
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct PageSummary { id: str, metadataPath: str, latestStableVersion: std.json.Value }
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct PageSummaries { generation: std.json.Value, items: Vec<PageSummary>, nextCursor: std.json.Value }
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct PageRelease {
+    version: str, target: str, sha256: str, size: str, yanked: bool
+    keyRevoked: bool, publisherApproved: bool, advisory: std.json.Value
+}
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct PageReleases { generation: str, id: str, metadataPath: str, items: Vec<PageRelease>, nextCursor: std.json.Value }
+
+fn decimal_id(raw: str) -> Option<u64> {
+    let n = std.num.parse_u64(raw) catch { _ => return .None }
+    if n == 0 || n > 9223372036854775807u64 || "$n" != raw { return .None }
+    .Some(n)
+}
+fn cursor_position(r: ReadQuery, g: u64, token: str) -> Option<str> {
+    if r.resource == "plugin-summaries" {
+        let .Some(c) = summary_key(token) else { return .None }
+        if c.generation != g || c.q != r.q || c.target != r.target { return .None }
+        return .Some(c.last.clone())
+    }
+    let .Some(raw) = decoded(token) else { return .None }
+    let v = std.json.decode<VersionKey>(raw) catch { _ => return .None }
+    if v.kind != "versions" || v.generation != g || r.id != .Some(v.id.clone()) || v.target != r.target || v.version.len() > 128 || parse_version(v.version) is .None || !valid_target(v.last_target) { return .None }
+    if r.target is .Some(t) { if v.last_target != t && v.last_target != "any" { return .None } }
+    .Some("${v.version}/${v.last_target}")
+}
+
+fn bounded_response(r: ReadQuery, raw: str) -> bool {
+    if r.resource == "pagination-capabilities" {
+        let doc = std.json.Value.parse(raw) catch { _ => return false }
+        let expected = std.json.Value.parse(r#"{"schemaVersion":1,"summaryPath":"/api/v2/catalog/plugin-summaries","versionPagePath":"/api/v2/catalog/plugins/{id}/version-pages","maxItems":50,"maxBytes":524288,"versionOrder":"ascii-version-target"}"#) catch { _ => return false }
+        return equivalent(doc,expected)
+    }
+    let g = r.generation ?? 0u64
+    let last = ""
+    if r.cursor is .Some(token) { last = cursor_position(r,g,token) ?? "" }
+    let next = std.json.Value.Null
+    let any = false
+    if r.resource == "plugin-summaries" {
+        let p = std.json.decode<PageSummaries>(raw) catch { _ => return false }
+        if p.generation.is_null() { return g == 0 && p.items.len() == 0 && p.nextCursor.is_null() }
+        let .Some(n) = decimal_id(p.generation.as_str() ?? "") else { return false }
+        if (g != 0 && n != g) || p.items.len() > 50 { return false }
+        g = n
+        for item in p.items {
+            if item.id <= last || metadata_path(g,item.id) != .Some(item.metadataPath.clone()) { return false }
+            if r.q is .Some(q) { if !std.text.contains(item.id,std.text.ascii_lower_str(q)) { return false } }
+            if !item.latestStableVersion.is_null() {
+                let version = item.latestStableVersion.as_str() ?? ""
+                let .Some(v) = parse_version(version) else { return false }
+                if version.len() > 128 || v.is_prerelease() { return false }
+            }
+            last = item.id.clone()
+            any = true
+        }
+        next = p.nextCursor.clone()
+    } else {
+        let p = std.json.decode<PageReleases>(raw) catch { _ => return false }
+        let .Some(n) = decimal_id(p.generation) else { return false }
+        if (g != 0 && n != g) || p.items.len() > 50 || r.id != .Some(p.id.clone()) || metadata_path(n,p.id) != .Some(p.metadataPath.clone()) { return false }
+        g = n
+        for row in p.items {
+            let pos = "${row.version}/${row.target}"
+            if pos <= last || row.version.len() > 128 || parse_version(row.version) is .None || !valid_target(row.target) || !hex_shape(row.sha256,64) || decimal_id(row.size) is .None || !row.advisory.is_null() { return false }
+            if r.target is .Some(t) { if row.target != t && row.target != "any" { return false } }
+            last = pos.clone()
+            any = true
+        }
+        next = p.nextCursor.clone()
+    }
+    next.is_null() || (any && cursor_position(r,g,next.as_str() ?? "") == .Some(last.clone()))
+}

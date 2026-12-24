@@ -9,6 +9,7 @@ struct ReadQuery {
     generation: Option<u64>
     id: Option<str>
     q: Option<str>
+    cursor: Option<str>
     after: Option<str>
     target: Option<str>
     kind: Option<str>
@@ -121,11 +122,24 @@ fn component(raw: str) -> str {
 }
 
 fn fetch_public(r: ReadQuery) -> str needs { http.Client } {
-    if r.port < 1024 || r.port > 65535 || (r.resource != "plugins" && r.resource != "documents") { return invalid() }
-    let url = "http://127.0.0.1:${r.port}/api/v2/catalog/${r.resource}"
-    if r.id is .Some(id) {
-        if r.resource != "plugins" || !plugin_key(id) { return invalid() }
-        url.push("/$id")
+    let bounded = r.resource == "plugin-summaries" || r.resource == "version-pages" || r.resource == "pagination-capabilities"
+    let caps = r.resource == "capabilities"
+    if r.port < 1024 || r.port > 65535 || (!caps && !bounded && r.resource != "plugins" && r.resource != "documents") { return invalid() }
+    let url = "http://127.0.0.1:${r.port}/api/v2"
+    if caps { url.push("/capabilities") }
+    else if r.resource == "version-pages" {
+        let .Some(id) = r.id else { return invalid() }
+        if !plugin_key(id) { return invalid() }
+        url.push("/catalog/plugins/$id/version-pages")
+    } else {
+        url.push("/catalog/${r.resource}")
+        if r.id is .Some(id) {
+            if r.resource != "plugins" || !plugin_key(id) { return invalid() }
+            url.push("/$id")
+        }
+    }
+    if r.cursor is .Some(token) {
+        if !bounded || r.generation is .None || cursor_position(r,r.generation ?? 0u64,token) is .None { return error("configuration") }
     }
     let sep = "?"
     if r.generation is .Some(g) {
@@ -133,17 +147,24 @@ fn fetch_public(r: ReadQuery) -> str needs { http.Client } {
         url.push("?generation=$g")
         sep = "&"
     }
-    for (key,value) in [("q",r.q.clone()),("after",r.after.clone()),("target",r.target.clone()),("kind",r.kind.clone())] {
+    for (key,value) in [("cursor",r.cursor.clone()),("q",r.q.clone()),("after",r.after.clone()),("target",r.target.clone()),("kind",r.kind.clone())] {
         if value is .Some(v) {
-            if v.len() > 256 || (key == "target" && !valid_target(v)) { return invalid() }
+            if v.len() > 2048 || (key != "cursor" && v.len() > 256) || (key == "target" && !valid_target(v)) { return invalid() }
             url.push("$sep$key=${component(v)}")
             sep = "&"
         }
     }
-    let req = http.ClientRequest.get(url).with_timeout(http.ClientTimeout { total_ms: 3000 }).with_max_response_bytes(1048576)
+    let limit = if caps { 65536u64 } else if bounded { 524288u64 } else { 1048576u64 }
+    let req = http.ClientRequest.get(url).with_timeout(http.ClientTimeout { total_ms: 3000 }).with_max_response_bytes(limit + 65536)
     let response = http.Client.execute(req) catch { _ => return error("transport") }
-    if response.status != 200 { return error("http") }
+    if response.status != 200 { return "{\"error\":\"http\",\"status\":${response.status}}" }
     let raw = std.bytes.to_str(response.body.view_of()) ?? ""
+    if raw.len() > limit { return error("protocol") }
+    if caps { return discovery(raw) }
+    if bounded {
+        if !bounded_response(r,raw) { return error("protocol") }
+        return raw
+    }
     if !valid_public_response(raw,r) { return error("protocol") }
     raw
 }
