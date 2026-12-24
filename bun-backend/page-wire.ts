@@ -98,3 +98,30 @@ export function validate(params: Params, id?: string) {
     reject();
   return p;
 }
+export function advisory(
+  severity: string,
+  message: string,
+  url: string | null = null,
+) {
+  const text = message.trim();
+  if (
+    !["low", "moderate", "high", "critical"].includes(severity) ||
+    !text ||
+    Buffer.byteLength(text) > 1024 ||
+    /\p{Cc}/u.test(text)
+  )
+    reject();
+  if (url !== null) {
+    const parsed = URL.parse(url);
+    if (
+      !parsed ||
+      parsed.protocol !== "https:" ||
+      !parsed.hostname ||
+      parsed.username ||
+      parsed.password ||
+      url.includes("#")
+    )
+      reject();
+  }
+  return { severity, message: text, url };
+}

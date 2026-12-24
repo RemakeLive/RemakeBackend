@@ -23,7 +23,7 @@ type Release = {
   target: string;
   sha256: string;
   size: string;
-  yanked: number;
+  yanked: number | boolean;
   keyStatus: string;
   publisherStatus: string;
   severity: string | null;
@@ -107,43 +107,7 @@ export class Pages {
         t,
       );
       const rows = this.releases(gen, ids.slice(0, 50), t);
-      const items = ids.slice(0, 50).map((id) => {
-        let latest: string | null = null;
-        for (const r of rows) {
-          if (
-            r.id !== id ||
-            r.yanked ||
-            r.keyStatus !== "approved" ||
-            r.publisherStatus !== "approved"
-          )
-            continue;
-          if (!version.safeParse(r.version).success) throw new HttpError(503);
-          if (
-            !semver.prerelease(r.version) &&
-            (!latest || semver.compareBuild(r.version, latest) > 0)
-          )
-            latest = r.version;
-        }
-        return {
-          id,
-          metadataPath: metadataPath(gen, id),
-          latestStableVersion: latest,
-        };
-      });
-      const nextCursor =
-        ids.length > 50
-          ? encode({
-              kind: "summary",
-              generation: BigInt(gen),
-              q: params.q ?? null,
-              target: t,
-              last: ids[49],
-            })
-          : null;
-      const result = { generation: gen, items, nextCursor };
-      if (Buffer.byteLength(JSON.stringify(result)) > capabilities.maxBytes)
-        throw new HttpError(413);
-      return result;
+      return summarize(gen, params, ids, rows);
     })();
   }
   versions(id: string, params: Params) {
@@ -166,77 +130,220 @@ export class Pages {
           joinSql +
           " WHERE g.generation=cast(?1 as integer) AND g.plugin_id=?2 AND (?3 IS NULL OR g.target=?3 OR g.target='any') AND (g.version,g.target)>(?4,?5) ORDER BY g.version,g.target LIMIT 51",
       );
-      const items = [],
-        path = metadataPath(gen, id);
-      let nextCursor: string | null = null,
-        more = false;
-      for (const r of stmt.iterate(
+      return versionView(
         gen,
         id,
         t,
-        p?.kind === "versions" ? p.version : "",
-        p?.kind === "versions" ? p.last_target : "",
-      )) {
-        if (items.length === 50) {
-          more = true;
-          break;
-        }
-        const item = {
-          version: r.version,
-          target: r.target,
-          sha256: r.sha256,
-          size: r.size,
-          yanked: !!r.yanked,
-          keyRevoked: r.keyStatus !== "approved",
-          publisherApproved: r.publisherStatus === "approved",
-          advisory: r.severity
-            ? { severity: r.severity, message: r.message, url: r.url }
-            : null,
-        };
-        const candidate = encode({
-          kind: "versions",
-          generation: BigInt(gen),
+        stmt.iterate(
+          gen,
           id,
-          target: t,
-          version: r.version,
-          last_target: r.target,
-        });
-        if (
-          Buffer.byteLength(
-            JSON.stringify({
-              generation: gen,
-              id,
-              metadataPath: path,
-              items: [...items, item],
-              nextCursor: candidate,
-            }),
-          ) > 524288
-        ) {
-          if (!items.length) throw new HttpError(413);
-          more = true;
-          break;
-        }
-        items.push(item);
-        nextCursor = candidate;
-      }
-      return {
-        generation: gen,
-        id,
-        metadataPath: path,
-        items,
-        nextCursor: more ? nextCursor : null,
-      };
+          t,
+          p?.kind === "versions" ? p.version : "",
+          p?.kind === "versions" ? p.last_target : "",
+        ),
+      );
     })();
   }
 }
-export function pagination(app: Hono<Env>, db: Database) {
-  const repo = new Pages(db);
+
+function summarize(
+  gen: string,
+  params: Params,
+  ids: string[],
+  rows: Release[],
+) {
+  const t = params.target ?? null;
+  const items = ids.slice(0, 50).map((id) => {
+    let latest: string | null = null;
+    for (const r of rows) {
+      if (
+        r.id !== id ||
+        r.yanked ||
+        r.keyStatus !== "approved" ||
+        r.publisherStatus !== "approved"
+      )
+        continue;
+      if (!version.safeParse(r.version).success) throw new HttpError(503);
+      if (
+        !semver.prerelease(r.version) &&
+        (!latest || semver.compareBuild(r.version, latest) > 0)
+      )
+        latest = r.version;
+    }
+    return {
+      id,
+      metadataPath: metadataPath(gen, id),
+      latestStableVersion: latest,
+    };
+  });
+  const nextCursor =
+    ids.length > 50
+      ? encode({
+          kind: "summary",
+          generation: BigInt(gen),
+          q: params.q ?? null,
+          target: t,
+          last: ids[49],
+        })
+      : null;
+  const result = { generation: gen, items, nextCursor };
+  if (Buffer.byteLength(JSON.stringify(result)) > capabilities.maxBytes)
+    throw new HttpError(413);
+  return result;
+}
+function versionView(
+  gen: string,
+  id: string,
+  t: string | null,
+  rows: Iterable<Release>,
+) {
+  const items = [],
+    path = metadataPath(gen, id);
+  let nextCursor: string | null = null,
+    more = false;
+  for (const r of rows) {
+    if (items.length === 50) {
+      more = true;
+      break;
+    }
+    const item = {
+      version: r.version,
+      target: r.target,
+      sha256: r.sha256,
+      size: r.size,
+      yanked: !!r.yanked,
+      keyRevoked: r.keyStatus !== "approved",
+      publisherApproved: r.publisherStatus === "approved",
+      advisory: r.severity
+        ? { severity: r.severity, message: r.message, url: r.url }
+        : null,
+    };
+    const candidate = encode({
+      kind: "versions",
+      generation: BigInt(gen),
+      id,
+      target: t,
+      version: r.version,
+      last_target: r.target,
+    });
+    if (
+      Buffer.byteLength(
+        JSON.stringify({
+          generation: gen,
+          id,
+          metadataPath: path,
+          items: [...items, item],
+          nextCursor: candidate,
+        }),
+      ) > 524288
+    ) {
+      if (!items.length) throw new HttpError(413);
+      more = true;
+      break;
+    }
+    items.push(item);
+    nextCursor = candidate;
+  }
+  return {
+    generation: gen,
+    id,
+    metadataPath: path,
+    items,
+    nextCursor: more ? nextCursor : null,
+  };
+}
+import { Pool, type PoolClient } from "pg";
+import { transaction } from "./postgres";
+const projection =
+  'SELECT g.plugin_id id,g.version,g.target,g.sha256,g.size,y.release_id IS NOT NULL yanked,k.status "keyStatus",p.status "publisherStatus",a.severity,a.message,a.url' +
+  joinSql;
+class PostgresPages {
+  constructor(readonly pool: Pool) {}
+  private snapshot<T>(
+    params: Params,
+    fn: (tx: PoolClient, gen: string | null) => Promise<T>,
+  ) {
+    return transaction(this.pool, async (tx) => {
+      await tx.query(
+        "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY",
+      );
+      const gen =
+        (
+          await tx.query(
+            "SELECT generation::text FROM cloud_registry_generations WHERE ($1::bigint IS NULL AND status='active') OR (generation=$1 AND status IN ('active','superseded','rolled_back'))",
+            [params.generation ?? null],
+          )
+        ).rows[0]?.generation ?? null;
+      if (!gen && params.generation) reject("notFound");
+      return fn(tx, gen);
+    });
+  }
+  summaries(params: Params) {
+    const token = validate(params);
+    return this.snapshot(params, async (tx, gen) => {
+      if (!gen) return { generation: null, items: [], nextCursor: null };
+      const target = params.target ?? null;
+      const ids = (
+        await tx.query(
+          `SELECT DISTINCT g.plugin_id COLLATE "C" AS id ${joinSql} WHERE g.generation=$1 AND g.plugin_id COLLATE "C">$2 AND strpos(lower(g.plugin_id),lower($3))>0 AND ($4::text IS NULL OR g.target=$4 OR g.target='any') ORDER BY id LIMIT 51`,
+          [
+            gen,
+            token?.kind === "summary" ? token.last : "",
+            params.q ?? "",
+            target,
+          ],
+        )
+      ).rows.map((r) => r.id);
+      const { rows } = await tx.query(
+        projection +
+          "WHERE g.generation=$1 AND g.plugin_id=ANY($2) AND ($3::text IS NULL OR g.target=$3 OR g.target='any') LIMIT 10001",
+        [gen, ids.slice(0, 50), target],
+      );
+      if (rows.length > 10000) throw new HttpError(503);
+      return summarize(gen, params, ids, rows);
+    });
+  }
+  versions(id: string, params: Params) {
+    const token = validate(params, id);
+    return this.snapshot(params, async (tx, g) => {
+      const gen = g ?? reject("notFound"),
+        t = params.target ?? null;
+      const where =
+        "WHERE g.generation=$1 AND g.plugin_id=$2 AND ($3::text IS NULL OR g.target=$3 OR g.target='any')";
+      const args = [gen, id, t];
+      if (
+        !(
+          await tx.query(
+            "SELECT 1 FROM cloud_registry_generation_releases g " +
+              where +
+              " LIMIT 1",
+            args,
+          )
+        ).rowCount
+      )
+        reject("notFound");
+      const { rows } = await tx.query(
+        projection +
+          where +
+          ` AND (g.version COLLATE "C",g.target COLLATE "C")>($4,$5) ORDER BY g.version COLLATE "C",g.target COLLATE "C" LIMIT 51`,
+        [
+          ...args,
+          token?.kind === "versions" ? token.version : "",
+          token?.kind === "versions" ? token.last_target : "",
+        ],
+      );
+      return versionView(gen, id, t, rows);
+    });
+  }
+}
+export function pagination(app: Hono<Env>, db: Database | Pool) {
+  const repo = db instanceof Pool ? new PostgresPages(db) : new Pages(db);
   app.get("/api/v2/catalog/pagination-capabilities", (c) =>
     c.json(capabilities),
   );
-  app.get(capabilities.summaryPath, (c) =>
+  app.get(capabilities.summaryPath, async (c) =>
     c.json(
-      repo.summaries(
+      await repo.summaries(
         query(new URL(c.req.url).search, [
           "q",
           "target",
@@ -246,9 +353,9 @@ export function pagination(app: Hono<Env>, db: Database) {
       ),
     ),
   );
-  app.get("/api/v2/catalog/plugins/:id/version-pages", (c) =>
+  app.get("/api/v2/catalog/plugins/:id/version-pages", async (c) =>
     c.json(
-      repo.versions(
+      await repo.versions(
         c.req.param("id")!,
         query(new URL(c.req.url).search, ["target", "generation", "cursor"]),
       ),

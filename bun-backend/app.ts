@@ -296,6 +296,7 @@ export async function create(
     return c.json({ username });
   });
   plugins(app, db);
+  pagination(app, db);
   legacy(app, db, session);
   assets(app, db, session);
   backups(app, db, session);
@@ -337,7 +338,6 @@ export async function create(
 
   library(app, db, session);
   catalog(app, db, session);
-  pagination(app, db);
 
   return app;
 }
