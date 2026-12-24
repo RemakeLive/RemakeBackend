@@ -1,11 +1,15 @@
 """Loopback entry tests. All account keys and publisher keys die with this run."""
 import hashlib
+import hmac
+import sqlite3
+from concurrent.futures import ThreadPoolExecutor
 import http.client
 import json
 import pathlib
 import secrets
 import subprocess
 import tempfile
+import time
 import unittest
 from contextlib import contextmanager
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -27,8 +31,18 @@ def config():
 
 
 @contextmanager
-def server(settings):
-    with subprocess.Popen([BIN, "serve"], stdin=subprocess.PIPE, stdout=subprocess.PIPE) as p:
+def server(settings, root=None):
+    with tempfile.TemporaryDirectory() as folder:
+        if root is None:
+            root = pathlib.Path(folder) / "fresh"
+            subprocess.run([BIN, "init", root], check=True)
+        with running(settings, root) as call:
+            yield call
+
+
+@contextmanager
+def running(settings, root):
+    with subprocess.Popen([BIN, "serve", root], stdin=subprocess.PIPE, stdout=subprocess.PIPE) as p:
         try:
             p.stdin.write(json.dumps(settings).encode())
             p.stdin.close()
@@ -41,27 +55,50 @@ def server(settings):
                 if token:
                     headers["Authorization"] = "Bearer " + token
                 client.request(method, "/v1/" + path, json.dumps(data), headers)
-                response = client.getresponse()
-                body = response.read()
-                client.close()
+                try:
+                    response = client.getresponse()
+                    body = response.read()
+                finally:
+                    client.close()
                 print(method, path, response.status)
-                if response.status != status:
+                if response.status not in (status if isinstance(status, tuple) else (status,)):
                     raise AssertionError((response.status, status))
-                if status == 200:
+                if response.status == 200:
                     assert response.getheader("Cache-Control") == "no-store"
                     return json.loads(body)
 
+            request.process = p
             yield request
         finally:
             p.terminate()
             p.wait(timeout=3)
 
 
+def write(document, revision=0):
+    return dict(expected_revision=revision, document=document)
+
+
+def signed(cfg, records):
+    # Independently generate authenticated fixtures, including malformed snapshots.
+    account = cfg["accounts"][0]
+    snapshot = dict(owner=account["owner"], records=records)
+    data = b"minimal-cloud/backup/v2\0" + json.dumps(snapshot, separators=(",", ":"), ensure_ascii=False).encode()
+    mac = hmac.digest(bytes.fromhex(account["recovery_key"]), data, "sha256").hex()
+    return dict(schema="backup/v2", snapshot=snapshot, mac=mac)
+
+
 class Entry(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = pathlib.Path(folder.name) / "fresh"
+        subprocess.run([BIN, "init", self.root], check=True)
+        self.file = self.root / "minimal-v1.sqlite3"
+
     def test_auth_schema_and_zero_providers(self):
         cfg, (a, _) = config()
         with server(cfg) as call:
-            for method, path in [("PUT", "document"), ("GET", "backup"),
+            for method, path in [("PUT", "documents/home"), ("GET", "documents"), ("GET", "backup"),
                                  ("POST", "backup"), ("GET", "catalog")]:
                 call(None, method, path, 401)
                 call(secrets.token_hex(32), method, path, 401)
@@ -69,28 +106,120 @@ class Entry(unittest.TestCase):
             call(a, "GET", "providers", 404)
             for bad in [dict(DOC, schema="preferences/v2"), dict(DOC, owner="bob"),
                         dict(DOC, theme=""), dict(DOC, reduced_motion=1)]:
-                call(a, "PUT", "document", 422, bad)
-            call(a, "PUT", "document", 413, "x" * 9000)
+                call(a, "PUT", "documents/home", 422, write(bad))
+            call(a, "PUT", "documents/home", 413, "x" * 9000)
             call(a, "GET", "backup", 404)
 
     def test_isolated_restore_and_restart(self):
         cfg, (a, b) = config()
-        with server(cfg) as call:
-            call(a, "PUT", "document", 200, DOC)
-            expected = call(a, "PUT", "document", 200, DOC)
-            self.assertEqual(expected, dict(document=DOC, owner="alice", revision=2))
+        with server(cfg, self.root) as call:
+            put = lambda key, data, rev=0: call(a, "PUT", "documents/"+key, 200, write(data, rev))
+            put("home", DOC)
+            records = [put("home", DOC, 1), put("ideas", {"schema":"note/v1", "text":"Tea ☕"}),
+                       put("today", {"schema":"task/v1", "title":"Read", "done":False})]
+            self.assertEqual(records[0], dict(id="home", revision=2, document=DOC))
             backup = call(a, "GET", "backup", 200)
+            self.assertEqual(backup, signed(cfg, records))
             call(b, "POST", "backup", 422, backup)
             call(b, "GET", "backup", 404)
+            call(b, "PUT", "documents/home", 200, write(dict(DOC, theme="light")))
             call(a, "POST", "backup", 409, backup)
+            call.process.kill()
+            call.process.wait(timeout=3)
+        with server(cfg, self.root) as call:
+            self.assertEqual(call(a, "GET", "documents", 200), records)
+            self.assertEqual(call(a, "GET", "backup", 200), backup)
+            self.assertEqual(call(b, "GET", "documents", 200)[0]["document"]["theme"], "light")
         with server(cfg) as call:
-            call(a, "POST", "backup", 422, dict(backup, schema="backup/v2"))
-            call(a, "POST", "backup", 422, dict(backup, mac="00"*32))
-            for patch in [dict(owner="bob"), dict(revision=3), dict(document=dict(DOC, theme="light"))]:
-                call(a, "POST", "backup", 422, dict(backup, snapshot=backup["snapshot"] | patch))
+            for bad in [dict(backup, schema="backup/v1"), dict(backup, mac="00"*32),
+                        dict(backup, snapshot=dict(backup["snapshot"], owner="bob")),
+                        signed(cfg, records + records), signed(cfg, []),
+                        signed(cfg, [records[0], dict(records[1], revision=0)]),
+                        signed(cfg, [dict(records[0], id="../x")]),
+                        signed(cfg, [dict(records[0], document=dict(DOC, schema="new/v1"))]),
+                        signed(cfg, [dict(records[0], document={"schema":"note/v1","text":" "})])]:
+                call(a, "POST", "backup", 422, bad)
             call(a, "GET", "backup", 404)
             call(a, "POST", "backup", 201, backup)
             self.assertEqual(call(a, "GET", "backup", 200), backup)
+            call(a, "PUT", "documents/home", 409, write(DOC, 1))
+            call(a, "PUT", "documents/home", 200, write(DOC, 2))
+
+    def test_killed_before_commit(self):
+        cfg, (a, _) = config()
+        path = "documents/home"
+        with server(cfg, self.root) as call:
+            original = call(a, "PUT", path, 200, write(DOC))
+            # Hold a read transaction so SQLite cannot finish the writer's commit.
+            with sqlite3.connect(self.file) as reader, ThreadPoolExecutor(1) as pool:
+                reader.execute("BEGIN")
+                reader.execute("SELECT owner FROM snapshots").fetchall()
+                pending = pool.submit(call, a, "PUT", path, 200, write(dict(DOC, theme="light"), 1))
+                journal = pathlib.Path(str(self.file) + "-journal")
+                deadline = time.monotonic() + 2
+                while not journal.exists() and time.monotonic() < deadline:
+                    time.sleep(.005)
+                self.assertTrue(journal.exists())
+                self.assertFalse(pending.done())
+                call.process.kill()
+                with self.assertRaises((http.client.RemoteDisconnected, ConnectionResetError)):
+                    pending.result(timeout=3)
+                call.process.wait(timeout=3)
+        with server(cfg, self.root) as call:
+            self.assertEqual(call(a, "GET", "documents", 200), [original])
+            self.assertEqual(call(a, "PUT", path, 200, write(DOC, 1))["revision"], 2)
+
+    def test_revision_race_and_constraints(self):
+        cfg, (a, _) = config()
+        with server(cfg, self.root) as first, server(cfg, self.root) as second:
+            path = "documents/note"
+            note = {"schema":"note/v1","text":"start"}
+            for text in [" ", "x"*513, "x\0"]:
+                first(a, "PUT", path, 422, write(dict(note, text=text)))
+            first(a, "PUT", "documents/Bad", 422, write(note))
+            first(a, "PUT", path, 200, write(note))
+            second(a, "PUT", path, 409, write(DOC, 1))
+            def update(pair):
+                call, text = pair
+                return call(a, "PUT", path, (200,409), write(dict(note,text=text), 1))
+            with ThreadPoolExecutor(2) as pool:
+                results = list(pool.map(update, [(first, "left"), (second, "right")]))
+            winner, = [r for r in results if r]
+            self.assertEqual(winner["revision"], 2)
+            self.assertEqual(first(a, "GET", "documents", 200), [winner])
+            rows = [dict(winner,id=f"d-{i}") for i in range(64)]
+        with server(cfg) as call:
+            call(a,"POST","backup",422,signed(cfg,rows+[winner]))
+            call(a,"POST","backup",201,signed(cfg,rows))
+            call(a,"PUT",path,422,write(note))
+            self.assertEqual(call(a,"GET","documents",200),rows)
+
+    def test_corrupt_store_fails_closed(self):
+        cfg, (a, _) = config()
+        with server(cfg,self.root) as call:
+            call(a,"PUT","documents/home",200,write(DOC))
+        with sqlite3.connect(self.file) as db:
+            with self.assertRaises(sqlite3.IntegrityError):
+                db.execute("UPDATE snapshots SET owner='other'")
+            db.execute("UPDATE snapshots SET envelope=replace(envelope,'dark','light')")
+        with server(cfg,self.root) as call:
+            call(a,"GET","backup",500)
+            call(a,"PUT","documents/home",500,write(DOC,1))
+        with sqlite3.connect(self.file) as db:
+            self.assertIn("light", db.execute("SELECT envelope FROM snapshots").fetchone()[0])
+
+    def test_only_explicit_fresh_store(self):
+        cfg, _ = config()
+        for command in [["init",self.root],["serve",self.root/"absent"]]:
+            p = subprocess.run([BIN,*command],input=json.dumps(cfg).encode(),capture_output=True,timeout=3)
+            self.assertNotEqual(p.returncode,0)
+        self.assertFalse((self.root/"absent").exists())
+        with sqlite3.connect(self.file) as db:
+            db.execute("PRAGMA user_version=99")
+        before = self.file.read_bytes()
+        p = subprocess.run([BIN,"serve",self.root],input=json.dumps(cfg).encode(),capture_output=True,timeout=3)
+        self.assertNotEqual(p.returncode,0)
+        self.assertEqual(before,self.file.read_bytes())
 
     def test_review_and_local_verification(self):
         cfg, (a, _) = config()
@@ -136,7 +265,7 @@ class Entry(unittest.TestCase):
     def test_reject_ambiguous_identity(self):
         cfg, _ = config()
         cfg["accounts"] *= 2
-        p = subprocess.run([BIN, "serve"], input=json.dumps(cfg).encode(), capture_output=True, timeout=3)
+        p = subprocess.run([BIN, "serve", self.root], input=json.dumps(cfg).encode(), capture_output=True, timeout=3)
         self.assertNotEqual(p.returncode, 0)
         self.assertEqual(p.stdout, b"")
 

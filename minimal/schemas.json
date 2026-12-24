@@ -3,11 +3,12 @@
     "$defs": {
       "BackupVersion": {
         "enum": [
-          "backup/v1"
+          "backup/v2"
         ],
         "type": "string"
       },
       "Document": {
+        "description": "The complete document registry. IDs retain their document type across edits.",
         "oneOf": [
           {
             "additionalProperties": false,
@@ -29,28 +30,93 @@
               "reduced_motion"
             ],
             "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "schema": {
+                "const": "note/v1",
+                "type": "string"
+              },
+              "text": {
+                "maxLength": 512,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema",
+              "text"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "done": {
+                "type": "boolean"
+              },
+              "schema": {
+                "const": "task/v1",
+                "type": "string"
+              },
+              "title": {
+                "maxLength": 512,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema",
+              "title",
+              "done"
+            ],
+            "type": "object"
           }
         ]
       },
-      "Snapshot": {
+      "Record": {
         "additionalProperties": false,
         "properties": {
           "document": {
             "$ref": "#/$defs/Document"
           },
-          "owner": {
+          "id": {
+            "pattern": "^[a-z][a-z0-9-]{0,63}$",
             "type": "string"
           },
           "revision": {
             "format": "uint64",
-            "minimum": 0,
+            "maximum": 9007199254740991,
+            "minimum": 1,
             "type": "integer"
           }
         },
         "required": [
-          "owner",
+          "id",
           "revision",
           "document"
+        ],
+        "type": "object"
+      },
+      "Snapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "owner": {
+            "type": "string"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/$defs/Record"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "owner",
+          "records"
         ],
         "type": "object"
       },
@@ -67,6 +133,7 @@
     "additionalProperties": false,
     "properties": {
       "mac": {
+        "pattern": "^[a-f0-9]{64}$",
         "type": "string"
       },
       "schema": {
@@ -174,6 +241,7 @@
       }
     },
     "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "description": "The complete document registry. IDs retain their document type across edits.",
     "oneOf": [
       {
         "additionalProperties": false,
@@ -195,8 +263,254 @@
           "reduced_motion"
         ],
         "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "schema": {
+            "const": "note/v1",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "text"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "done": {
+            "type": "boolean"
+          },
+          "schema": {
+            "const": "task/v1",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "title",
+          "done"
+        ],
+        "type": "object"
       }
     ],
     "title": "Document"
+  },
+  "record": {
+    "$defs": {
+      "Document": {
+        "description": "The complete document registry. IDs retain their document type across edits.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "reduced_motion": {
+                "type": "boolean"
+              },
+              "schema": {
+                "const": "preferences/v1",
+                "type": "string"
+              },
+              "theme": {
+                "$ref": "#/$defs/Theme"
+              }
+            },
+            "required": [
+              "schema",
+              "theme",
+              "reduced_motion"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "schema": {
+                "const": "note/v1",
+                "type": "string"
+              },
+              "text": {
+                "maxLength": 512,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema",
+              "text"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "done": {
+                "type": "boolean"
+              },
+              "schema": {
+                "const": "task/v1",
+                "type": "string"
+              },
+              "title": {
+                "maxLength": 512,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema",
+              "title",
+              "done"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "Theme": {
+        "enum": [
+          "light",
+          "dark",
+          "system"
+        ],
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "document": {
+        "$ref": "#/$defs/Document"
+      },
+      "id": {
+        "pattern": "^[a-z][a-z0-9-]{0,63}$",
+        "type": "string"
+      },
+      "revision": {
+        "format": "uint64",
+        "maximum": 9007199254740991,
+        "minimum": 1,
+        "type": "integer"
+      }
+    },
+    "required": [
+      "id",
+      "revision",
+      "document"
+    ],
+    "title": "Record",
+    "type": "object"
+  },
+  "write": {
+    "$defs": {
+      "Document": {
+        "description": "The complete document registry. IDs retain their document type across edits.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "reduced_motion": {
+                "type": "boolean"
+              },
+              "schema": {
+                "const": "preferences/v1",
+                "type": "string"
+              },
+              "theme": {
+                "$ref": "#/$defs/Theme"
+              }
+            },
+            "required": [
+              "schema",
+              "theme",
+              "reduced_motion"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "schema": {
+                "const": "note/v1",
+                "type": "string"
+              },
+              "text": {
+                "maxLength": 512,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema",
+              "text"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "done": {
+                "type": "boolean"
+              },
+              "schema": {
+                "const": "task/v1",
+                "type": "string"
+              },
+              "title": {
+                "maxLength": 512,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema",
+              "title",
+              "done"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "Theme": {
+        "enum": [
+          "light",
+          "dark",
+          "system"
+        ],
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "document": {
+        "$ref": "#/$defs/Document"
+      },
+      "expected_revision": {
+        "description": "Zero creates a new ID. Updates require the last observed revision.",
+        "format": "uint64",
+        "maximum": 9007199254740990,
+        "minimum": 0,
+        "type": "integer"
+      }
+    },
+    "required": [
+      "expected_revision",
+      "document"
+    ],
+    "title": "Write",
+    "type": "object"
   }
 }

@@ -15,6 +15,7 @@ subtle = "2"
 hex = "0.4"
 schemars = "1.2"
 ring = "0.17"
+rusqlite = { default-features = false, version = "0.44.0", features = ["bundled"] }
 
 [profile.dev.package."*"]
 debug = false

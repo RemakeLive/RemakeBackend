@@ -1,7 +1,8 @@
 #![forbid(unsafe_code)]
+mod storage;
 use axum::{
     Json, Router,
-    extract::{DefaultBodyLimit, Extension, Request, State},
+    extract::{DefaultBodyLimit, Extension, Path, Request, State},
     http::{StatusCode as Code, header},
     middleware::{self, Next},
     response::Response,
@@ -12,7 +13,11 @@ use minimal_cloud::{
     *,
 };
 use serde::Deserialize;
-use std::{collections::BTreeMap, io::Read, sync::Arc};
+use std::{
+    collections::BTreeMap,
+    io::Read,
+    sync::{Arc, Mutex},
+};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -27,6 +32,7 @@ struct Config {
 #[derive(Clone)]
 struct App {
     store: Arc<Store>,
+    db: Arc<Mutex<rusqlite::Connection>>,
     catalog: Arc<Vec<Listing>>,
 }
 
@@ -52,39 +58,73 @@ async fn authenticate(
 }
 
 async fn put(
+    State(app): State<App>,
     Extension(account): Extension<Arc<Account>>,
-    Json(document): Json<Document>,
-) -> Result<Json<Snapshot>, Code> {
-    let mut slot = account.slot.lock().unwrap();
-    let revision = slot.as_ref().map_or(1, |s| s.revision.saturating_add(1));
-    if revision == u64::MAX {
-        return Err(Code::CONFLICT);
+    Path(id): Path<String>,
+    Json(write): Json<Write>,
+) -> Result<Json<Record>, Code> {
+    if !catalog::component(&id) || !write.document.valid() {
+        return Err(Code::UNPROCESSABLE_ENTITY);
     }
-    let snapshot = Snapshot {
-        owner: account.owner.clone(),
-        revision,
-        document,
-    };
-    *slot = Some(snapshot.clone());
-    Ok(Json(snapshot))
+    let mut db = app.db.lock().unwrap();
+    storage::update(&mut db, &account, |snapshot| {
+        let current = snapshot.records.iter_mut().find(|r| r.id == id);
+        let revision = current.as_ref().map_or(0, |r| r.revision);
+        if revision != write.expected_revision || revision == MAX_REVISION {
+            return Err(Code::CONFLICT);
+        }
+        let record = Record {
+            id,
+            revision: revision + 1,
+            document: write.document,
+        };
+        if let Some(old) = current {
+            if std::mem::discriminant(&old.document) != std::mem::discriminant(&record.document) {
+                return Err(Code::CONFLICT);
+            }
+            *old = record.clone();
+        } else {
+            snapshot.records.push(record.clone());
+        }
+        Ok(Json(record))
+    })
 }
-async fn export(Extension(account): Extension<Arc<Account>>) -> Result<Json<Backup>, Code> {
-    let slot = account.slot.lock().unwrap();
-    Ok(Json(account.export(slot.clone().ok_or(Code::NOT_FOUND)?)))
+
+async fn list(
+    State(app): State<App>,
+    Extension(account): Extension<Arc<Account>>,
+) -> Result<Json<Vec<Record>>, Code> {
+    Ok(Json(
+        storage::read(&app.db.lock().unwrap(), &account)?
+            .map(|b| b.snapshot.records)
+            .unwrap_or_default(),
+    ))
 }
+
+async fn export(
+    State(app): State<App>,
+    Extension(account): Extension<Arc<Account>>,
+) -> Result<Json<Backup>, Code> {
+    Ok(Json(
+        storage::read(&app.db.lock().unwrap(), &account)?.ok_or(Code::NOT_FOUND)?,
+    ))
+}
+
 async fn import(
+    State(app): State<App>,
     Extension(account): Extension<Arc<Account>>,
     Json(backup): Json<Backup>,
 ) -> Result<Code, Code> {
-    let mut slot = account.slot.lock().unwrap();
     if !account.verify(&backup) {
         return Err(Code::UNPROCESSABLE_ENTITY);
     }
-    if slot.is_some() {
-        return Err(Code::CONFLICT);
-    }
-    *slot = Some(backup.snapshot);
-    Ok(Code::CREATED)
+    storage::update(&mut app.db.lock().unwrap(), &account, |snapshot| {
+        if !snapshot.records.is_empty() {
+            return Err(Code::CONFLICT);
+        }
+        *snapshot = backup.snapshot;
+        Ok(Code::CREATED)
+    })
 }
 
 fn read_bounded(reader: impl Read, limit: u64) -> Vec<u8> {
@@ -106,10 +146,15 @@ async fn main() {
             "{}",
             serde_json::to_string_pretty(&serde_json::json!({
                 "backup":schemars::schema_for!(Backup),"catalog":schemars::schema_for!(Listing),
-                "document":schemars::schema_for!(Document)
+                "document":schemars::schema_for!(Document), "write":schemars::schema_for!(Write), "record":schemars::schema_for!(Record)
             }))
             .unwrap()
         );
+        return;
+    }
+    if command == "init" {
+        let dir = args.next().expect("init NEW_DIRECTORY");
+        storage::init(std::path::Path::new(&dir)).expect("cannot create new store");
         return;
     }
     assert!(
@@ -152,18 +197,25 @@ async fn main() {
         println!("verified local bytes");
         return;
     }
+    let dir = args.next().expect("serve DIRECTORY");
+    let db = storage::open(std::path::Path::new(&dir)).expect("cannot open local store");
     let state = App {
+        db: Arc::new(Mutex::new(db)),
         store: Arc::new(Store::new(config.accounts).expect("invalid accounts")),
         catalog: Arc::new(catalog),
     };
     let router = Router::new()
-        .route("/v1/document", axum::routing::put(put))
+        .route(
+            "/v1/documents/{id}",
+            axum::routing::put(put).layer(DefaultBodyLimit::max(8192)),
+        )
+        .route("/v1/documents", get(list))
         .route("/v1/backup", get(export).post(import))
         .route(
             "/v1/catalog",
             get(async |State(app): State<App>| Json((*app.catalog).clone())),
         )
-        .layer(DefaultBodyLimit::max(8192))
+        .layer(DefaultBodyLimit::max(512 * 1024))
         .layer(middleware::from_fn_with_state(state.clone(), authenticate))
         .with_state(state);
     let socket = tokio::net::TcpListener::bind(("127.0.0.1", 0))

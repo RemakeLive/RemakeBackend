@@ -3,10 +3,14 @@
 use ring::{digest, hmac};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 use subtle::ConstantTimeEq;
 
 pub mod catalog;
+
+const MAX_TEXT: usize = 512;
+pub const MAX_RECORDS: usize = 64;
+pub const MAX_REVISION: u64 = 9_007_199_254_740_991;
 
 #[derive(Serialize, Deserialize, JsonSchema, Clone, Copy)]
 #[serde(rename_all = "lowercase")]
@@ -16,19 +20,74 @@ pub enum Theme {
     System,
 }
 
-#[derive(Serialize, Deserialize, JsonSchema, Clone, Copy)]
+/// The complete document registry. IDs retain their document type across edits.
+#[derive(Serialize, Deserialize, JsonSchema, Clone)]
 #[serde(tag = "schema", deny_unknown_fields)]
 pub enum Document {
     #[serde(rename = "preferences/v1")]
     Preferences { theme: Theme, reduced_motion: bool },
+    #[serde(rename = "note/v1")]
+    Note {
+        #[schemars(length(min = 1, max = MAX_TEXT))]
+        text: String,
+    },
+    #[serde(rename = "task/v1")]
+    Task {
+        #[schemars(length(min = 1, max = MAX_TEXT))]
+        title: String,
+        done: bool,
+    },
+}
+
+impl Document {
+    pub fn valid(&self) -> bool {
+        match self {
+            Self::Preferences { .. } => true,
+            Self::Note { text } | Self::Task { title: text, .. } => {
+                !text.trim().is_empty() && text.chars().count() <= MAX_TEXT && !text.contains('\0')
+            }
+        }
+    }
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Write {
+    /// Zero creates a new ID. Updates require the last observed revision.
+    #[schemars(range(max = 9007199254740990u64))]
+    pub expected_revision: u64,
+    pub document: Document,
 }
 
 #[derive(Serialize, Deserialize, JsonSchema, Clone)]
 #[serde(deny_unknown_fields)]
-pub struct Snapshot {
-    pub owner: String,
+pub struct Record {
+    #[schemars(regex(pattern = r"^[a-z][a-z0-9-]{0,63}$"))]
+    pub id: String,
+    #[schemars(range(min = 1, max = MAX_REVISION))]
     pub revision: u64,
     pub document: Document,
+}
+
+#[derive(Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Snapshot {
+    pub owner: String,
+    #[schemars(length(min = 1, max = MAX_RECORDS))]
+    pub records: Vec<Record>,
+}
+
+impl Snapshot {
+    pub fn valid(&self) -> bool {
+        let mut ids = std::collections::HashSet::new();
+        (1..=MAX_RECORDS).contains(&self.records.len())
+            && self.records.iter().all(|r| {
+                catalog::component(&r.id)
+                    && ids.insert(&r.id)
+                    && (1..=MAX_REVISION).contains(&r.revision)
+                    && r.document.valid()
+            })
+    }
 }
 
 #[derive(Serialize, Deserialize, JsonSchema)]
@@ -36,13 +95,14 @@ pub struct Snapshot {
 pub struct Backup {
     schema: BackupVersion,
     pub snapshot: Snapshot,
+    #[schemars(regex(pattern = r"^[a-f0-9]{64}$"))]
     mac: String,
 }
 
 #[derive(Serialize, Deserialize, JsonSchema)]
 enum BackupVersion {
-    #[serde(rename = "backup/v1")]
-    V1,
+    #[serde(rename = "backup/v2")]
+    V2,
 }
 
 #[derive(Deserialize)]
@@ -51,8 +111,6 @@ pub struct Account {
     pub owner: String,
     token_sha256: String,
     recovery_key: String,
-    #[serde(skip)]
-    pub slot: Mutex<Option<Snapshot>>,
 }
 
 pub struct Store {
@@ -60,7 +118,7 @@ pub struct Store {
 }
 
 fn authentication_bytes(snapshot: &Snapshot) -> Vec<u8> {
-    let mut bytes = b"minimal-cloud/backup/v1\0".to_vec();
+    let mut bytes = b"minimal-cloud/backup/v2\0".to_vec();
     serde_json::to_writer(&mut bytes, snapshot).expect("fixed JSON types");
     bytes
 }
@@ -76,7 +134,7 @@ impl Account {
     pub fn export(&self, snapshot: Snapshot) -> Backup {
         let mac = hex::encode(hmac::sign(&self.key(), &authentication_bytes(&snapshot)));
         Backup {
-            schema: BackupVersion::V1,
+            schema: BackupVersion::V2,
             snapshot,
             mac,
         }
@@ -85,8 +143,8 @@ impl Account {
     pub fn verify(&self, backup: &Backup) -> bool {
         let s = &backup.snapshot;
         s.owner == self.owner
-            && s.revision > 0
-            && s.revision < u64::MAX
+            && s.valid()
+            && catalog::hash(&backup.mac)
             && hex::decode(&backup.mac)
                 .is_ok_and(|mac| hmac::verify(&self.key(), &authentication_bytes(s), &mac).is_ok())
     }
