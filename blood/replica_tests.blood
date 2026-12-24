@@ -2,7 +2,7 @@ namespace remake
 
 fn fresh() -> Replica { new_replica("https://cloud.example","account") }
 fn act(op: str) -> ReplicaStep {
-    ReplicaStep { op: op.clone(), origin: .None, account: .None, collection: .Some("plugin-selections"), key: .Some("test.plugin"), generation: .None, expected: .None, cursor: .None, more: .None, keep: .None, value: .None, rows: .None }
+    ReplicaStep { digest: .None, legacy: .None, op: op.clone(), origin: .None, account: .None, collection: .Some("plugin-selections"), key: .Some("test.plugin"), generation: .None, expected: .None, cursor: .None, more: .None, keep: .None, value: .None, rows: .None }
 }
 fn selection_row(id: str, rev: i64, enabled: bool) -> JournalRecord {
     let v = json("{\"schemaVersion\":1,\"pluginId\":\"$id\",\"version\":\"1.0.0\",\"enabled\":$enabled}") catch { _ => return JournalRecord { collection: "", key: "", revision: 0, deleted: false, value: .None } }
@@ -279,4 +279,91 @@ test "entry_and_value_capacity_failures_leave_every_prior_edit_intact" {
             big.entries.push(move e)
         }
     }
+}
+
+test "v1_cutover_preserves_source_files_and_pending_choices_without_copying_base_or_cursor" {
+    let value = Selection { schemaVersion: 1, pluginId: "test.plugin", version: "1.0.0", enabled: true }
+    let previous = Entry { key: "test.plugin", remote: .None, pending: .Some(Pending { edit: .Some(move value), baseRevision: .Some(77), conflict: false }) }
+    let legacy = LegacyState { origin: "https://cloud.example", account: "account", cursor: 99, entries: [move previous] }
+    let source = std.json.encode(legacy)
+    let s = fresh()
+    assert replica_apply(mut s,put_local(false)) == ""
+    let action = act("import")
+    action.legacy = .Some(legacy.clone())
+    assert replica_apply(mut s,action) == "" && s.entries.len() == 1
+    assert s.cursor == 0 && pending(s).base == 0 && pending(s).status == "conflict"
+    assert s.entries[0].next is .Some(_)
+    if s.entries[0].next is .Some(n) { assert same_body(n.value,put_local(false).value) }
+    assert std.json.encode(action.legacy) == source
+    assert replica_apply(mut s,act("bootstrap")) == ""
+    let before = std.json.encode(s)
+    assert replica_apply(mut s,action) == "staleReview" && before == std.json.encode(s)
+    let other = fresh()
+    legacy.account = "other"
+    action.legacy = .Some(move legacy)
+    assert replica_apply(mut other,action) == "wrongIdentity"
+}
+
+fn product_step(source: i64, digest: str, flag: bool) -> ReplicaStep {
+    let d = act("decision")
+    d.key = .Some("acme.plugin")
+    d.generation = .Some(source)
+    d.digest = .Some(std.text.repeat(digest,64))
+    d.value = selection_row("acme.plugin",1,flag).value.clone()
+    d
+}
+fn acme(step: ReplicaStep) -> ReplicaStep {
+    let item = step.clone()
+    item.key = .Some("acme.plugin")
+    item
+}
+
+test "product_decision_receipt_survives_restart_and_snapshot_rebuild_without_restage" {
+    let original = fresh()
+    assert replica_apply(mut original,act("bootstrap")) == ""
+    let d = product_step(7,"a",true)
+    assert replica_apply(mut original,d) == ""
+    let g = original.generation
+    let s = std.json.decode<Replica>(std.json.encode(original))?
+    assert disk_valid(s)
+    let before = std.json.encode(s)
+    assert replica_apply(mut s,d) == "unchanged" && s.receipts[0].generation == g && before == std.json.encode(s)
+    let deletion = d.clone()
+    deletion.value = .None
+    for bad in [product_step(6,"a",true),product_step(7,"b",true),deletion] {
+        assert replica_apply(mut s,bad) == "staleReview"
+    }
+    assert before == std.json.encode(s)
+    assert replica_apply(mut s,act("expire")) == ""
+    assert replica_apply(mut s,batch("rebuild",0,[])) == ""
+    let rebuilt = std.json.encode(s)
+    assert replica_apply(mut s,d) == "unchanged" && s.receipts[0].generation == g && rebuilt == std.json.encode(s)
+    assert replica_apply(mut s,acme(act("prepare"))) == ""
+    assert replica_apply(mut s,acme(decision("ack",g,0,[selection_row("acme.plugin",1,true)]))) == ""
+    assert s.entries[0].pending is .None
+    let delivered = std.json.encode(s)
+    assert replica_apply(mut s,d) == "unchanged" && s.receipts[0].generation == g && delivered == std.json.encode(s)
+    assert replica_apply(mut s,product_step(8,"b",true)) == ""
+}
+
+test "product_recovery_proof_tracks_only_the_latest_uncertain_decision" {
+    let s = fresh()
+    assert replica_apply(mut s,act("bootstrap")) == ""
+    assert replica_apply(mut s,product_step(7,"a",true)) == ""
+    assert recovery(s,"plugin-selections","acme.plugin") is .None
+    assert replica_apply(mut s,acme(act("prepare"))) == ""
+    let prior = recovery(s,"plugin-selections","acme.plugin")
+    assert prior is .Some(_)
+    if prior is .Some(old) { assert old.source == 7 }
+    let later = product_step(8,"b",false)
+    assert replica_apply(mut s,later) == ""
+    let latest = recovery(s,"plugin-selections","acme.plugin")
+    assert latest is .Some(_) && std.json.encode(prior) != std.json.encode(latest)
+    if latest is .Some(v) { assert v.source == 8 && same_body(v.value,later.value) }
+    let loaded = std.json.decode<Replica>(std.json.encode(s))?
+    assert std.json.encode(recovery(loaded,"plugin-selections","acme.plugin")) == std.json.encode(latest)
+    let generic = product_step(9,"c",true)
+    generic.op = "stage"
+    assert replica_apply(mut s,generic) == ""
+    assert recovery(s,"plugin-selections","acme.plugin") is .None
 }

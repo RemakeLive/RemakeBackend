@@ -98,3 +98,80 @@ test "installing_twice_needs_force_and_a_failed_upgrade_keeps_the_working_instal
         assert verify_local(root,true)? == before
     }
 }
+
+fn trial_release(root: str) needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError } {
+    let dir = "$root/release"
+    sample_release(dir,"pgrust 0.0-test")?
+    let pg = r#"#!/bin/sh
+if [ "$1" = "--version" ]; then echo 'pgrust 0.0-test (PostgreSQL 18.6 compatible)'; exit 0; fi
+exec sleep 60
+"#
+    let init = r#"#!/bin/sh
+if [ "$1" = "--version" ]; then echo 'initdb (pgrust 0.0-test)'; exit 0; fi
+while [ $# -gt 0 ]; do
+    if [ "$1" = "-D" ]; then mkdir -p "$2"; echo 18 > "$2/PG_VERSION"; fi
+    shift
+done
+"#
+    let a: [u8] = pg
+    let b: [u8] = init
+    std.sys.Fs.write_atomic("$dir/postgres",a)?
+    std.sys.Fs.write_atomic("$dir/initdb",b)?
+    let (ok,_) = real_command("/usr/bin/chmod",["755","$dir/postgres","$dir/initdb"])?
+    if !ok || install_local(root,dir,false)? != "" { fail std.sys.io(.Invalid,root) }
+}
+
+test "a_port_held_by_another_server_is_neither_reused_nor_touched" {
+    provide { std.sys.Host } {
+        let root = temp_workspace()?
+        defer { std.sys.Fs.remove_tree(root) ?? () }
+        let socket = std.sys.Net.listen(std.sys.SocketAddr.localhost(0),std.sys.ListenOptions { backlog: 4 })?
+        defer { std.sys.Net.close(move socket) ?? () }
+        let port = std.sys.Net.local_port(socket) ?? 0u16
+        assert port > 0
+        trial_release(root)?
+        assert std.text.contains(startup_trial(root,port,2000000000,"/usr/bin:/bin")?,"did not start")
+        assert !std.sys.Fs.exists("$root/.devtools/state/pgrust.pid")?
+        assert !std.sys.Fs.exists("$root/.devtools/database/dev/PG_VERSION")?
+        assert port_open(port)
+    }
+}
+fn unused_port() -> u16 needs { std.sys.Net } fails { std.sys.IoError } {
+    let socket = std.sys.Net.listen(std.sys.SocketAddr.localhost(0),std.sys.ListenOptions { backlog: 1 })?
+    let port = std.sys.Net.local_port(socket) ?? 0u16
+    std.sys.Net.close(socket)?
+    port
+}
+
+test "reset_refuses_without_yes_and_never_touches_the_dev_database" {
+    provide { std.sys.Host } {
+        let root = temp_workspace()?
+        defer { std.sys.Fs.remove_tree(root) ?? () }
+        trial_release(root)?
+        let port = unused_port()?
+        assert port > 0
+        assert std.text.contains(db_preflight(root,port,true,false)?,"--yes")
+        assert std.text.contains(db_preflight(root,port,true,true)?,"not running")
+        assert !std.sys.Fs.exists("$root/.devtools/database/dev")?
+    }
+}
+
+test "db_up_never_invokes_cargo" {
+    provide { std.sys.Host } {
+        let root = temp_workspace()?
+        defer { std.sys.Fs.remove_tree(root) ?? () }
+        let path = "$root/shim:/usr/bin:/bin"
+        std.sys.Fs.make_dir_all("$root/shim")?
+        write_report("$root/shim/cargo","#!/bin/sh\necho cargo >> '$root/calls'\nexit 1\n")?
+        let (ok,_) = real_command("/usr/bin/chmod",["755","$root/shim/cargo"])?
+        assert ok
+        let port = unused_port()?
+        assert port > 0
+        assert std.text.contains(startup_trial(root,port,2000000000,path)?,"db install")
+        trial_release(root)?
+        assert std.text.contains(startup_trial(root,port,2000000000,path)?,"timed out")
+        assert !std.sys.Fs.exists("$root/.devtools/state/pgrust.pid")?
+        assert std.sys.Fs.exists("$root/.devtools/database/dev/PG_VERSION")?
+        assert !std.sys.Fs.exists("$root/calls")?
+    }
+}

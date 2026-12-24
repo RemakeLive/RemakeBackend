@@ -1,0 +1,145 @@
+namespace remake
+
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct LegacyState { origin: str, account: str, cursor: i64, entries: Vec<Entry> }
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct Receipt { collection: str, key: str, source: i64, generation: i64, digest: str, value: Option<std.json.Value> }
+
+fn import_choices(mut s: Replica, old: LegacyState) -> str {
+    if s.origin != old.origin || s.account != old.account { return "wrongIdentity" }
+    if s.bootstrapped { return "staleReview" }
+    for e in s.entries {
+        if e.next is .Some(_) { return "conflict" }
+        if e.pending is .Some(p) { if p.status != "queued" { return "conflict" } }
+    }
+    let seen: Vec<str> = []
+    for item in old.entries {
+        let .Some(p) = item.pending else { continue }
+        let key = item.key
+        if seen.contains(key) || !valid_selection(key,p.edit) { return "invalid" }
+        seen.push(key.clone())
+        if s.generation >= std.i64.MAX-1 { return "tooLarge" }
+        let i = position_of(s,"plugin-selections",key)
+        if i == s.entries.len() { s.entries.push(new_entry("plugin-selections",key)) }
+        let entry = s.entries[i].clone()
+        let value: Option<std.json.Value> = .None
+        if p.edit is .Some(v) {
+            let doc = std.json.Value.parse(std.json.encode(v)) catch { _ => return "invalid" }
+            value = .Some(move doc)
+        }
+        s.generation += 1
+        let incoming = LocalIntent { generation: s.generation, base: 0, baseRecord: .None, value, status: "queued" }
+        if entry.pending is .Some(prev) {
+            if !same_body(prev.value,incoming.value) {
+                s.generation += 1
+                let newer = prev.clone()
+                newer.generation = s.generation
+                entry.next = .Some(move newer)
+            }
+        }
+        if p.conflict || entry.next is .Some(_) || entry.remote is .Some(_) { incoming.status = "conflict" }
+        entry.pending = .Some(move incoming)
+        s.entries[i] = move entry
+    }
+    ""
+}
+
+// Source digests are opaque decision identifiers in this simulator.
+fn check_decision(s: Replica, step: ReplicaStep, name: str, key: str) -> str {
+    let source = step.generation ?? 0i64
+    let digest = step.digest ?? ""
+    if !s.bootstrapped || source < 1 || !hex_shape(digest,64) { return "invalid" }
+    for r in s.receipts {
+        if r.key != key || r.collection != name { continue }
+        if source > r.source { return "" }
+        if source == r.source && r.digest == digest && same_body(step.value,r.value) { return "unchanged" }
+        return "staleReview"
+    }
+    ""
+}
+fn remember(mut s: Replica, step: ReplicaStep, name: str, key: str) {
+    let r = Receipt { collection: name.clone(), key: key.clone(), source: step.generation ?? 0i64, generation: s.generation, digest: step.digest.clone() ?? "", value: step.value.clone() }
+    for i in 0..s.receipts.len() {
+        if s.receipts[i].key == key && s.receipts[i].collection == name { s.receipts[i] = move r; return }
+    }
+    s.receipts.push(move r)
+}
+fn recovery(s: Replica, name: str, key: str) -> Option<Receipt> {
+    let index = position_of(s,name,key)
+    if index == s.entries.len() { return .None }
+    let entry = s.entries[index]
+    let .Some(p) = entry.pending else { return .None }
+    if p.status == "queued" { return .None }
+    let latest = entry.next.clone() ?? p.clone()
+    for r in s.receipts {
+        if r.collection == name && r.key == key && r.generation == latest.generation && same_body(latest.value,r.value) { return .Some(r.clone()) }
+    }
+    .None
+}
+
+const LEGACY_FILE: str = "remake-replica-lab/sync-state.json"
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct LegacyCopy { formatVersion: u64, generation: u64, state: LegacyState }
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct LegacySave { expected: u64, state: LegacyState }
+@derive(std.Json)
+struct LegacyEdit { state: LegacyState, change: Change }
+
+fn valid_legacy(s: LegacyState) -> bool {
+    if s.origin != "https://cloud.example" || !id_text(s.account,256) || s.cursor < 0 || s.entries.len() > 1000 { return false }
+    let keys: Vec<str> = []
+    for entry in s.entries {
+        if !plugin_key(entry.key) || keys.contains(entry.key) { return false }
+        keys.push(entry.key.clone())
+        if entry.remote is .Some(r) { if !valid_record(r) || r.key != entry.key { return false } }
+        if entry.pending is .Some(p) {
+            if !valid_selection(entry.key,p.edit) || (p.baseRevision ?? 1i64) <= 0 || (!p.conflict && p.baseRevision != revision(entry)) { return false }
+        }
+    }
+    true
+}
+fn legacy_request(op: str, raw: str) -> str needs { std.sys.Fs } fails { std.sys.IoError } {
+    if op == "legacy-edit" {
+        let input = std.json.decode<LegacyEdit>(raw) catch { _ => return invalid() }
+        let state = input.state.clone()
+        if !valid_legacy(state) { return error("invalidState") }
+        let key = input.change.key
+        let index = state.entries.len()
+        for i in 0..state.entries.len() { if state.entries[i].key == key { index = i } }
+        if index == state.entries.len() { state.entries.push(Entry { key: key.clone(), pending: .None, remote: .None }) }
+        let e = state.entries[index].clone()
+        let issue = apply_change(mut e,input.change)
+        if issue != "" { return error(issue) }
+        state.entries[index] = move e
+        if !valid_legacy(state) { return error("invalidState") }
+        return std.json.encode(state)
+    }
+    let generation = 0u64
+    let account = ""
+    let previous = "null"
+    let st = try std.sys.Fs.stat(LEGACY_FILE)
+    if st is .Ok(metadata) {
+        if !private_regular(metadata) { return error("unsafeDirectory") }
+        if metadata.len > MAX_REPLICA { return error("invalidState") }
+        let bytes = std.sys.Fs.read_regular_bounded_nofollow(LEGACY_FILE,MAX_REPLICA)?
+        previous = std.bytes.to_str(bytes.view_of()) ?? ""
+        let saved = std.json.decode<LegacyCopy>(previous) catch { _ => return error("invalidState") }
+        if saved.formatVersion != 1 || saved.generation < 1 || !valid_legacy(saved.state) { return error("invalidState") }
+        generation = saved.generation
+        account = saved.state.account.clone()
+    } else if !(st is .Err { error: std.sys.IoError { kind: .NotFound, .. } }) { return error("io") }
+    if op == "legacy-load" { return previous }
+    if op != "legacy-save" { return invalid() }
+    let req = std.json.decode<LegacySave>(raw) catch { _ => return invalid() }
+    if generation != req.expected { return error("stale") }
+    if generation > 0 && account != req.state.account { return error("wrongIdentity") }
+    if generation == std.u64.MAX || !valid_legacy(req.state) { return error("invalidState") }
+    let encoded = std.json.encode(LegacyCopy { generation: generation+1, formatVersion: 1, state: req.state.clone() })
+    if encoded.len() > MAX_REPLICA { return error("tooLarge") }
+    store_replace(LEGACY_FILE,encoded)?
+    encoded
+}

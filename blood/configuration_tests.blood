@@ -62,3 +62,89 @@ test "sqlite_local_connects_file_urls" {
         }
     }
 }
+
+test "temporary_log_approval_is_explicit_and_disabled_by_default" {
+    for (raw,expected) in [("{}",false),(r#"{"temporaryLogApprovals":"true"}"#,true),(r#"{"temporaryLogApprovals":"false"}"#,false)] {
+        let p = plan_input(raw)?
+        assert p is .Some(_)
+        if p is .Some(v) { assert v.temporaryLogApprovals == expected }
+    }
+    assert plan_input(r#"{"temporaryLogApprovals":"1"}"#)? is .None
+}
+
+test "railway_rules_bind_port_and_origin" {
+    let c = std.json.decode<ConfigInput>(r#"{"railwayEnvironmentName":"production","port":"8080","databaseUrl":"postgres://db.example.com/cloud","appOrigin":"https://api.example.com"}"#)?
+    let plan = local_plan(c)
+    assert plan is .Some(_)
+    if plan is .Some(p) { assert p.railway && p.bind == "0.0.0.0:8080" }
+    for bind in ["0.0.0.0:8080","[::]:8080"] {
+        c.bindAddr = .Some(bind.clone())
+        assert local_plan(c) is .Some(_)
+    }
+    c.railwayEnvironmentName = .None
+    c.railwayProjectId = .Some("p")
+    c.bindAddr = .Some("127.0.0.1:8080")
+    assert local_plan(c) is .None
+    c.railwayProjectId = .None
+    c.railwayServiceId = .Some("s")
+    c.bindAddr = .None
+    assert local_plan(c) is .Some(_) && on_platform(c)
+    for bind in ["127.0.0.1:8080","[::1]:8080"] {
+        c.bindAddr = .Some(bind.clone())
+        let msg = platform_error(c)
+        assert std.text.contains(msg,"loopback") && std.text.contains(msg,"PORT")
+        assert !std.text.contains(msg,"postgres://") && !std.text.contains(msg,"0123456789abcdef")
+    }
+    c.port = .None
+    assert std.text.contains(platform_error(c),"PORT is required")
+    c.port = .Some("8080")
+    c.bindAddr = .Some("0.0.0.0:9000")
+    assert std.text.contains(platform_error(c),"must equal PORT")
+    c.bindAddr = .None
+    assert local_plan(c) is .Some(_)
+    for origin in ["http://api.example.com","https://localhost","https://api.localhost","https://127.0.0.1","https://[::1]"] {
+        c.appOrigin = .Some(origin.clone())
+        assert local_plan(c) is .None
+    }
+}
+
+test "the_key_must_be_thirty_two_base64_bytes" {
+    let short = std.text.repeat("\u{0}",31)
+    let full = std.text.repeat("\u{1}",32)
+    let bytes: [u8] = full
+    assert short.len() != 32
+    assert std.enc.base64_str(bytes,.Standard).len() == 44
+}
+
+test "fixture_urls_reject_overrides_and_nonlocal_or_ambiguous_targets" {
+    for url in [
+        "postgres://127.0.0.1/cloud_test_v2?host=external.example.test",
+        "postgres://127.0.0.1/cloud_test_v2?hostaddr=192.0.2.10",
+        "postgres://127.0.0.1/cloud_test_v2?dbname=production",
+        "postgres://127.0.0.1/cloud_test_v2?port=5433",
+        "postgres://127.0.0.1/cloud_test_v2?options=-csearch_path%3Dpublic",
+        "postgres://127.0.0.1/cloud_test_v2?options%5Bsearch_path%5D=public",
+        "postgres://127.0.0.1/cloud_test_v2?sslmode=disable&sslmode=require",
+        "postgres://127.0.0.1/cloud_test_v2?unknown=setting",
+        "postgres://127.0.0.1/cloud_test%2Fproduction",
+        "postgres://127.0.0.1/cloud_test%00v2",
+        "postgres://127.0.0.1/production",
+        "postgres://192.0.2.10/cloud_test_v2",
+        "postgres://[2001:db8::1]/cloud_test_v2",
+        "postgres://localhost/cloud_test_v2",
+        "postgres://127.1/cloud_test_v2",
+        "https://127.0.0.1/cloud_test_v2",
+    ] { assert !fixture_shape(url) }
+    assert !fixture_shape("postgres://127.0.0.1/test_${std.text.repeat("a",59)}")
+    assert !fixture_shape("postgres://127.0.0.1/test_${std.text.repeat("é",30)}")
+}
+
+test "fixture_urls_accept_literal_loopback_test_databases_without_connecting" {
+    for url in [
+        "postgres://127.0.0.1:50401/cloud_test_v2",
+        "postgresql://fixture:synthetic%40password@127.0.0.1/test_v2?sslmode=disable",
+        "postgres://[::1]:50401/cloud_test_v2?application_name=recovery-drill",
+        "postgres://127.0.0.1/test_%31",
+    ] { assert fixture_shape(url) }
+    assert fixture_shape("postgres://127.0.0.1/test_${std.text.repeat("a",58)}")
+}

@@ -87,7 +87,7 @@ pub fn main() -> u8 {
             if args.len() == 2 && args[0] == "replica" {
                 let op = args[1]
                 let raw = ""
-                if op == "save" || op == "edit" {
+                if op == "save" || op == "edit" || op == "legacy-save" || op == "legacy-edit" {
                     let bytes = std.sys.Stdio.read_all_bytes(MAX_REPLICA)?
                     raw = std.bytes.to_str(bytes.view_of()) ?? ""
                 }
@@ -103,9 +103,21 @@ pub fn main() -> u8 {
                 std.sys.Stdio.write_out(reconcile(std.bytes.to_str(input.view_of()) ?? ""))?
                 return 0u8
             }
+            if args.len() == 1 && args[0] == "inline-digests" {
+                let bytes = std.sys.Stdio.read_all_bytes(1048576)?
+                std.sys.Stdio.write_out(inline_digests(std.bytes.to_str(bytes.view_of()) ?? "")?)?
+                return 0u8
+            }
+            if args.len() == 1 && args[0] == "fixture-shape" {
+                let bytes = std.sys.Stdio.read_all_bytes(4096)?
+                std.sys.Stdio.write_out(std.json.encode(fixture_shape(trimmed(std.bytes.to_str(bytes.view_of()) ?? ""))))?
+                return 0u8
+            }
             if args.len() == 1 && args[0] == "config-plan" {
                 let raw = std.sys.Stdio.read_all_bytes(8192)?
                 let input = std.json.decode<ConfigInput>(std.bytes.to_str(raw.view_of()) ?? "") catch { _ => return 2u8 }
+                let diagnostic = platform_error(input)
+                if diagnostic != "" { std.sys.Stdio.eprintln(diagnostic); return 2u8 }
                 let .Some(plan) = local_plan(input) else { return 2u8 }
                 std.sys.Stdio.write_out(std.json.encode(plan))?
                 return 0u8

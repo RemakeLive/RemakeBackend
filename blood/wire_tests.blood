@@ -79,3 +79,33 @@ test "release_page_limits_accept_only_bounded_values" {
     assert ask(r#"{"op":"releaseQuery","limit":0}"#) == invalid()
     assert ask(r#"{"op":"releaseQuery","limit":101}"#) == invalid()
 }
+
+test "time_and_number_cursors_round_trip_at_microsecond_precision" {
+    provide { std.sys.Host } {
+        let at = std.time.parse_rfc3339("2026-11-11T10:20:30.123456Z")?
+        let id = fresh_id()
+        assert id is .Some(_)
+        let raw = list_position("assets","u1",.Some(at),id,.None)?
+        let p = parse_position(raw,"assets","u1",false)?
+        assert p is .Some(_)
+        if p is .Some(v) { assert v.id == id && std.time.parse_rfc3339(v.t ?? "")?.ns == at.ns }
+        let token = list_position("overlay-revisions:x","u1",.None,.None,.Some(7))?
+        let number = parse_position(token,"overlay-revisions:x","u1",true)?
+        assert number is .Some(_)
+        if number is .Some(v) { assert v.n == .Some(7) }
+    }
+}
+
+test "foreign_scope_owner_shape_and_garbage_are_refused" {
+    provide { std.sys.Host } {
+        let raw = list_position("assets","u1",.Some(std.sys.Clock.wall()),fresh_id(),.None)?
+        assert parse_position(raw,"overlays","u1",false)? is .None
+        assert parse_position(raw,"assets","u2",false)? is .None
+        assert parse_position(raw,"assets","u1",true)? is .None
+        assert parse_position("not base64 !!","assets","u1",false)? is .None
+        let wrong = encoded(r#"{"v":2,"k":"assets","o":"0000000000000000","t":null,"id":null,"n":null}"#)
+        assert parse_position(wrong,"assets","u1",false)? is .None
+        let zero = list_position("s","u1",.None,.None,.Some(0))?
+        assert parse_position(zero,"s","u1",true)? is .None
+    }
+}

@@ -5,6 +5,10 @@ namespace remake
 @derive(std.Json)
 @std.Json(deny_unknown_fields)
 struct ConfigInput {
+    railwayEnvironmentName: Option<str>
+    railwayProjectId: Option<str>
+    railwayServiceId: Option<str>
+    temporaryLogApprovals: Option<str>
     databaseUrl: Option<str>
     port: Option<str>
     bindAddr: Option<str>
@@ -16,7 +20,7 @@ struct ConfigInput {
     hasStorageCredentials: Option<bool>
 }
 @derive(std.Json)
-struct LocalPlan { railway: bool, bind: str, databaseBackend: str, sqlitePath: Option<str>, localDir: Option<str> }
+struct LocalPlan { temporaryLogApprovals: bool, railway: bool, bind: str, databaseBackend: str, sqlitePath: Option<str>, localDir: Option<str> }
 
 fn sqlite_path(url: str) -> Option<str> {
     if url == "sqlite::memory:" || !std.text.starts_with(url,"sqlite:") || std.text.contains(url,"?") { return .None }
@@ -36,8 +40,15 @@ fn local_plan(c: ConfigInput) -> Option<LocalPlan> {
     let path = sqlite_path(db)
     if embedded && path is .None { return .None }
     if !embedded && !std.text.starts_with(db,"postgres://") && !std.text.starts_with(db,"postgresql://") { return .None }
+    let flag = c.temporaryLogApprovals ?? "false"
+    if flag != "true" && flag != "false" { return .None }
+    let railway = on_platform(c)
+    if platform_error(c) != "" { return .None }
     let address = "127.0.0.1:3000"
-    if c.bindAddr is .Some(explicit) {
+    if railway {
+        let port = c.port ?? ""
+        address = c.bindAddr.clone() ?? "0.0.0.0:$port"
+    } else if c.bindAddr is .Some(explicit) {
         let hp = std.text.split(explicit,":")
         if hp.len() != 2 || !valid_port(hp[1]) { return .None }
         let parts = std.text.split(hp[0],".")
@@ -48,12 +59,80 @@ fn local_plan(c: ConfigInput) -> Option<LocalPlan> {
         if !valid_port(port) { return .None }
         address = "0.0.0.0:$port"
     }
-    if c.appOrigin is .Some(origin) {
+    if !railway && c.appOrigin is .Some(origin) {
         let url = std.text.strip_prefix(origin,"http://") catch { _ => return .None }
         let hp = std.text.split(url,":")
         if hp.len() != 2 || !valid_port(hp[1]) || (hp[0] != "127.0.0.1" && hp[0] != "localhost") { return .None }
     }
     if c.bucket is .Some(_) || c.storageEndpoint is .Some(_) || c.storageRegion is .Some(_) || (c.hasStorageCredentials ?? false) { return .None }
     if c.localDir is .Some(dir) { if !std.text.starts_with(dir,"/") { return .None } }
-    .Some(LocalPlan { railway: false, bind: address.clone(), databaseBackend: if embedded { "sqlite" } else { "postgres" }, sqlitePath: path.clone(), localDir: c.localDir.clone() })
+    .Some(LocalPlan { temporaryLogApprovals: flag == "true", railway, bind: address.clone(), databaseBackend: if embedded { "sqlite" } else { "postgres" }, sqlitePath: path.clone(), localDir: c.localDir.clone() })
+}
+
+fn on_platform(c: ConfigInput) -> bool {
+    c.railwayEnvironmentName is .Some(_) || c.railwayProjectId is .Some(_) || c.railwayServiceId is .Some(_)
+}
+
+// Dry-run diagnostics only. No remote hosts are looked up or connected.
+fn platform_error(c: ConfigInput) -> str {
+    if !on_platform(c) { return "" }
+    let port = c.port ?? ""
+    if !valid_port(port) { return "PORT is required" }
+    if c.bindAddr is .Some(b) {
+        if std.text.starts_with(b,"127.") || std.text.starts_with(b,"[::1]") { return "loopback bind unavailable, use PORT" }
+        if b != "0.0.0.0:$port" && b != "[::]:$port" { return "BIND_ADDR must equal PORT on a wildcard interface" }
+    }
+    let host = std.text.strip_prefix(c.appOrigin ?? "","https://") catch { _ => return "public HTTPS origin required" }
+    let labels = std.text.split(host,".")
+    if labels.len() < 2 || std.text.ascii_lower_str(labels[labels.len()-1]) == "localhost" { return "public domain required" }
+    for part in labels {
+        let bytes: [u8] = part
+        if bytes.len() == 0 || bytes.len() > 63 || bytes[0] == '-' || bytes[bytes.len()-1] == '-' { return "invalid domain" }
+        for b in bytes { if !std.text.is_ascii_alnum(b) && b != '-' { return "invalid domain" } }
+    }
+    let suffix: [u8] = labels[labels.len()-1]
+    for b in suffix { if !std.text.is_ascii_alpha(b) { return "invalid suffix" } }
+    ""
+}
+
+// Describe a narrowly supported recovery fixture URL without running pg_dump.
+fn fixture_shape(raw: str) -> bool {
+    let parts = std.text.split(raw,"://")
+    if parts.len() != 2 || (parts[0] != "postgres" && parts[0] != "postgresql") { return false }
+    let url = std.text.split(parts[1],"?")
+    if url.len() > 2 { return false }
+    if url.len() == 2 {
+        let seen: Vec<str> = []
+        for item in std.text.split(url[1],"&") {
+            let opt = std.text.split(item,"=")
+            if opt.len() != 2 || seen.contains(opt[0]) { return false }
+            if opt[0] == "sslmode" {
+                let modes: Vec<str> = ["disable","prefer","require","verify-ca","verify-full"]
+                if !modes.contains(opt[1]) { return false }
+            } else if opt[0] != "application_name" || !slug_shape(opt[1]) { return false }
+            seen.push(opt[0].clone())
+        }
+    }
+    let path = std.text.split(url[0],"/")
+    if path.len() != 2 { return false }
+    let db = unquote_field(path[1])
+    if !identifier(db) || (!std.text.starts_with(db,"test_") && !std.text.starts_with(db,"cloud_test")) { return false }
+    let auth = std.text.split(path[0],"@")
+    if auth.len() > 2 { return false }
+    if auth.len() == 2 {
+        let fields = std.text.split(auth[0],":")
+        if fields.len() != 2 || !identifier(fields[0]) || !id_text(unquote_field(fields[1]),256) { return false }
+    }
+    let address = auth[auth.len()-1]
+    if address == "[::1]" { return true }
+    if std.text.starts_with(address,"[::1]:") { return valid_port(std.text.strip_prefix(address,"[::1]:") ?? "") }
+    let hp = std.text.split(address,":")
+    if hp.len() > 2 || (hp.len() == 2 && !valid_port(hp[1])) { return false }
+    let octets = std.text.split(hp[0],".")
+    if octets.len() != 4 || octets[0] != "127" { return false }
+    for o in octets {
+        let n = std.num.parse_u64(o) ?? 256u64
+        if n > 255 || "$n" != o { return false }
+    }
+    true
 }

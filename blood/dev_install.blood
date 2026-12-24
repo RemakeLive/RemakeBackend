@@ -31,11 +31,18 @@ fn tree_digest(root: str, skip: Vec<str>) -> str needs { std.sys.Process, std.sy
         let hash = digest_file("$root/$path")?
         input.push("$path\u{0}$hash\n")
     }
+    digest_text(input)?
+}
+
+fn digest_text(input: str) -> str needs { std.sys.Process, std.sys.Fs } fails { std.sys.IoError } {
     let (ok,out) = real_command("/usr/bin/mktemp",["/tmp/remake-digest.XXXXXXXXXX"])?
-    if !ok { fail std.sys.io(.Denied,root) }
+    if !ok { fail std.sys.io(.Denied,"mktemp") }
     let tmp = trimmed(out)
     defer { std.sys.Fs.remove(tmp) ?? () }
-    write_report(tmp,input)?
+    let fd = std.sys.Fs.open(tmp,.WriteOnlyNoFollow)?
+    defer std.sys.Fs.close_quiet(move fd)
+    let data: [u8] = input
+    std.sys.Fs.write_all(fd,data)?
     digest_file(tmp)?
 }
 
@@ -78,4 +85,48 @@ fn install_local(root: str, source: str, replace: bool) -> str needs { std.sys.F
     } }
     if installed { std.sys.Fs.remove_tree(old)? }
     ""
+}
+
+// Preflight never starts, attaches to, stops or resets another service.
+fn db_preflight(root: str, port: u16, reset: bool, yes: bool) -> str needs { std.sys.Net, std.sys.Fs, std.sys.Process } fails { std.sys.IoError, std.Malformed } {
+    if reset && !yes { return "pass --yes to confirm" }
+    let path = "$root/.devtools/bin/pgrust"
+    let issue = installation_problem(path)?
+    if issue != "unverified binary" { return issue }
+    if verify_local(root,true)? is .None { return "installation does not match" }
+    if port_open(port) { return "did not start this server" }
+    if reset { return "database is not running" }
+    ""
+}
+
+// Bounded foreground trial for a trusted disposable developer fixture.
+// There is no success state until a SQL identity check is available.
+fn startup_trial(root: str, port: u16, timeout: u64, path: str) -> str needs { std.sys.Net, std.sys.Fs, std.sys.Process } fails { std.sys.IoError, std.Malformed } {
+    let reason = db_preflight(root,port,false,false)?
+    if reason != "" { return reason }
+    let install = "$root/.devtools/bin/pgrust"
+    let data = "$root/.devtools/database/dev"
+    let env: Vec<str> = ["PATH=$path"]
+    if !std.sys.Fs.exists("$data/PG_VERSION")? {
+        let init = build_command("$install/initdb",["-D",data.clone()])
+        init.env = .Some(env.clone())
+        init.stdout = .Capture
+        init.stderr = .Null
+        init.timeout_ns = timeout
+        let done = std.sys.run_bytes(init,4096)?
+        if !(done.status is .Code(0)) || !std.sys.Fs.exists("$data/PG_VERSION")? { return "initialization failed" }
+    }
+    let server = build_command("$install/postgres",["-D",data.clone(),"-p","$port","-h","127.0.0.1"])
+    server.env = .Some(env.clone())
+    server.stdout = .Capture
+    server.stderr = .Null
+    server.timeout_ns = timeout
+    let result = std.sys.run_bytes(server,4096) catch {
+        std.sys.IoError { kind, path } => {
+            if kind is .TimedOut { return "database startup timed out" }
+            fail std.sys.io(kind,path)
+        }
+    }
+    if result.timed_out { return "database startup timed out" }
+    "no verified SQL connection"
 }

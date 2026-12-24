@@ -28,6 +28,8 @@ struct Replica {
     cursor: i64
     generation: i64
     guarded: bool
+    bootstrapped: bool
+    receipts: Vec<Receipt>
     expired: bool
     entries: Vec<ReplicaEntry>
 }
@@ -35,6 +37,8 @@ struct Replica {
 @std.Json(deny_unknown_fields)
 struct ReplicaStep {
     op: str
+    legacy: Option<LegacyState>
+    digest: Option<str>
     origin: Option<str>
     account: Option<str>
     collection: Option<str>
@@ -49,7 +53,7 @@ struct ReplicaStep {
 }
 
 fn new_replica(origin: str, account: str) -> Replica {
-    Replica { origin: origin.clone(), account: account.clone(), cursor: 0, generation: 0, guarded: false, expired: false, entries: [] }
+    Replica { origin: origin.clone(), account: account.clone(), cursor: 0, generation: 0, guarded: false, bootstrapped: false, receipts: [], expired: false, entries: [] }
 }
 
 fn position_of(s: Replica, collection: str, key: str) -> u64 {
@@ -85,7 +89,7 @@ fn value_size(value: Option<std.json.Value>) -> u64 {
 }
 
 fn check_replica(s: Replica) -> str {
-    if s.entries.len() > 1000 { return "tooLarge" }
+    if s.receipts.len() > 1000 || s.entries.len() > 1000 { return "tooLarge" }
     let remote_bytes = 0u64
     let pending_bytes = 0u64
     for e in s.entries {
@@ -176,6 +180,11 @@ fn replica_page(mut s: Replica, step: ReplicaStep) -> str {
 
 fn replica_mutate(mut s: Replica, step: ReplicaStep) -> str {
     if (step.origin ?? s.origin.clone()) != s.origin || (step.account ?? s.account.clone()) != s.account { return "wrongIdentity" }
+    if step.op == "bootstrap" { s.bootstrapped = true; return "" }
+    if step.op == "import" {
+        let .Some(old) = step.legacy else { return "invalid" }
+        return import_choices(mut s,old)
+    }
     if step.op == "expire" { s.expired = true; return "" }
     if step.op == "guard" { s.guarded = true; return "" }
     if step.op == "page" || step.op == "rebuild" { return replica_page(mut s,step) }
@@ -197,15 +206,20 @@ fn replica_mutate(mut s: Replica, step: ReplicaStep) -> str {
         return ""
     }
     if i == s.entries.len() {
-        if step.op != "stage" { return "noPendingEdit" }
+        if step.op != "stage" && step.op != "decision" { return "noPendingEdit" }
         s.entries.push(new_entry(name,key))
     }
     let e = s.entries[i].clone()
     let current = replica_revision(e)
-    if step.op == "stage" {
+    if step.op == "stage" || step.op == "decision" {
+        if step.op == "decision" {
+            let result = check_decision(s,step,name,key)
+            if result != "" { return result }
+        }
         if step.value is .Some(v) { if !replica_body(name,key,v) { return "invalid" } }
         if s.generation == std.i64.MAX { return "tooLarge" }
         s.generation += 1
+        if step.op == "decision" { remember(mut s,step,name,key) }
         let edit = LocalIntent { generation: s.generation, base: current, baseRecord: e.remote.clone(), value: step.value.clone(), status: "queued" }
         if e.pending is .Some(old) {
             if old.status == "queued" { e.pending = .Some(move edit) } else { e.next = .Some(move edit) }

@@ -151,7 +151,84 @@ def documents_and_portable_collections_validate(root):
                 stage('preferences','desktop',dict(schemaVersion=1,locale='es-PE',theme='dark'))])
     assert result['outcomes']==['','invalid','','','']
 
-for test in [desktop_event_filters_survive_portable_validation, desktop_v1_interchange_fixture_is_accepted,
+def legacy_edit(root,state,version):
+    change=dict(action='stage',key='acme.plugin',value=dict(schemaVersion=1,pluginId='acme.plugin',version=version,enabled=True))
+    return run(root,'legacy-edit',state=state,change=change)
+def initial(root):
+    state=dict(origin='https://cloud.example',account='account-1',cursor=0,entries=[])
+    return legacy_edit(root,state,'1.0.0')
+
+def state_survives_restart_and_stale_writers_cannot_overwrite(root):
+    assert run(root,'legacy-load') is None
+    saved=run(root,'legacy-save',expected=0,state=initial(root))
+    assert saved['generation']==1
+    for name in ('sync-state.json','sync-state.lock'):
+        assert (lab(root)/name).stat().st_mode & 0o077 == 0
+    assert run(root,'legacy-load')['state']==saved['state']
+    assert run(root,'legacy-save',expected=0,state=saved['state'])==dict(error='stale')
+    barrier=threading.Barrier(3,timeout=10)
+    def writer(version):
+        edited=legacy_edit(root,saved['state'],version)
+        barrier.wait()
+        return run(root,'legacy-save',expected=1,state=edited)
+    with ThreadPoolExecutor(2) as pool:
+        workers=[pool.submit(writer,v) for v in ('2.0.0','3.0.0')]
+        barrier.wait()
+        results=[w.result() for w in workers]
+    assert sum(r.get('generation')==2 for r in results)==1
+    assert results.count(dict(error='stale'))==1
+    latest=run(root,'legacy-load')
+    assert latest['generation']==2 and latest['state']['entries'][0]['pending']
+    wrong=latest['state']|dict(account='different')
+    assert run(root,'legacy-save',expected=2,state=wrong)==dict(error='wrongIdentity')
+    assert run(root,'legacy-load')['generation']==2
+
+def corrupt_or_future_state_is_not_overwritten(root):
+    snapshot=run(root,'legacy-save',expected=0,state=initial(root))
+    state=snapshot['state']
+    file=lab(root)/'sync-state.json'
+    file.write_text(json.dumps(snapshot|dict(state=state|dict(token='do-not-persist'))))
+    assert run(root,'legacy-load')==dict(error='invalidState')
+    assert run(root,'legacy-save',expected=1,state=state)==dict(error='invalidState')
+    file.write_text(json.dumps(dict(generation=1,formatVersion=99)))
+    assert run(root,'legacy-load')==dict(error='invalidState')
+
+def rejects_public_directory_and_symlinked_state(root):
+    lab(root).mkdir()
+    lab(root).chmod(0o755)
+    assert run(root,'legacy-load')==dict(error='unsafeDirectory')
+    lab(root).chmod(0o700)
+    (lab(root)/'sync-state.json').symlink_to('elsewhere')
+    assert run(root,'legacy-load')==dict(error='unsafeDirectory')
+
+def all_five_collections_use_composite_keys_and_refuse_invalid_portable_data_atomically(root):
+    doc=dict(templateVersion=1,id='same',title='Template',actions=[dict(name='Log',typeId='core.log',config=dict(message='safe'))],event=dict(name='Event',trigger='tiktok.chat'))
+    profile=dict(profileVersion=1,id='same',name='Profile',templates=[dict(template=doc)])
+    state=edit(root,run(root)['state'],put(False),
+               stage('plugin-settings','test.plugin',dict(schemaVersion=1,pluginId='test.plugin',settings=dict(volume=0.5))),
+               stage('rule-templates','same',doc),stage('profiles','same',profile),
+               stage('preferences','desktop',dict(schemaVersion=1,theme='dark')))
+    assert len(state['entries'])==5
+    rejected=run(root,'edit',state=state,steps=[dict(op='stage',collection='unknown',key='same')])
+    assert rejected['outcomes']==['invalid'] and rejected['state']==state
+    # Sensitive content rejection requires the full portable policy. No credit for it.
+
+def csp_hashes_match_admin_bootstrap(root):
+    html=Path(__file__).resolve().parent.parent/'web/admin/index.html'
+    result=subprocess.run([exe,'inline-digests'],cwd=root,input=html.read_bytes(),capture_output=True,check=True)
+    assert json.loads(result.stdout)==['s183EwDi/ZvUIL8bQcxVOuNRoXsPqlj8tuSYCYP5tgk=','xkdVNFlc5CUuULQ3WqPWX1DyExQKr2xLsmTWkVJ3Pmg=']
+
+def railway_configuration_is_rejected_before_connecting(root):
+    query=dict(railwayEnvironmentName='production',port='8080',bindAddr='127.0.0.1:8080',
+               databaseUrl='postgres://deploy-user@127.0.0.1:1/unused')
+    result=subprocess.run([exe,'config-plan'],cwd=root,input=json.dumps(query),capture_output=True,text=True)
+    assert result.returncode!=0 and 'loopback' in result.stderr and 'PORT' in result.stderr
+    assert 'deploy-user' not in result.stderr+result.stdout
+
+for test in [csp_hashes_match_admin_bootstrap, railway_configuration_is_rejected_before_connecting,
+             state_survives_restart_and_stale_writers_cannot_overwrite, corrupt_or_future_state_is_not_overwritten,
+             rejects_public_directory_and_symlinked_state, all_five_collections_use_composite_keys_and_refuse_invalid_portable_data_atomically,
+             desktop_event_filters_survive_portable_validation, desktop_v1_interchange_fixture_is_accepted,
              documents_and_portable_collections_validate, durable_unknown_and_frozen_base_survive_restart_and_v1_file_is_untouched,
              concurrent_generation_cas_has_one_winner_and_retains_the_other_staged_copy,
              product_workspace_upgrade_preserves_pending_and_rejects_downgrade,

@@ -1,0 +1,6 @@
+query-v2 test scope=reaching
+remake.db_up_never_invokes_cargo (depth 0, Direct) native
+  fail cases=1: blood failure: test remake.db_up_never_invokes_cargo returned error std.sys.IoError (tag 1), propagated by '?' or 'fail'
+
+  rerun: blood test remake.db_up_never_invokes_cargo --engine native
+listed=0 picked=1 executed=1 passed=0 failed=1 skipped=0 refused=0

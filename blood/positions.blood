@@ -1,0 +1,51 @@
+namespace remake
+
+// Offline cursor codec. The owner tag only binds the query parameters.
+// It cannot authenticate a caller or grant access to an object.
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct ListPosition { v: u64, k: str, o: str, t: Option<str>, id: Option<str>, n: Option<i64> }
+
+fn owner_label(owner: str) -> str needs { std.sys.Process, std.sys.Fs } fails { std.sys.IoError } {
+    let digest = digest_text("cursor-owner:$owner")?
+    let bytes: [u8] = digest
+    std.text.from_utf8_slice(bytes[0..16]) ?? ""
+}
+fn list_position(scope: str, owner: str, at: Option<std.time.Timestamp>, id: Option<str>, number: Option<i64>) -> str needs { std.sys.Process, std.sys.Fs } fails { std.sys.IoError } {
+    let tag = owner_label(owner)?
+    let t: Option<str> = .None
+    if at is .Some(ts) {
+        let ns = ts.ns % 1000000000i64
+        let positive = if ns < 0 { ns+1000000000i64 } else { ns }
+        let whole = std.text.split(std.time.format_rfc3339(ts),".")[0]
+        let base = std.text.strip_suffix(whole,"Z") ?? whole.clone()
+        let frac = "${positive / 1000i64}"
+        let zeros = std.text.repeat("0",6u64-frac.len())
+        t = .Some("$base.$zeros${frac}Z")
+    }
+    encoded(std.json.encode(ListPosition { v: 1, k: scope.clone(), o: tag, t, id: id.clone(), n: number }))
+}
+fn parse_position(text: str, scope: str, owner: str, numeric: bool) -> Option<ListPosition> needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError } {
+    let .Some(raw) = decoded(text) else { return .None }
+    let pos = std.json.decode<ListPosition>(raw) catch { _ => return .None }
+    if pos.v != 1 || pos.k != scope || pos.o != owner_label(owner)? { return .None }
+    if numeric {
+        if pos.id is .Some(_) || pos.t is .Some(_) || (pos.n ?? 0i64) < 1 { return .None }
+    } else {
+        if pos.n is .Some(_) || !public_uuid(pos.id ?? "") { return .None }
+        let _ = std.time.parse_rfc3339(pos.t ?? "") catch { _ => return .None }
+    }
+    .Some(pos)
+}
+fn inline_digests(html: str) -> str needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError } {
+    let digests: Vec<str> = []
+    for tag in ["script","style"] {
+        let parts = std.text.split(html,"<$tag>")
+        if parts.len() < 2 { return invalid() }
+        let body = std.text.split(parts[1],"</$tag>")
+        if body.len() < 2 { return invalid() }
+        let bytes = std.enc.hex_decode_vec(digest_text(body[0])?) catch { _ => return invalid() }
+        digests.push(std.enc.base64_str(bytes.view_of(),.Standard))
+    }
+    std.json.encode(digests)
+}
