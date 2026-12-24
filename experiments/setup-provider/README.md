@@ -1,5 +1,12 @@
 # RemakeBackend Prebind experiment
 
+**[Warm builds and live reload follow-up](warm/README.md)** — six
+matched pairs per workload. Alternating save-to-HTTP medians were
+5.716 s local and 5.756 s with the Prebind-enabled CLI. The watcher
+rebuilds the same cloud-api graph in both modes. The synthetic native
+libSQL fixture showed a 7.8 ms paired median saving on consumer edits
+and a 144 ms penalty on implementation edits including repinning.
+
 **Keep setup local.** No removable heavy native dependency emerged from the
 Linux build graph at `cfa05cee6e5b82bd93f90935e144b9b9f36123bb`. This is a
 development-only control experiment. No runtime service, deployment, or
