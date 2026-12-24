@@ -32,4 +32,8 @@ turso = { version = "=0.8.4", optional = true, default-features = false }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread", "time"] }
 
 [features]
+clever-pagination = ["dep:cc"]
 turso = ["dep:turso"]
+
+[build-dependencies]
+cc = { version = "1", optional = true }

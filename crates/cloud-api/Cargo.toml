@@ -6,6 +6,7 @@ rust-version = "1.100"
 license = "MIT"
 
 [features]
+clever-pagination = ["cloud-persistence/clever-pagination"]
 # Cross-checkout fixture runner only; adds no production endpoints or bypasses.
 native-peer-acceptance = []
 

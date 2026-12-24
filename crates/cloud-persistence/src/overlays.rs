@@ -561,7 +561,7 @@ impl OverlayRepository for SqlxOverlayRepository {
         // ordered oldest-first per document, deduped in Rust (no
         // dialect-specific DISTINCT ON). The scan is bounded; a page is
         // assembled from the first `limit` distinct documents found.
-        let scan_limit = (limit.saturating_mul(8)).clamp(1, 500) as u64;
+        let scan_limit = crate::pagination::review_scan(limit);
         let mut query = version::Entity::find()
             .find_also_related(document::Entity)
             .filter(version::Column::Status.eq("pending"))

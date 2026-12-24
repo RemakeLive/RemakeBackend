@@ -1,0 +1,30 @@
+clever 0.4.2 (build cleverlang 356a17f5+dirty, cleverc e725e96, 2026-12-22, std sha256:c7bdb6858a293dea4dbb8ee20e30bd30110873a8e0b319bfce8592a119b0d56e)
+ok: 1 functions, 1 laws
+proven (clever kernel)  conservation  [sha256:b67d0c644ad3…; bv]
+1 laws; Lean 4.34.0 was not started (all keys cached)
+wrote /tmp/tmp.yrzFnKRGPp/balance.json
+exit 0
+ok: 1 functions, 1 laws
+FAILED         conservation  false: the SAT solver found inputs for which the claim is false or traps
+1 laws; Lean 4.34.0 was not started (all keys cached)
+wrote /tmp/tmp.yrzFnKRGPp/negative.json
+exit 4
+ok: 2 functions, 9 laws
+proven (clever kernel)  notification_range  [sha256:7cf33adaf565…; bv]
+proven (clever kernel)  scan_range  [sha256:99f67cbbeef4…; bv]
+proven (clever kernel)  default_page  [sha256:a58e62babc6e…; bv]
+proven (clever kernel)  valid_page_unchanged  [sha256:32e462e8848a…; bv]
+proven (clever kernel)  scan_saturates  [sha256:f0d6f6445cd5…; bv]
+proven (clever kernel)  scan_multiplier  [sha256:74cfa8836ff7…; bv]
+proven (clever kernel)  page_lower  [sha256:dd94e13ebdae…; bv]
+proven (clever kernel)  page_upper  [sha256:07bada4f66c0…; bv]
+proven (clever kernel)  scan_lower  [sha256:7353689b16b7…; bv]
+9 laws; Lean 4.34.0 was not started (all keys cached)
+wrote /tmp/tmp.yrzFnKRGPp/pagination.json
+exit 0
+JS and direct Wasm passed 1,027 inputs each
+
+real	0m1.118s
+user	0m0.779s
+sys	0m0.602s
+exit 0

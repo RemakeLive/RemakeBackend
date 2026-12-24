@@ -1,0 +1,7 @@
+export fun remaining(stock: U64, taken: U64): U64 {
+  if (taken >= stock) { 0 } else { stock - taken }
+}
+
+law conservation(stock: U64, taken: U64):
+  remaining(stock, taken) + taken == stock
+  proof by bv

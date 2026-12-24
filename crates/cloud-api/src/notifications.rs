@@ -31,7 +31,7 @@ pub async fn list(
     State(state): State<AppState>,
     Query(query): Query<ListQuery>,
 ) -> Result<Json<Value>, StatusCode> {
-    let limit = query.limit.unwrap_or(50).clamp(1, 100);
+    let limit = cloud_persistence::pagination::notification_limit(query.limit);
     let rows = state
         .notifications
         .list(&user.user.id, limit)

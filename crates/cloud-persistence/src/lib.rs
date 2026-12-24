@@ -24,6 +24,7 @@ pub mod notifications;
 pub mod overlay_entities;
 pub mod overlays;
 pub mod packages;
+pub mod pagination;
 pub mod plan_entities;
 pub mod plans;
 pub mod publisher_entities;
