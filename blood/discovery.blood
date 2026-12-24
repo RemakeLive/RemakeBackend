@@ -1,0 +1,38 @@
+namespace remake
+
+// Offline discovery parameters. No signer or external API calls.
+fn unique_id(value: str) -> Option<str> {
+    let clean = trimmed(value)
+    let name = std.text.strip_prefix(clean,"@") ?? clean.clone()
+    if name.len() == 0 || name.len() > 24 { return .None }
+    let bytes: [u8] = name
+    for b in bytes { if !std.text.is_ascii_alnum(b) && b != '.' && b != '_' && b != '-' { return .None } }
+    .Some(name.clone())
+}
+
+@derive(std.Json, Eq)
+struct DiscoveryCursor { offset: u64, searchId: str }
+
+fn discovery_cursor(raw: str) -> Option<DiscoveryCursor> {
+    if raw.len() > 300 { return .None }
+    let parts = std.text.split(raw,":")
+    if parts.len() != 2 || parts[1].len() == 0 || parts[1].len() > 256 { return .None }
+    let digits = std.text.strip_prefix(parts[0],"+") ?? parts[0].clone()
+    let nums: [u8] = digits
+    for b in nums { if b < '0' || b > '9' { return .None } }
+    let n = std.num.parse_u64(digits) ?? 0u64
+    if n == 0 || n > 10000 { return .None }
+    let bytes: [u8] = parts[1]
+    for b in bytes { if !std.text.is_ascii_alnum(b) && b != '_' && b != '-' { return .None } }
+    .Some(DiscoveryCursor { offset: n, searchId: parts[1].clone() })
+}
+
+fn format_discovery(c: DiscoveryCursor) -> str { "${c.offset}:${c.searchId}" }
+
+fn readiness_reason(value: str, max: u64) -> str {
+    if value.len() <= max { return value.clone() }
+    let bytes: [u8] = value
+    let end = max
+    while end > 0 && bytes[end] >= 128 && bytes[end] < 192 { end -= 1 }
+    std.text.from_utf8_slice(bytes[0..end]) ?? ""
+}

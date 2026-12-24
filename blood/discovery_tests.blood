@@ -1,0 +1,19 @@
+namespace remake
+
+test "unique_ids_are_normalized_like_the_worker" {
+    assert unique_id("@someone") == .Some("someone")
+    assert unique_id("someone") == .Some("someone")
+    for raw in ["@@x","","has space",std.text.repeat("a",25)] { assert unique_id(raw) is .None }
+}
+
+test "discovery_cursors_roundtrip_and_reject_junk" {
+    let c = DiscoveryCursor { offset: 20, searchId: "abc-XYZ_1" }
+    assert discovery_cursor(format_discovery(c)) == .Some(c)
+    for raw in ["0:x","20:bad id","nope","10001:a","1:","12:x:y"] { assert discovery_cursor(raw) is .None }
+}
+
+test "readiness_reason_truncation_preserves_utf8" {
+    let prefix = std.text.repeat("x",1023)
+    assert readiness_reason("${prefix}é",1024) == prefix
+    assert readiness_reason("é",1024) == "é"
+}

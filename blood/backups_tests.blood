@@ -1,0 +1,58 @@
+namespace remake
+
+test "sqlite_stored_backup_metadata_round_trips" {
+    provide { std.sys.Clock.Live, sql.sqlite.Memory } {
+        bootstrap()?
+        let id = "aabbccdd-0000-4000-8000-000000000001"
+        let metadata = BackupInfo {
+            id: id.clone(), name: "backup", created_at: "2026-01-01T00:00:00Z", size_bytes: 20,
+            workspace_records: 1, library_documents: 2, media_documents: 3, assets: 4
+        }
+        let manifest = std.json.Value.parse(r#"{"schemaVersion":1}"#)?
+        let inserted = backup_insert("owner",metadata,manifest)?
+        assert inserted.id == id
+        assert std.json.encode(backup_manifest("owner",id)?) == std.json.encode(manifest)
+        let usage = backup_usage("owner")?
+        assert usage.count == 1 && usage.bytes == 20
+        assert backup_list("owner")?.len() == 1 && backup_list("other")?.len() == 0
+        let denied = try { backup_delete("other",id)?; false } catch { sql.Error.NotFound => true, e => fail e }
+        assert denied
+        backup_delete("owner",id)?
+        let absent = try { let _ = backup_manifest("owner",id)?; false } catch { sql.Error.NotFound => true, e => fail e }
+        assert absent
+    }
+}
+
+test "sqlite_backup_restores_and_exports_atomically" {
+    provide { std.sys.Clock.Live, sql.sqlite.Memory } {
+        bootstrap()?
+        let library = RestoreDocument {
+            id: "aabbccdd-0000-4000-8000-000000000001", kind: "automation", slug: "auto", revision: 2,
+            versions: [
+                RestoreVersion { revision: 1, title: "v1", document: r#"{"n":1}"#, sha256: std.text.repeat("a",64), status: "published" },
+                RestoreVersion { revision: 2, title: "v2", document: r#"{"n":2}"#, sha256: std.text.repeat("b",64), status: "draft" }
+            ]
+        }
+        let overlay = RestoreDocument {
+            id: "aabbccdd-0000-4000-8000-000000000002", kind: "overlay", slug: "overlay", revision: 1,
+            versions: [RestoreVersion { revision: 1, title: "overlay", document: r#"{"elements":[]}"#, sha256: std.text.repeat("c",64), status: "published" }]
+        }
+        let data = RestoreSet {
+            cursor: 7,
+            workspace: [StoredRecord { collection: "workspace", key: "one", revision: 3, value: .Some(r#"{"value":1}"#), deleted: 0 }],
+            legacy: [StoredRecord { collection: "plugin-selections", key: "selected", revision: 2, value: .Some(r#"["plugin"]"#), deleted: 0 }],
+            documents: [library,overlay],
+            assets: [BackupAsset { id: "aabbccdd-0000-4000-8000-000000000003", sha256: std.text.repeat("d",64), mime: "image/png", width: 1, height: 1, size: 3, content: ['p','n','g'], label: .Some("label"), created_at: "" }]
+        }
+        apply_restore("owner",true,data)?
+        let parts = manifest_parts("owner",100)?
+        assert parts.legacy.len() == 1 && parts.media.len() == 1 && parts.assets.len() == 1
+        assert parts.media[0].status == "draft"
+        assert std.bytes.eq(parts.assets[0].content.view_of(),"png")
+        assert sql"SELECT cursor FROM cloud_workspace_cursors WHERE user_id='owner'".scalar<i64>()? == 7
+        let refused = try { apply_restore("other",true,data)?; false } catch { sql.Error.Usage => true, e => fail e }
+        assert refused
+        assert sql"SELECT count(*) FROM cloud_workspace_cursors WHERE user_id='other'".scalar<i64>()? == 0
+        assert manifest_parts("other",100)?.legacy.len() == 0
+    }
+}

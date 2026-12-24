@@ -24,19 +24,59 @@ fn ready() -> bool needs { sql.Db } fails { sql.Error } {
 }
 
 @derive(sql.Row)
-struct Generation { generation: i64, release_count: i64, status: str }
+struct Generation { generation: i64, candidate_id: Option<str>, manifest_sha256: str, release_count: i64, status: str }
 
 @derive(sql.Row)
 struct FilePointer { object_key: str, version_id: str, sha256: str, size: i64 }
 
 fn generations() -> Vec<Generation> needs { sql.Db } fails { sql.Error } {
-    sql"SELECT generation,release_count,status FROM cloud_registry_generations ORDER BY generation DESC".query_as<Generation>()?
+    sql"SELECT generation,candidate_id,manifest_sha256,release_count,status FROM cloud_registry_generations ORDER BY generation DESC".query_as<Generation>()?
 }
 
 fn current_generation() -> Option<Generation> needs { sql.Db } fails { sql.Error } {
-    sql"SELECT generation,release_count,status FROM cloud_registry_generations WHERE status='active'".query_opt<Generation>()?
+    sql"SELECT generation,candidate_id,manifest_sha256,release_count,status FROM cloud_registry_generations WHERE status='active'".query_opt<Generation>()?
 }
 
 fn generation_file(g: i64, path: str) -> Option<FilePointer> needs { sql.Db } fails { sql.Error } {
     sql"SELECT object_key,version_id,sha256,size FROM cloud_registry_generation_files WHERE generation=$g AND path=$path".query_opt<FilePointer>()?
+}
+
+// Isolated registry metadata operations. No publication, signature or object transfer.
+struct StagedGeneration {
+    id: str, candidate: str, inventory: str, root: str, indexKey: str, releases: i64
+}
+fn stage_generation(g: StagedGeneration) -> i64 needs { sql.Db } fails { sql.Error } {
+    let id = g.id
+    let candidate = g.candidate
+    let inventory = g.inventory
+    let root = g.root
+    let key = g.indexKey
+    let count = g.releases
+    let number = sql"SELECT COALESCE(max(generation),0)+1 FROM cloud_registry_generations".scalar<i64>()?
+    let _ = sql"INSERT INTO cloud_registry_generations(id,generation,candidate_id,inventory_sha256,manifest_sha256,root_fingerprint,index_key_id,release_count,file_count,status,created_at) VALUES($id,$number,$candidate,$inventory,'',$root,$key,$count,0,'staged',CURRENT_TIMESTAMP)".exec()?
+    sql"SELECT generation FROM cloud_registry_generations WHERE id=$id".scalar<i64>()?
+}
+
+fn record_file(id: str, path: str, file: FilePointer) needs { sql.Db } fails { sql.Error } {
+    let number = sql"SELECT generation FROM cloud_registry_generations WHERE id=$id".scalar<i64>()?
+    let hash = file.sha256
+    let size = file.size
+    let key = file.object_key
+    let version = file.version_id
+    let _ = sql"INSERT INTO cloud_registry_generation_files(generation,path,sha256,size,object_key,version_id) VALUES($number,$path,$hash,$size,$key,$version) ON CONFLICT(generation,path) DO NOTHING".exec()?
+}
+
+fn record_manifest(id: str, digest: str, count: i64) needs { sql.Db } fails { sql.Error } {
+    let _ = sql"UPDATE cloud_registry_generations SET manifest_sha256=$digest,file_count=$count WHERE id=$id".exec()?
+}
+
+fn mark_active(id: str, operator: str) needs { sql.Db } fails { sql.Error } {
+    let _ = sql"UPDATE cloud_registry_generations SET status='active',activated_at=CURRENT_TIMESTAMP,activated_by=$operator,superseded_by=NULL WHERE id=$id".exec()?
+}
+
+@derive(sql.Row)
+struct PublisherMembership { id: str, namespace_name: str, status: str, role: str }
+
+fn memberships_for(user: str) -> sql.Query {
+    sql"SELECT \"cloud_publishers\".\"id\",\"cloud_publishers\".\"namespace\" AS namespace_name,\"cloud_publishers\".\"status\",\"cloud_publisher_memberships\".\"role\" FROM \"cloud_publishers\" INNER JOIN \"cloud_publisher_memberships\" ON \"cloud_publisher_memberships\".\"publisher_id\"=\"cloud_publishers\".\"id\" WHERE \"cloud_publisher_memberships\".\"user_id\"=$user ORDER BY \"cloud_publishers\".\"namespace\" ASC"
 }

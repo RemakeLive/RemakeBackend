@@ -1,0 +1,13 @@
+{
+  "version": "blood 0.0.22 (#22a8a91f, store vintage #97d9c993)",
+  "dev": [
+    "jsonb binary and uuid text round trips passed",
+    "sql.pg.Open SELECT 1 refused with sql.Error.Connection",
+    "sslmode=verify-full requires a DNS hostname, not an IP literal"
+  ],
+  "release": [
+    "jsonb binary and uuid text round trips passed",
+    "sql.pg.Open SELECT 1 refused with sql.Error.Connection",
+    "sslmode=verify-full requires a DNS hostname, not an IP literal"
+  ]
+}

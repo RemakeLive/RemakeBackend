@@ -1,0 +1,132 @@
+namespace remake
+
+// Local repository operations only. A caller must supply a prevalidated restore.
+// The HTTP and CLI layers deliberately expose no restore or publication capability.
+@derive(sql.Row, std.Json)
+struct BackupInfo {
+    id: str, name: str, created_at: str, size_bytes: i64,
+    workspace_records: i64, library_documents: i64, media_documents: i64, assets: i64
+}
+@derive(sql.Row, std.Json)
+struct BackupUsage { count: i64, bytes: i64 }
+
+fn backup_list(owner: str) -> Vec<BackupInfo> needs { sql.Db } fails { sql.Error } {
+    sql"SELECT id,name,created_at,size_bytes,workspace_records,library_documents,media_documents,assets FROM cloud_backups WHERE owner_user_id=$owner ORDER BY created_at DESC,id DESC LIMIT 100".query_as<BackupInfo>()?
+}
+
+fn backup_usage(owner: str) -> BackupUsage needs { sql.Db } fails { sql.Error } {
+    let .Some(row) = sql"SELECT count(*) AS count,coalesce(sum(size_bytes),0) AS bytes FROM cloud_backups WHERE owner_user_id=$owner".query_opt<BackupUsage>()? else { fail sql.Error.NotFound }
+    row
+}
+
+fn backup_insert(owner: str, item: BackupInfo, manifest: std.json.Value) -> BackupInfo needs { sql.Db } fails { sql.Error } {
+    let id = item.id
+    let name = item.name
+    let at = item.created_at
+    let size = item.size_bytes
+    let w = item.workspace_records
+    let l = item.library_documents
+    let m = item.media_documents
+    let a = item.assets
+    let data = std.json.encode(manifest)
+    let _ = sql"INSERT INTO cloud_backups(id,owner_user_id,name,manifest,size_bytes,workspace_records,library_documents,media_documents,assets,created_at) VALUES($id,$owner,$name,$data,$size,$w,$l,$m,$a,$at)".exec()?
+    let .Some(row) = sql"SELECT id,name,created_at,size_bytes,workspace_records,library_documents,media_documents,assets FROM cloud_backups WHERE id=$id AND owner_user_id=$owner".query_opt<BackupInfo>()? else { fail sql.Error.NotFound }
+    row
+}
+
+fn backup_manifest(owner: str, id: str) -> std.json.Value needs { sql.Db } fails { sql.Error } {
+    let raw = sql"SELECT manifest FROM cloud_backups WHERE id=$id AND owner_user_id=$owner".scalar<str>()?
+    std.json.Value.parse(raw) catch { _ => fail sql.Error.Decode }
+}
+
+fn backup_delete(owner: str,id: str) needs { sql.Db } fails { sql.Error } {
+    if sql"DELETE FROM cloud_backups WHERE id=$id AND owner_user_id=$owner".exec()? != 1 { fail sql.Error.NotFound }
+}
+
+@derive(sql.Row)
+struct BackupMedia {
+    id: str, kind: str, slug: str, revision: i64, published_revision: Option<i64>,
+    fork_of_document: Option<str>, fork_of_revision: Option<i64>, v_revision: i64,
+    title: str, document: str, sha256: str, status: str
+}
+@derive(sql.Row)
+struct BackupAsset {
+    id: str, sha256: str, mime: str, width: i64, height: i64, size: i64,
+    label: Option<str>, created_at: str, content: Vec<u8>
+}
+struct ManifestParts { legacy: Vec<StoredRecord>, media: Vec<BackupMedia>, assets: Vec<BackupAsset> }
+
+fn manifest_parts(owner: str, max: i64) -> ManifestParts needs { sql.Db } fails { sql.Error } {
+    if max < 0 || max == std.i64.MAX { fail sql.Error.Usage }
+    let limit = max + 1
+    sql.tx(|mut tx: sql.Tx| -> ManifestParts {
+        provide { sql.InTx(tx.id()) } {
+            let legacy = sql"SELECT collection,key,revision,value,deleted FROM cloud_sync_records WHERE user_id=$owner ORDER BY collection,key LIMIT $limit".query_as<StoredRecord>()?
+            let media = sql"SELECT d.id,d.kind,d.slug,d.revision,d.published_revision,d.fork_of_document,d.fork_of_revision,v.revision AS v_revision,v.title,v.document,v.sha256,v.status FROM cloud_library_documents d JOIN cloud_library_versions v ON v.document_id=d.id WHERE d.owner_user_id=$owner AND d.kind IN ('overlay','package') ORDER BY d.id,v.revision LIMIT $limit".query_as<BackupMedia>()?
+            let assets = sql"SELECT id,sha256,mime,width,height,size,label,created_at,content FROM cloud_assets WHERE owner_user_id=$owner ORDER BY created_at,id LIMIT $limit".query_as<BackupAsset>()?
+            ManifestParts { legacy, media, assets }
+        }
+    })?
+}
+
+struct RestoreVersion { revision: i64, title: str, document: str, sha256: str, status: str }
+struct RestoreDocument { id: str, kind: str, slug: str, revision: i64, versions: Vec<RestoreVersion> }
+struct RestoreSet {
+    cursor: i64, workspace: Vec<StoredRecord>, legacy: Vec<StoredRecord>,
+    documents: Vec<RestoreDocument>, assets: Vec<BackupAsset>
+}
+
+fn restore_rows(owner: str, legacy: bool, rows: Vec<StoredRecord>) needs { sql.Db } fails { sql.Error } {
+    let prefix = table_prefix(legacy)
+    for r in rows {
+        let value = if r.value is .Some(raw) { sql.text(raw) } else { sql.null() }
+        let _ = sql.exec("INSERT INTO ${prefix}_records(user_id,collection,key,revision,value,deleted) VALUES(?,?,?,?,?,?) ON CONFLICT(user_id,collection,key) DO UPDATE SET revision=excluded.revision,value=excluded.value,deleted=excluded.deleted",
+            [sql.text(owner),sql.text(r.collection),sql.text(r.key),sql.int(r.revision),value,sql.int(r.deleted)])?
+    }
+}
+
+fn restore_document(owner: str, d: RestoreDocument) needs { sql.Db } fails { sql.Error } {
+    let id = d.id
+    let kind = d.kind
+    let slug = d.slug
+    let revision = d.revision
+    let _ = sql"INSERT INTO cloud_library_documents(id,owner_user_id,kind,slug,revision,created_at) VALUES($id,$owner,$kind,$slug,$revision,CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING".exec()?
+    if sql"SELECT count(*) FROM cloud_library_documents WHERE id=$id AND owner_user_id=$owner AND kind=$kind".scalar<i64>()? != 1 { fail sql.Error.Usage }
+    for v in d.versions {
+        let n = v.revision
+        let title = v.title
+        let doc = v.document
+        let hash = v.sha256
+        let status = if kind == "overlay" || kind == "package" { "draft" } else { v.status.clone() }
+        let _ = sql"INSERT INTO cloud_library_versions(document_id,revision,title,document,sha256,status,created_at) VALUES($id,$n,$title,$doc,$hash,$status,CURRENT_TIMESTAMP) ON CONFLICT(document_id,revision) DO NOTHING".exec()?
+    }
+}
+
+fn apply_restore(owner: str, replace: bool, input: RestoreSet) needs { sql.Db } fails { sql.Error } {
+    let _ = sql.tx_write(|mut tx: sql.Tx| -> bool {
+        provide { sql.InTx(tx.id()) } {
+            let _ = sql"INSERT INTO cloud_workspace_cursors(user_id,cursor) VALUES($owner,0) ON CONFLICT DO NOTHING".exec()?
+            if replace {
+                let _ = sql"DELETE FROM cloud_workspace_records WHERE user_id=$owner".exec()?
+                let _ = sql"DELETE FROM cloud_sync_records WHERE user_id=$owner".exec()?
+            }
+            restore_rows(owner,false,input.workspace)?
+            restore_rows(owner,true,input.legacy)?
+            let cursor = input.cursor
+            let _ = sql"UPDATE cloud_workspace_cursors SET cursor=max(cursor,$cursor) WHERE user_id=$owner".exec()?
+            for d in input.documents { restore_document(owner,d)? }
+            for a in input.assets {
+                let id = a.id
+                let hash = a.sha256
+                let mime = a.mime
+                let width = a.width
+                let height = a.height
+                let size = a.size
+                let data = a.content
+                let label = a.label
+                let _ = sql"INSERT INTO cloud_assets(id,owner_user_id,sha256,mime,width,height,size,content,label,created_at) VALUES($id,$owner,$hash,$mime,$width,$height,$size,$data,$label,CURRENT_TIMESTAMP) ON CONFLICT(id) DO NOTHING".exec()?
+            }
+            true
+        }
+    })?
+}

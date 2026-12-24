@@ -38,6 +38,9 @@ struct Request {
 }
 
 fn dispatch(req: Request) -> str {
+    if req.op == "discoveryCursor" { return std.json.encode(discovery_cursor(req.text ?? "")) }
+    if req.op == "uniqueId" { return std.json.encode(unique_id(req.text ?? "")) }
+    if req.op == "readinessReason" { return std.json.encode(readiness_reason(req.text ?? "",1024)) }
     if req.op == "planResponse" { return std.json.encode(plan_response(req.text ?? "")) }
     if req.op == "retryAfter" {
         let .Some(rows) = req.values else { return invalid() }

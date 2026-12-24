@@ -56,3 +56,53 @@ test "fresh schema is repeatable without stamping trusted upgrades" {
         assert sql"SELECT count(*) FROM cloud_sqlite_migrations".scalar<i64>()? == 0
     }
 }
+
+test "sqlite_registry_generation_lifecycle_is_unique_and_listed" {
+    provide { std.sys.Clock.Live, sql.sqlite.Memory } {
+        bootstrap()?
+        let candidate = "00000000-0000-4000-8000-000000000001"
+        let _ = sql"INSERT INTO cloud_snapshot_candidates(id,status,root_fingerprint,inventory_sha256,release_count,file_count,created_at) VALUES($candidate,'candidate','root','inventory',1,1,CURRENT_TIMESTAMP)".exec()?
+        let g = StagedGeneration { id: "00000000-0000-4000-8000-000000000002", candidate: candidate.clone(), inventory: "inventory", root: "root", indexKey: "index", releases: 1 }
+        let number = sql.tx_write(|mut tx: sql.Tx| -> i64 {
+            provide { sql.InTx(tx.id()) } {
+                let n = stage_generation(g)?
+                record_file(g.id,"root.json",FilePointer { sha256: "digest", size: 10, object_key: "object", version_id: "version" })?
+                record_manifest(g.id,"manifest",1)?
+                mark_active(g.id,"operator")?
+                n
+            }
+        })?
+        assert number == 1
+        let rows = generations()?
+        assert rows.len() == 1 && rows[0].generation == 1
+        assert rows[0].candidate_id == .Some(candidate.clone()) && rows[0].manifest_sha256 == "manifest"
+        g.id = "00000000-0000-4000-8000-000000000003"
+        g.inventory = "inventory2"
+        let conflict = try {
+            sql.tx_write(|mut tx: sql.Tx| -> bool {
+                provide { sql.InTx(tx.id()) } {
+                    let _ = stage_generation(g)?
+                    mark_active(g.id,"operator")?
+                    false
+                }
+            })?
+        } catch { sql.Error.UniqueViolation => true, e => fail e }
+        assert conflict && generations()?.len() == 1
+    }
+}
+
+test "publisher_list_query_preserves_membership_join_and_order" {
+    let q = memberships_for("user-1")
+    let (statement,params) = q.build(sql.Dialect.Postgres)?
+    assert statement.contains(r#"INNER JOIN "cloud_publisher_memberships""#)
+    assert statement.contains(r#""cloud_publisher_memberships"."user_id""#)
+    assert statement.contains(r#"ORDER BY "cloud_publishers"."namespace" ASC"#)
+    assert params.len() == 1
+    provide { std.sys.Clock.Live, sql.sqlite.Memory } {
+        bootstrap()?
+        let _ = sql"INSERT INTO cloud_publishers(id,namespace,status) VALUES('1','z','approved'),('2','a','pending'),('3','m','pending')".exec()?
+        let _ = sql"INSERT INTO cloud_publisher_memberships(publisher_id,user_id,role) VALUES('1','user-1','viewer'),('2','user-1','owner'),('3','other','admin')".exec()?
+        let rows = q.query_as<PublisherMembership>()?
+        assert rows.len() == 2 && rows[0].namespace_name == "a" && rows[1].role == "viewer"
+    }
+}
