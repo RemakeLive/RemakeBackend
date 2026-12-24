@@ -15,7 +15,7 @@
 //!   perform. A missing or stale `auth_time`, or a subject that is not the
 //!   caller's linked Google account, fails closed.
 //!
-//! Better Auth audit (Task 2.1): the pinned revision (`c694051`) provides
+//! Better Auth audit (Task 2.1): the pinned revision (`a2bfb5d`) provides
 //! reusable password re-verification (`verify_credentials`), one-time OAuth
 //! state consumption (`OAuthStateManager::consume`), PKCE generation
 //! (`PkcePair`), code exchange (`OAuthProvider::exchange_code`), and JWKS

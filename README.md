@@ -26,7 +26,7 @@ indexed in [docs/README.md](docs/README.md).
   migrations. Neon is PostgreSQL-compatible rather than a validated target,
   so run the migration smoke tests against a disposable branch before relying
   on it.
-- Better Auth is pinned to `c6940517155ff9a123221789b1efc89ef48cb19c`
+- Better Auth is pinned to `a2bfb5d8a06e28cfb9bd09c40925a0470078586c`
   with only `axum` and `sqlx` features; provider token retention is not
   enabled. Google credentials are optional and must be set together. Google
   JWKS loads at startup using the library's refresh policy (defaults: one
