@@ -31,3 +31,29 @@ python3 inventory.py
 The negative proof must exit 4. Inspect its diagnostic in evidence/control.json. The Python script requires Python 3.11+ and the saved reference logs. It checks the frozen case list against the Cargo listing, maps same-name tests with source locations, and matches Hono method and path registrations. Review fixture equivalence manually when changing a test. Preserve the evidence for the tested revision separately when recording new results.
 
 For the matched benchmark use `COLD=1 python3 bench/run.py` or omit COLD with populated caches. It needs Cargo, Bun, loopback port 39418, and a writable temporary directory. BENCH_ROOT selects its parent. Only the benchmark builds Rust. Run it in isolation.
+
+## Disposable PostgreSQL and local tools
+
+For the PostgreSQL process use BUN_TEST_DATABASE_URL instead of BUN_DATA_DIR. Provide a new database on 127.0.0.1 with an explicit port, a dedicated username and password and a lowercase database name starting with bun_test_. Query parameters are refused. This path is for local tests only. The process applies the repository migrations plus separate Better Auth tables. Use the same startup commands shown above. No remote connection, production TLS configuration or migration of Rust user identities is supported.
+
+For the full test matrix, supply BUN_PG_FIXTURE through your local fixture environment with the same URL restrictions and a dedicated disposable role able to create databases. The two PostgreSQL test files create and drop their own randomly named databases. Without this variable 14 tests are omitted. Set it before regenerating evidence/bun.txt. Also run `bun routes.ts pg >evidence/hono-pg.json` before inventory.py.
+
+`bun dev.ts --json test --unit` runs the Bun suite and writes a local result. `bun dev.ts --json report` reads the result. See dev.ts for setup, doctor, db status and clean scope. The CLI does not install a database or replace the Rust toolchain. Use client.ts for workspace and anonymous catalog reads and selections.ts for cookie-based legacy edits. These clients accept loopback origins only.
+
+## Offline SQLite drill
+
+Stop all writers first. Use trusted synthetic files only. With BUN_DATA_DIR from the example above and an already migrated database, run the following from bun-backend.
+
+```bash
+drill="$(mktemp -d)"
+mkdir -m 700 "$drill/source" "$drill/target" "$drill/new"
+bun offline.ts backup-local "sqlite:$BUN_DATA_DIR/experimental.sqlite" "$drill/source" "$drill/backup"
+bun offline.ts verify-local-backup "$drill/backup"
+bun offline.ts restore-local "sqlite:$drill/new/experimental.sqlite" "$drill/target" "$drill/backup"
+```
+
+Use the real synthetic object directory in place of the empty source if the database has references. An existing restore database is refused. Failed copies may leave unpublished files. Use new empty targets for a retry. Integrity checks do not authenticate a backup. The lock is shared by Bun volume users only. Keep this drill separate from Rust volumes. See offline.test.ts for a fixture with a referenced object.
+
+## Workspace benchmark
+
+With populated caches for both locked projects, including Cargo's Linux workspace dependencies, run `CARGO_PROFILE_DEV_DEBUG=0 CARGO_BUILD_JOBS=5 python3 bench/workspace/run.py`. Use an isolated Linux host with free loopback port 39419. Both dependency setup steps run offline. The harness copies the SDK sources into temporary projects and removes each project after its run. Bun watch restarts the process.

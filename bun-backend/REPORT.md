@@ -1,21 +1,25 @@
 # RemakeBackend Bun and Clever experiment
 
-The independent branch starts at master `cfa05cee6e5b82bd93f90935e144b9b9f36123bb`. The tested implementation is [391fa1f](https://github.com/RemakeLive/RemakeBackend/commit/391fa1fa4c2ddce3cd8f6529a9840bc143b9d845). Later evidence and documentation commits do not change the service. There was no merge or deployment.
+The independent branch starts at master `cfa05cee6e5b82bd93f90935e144b9b9f36123bb`. The tested implementation is [70192fd](https://github.com/RemakeLive/RemakeBackend/commit/70192fdb4e5371fe390e06255eb9dc217c048848). Later evidence and documentation commits do not change the service. There was no merge or deployment.
 
-**Recommendation** Keep the branch experimental. The measured media edit cycle is promising. The current service cannot replace the Rust backend. Only 49 of 470 original cases have complete mapped Bun checks. The prototype uses more resident memory in the matched HTTP experiment.
+**Recommendation** Keep the branch experimental. The measured media edit cycle is promising. The current service cannot replace the Rust backend. Only 162 of 470 original cases have complete mapped Bun checks. The prototype uses more resident memory in the matched HTTP experiment.
 
 ## What runs
 
-Bun 1.5.0 runs TypeScript with Hono 5.0.5, Better Auth 1.7.32, Zod, semver and bun:sqlite. It starts without Cargo, a Rust backend or a separate database process. See the [run instructions](README.md).
+Bun 1.5.0 runs TypeScript with Hono 5.0.5, Better Auth 1.7.32, Zod, semver bun:sqlite and node-postgres. SQLite starts without an external database. Both modes run without Cargo or a Rust service. See the [run instructions](README.md).
 
 - Browser signup, email and username login, availability, username assignment, session lookup and sign-out use Better Auth. Protected routes use server-side sessions. The adapter rejects Authorization headers, requires a matching Origin on mutations and applies a shared local auth budget. This is a more restrictive local setup with different rate-limit semantics. Native bearer, desktop handoff, provider login, step-up and scoped grants remain unavailable.
-- Startup runs Better Auth migrations and the selected SQLite DDL from the original workspace, library, overlay support, notifications, assets, plans and backup repositories. An independent schema fingerprint gates reopen and readiness. The plan check uses max per the API and later PostgreSQL migration, unlike the older SQLite team check. No existing data upgrade, PostgreSQL adapter, remote libSQL adapter or Rust session import has been demonstrated. Single-process writes use SQLite transactions. Shutdown drains HTTP before closing the database.
+- SQLite starts from the Cloud DDL extracted from a new Rust reference file with 22 migration markers. The [extractor](schema-export.py) exports 58 tables and 33 indexes and adds local throttling. Bun maintains its own fingerprint and Better Auth tables. The plan check uses max per the API and later PostgreSQL migration. This does not replay historical SQLite upgrades or import Rust identities. A single local database handle substitutes for a one-connection pool.
+- PostgreSQL 17.12 on loopback ran all 47 original migrations with advisory locking, SHA-384 checksums and a SQLx-style ledger. [Process tests](postgres.test.ts) exercise migration-only exit, server readiness, incompatible schema refusal and staged upgrades preserving seeded rows. [Epoch tests](epochs.test.ts) delay request bodies and pause actual transactions to measure write ordering. Both drivers drain HTTP on shutdown. No remote libSQL adapter, existing production database upgrade or cross-runtime identity transfer was tested.
+- Cookie v1 supports plugin selections and automation profiles on both drivers. [Legacy client](selections.ts) stages edits in memory, reconciles equal conflicts and requires explicit resolution for different remote values. Bare IDs stage locally but the v1 service requires dotted IDs. The export decoder checks account binding and sensitive fields offline. The account export endpoint remains missing.
+- [Client storage](client-store.ts) partitions workspace files by account and origin. Generation checks and contention tests span child processes. Loopback cookie tests persist edits, push, pull and observe deletion. Full native SDK compatibility, exact JSONB decimal normalization and uncertain write recovery remain open.
 - Account roles gate plan assignment inside the transaction. The service handles usage, notification listing, marking read and reviewer fan-out. The repository fan-out helper has no automatic wiring to the absent plugin review workflows.
 - Workspace sync supports six portable collections, ETags, atomic per-user cursors, epoch barriers and enforcement, bounded history, change feeds, snapshots and tombstones. Validation refuses unsafe integer values and additional reserved object keys. JavaScript number parsing, canonical JSON and Unicode edge cases do not establish byte parity with serde or PostgreSQL JSONB.
-- Templates and profiles support draft versions, immutable history, independent review, withdrawal, audit writes, public listing, fork metadata and owner-only provenance. V3 projects document items, batches and query-bound cursors in the no-active-generation state. The plugin generation and overlay pipelines are absent. Asset endpoints implement bounded raster header inspection, digest deduplication, rename, keyset lists, owner reads, reference checks and deletion. Overlay references were seeded directly in a repository fixture.
-- Named server snapshots and downloads include workspace, library and raster assets for this isolated database. Legacy sync and media-document sections are empty. Unsupported media documents stop export. Client imports, restore and disaster recovery are unavailable on Bun.
+- On SQLite, templates and profiles support draft versions, immutable history, independent review, withdrawal, audit writes, public listing, fork metadata and owner-only provenance. V3 projects document items, batches and query-bound cursors in the no-active-generation state. Anonymous plugin list and detail routes exist on both drivers. Only the empty generation was exercised on PostgreSQL. SQLite also serves bounded, generation-pinned summaries and version pages. Missing generations surface as a not-found error. The client checks page identity, paths, ordering and exact large cursors. The [earlier catalog tests](https://github.com/RemakeLive/RemakeBackend/blob/361fcb7/apps/cloud-api/test/static-registry-catalog.test.ts) informed fixture design only. The signed generation and overlay pipelines are absent. Asset endpoints implement bounded raster header inspection, digest deduplication, rename, keyset lists, owner reads, reference checks and deletion. Overlay references were seeded directly in a repository fixture.
+- Named and uploaded backups support preview and transactional restoration of workspace, legacy data and raster assets with retained IDs. SQLite supports draft library data. PostgreSQL refuses nonempty library sections. Unsupported media documents are excluded from the supported contract. [Offline recovery](offline.ts) verifies the database dump and object set, checks the restored inventory against the snapshot and publishes a fresh SQLite file last. The CLI drill tests corruption, wrong backend, missing kind and occupied targets. It does not implement coordinated PostgreSQL dumps, authenticated archives or crash recovery across volumes. Immutable local objects have no public route.
+- The [Bun developer CLI](dev.ts) handles project setup, local cleanup, status, doctor, test and report. Toolchain installation, native binary management and database orchestration are incomplete.
 - Security headers, liveness and readiness, desktop login files and optional dashboard static serving work locally. The desktop authentication flow and admin UI were not verified end to end. Capability advertisements omit unsupported areas. Integration provider discovery is empty and the operation endpoint returns 501.
-- Other missing areas include v1 legacy sync, account lifecycle and exports, publisher management, signing and key custody, package verification, moderation of plugins, registry promotion, object stores, workers, scanner, relay, remote sessions, WebRTC, webhooks and TLS deployment. Existing Rust sources, SDK, CLI and deployment files remain reference material. Bun never invokes the Rust backend. No interoperability claim is made for existing desktop clients. Do not expose this loopback experiment through a public proxy.
+- Other missing areas include native sync, account lifecycle and exports, publisher management, signing and key custody, package verification, moderation of plugins, registry promotion, hosted object stores, workers, scanner, relay, remote sessions, WebRTC, webhooks and TLS deployment. Existing Rust sources, SDK, CLI and deployment files remain reference material. Bun never invokes the Rust backend. No interoperability claim is made for existing desktop clients. Do not expose this loopback experiment through a public proxy.
 
 ## Evidence and counting
 
@@ -23,17 +27,17 @@ The base matches the merge base of the earlier Clever branch. The earlier target
 
 | Original case status | Count |
 |---|---:|
-| Passed in a mapped Bun fixture | 49 |
-| Partial assertions or different lifecycle | 10 |
+| Passed in a mapped Bun fixture | 162 |
+| Partial assertions or different lifecycle | 6 |
 | External fixtures blocked | 3 |
-| Unported | 408 |
+| Unported | 299 |
 | Total | 470 |
 
 A passed mapping means the identified reference scenario and assertions ran under Bun, sometimes using SQLite in place of PostgreSQL. It does not certify the original driver or all feature behavior. Paths in the manifest are relative to bun-backend. Assertion numbers refer to the mapped test file. Unmapped cases retain the Rust fixture location and null Bun evidence. No unchanged Rust client or tooling test is counted as a Bun pass.
 
-The [Bun log](evidence/bun.txt) contains 54 passing tests, zero failed. There are 49 complete mappings, a partial username test, a shared process fixture, two Clever comparisons and a public surface check. [Typecheck](evidence/typecheck.txt) and [separate integration run](evidence/integration.txt) passed. The process test exercises migration, two accounts, cross-owner denial, origin and authorization rejection, restart, persistence and failed readiness after a table is removed in a disposable file.
+The [combined Bun log](evidence/bun.txt) records 174 tests and 5,824 expectations with zero failures. The [default run](evidence/bun-sqlite.txt) and [CLI](evidence/cli.json) each passed 160 without the optional PostgreSQL fixtures. [Typecheck](evidence/typecheck.txt) and [33 focused tests](evidence/integration.txt) passed. These overlapping runs are counted once. The original 49 mapped passes at ab830aa increased by 113. Six partial cases cover cookie sync isolation, username handling, publication cleanup, offline recovery, SQLite remote boundaries and guarded asset deletion. [Remaining work by area](evidence/remaining.json) tracks 299 unported cases. These are implementation gaps, not demonstrated platform limits.
 
-The matrix counts 215 explicit method/path entries including seven optional static mounts, one delegated Better Auth wildcard and no implicit HEAD expansion. Of these, 13 are registered, 51 have limited support, one explicitly returns unsupported and 150 have no implementation. The [71 distinct Hono registrations](evidence/hono.json) include seven concrete routes under the one auth wildcard. Registration does not establish full behavior.
+The matrix covers 215 explicit method/path entries including seven optional static mounts and one delegated Better Auth wildcard. There are 13 registered, 64 partial, one explicitly unsupported and 137 unported. The [84 SQLite registrations](evidence/hono.json) and [60 PostgreSQL registrations](evidence/hono-pg.json) include concrete auth paths under one wildcard. No implicit HEAD expansion is counted. Registration alone proves no behavior.
 
 **Rust baseline** Rust 1.101.0 and the locked workspace compiled on the saved Cloud VM. Three widget tests first failed without the compiler. After the repository installer verified its pinned widget release, the normal workspace run passed 342 distinct cases with 128 ignored. A nested subprocess repeated a case. The selected ignored runs added 121 PostgreSQL cases, the SDK parent and its actual child, one PostgreSQL recovery test and one loopback sqld test. This yields 467 distinct successful reference cases. Google live JWKS, the independent staging registry and real ClamAV staging scan were excluded. No production credentials or external test targets were used.
 
@@ -48,6 +52,33 @@ The [official installer log](evidence/installer.txt) includes the script and rel
 The intentionally false control passed checking and failed proving with exit 4. The exact diagnostic was `false: the SAT solver found inputs for which the claim is false or traps`. No counterexample values were emitted. [Transcript](evidence/proof.txt), [positive results](evidence/rules.json), [negative result](evidence/control.json). These proofs cover bounded functions only. They do not cover the compiler, JS adapter, SQLite, authentication, concurrency or service.
 
 ## Matched developer measurements
+
+### Persisted SDK workflow
+
+[Harness](bench/workspace/run.py) and [all six samples](evidence/workspace-pairs.jsonl) use the real Rust cloud-client store and Bun workspace client store. A seed process stages 16 plugin selections. A separate process checks generation one and all pending edits before timing tests and HTTP. Three alternating pairs used fresh output directories and populated package caches. Setup measures offline Cargo workspace fetch or Bun fixture install. Dependency scopes differ, so these numbers cannot establish a cold download advantage. Rust debug builds omit debug symbols. The Bun build bundles the fixture, and tests and watch run TypeScript directly. Typechecking is separate.
+
+Medians in milliseconds except memory. The four tests cover restart, account isolation, stale save and the size threshold. A temporary edit changes 16 to 17 for the focused restart test and reverts for the full four. The HTTP edit changes 16 to 15 and waits for a status change from 200 to 400. Bun watch restarts the process. Rust stops, rebuilds and restarts. Neither uses in-process hot reload.
+
+| Measurement | Bun | Rust |
+|---|---:|---:|
+| Offline package setup | 8.156 | 239.597 |
+| Clean build | 12.039 | 17493.785 |
+| Unchanged build | 10.516 | 160.460 |
+| Seed process | 46.690 | 6.104 |
+| Reopen process | 39.612 | 1.758 |
+| First four tests | 61.508 | 342.117 |
+| Unchanged tests | 68.155 | 164.570 |
+| Changed focused test | 51.264 | 315.605 |
+| Changed four tests | 70.406 | 297.008 |
+| Server to first success | 45.867 | 4.859 |
+| HTTP median | 0.994 | 0.518 |
+| HTTP p95 | 2.134 | 0.625 |
+| Resident KiB | 68304 | 2692 |
+| Edit to changed response | 47.209 | 292.324 |
+
+The diagnostic endpoints reopen durable state on each request using Bun.serve or a small Rust TCP listener. Each trial closes connections after each request, warms up 20 times and measures 200 sequential requests. RSS is the server PID from /proc. Bun reduced test and edit latency in this fixture but took longer to start and reopen state, served reads more slowly and used more memory. These are SDK fixture results. Full-service comparisons remain unavailable because the implemented feature sets differ.
+
+### Earlier media fixture at 391fa1f
 
 Three alternating pairs per cache condition on the same Linux x86-64 VM, 4 CPU quota and 16 GiB memory. Each pair uses a fresh project, the same four raster test scenarios, one focused case, the reference Rust inspection module with Axum and the ported TypeScript module with Hono. The two benchmark servers implement the same local PNG inspection POST. They omit auth, storage and the rest of the product. [Harness](bench/run.py), [fresh-cache samples](evidence/cold.jsonl), [warm-cache samples](evidence/paired.jsonl).
 
@@ -72,4 +103,4 @@ Changed tests toggle the maximum dimension between 4096 and 4095 in temporary co
 
 ## Issue-ready summary
 
-**Continue the Bun port behind local-only configuration.** Preserve the frozen 470-case inventory and require explicit per-case fixture and assertion evidence. Prioritize compatibility of identity, native handoff, migrations and storage isolation before connecting ordinary clients. Add independent database upgrade and recovery fixtures, then port the remaining signed publication and remote workflows with their existing gates. Repeat paired measurements at increasing equal scopes. No production rollout is justified by the current results. No issue or pull request was opened.
+**Keep the Bun port local while closing the 299 remaining cases and six partial mappings.** At 70192fd, 162 of 470 reference scenarios have passing Bun mappings. Three reference fixtures remain excluded. The persisted SDK edit median fell from 292 ms to 47 ms, with median RSS rising from 2,692 to 68,304 KiB. Prioritize verified identity and storage boundaries, historical SQLite upgrades, PostgreSQL library and recovery parity, then native clients and protected publication workflows. Recheck exact assertions and repeat paired measurements as shared scope increases. No issue, pull request, merge or deployment was made.

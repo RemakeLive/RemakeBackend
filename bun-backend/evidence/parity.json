@@ -12,7 +12,7 @@
       73,
       74
     ],
-    "evidence": "evidence/bun.txt:150",
+    "evidence": "evidence/bun.txt:158",
     "rustEvidence": "evidence/rust.txt:637",
     "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
@@ -21,6 +21,10 @@
       136,
       137,
       141
+    ],
+    "sharedFixture": "postgres.test.ts:57-64",
+    "sharedAssertions": [
+      59
     ]
   },
   {
@@ -36,7 +40,7 @@
       36,
       37
     ],
-    "evidence": "evidence/bun.txt:149",
+    "evidence": "evidence/bun.txt:157",
     "rustEvidence": "evidence/rust.txt:262",
     "referenceAssertions": [
       115,
@@ -57,13 +61,17 @@
     "assertions": [
       96
     ],
-    "evidence": "evidence/bun.txt:151",
+    "evidence": "evidence/bun.txt:159",
     "rustEvidence": "evidence/rust.txt:638",
     "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
       151,
       164,
       167
+    ],
+    "sharedFixture": "postgres.test.ts:57-64",
+    "sharedAssertions": [
+      59
     ]
   },
   {
@@ -194,7 +202,7 @@
       124,
       125
     ],
-    "evidence": "evidence/bun.txt:170",
+    "evidence": "evidence/bun.txt:191",
     "rustEvidence": "evidence/rust.txt:8",
     "referenceAssertions": [
       272,
@@ -216,7 +224,7 @@
       124,
       125
     ],
-    "evidence": "evidence/bun.txt:171",
+    "evidence": "evidence/bun.txt:192",
     "rustEvidence": "evidence/rust.txt:7",
     "referenceAssertions": [
       281,
@@ -643,7 +651,7 @@
       451,
       459
     ],
-    "evidence": "evidence/bun.txt:156",
+    "evidence": "evidence/bun.txt:164",
     "rustEvidence": "evidence/rust.txt:523",
     "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
@@ -1291,7 +1299,7 @@
       302,
       303
     ],
-    "evidence": "evidence/bun.txt:155",
+    "evidence": "evidence/bun.txt:163",
     "rustEvidence": "evidence/rust.txt:536",
     "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
@@ -1784,7 +1792,7 @@
       48,
       49
     ],
-    "evidence": "evidence/bun.txt:135",
+    "evidence": "evidence/bun.txt:143",
     "rustEvidence": "evidence/rust.txt:54",
     "referenceAssertions": [
       317,
@@ -1808,7 +1816,7 @@
       61,
       64
     ],
-    "evidence": "evidence/bun.txt:136",
+    "evidence": "evidence/bun.txt:144",
     "rustEvidence": "evidence/rust.txt:55",
     "referenceAssertions": [
       331,
@@ -1828,7 +1836,7 @@
       97,
       102
     ],
-    "evidence": "evidence/bun.txt:167",
+    "evidence": "evidence/bun.txt:188",
     "rustEvidence": "evidence/rust.txt:56",
     "referenceAssertions": [
       640,
@@ -1849,7 +1857,7 @@
       112,
       113
     ],
-    "evidence": "evidence/bun.txt:169",
+    "evidence": "evidence/bun.txt:190",
     "rustEvidence": "evidence/rust.txt:57",
     "referenceAssertions": [
       686,
@@ -1870,7 +1878,7 @@
       78,
       79
     ],
-    "evidence": "evidence/bun.txt:165",
+    "evidence": "evidence/bun.txt:186",
     "rustEvidence": "evidence/rust.txt:58",
     "referenceAssertions": [
       660,
@@ -1893,7 +1901,7 @@
       107,
       108
     ],
-    "evidence": "evidence/bun.txt:168",
+    "evidence": "evidence/bun.txt:189",
     "rustEvidence": "evidence/rust.txt:59",
     "referenceAssertions": [
       668,
@@ -1915,7 +1923,7 @@
       84,
       85
     ],
-    "evidence": "evidence/bun.txt:166",
+    "evidence": "evidence/bun.txt:187",
     "rustEvidence": "evidence/rust.txt:60",
     "referenceAssertions": [
       650,
@@ -2297,7 +2305,7 @@
       592,
       593
     ],
-    "evidence": "evidence/bun.txt:158",
+    "evidence": "evidence/bun.txt:166",
     "rustEvidence": "evidence/rust.txt:559",
     "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
@@ -2466,7 +2474,7 @@
       173,
       183
     ],
-    "evidence": "evidence/bun.txt:153",
+    "evidence": "evidence/bun.txt:161",
     "rustEvidence": "evidence/rust.txt:565",
     "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
@@ -2533,7 +2541,15 @@
     "evidence": "evidence/bun.txt:96",
     "rustEvidence": "evidence/rust.txt:566",
     "driver": "PostgreSQL 17.12",
-    "referenceAssertions": [],
+    "referenceAssertions": [
+      717,
+      719,
+      721,
+      723,
+      725,
+      728
+    ],
+    "referenceHelper": "../crates/cloud-api/src/cloud_v2_tests.rs:654-737",
     "sharedFixture": "epochs.test.ts:209-252",
     "sharedAssertions": [
       237,
@@ -2632,7 +2648,15 @@
     "evidence": "evidence/bun.txt:97",
     "rustEvidence": "evidence/rust.txt:569",
     "driver": "PostgreSQL 17.12",
-    "referenceAssertions": [],
+    "referenceAssertions": [
+      717,
+      719,
+      721,
+      723,
+      725,
+      728
+    ],
+    "referenceHelper": "../crates/cloud-api/src/cloud_v2_tests.rs:654-737",
     "sharedFixture": "epochs.test.ts:209-252",
     "sharedAssertions": [
       237,
@@ -2656,7 +2680,7 @@
       142,
       149
     ],
-    "evidence": "evidence/bun.txt:152",
+    "evidence": "evidence/bun.txt:160",
     "rustEvidence": "evidence/rust.txt:570",
     "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
@@ -3073,13 +3097,15 @@
     "reference": [
       "../crates/cloud-api/src/local_backup.rs:670"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "offline.test.ts:78-101",
+    "assertions": [
+      95,
+      97,
+      100
+    ],
+    "evidence": "evidence/bun.txt:139",
     "rustEvidence": "evidence/rust.txt:99",
-    "gap": "local_backup lacks a verified Bun equivalent for backup_verifier_rejects_corrupt_or_extra_objects",
-    "area": "cloud-api/local_backup",
     "referenceAssertions": [
       692,
       694,
@@ -3117,13 +3143,15 @@
     "reference": [
       "../crates/cloud-api/src/local_backup.rs:660"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "offline.test.ts:71-77",
+    "assertions": [
+      72,
+      75,
+      76
+    ],
+    "evidence": "evidence/bun.txt:138",
     "rustEvidence": "evidence/rust.txt:101",
-    "gap": "local_backup lacks a verified Bun equivalent for remote_libsql_is_rejected_instead_of_being_treated_as_postgres",
-    "area": "cloud-api/local_backup",
     "referenceAssertions": [
       664,
       665,
@@ -3136,13 +3164,25 @@
     "reference": [
       "../crates/cloud-api/src/local_backup.rs:701"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "partial",
+    "fixture": "offline.test.ts:102-153",
+    "assertions": [
+      110,
+      128,
+      129,
+      131,
+      132,
+      133,
+      140,
+      144,
+      145,
+      146,
+      148,
+      149
+    ],
+    "evidence": "evidence/bun.txt:140",
     "rustEvidence": "evidence/rust.txt:184",
-    "gap": "local_backup lacks a verified Bun equivalent for sqlite_backup_verify_restore_round_trip_uses_database_bytes",
-    "area": "cloud-api/local_backup",
+    "gap": "SQLite CLI restores the referenced bytes and verifies Bun readiness and the upload record. No Rust migration ledger count.",
     "referenceAssertions": [
       722,
       759,
@@ -3474,7 +3514,7 @@
     "assertions": [
       61
     ],
-    "evidence": "evidence/bun.txt:163",
+    "evidence": "evidence/bun.txt:184",
     "rustEvidence": "evidence/rust.txt:119",
     "referenceAssertions": [
       127,
@@ -3498,7 +3538,7 @@
       65,
       74
     ],
-    "evidence": "evidence/bun.txt:164",
+    "evidence": "evidence/bun.txt:185",
     "rustEvidence": "evidence/rust.txt:120",
     "referenceAssertions": [
       140,
@@ -3518,7 +3558,7 @@
       31,
       33
     ],
-    "evidence": "evidence/bun.txt:162",
+    "evidence": "evidence/bun.txt:183",
     "rustEvidence": "evidence/rust.txt:121",
     "referenceAssertions": [
       112,
@@ -4560,7 +4600,34 @@
     "rustEvidence": "evidence/rust.txt:648",
     "gap": "schema_v2_recovery_tests lacks a verified Bun equivalent for populated_pre_v2_upgrade_and_real_archive_restore_preserve_all_domains",
     "area": "cloud-api/schema_v2_recovery_tests",
-    "referenceAssertions": []
+    "referenceAssertions": [
+      458,
+      463,
+      464,
+      472,
+      485,
+      501,
+      507,
+      520,
+      525,
+      529,
+      530,
+      536,
+      541,
+      543,
+      545,
+      546,
+      557,
+      561,
+      584,
+      614,
+      647,
+      656,
+      661,
+      662,
+      667
+    ],
+    "referenceHelper": "../crates/cloud-api/src/schema_v2_recovery_tests.rs:405-673"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6440,7 +6507,42 @@
     "rustEvidence": "evidence/rust.txt:628",
     "gap": "native_relay_tests lacks a verified Bun equivalent for opaque_relay_crosses_backend_nodes_with_bounded_fenced_queues",
     "area": "cloud-api/v3_tests",
-    "referenceAssertions": []
+    "referenceAssertions": [
+      53,
+      71,
+      90,
+      93,
+      113,
+      116,
+      123,
+      133,
+      138,
+      139,
+      140,
+      142,
+      151,
+      159,
+      164,
+      169,
+      171,
+      172,
+      173,
+      174,
+      177,
+      182,
+      187,
+      194,
+      200,
+      208,
+      220,
+      233,
+      243,
+      248,
+      255,
+      265,
+      306
+    ],
+    "referenceHelper": "../crates/cloud-api/src/remote/native_relay_tests.rs:43-313"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6455,7 +6557,42 @@
     "rustEvidence": "evidence/rust.txt:625",
     "gap": "native_relay_tests lacks a verified Bun equivalent for opaque_relay_pins_device_session_revision_order_and_live_socket_generations",
     "area": "cloud-api/v3_tests",
-    "referenceAssertions": []
+    "referenceAssertions": [
+      53,
+      71,
+      90,
+      93,
+      113,
+      116,
+      123,
+      133,
+      138,
+      139,
+      140,
+      142,
+      151,
+      159,
+      164,
+      169,
+      171,
+      172,
+      173,
+      174,
+      177,
+      182,
+      187,
+      194,
+      200,
+      208,
+      220,
+      233,
+      243,
+      248,
+      255,
+      265,
+      306
+    ],
+    "referenceHelper": "../crates/cloud-api/src/remote/native_relay_tests.rs:43-313"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6620,7 +6757,32 @@
     "rustEvidence": "evidence/rust.txt:631",
     "gap": "rtc_signaling_tests lacks a verified Bun equivalent for signed_webrtc_negotiations_cross_backend_nodes_with_the_same_permission_checks",
     "area": "cloud-api/v3_tests",
-    "referenceAssertions": []
+    "referenceAssertions": [
+      47,
+      57,
+      75,
+      97,
+      111,
+      129,
+      139,
+      163,
+      170,
+      178,
+      185,
+      186,
+      187,
+      189,
+      202,
+      212,
+      222,
+      231,
+      253,
+      271,
+      290,
+      307,
+      315
+    ],
+    "referenceHelper": "../crates/cloud-api/src/remote/rtc_signaling_tests.rs:37-319"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6635,7 +6797,32 @@
     "rustEvidence": "evidence/rust.txt:630",
     "gap": "rtc_signaling_tests lacks a verified Bun equivalent for signed_webrtc_signaling_routes_only_current_scoped_and_ordered_negotiations",
     "area": "cloud-api/v3_tests",
-    "referenceAssertions": []
+    "referenceAssertions": [
+      47,
+      57,
+      75,
+      97,
+      111,
+      129,
+      139,
+      163,
+      170,
+      178,
+      185,
+      186,
+      187,
+      189,
+      202,
+      212,
+      222,
+      231,
+      253,
+      271,
+      290,
+      307,
+      315
+    ],
+    "referenceHelper": "../crates/cloud-api/src/remote/rtc_signaling_tests.rs:37-319"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6752,7 +6939,7 @@
       215,
       216
     ],
-    "evidence": "evidence/bun.txt:182",
+    "evidence": "evidence/bun.txt:203",
     "rustEvidence": "evidence/rust.txt:253",
     "referenceAssertions": [
       396,
@@ -6775,7 +6962,7 @@
       223,
       224
     ],
-    "evidence": "evidence/bun.txt:183",
+    "evidence": "evidence/bun.txt:204",
     "rustEvidence": "evidence/rust.txt:254",
     "referenceAssertions": [
       412,
@@ -7049,13 +7236,16 @@
     "reference": [
       "../crates/cloud-client/src/tests.rs:179"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "selections.test.ts:95-134",
+    "assertions": [
+      114,
+      115,
+      123,
+      130
+    ],
+    "evidence": "evidence/bun.txt:176",
     "rustEvidence": "evidence/rust.txt:272",
-    "gap": "tests lacks a verified Bun equivalent for account_export_is_account_bound_bounded_and_secret_free",
-    "area": "cloud-client/tests",
     "referenceAssertions": [
       197,
       198,
@@ -7087,13 +7277,14 @@
     "reference": [
       "../crates/cloud-client/src/tests.rs:237"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "selections.test.ts:48-54",
+    "assertions": [
+      51,
+      53
+    ],
+    "evidence": "evidence/bun.txt:171",
     "rustEvidence": "evidence/rust.txt:274",
-    "gap": "tests lacks a verified Bun equivalent for bare_plugin_ids_stage_like_dotted_ones",
-    "area": "cloud-client/tests",
     "referenceAssertions": [
       252,
       254
@@ -7126,13 +7317,14 @@
     "reference": [
       "../crates/cloud-client/src/tests.rs:318"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "selections.test.ts:68-82",
+    "assertions": [
+      73,
+      78
+    ],
+    "evidence": "evidence/bun.txt:174",
     "rustEvidence": "evidence/rust.txt:276",
-    "gap": "tests lacks a verified Bun equivalent for differing_remote_still_requires_explicit_resolution",
-    "area": "cloud-client/tests",
     "referenceAssertions": [
       333,
       334
@@ -7144,13 +7336,16 @@
     "reference": [
       "../crates/cloud-client/src/tests.rs:216"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "selections.test.ts:38-47",
+    "assertions": [
+      42,
+      43,
+      44,
+      46
+    ],
+    "evidence": "evidence/bun.txt:170",
     "rustEvidence": "evidence/rust.txt:277",
-    "gap": "tests lacks a verified Bun equivalent for offline_edits_require_explicit_resolution",
-    "area": "cloud-client/tests",
     "referenceAssertions": [
       219,
       220,
@@ -7164,13 +7359,19 @@
     "reference": [
       "../crates/cloud-client/src/tests.rs:5"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "selections.test.ts:135-168",
+    "assertions": [
+      157,
+      159,
+      160,
+      161,
+      162,
+      163,
+      164
+    ],
+    "evidence": "evidence/bun.txt:177",
     "rustEvidence": "evidence/rust.txt:282",
-    "gap": "tests lacks a verified Bun equivalent for pull_count_includes_final_and_empty_pages_and_preserves_legacy_api",
-    "area": "cloud-client/tests",
     "referenceAssertions": [
       35,
       40,
@@ -7178,7 +7379,8 @@
       48,
       49,
       50
-    ]
+    ],
+    "transport": "Cookie v1 loopback counterpart. Native bearer transport excluded."
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -7186,18 +7388,28 @@
     "reference": [
       "../crates/cloud-client/src/tests.rs:362"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "selections.test.ts:216-222",
+    "assertions": [
+      218,
+      219,
+      220,
+      221
+    ],
+    "evidence": "evidence/bun.txt:178",
     "rustEvidence": "evidence/rust.txt:288",
-    "gap": "tests lacks a verified Bun equivalent for push_conflict_that_the_feed_resolves_identically_succeeds_automatically",
-    "area": "cloud-client/tests",
     "referenceAssertions": [
       378,
       379,
       380
-    ]
+    ],
+    "sharedFixture": "selections.test.ts:169-215",
+    "sharedAssertions": [
+      190,
+      198,
+      202
+    ],
+    "transport": "Cookie v1 loopback counterpart. Native bearer transport excluded."
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -7205,17 +7417,25 @@
     "reference": [
       "../crates/cloud-client/src/tests.rs:384"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "selections.test.ts:223-230",
+    "assertions": [
+      225,
+      226
+    ],
+    "evidence": "evidence/bun.txt:179",
     "rustEvidence": "evidence/rust.txt:280",
-    "gap": "tests lacks a verified Bun equivalent for push_conflict_with_a_different_remote_stays_manual",
-    "area": "cloud-client/tests",
     "referenceAssertions": [
       397,
       403
-    ]
+    ],
+    "sharedFixture": "selections.test.ts:169-215",
+    "sharedAssertions": [
+      190,
+      198,
+      202
+    ],
+    "transport": "Cookie v1 loopback counterpart. Native bearer transport excluded."
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -7223,13 +7443,16 @@
     "reference": [
       "../crates/cloud-client/src/tests.rs:136"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "selections.test.ts:26-37",
+    "assertions": [
+      28,
+      30,
+      33,
+      36
+    ],
+    "evidence": "evidence/bun.txt:169",
     "rustEvidence": "evidence/rust.txt:281",
-    "gap": "tests lacks a verified Bun equivalent for rate_limit_retry_delay_is_bounded_and_unambiguous",
-    "area": "cloud-client/tests",
     "referenceAssertions": [
       138,
       140,
@@ -7262,13 +7485,14 @@
     "reference": [
       "../crates/cloud-client/src/tests.rs:295"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "selections.test.ts:55-61",
+    "assertions": [
+      59,
+      60
+    ],
+    "evidence": "evidence/bun.txt:172",
     "rustEvidence": "evidence/rust.txt:283",
-    "gap": "tests lacks a verified Bun equivalent for remote_identical_to_a_pending_edit_resolves_without_conflict",
-    "area": "cloud-client/tests",
     "referenceAssertions": [
       302,
       306
@@ -7280,13 +7504,13 @@
     "reference": [
       "../crates/cloud-client/src/tests.rs:310"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "selections.test.ts:62-67",
+    "assertions": [
+      66
+    ],
+    "evidence": "evidence/bun.txt:173",
     "rustEvidence": "evidence/rust.txt:284",
-    "gap": "tests lacks a verified Bun equivalent for remote_identical_tombstone_resolves_a_pending_delete",
-    "area": "cloud-client/tests",
     "referenceAssertions": [
       314
     ]
@@ -7297,13 +7521,13 @@
     "reference": [
       "../crates/cloud-client/src/tests.rs:150"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "selections.test.ts:83-94",
+    "assertions": [
+      93
+    ],
+    "evidence": "evidence/bun.txt:175",
     "rustEvidence": "evidence/rust.txt:285",
-    "gap": "tests lacks a verified Bun equivalent for sync_export_rejects_inconsistent_or_unrecognized_records",
-    "area": "cloud-client/tests",
     "referenceAssertions": [
       163,
       165,
@@ -7402,7 +7626,7 @@
       202,
       207
     ],
-    "evidence": "evidence/bun.txt:140",
+    "evidence": "evidence/bun.txt:148",
     "rustEvidence": "evidence/rust.txt:289",
     "referenceAssertions": [
       1275,
@@ -7429,7 +7653,7 @@
       252,
       253
     ],
-    "evidence": "evidence/bun.txt:141",
+    "evidence": "evidence/bun.txt:149",
     "rustEvidence": "evidence/rust.txt:294",
     "referenceAssertions": [
       1345,
@@ -7451,7 +7675,7 @@
       373,
       374
     ],
-    "evidence": "evidence/bun.txt:143",
+    "evidence": "evidence/bun.txt:151",
     "rustEvidence": "evidence/rust.txt:293",
     "referenceAssertions": [
       1026,
@@ -7479,7 +7703,7 @@
       502,
       503
     ],
-    "evidence": "evidence/bun.txt:146",
+    "evidence": "evidence/bun.txt:154",
     "rustEvidence": "evidence/rust.txt:292",
     "referenceAssertions": [
       498,
@@ -7554,7 +7778,7 @@
       409,
       410
     ],
-    "evidence": "evidence/bun.txt:144",
+    "evidence": "evidence/bun.txt:152",
     "rustEvidence": "evidence/rust.txt:298",
     "referenceAssertions": [
       1068,
@@ -7575,7 +7799,7 @@
       441,
       446
     ],
-    "evidence": "evidence/bun.txt:145",
+    "evidence": "evidence/bun.txt:153",
     "rustEvidence": "evidence/rust.txt:296",
     "referenceAssertions": [
       738,
@@ -8805,7 +9029,7 @@
       40,
       42
     ],
-    "evidence": "evidence/bun.txt:175",
+    "evidence": "evidence/bun.txt:196",
     "rustEvidence": "evidence/rust.txt:363",
     "referenceAssertions": [
       506,
@@ -8824,7 +9048,7 @@
     "assertions": [
       51
     ],
-    "evidence": "evidence/bun.txt:176",
+    "evidence": "evidence/bun.txt:197",
     "rustEvidence": "evidence/rust.txt:358",
     "referenceAssertions": [
       541
@@ -8845,7 +9069,7 @@
       64,
       71
     ],
-    "evidence": "evidence/bun.txt:177",
+    "evidence": "evidence/bun.txt:198",
     "rustEvidence": "evidence/rust.txt:357",
     "referenceAssertions": [
       546,
@@ -8890,7 +9114,7 @@
       119,
       127
     ],
-    "evidence": "evidence/bun.txt:179",
+    "evidence": "evidence/bun.txt:200",
     "rustEvidence": "evidence/rust.txt:360",
     "referenceAssertions": [
       600,
@@ -8914,7 +9138,7 @@
       150,
       155
     ],
-    "evidence": "evidence/bun.txt:180",
+    "evidence": "evidence/bun.txt:201",
     "rustEvidence": "evidence/rust.txt:359",
     "referenceAssertions": [
       632,
@@ -8940,7 +9164,7 @@
       197,
       207
     ],
-    "evidence": "evidence/bun.txt:181",
+    "evidence": "evidence/bun.txt:202",
     "rustEvidence": "evidence/rust.txt:364",
     "referenceAssertions": [
       646,
@@ -8988,7 +9212,7 @@
       95,
       96
     ],
-    "evidence": "evidence/bun.txt:178",
+    "evidence": "evidence/bun.txt:199",
     "rustEvidence": "evidence/rust.txt:361",
     "referenceAssertions": [
       567,
@@ -9207,7 +9431,7 @@
       70,
       71
     ],
-    "evidence": "evidence/bun.txt:137",
+    "evidence": "evidence/bun.txt:145",
     "rustEvidence": "evidence/rust.txt:377",
     "referenceAssertions": [
       199,
@@ -9231,7 +9455,7 @@
       83,
       84
     ],
-    "evidence": "evidence/bun.txt:138",
+    "evidence": "evidence/bun.txt:146",
     "rustEvidence": "evidence/rust.txt:378",
     "referenceAssertions": [
       278,
@@ -9282,7 +9506,7 @@
       96,
       97
     ],
-    "evidence": "evidence/bun.txt:139",
+    "evidence": "evidence/bun.txt:147",
     "rustEvidence": "evidence/rust.txt:381",
     "referenceAssertions": [
       311,
@@ -10037,7 +10261,7 @@
       259,
       260
     ],
-    "evidence": "evidence/bun.txt:185",
+    "evidence": "evidence/bun.txt:206",
     "rustEvidence": "evidence/rust.txt:413",
     "referenceAssertions": [
       491,
@@ -10064,7 +10288,7 @@
       250,
       251
     ],
-    "evidence": "evidence/bun.txt:184",
+    "evidence": "evidence/bun.txt:205",
     "rustEvidence": "evidence/rust.txt:414",
     "referenceAssertions": [
       472,
@@ -10089,7 +10313,7 @@
       275,
       276
     ],
-    "evidence": "evidence/bun.txt:186",
+    "evidence": "evidence/bun.txt:207",
     "rustEvidence": "evidence/rust.txt:417",
     "referenceAssertions": [
       552,
@@ -10233,13 +10457,17 @@
     "reference": [
       "../crates/cloud-storage/src/local.rs:421"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "offline.test.ts:57-70",
+    "assertions": [
+      61,
+      63,
+      66,
+      67,
+      69
+    ],
+    "evidence": "evidence/bun.txt:137",
     "rustEvidence": "evidence/rust.txt:429",
-    "gap": "local lacks a verified Bun equivalent for backup_lock_excludes_open_stores_and_other_backups",
-    "area": "cloud-storage/local",
     "referenceAssertions": [
       427,
       429,
@@ -10254,13 +10482,14 @@
     "reference": [
       "../crates/cloud-storage/src/local.rs:398"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "offline.test.ts:43-56",
+    "assertions": [
+      51,
+      52
+    ],
+    "evidence": "evidence/bun.txt:136",
     "rustEvidence": "evidence/rust.txt:430",
-    "gap": "local lacks a verified Bun equivalent for concurrent_different_uploads_cannot_replace_each_other",
-    "area": "cloud-storage/local",
     "referenceAssertions": [
       412
     ]
@@ -10271,13 +10500,21 @@
     "reference": [
       "../crates/cloud-storage/src/local.rs:351"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "offline.test.ts:17-42",
+    "assertions": [
+      23,
+      24,
+      28,
+      30,
+      33,
+      34,
+      35,
+      37,
+      38
+    ],
+    "evidence": "evidence/bun.txt:135",
     "rustEvidence": "evidence/rust.txt:432",
-    "gap": "local lacks a verified Bun equivalent for immutable_content_is_bounded_verified_and_never_overwritten",
-    "area": "cloud-storage/local",
     "referenceAssertions": [
       359,
       360,

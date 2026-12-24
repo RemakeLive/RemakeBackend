@@ -249,6 +249,30 @@ for case in cases:
         if re.search(r"\bassert(?:_eq|_ne|_matches)?!", source[i])
     ]
     key = case["name"].split("::")[-1]
+    if not case["referenceAssertions"]:
+        helper = {
+            "cloud_v2_tests.rs": "workspace_fence_waits_for_earlier_write",
+            "schema_v2_recovery_tests.rs": "run_drill",
+            "native_relay_tests.rs": "run",
+            "rtc_signaling_tests.rs": "run",
+        }[Path(path).name]
+        start = next(
+            i for i, l in enumerate(source) if l.startswith("async fn " + helper + "(")
+        )
+        stop = next(i for i, l in enumerate(source[start:], start) if l == "}")
+        case.update(
+            referenceHelper=f"{path}:{start+1}-{stop+1}",
+            referenceAssertions=[
+                i + 1
+                for i in range(start, stop)
+                if re.search(r"\bassert(?:_eq|_ne|_matches)?!", source[i])
+            ],
+        )
+    if key in (
+        "migrate_mode_applies_schema_and_exits_without_listening",
+        "server_mode_listens_and_reports_ready_after_migrations",
+    ):
+        case.update(sharedFixture="postgres.test.ts:57-64", sharedAssertions=[59])
     if key.startswith(("workspace_barrier_waits", "workspace_required_epoch_waits")):
         lines = Path("epochs.test.ts").read_text().splitlines()
         start = next(i for i, l in enumerate(lines) if "async function fence(" in l)
