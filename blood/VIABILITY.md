@@ -1,21 +1,27 @@
 # Native Blood migration status for issue #24
 
-**The native backend cannot replace the Rust service.** The [tested Blood code](https://github.com/RemakeLive/RemakeBackend/tree/0487dfadd1cfd043fdea1e4652c0fa09da9eb1b0/blood) passes 214 of 470 original contracts (45.5%). Another 16 have partial checks and 240 are blocked. All 256 outstanding cases count against parity. The original HTTP route gap remains large. This branch adds executable local SDK and developer workflows. No Rust backend fallback, proxy, application FFI, production configuration change or deployment is involved.
+**The native backend cannot replace the Rust service.** The [tested Blood code](https://github.com/RemakeLive/RemakeBackend/tree/856587ec8f563cd38299be2a0245f14e3554e046/blood) passes 219 of 470 original contracts (46.6%). Another 15 have partial checks and 236 are blocked. All 251 outstanding cases count against parity. The original HTTP route gap remains large. This branch adds executable local SDK and developer workflows. No Rust backend fallback, proxy, application FFI, production configuration change or deployment is involved.
 
-Compared with [6c8f72e](https://github.com/RemakeLive/RemakeBackend/tree/6c8f72e8df114278140f40a5644732bcf18ae698/blood), all 198 previous passes remain. One partial and 15 previously blocked cases now pass. The [transition table](results/transitions.csv) records all 470 default IDs. [Master](https://github.com/RemakeLive/RemakeBackend/tree/cfa05cee6e5b82bd93f90935e144b9b9f36123bb) is unchanged.
+Compared with [168d906](https://github.com/RemakeLive/RemakeBackend/tree/168d9066c5587225b3f88cc9fd72bce687c3efcc/blood), all 214 previous passes remain. One partial and four blocked tests now pass. The [transition table](results/transitions.csv) records all 470 default IDs. [Master](https://github.com/RemakeLive/RemakeBackend/tree/cfa05cee6e5b82bd93f90935e144b9b9f36123bb) is unchanged.
 
-## Focused review of the 272 open cases
+## Focused review of the 272 cases open at 6c8f72e
 
-The [review ledger](results/review.csv) lists the original source range, assertion and fixture line numbers, call names, environment, prior and current verdict, and the first missing prerequisite or new mapping. [review.py](review.py) checks the exact set against the prior commit and reads each source block. Classifications are engineering judgments. They are not 272 independent compiler failures.
+The [review ledger](results/review.csv) lists the original source range, assertion and fixture line numbers, call names, environment, prior and current verdict, and the first missing prerequisite or new mapping. [review.py](review.py) checks the exact set against [6c8f72e](https://github.com/RemakeLive/RemakeBackend/tree/6c8f72e8df114278140f40a5644732bcf18ae698/blood) and reads each source block. Classifications are engineering judgments. They are not 272 independent compiler failures.
 
 | Disposition | Cases | Evidence |
 |---|---:|---|
-| Verified in both profiles | 16 | 13 native tests and three widget process contracts |
-| Missing implementation | 10 | Two local delivery queues, two account partition and operation lock contracts, remote connection option redaction, integration event retention, package visibility and CRUD, two immutable object operations and the managed database process |
+| Verified in both profiles | 21 | 14 native tests and seven process contracts |
+| Missing implementation | 5 | Relay queue overflow and host replacement, remote connection option redaction, integration event deduplication and retention with redaction, and access-controlled package CRUD |
 | Missing verified integration | 246 | 231 blocked and 15 partial cases need a trusted identity, authorization or sensitive-content boundary, transaction fixture, scanner, storage, signing, external system or protected session. Some also need ordinary code. |
 | Demonstrated runtime constraint as sole blocker | 0 | The PostgreSQL host restriction and correlated SQLite failure reproduced. Neither excludes all supported alternatives. |
 
-The [new implementation](https://github.com/RemakeLive/RemakeBackend/commit/0487dfadd1cfd043fdea1e4652c0fa09da9eb1b0) adds these local contracts.
+[856587e](https://github.com/RemakeLive/RemakeBackend/commit/856587ec8f563cd38299be2a0245f14e3554e046) covers five of the previous ten implementation gaps. All five Rust originals passed in the workspace rerun. [Local process tests](local_contract.py) exercised both [development](results/local-dev.log) and [release](results/local-release.log) executables.
+
+* [Local objects](objects.blood) use private files and atomic no-replace publication. Two writers with different bytes race for one key. The losing upload fails and the winner remains readable. Reads check the exact length and verify the returned buffer against the requested SHA-256 using system coreutils. This is a bounded in-memory implementation restricted to quarantine fixtures. There is no external storage, streaming parity or publication capability.
+* [Workspace storage](replica_store.blood) separates synthetic origin and account pairs, rejects foreign state on save and reload, and holds independent operation locks across processes while allowing local staging. The fixture verifies exclusion and release without a network session.
+* [Managed startup](dev_install.blood) tests the same failure path as the reference. It handles a missing install, initializes a disposable instance, records a PID, waits for a listener, times out and reaps its own non-SQL child. A [whole-process Cargo trap](startup_contract.py) recorded zero calls on independent [dev](results/startup-dev.json) and [release](results/startup-release.json) reruns. These repetitions earn no additional credit. Successful database startup and SQL readiness remain unverified.
+
+The [previous implementation](https://github.com/RemakeLive/RemakeBackend/commit/0487dfadd1cfd043fdea1e4652c0fa09da9eb1b0) adds these local contracts.
 
 * [Widget validation](widget.blood) uses the original tools-v0.1.3 binary. Its [measured digest](results/widget.sha256) matches the [repository pin](https://github.com/RemakeLive/RemakeBackend/blob/cfa05cee6e5b82bd93f90935e144b9b9f36123bb/scripts/install-widget-toolchain.sh). The CLI sends a little-endian length-prefixed plugin v1 call over native pipes with an empty child environment and five-second deadline. It checks the response length, version, ID, success, diagnostics and compiled shape, then discards the artifacts. The [three cases](store_contract.py) exercise the plain and scripted gift backups and the six original rejections. No widget code runs. One process handles one document. The shared server semaphore, upload and publication workflows remain absent.
 * [Metadata](metadata_tests.blood) covers the serialized audit projection, recursive key sorting, advisory conversion and validation, and remote backup exclusion. [Configuration](configuration_tests.blood) covers refresh intervals, synthetic libSQL settings and bounded STUN and relay lists without using them to connect. The synthetic libSQL parser has no token output codec and does not enable remote databases.
@@ -25,23 +31,23 @@ The [new implementation](https://github.com/RemakeLive/RemakeBackend/commit/0487
 
 The [reference run](results/reference.log) contains 342 distinct passing tests and 128 ignored cases. One child repeats a case. [Earlier isolated runs](results/extra-rust.log) covered 123 more plus the SDK child. Live JWKS, staging with an independent root, ClamAV with nine staged packages and a separate sqld are excluded. The [86 additional cases](results/other-tests.csv) include feature gates, peer acceptance and external suites. Earlier evidence records 84 passes and two blocked peer cases. Eight additional negative launcher cases passed against the original [Node process](results/admin-reference.log) and Blood [dev](results/admin-dev.log) and [release](results/admin-release.log). The [harness](admin_contract.py) replaces only the invoked process and argument. The preflight command checks the original synthetic settings without starting a service. These eight are separate from the 470. The other 78 have no native credit. No external integration suite ran.
 
-[Dev](results/dev.json) and [release](results/release.json) each executed 196 Blood tests with zero failures, refusals, skips or cached results. Of these, 175 match reference contracts, two are partial and 19 are additional checks. These two runs exercise the same cases.
+[Dev](results/dev.json) and [release](results/release.json) each executed 196 Blood tests with zero failures, refusals, skips or cached results. Of these, 176 match reference contracts, one is partial and 19 are additional checks. These two runs exercise the same cases.
 
-Each profile also passed the eight **unchanged Rust CLI tests** invoked against the Blood executable via [dev_contract.py](dev_contract.py) ([dev](results/dev-cli.log), [release](results/release-cli.log)). This is a test harness. The separate dev test command itself launches Cargo in temporary projects as required by its contract. Another 42 process checks passed per profile. These include 15 [reader checks](results/reader-release.log) with 80 loopback GETs and 27 [state, tool and compiler checks](results/store-release.log). Of the 42, 31 match complete cases and 11 exercise a subset. Three further partials refer to related integration checks. The resulting equivalent count is 175 + 8 + 31. [Extra command checks](results/tools-release.log) have no additional parity credit.
+Each profile also passed the eight **unchanged Rust CLI tests** invoked against the Blood executable via [dev_contract.py](dev_contract.py) ([dev](results/dev-cli.log), [release](results/release-cli.log)). This is a test harness. The separate dev test command itself launches Cargo in temporary projects as required by its contract. Another 46 process checks passed per profile. These include 15 [reader checks](results/reader-release.log) with 80 loopback GETs, 27 [state, tool and compiler checks](results/store-release.log) and four local storage contracts. Of the 46, 35 match complete cases and 11 exercise a subset. Three further partials refer to related integration checks. The resulting equivalent count is 176 + 8 + 35. [Extra command checks](results/tools-release.log) have no additional parity credit.
 
 | Reference crate | Cases | Equivalent pass | Partial | Blocked | Unported |
 |---|---:|---:|---:|---:|---:|
 | cloud-api | 258 | 76 | 3 | 179 | 0 |
-| cloud-client | 85 | 57 | 8 | 20 | 0 |
+| cloud-client | 85 | 59 | 8 | 18 | 0 |
 | cloud-contracts | 9 | 4 | 4 | 1 | 0 |
 | cloud-peer-relay | 1 | 0 | 0 | 1 | 0 |
 | cloud-persistence | 47 | 24 | 0 | 23 | 0 |
 | cloud-snapshot | 6 | 0 | 0 | 6 | 0 |
-| cloud-storage | 7 | 1 | 0 | 6 | 0 |
+| cloud-storage | 7 | 3 | 0 | 4 | 0 |
 | cloud-verifier | 8 | 4 | 0 | 4 | 0 |
 | devtools | 8 | 8 | 0 | 0 | 0 |
-| devtools-core | 41 | 40 | 1 | 0 | 0 |
-| default total | 470 | 214 | 16 | 240 | 0 |
+| devtools-core | 41 | 41 | 0 | 0 | 0 |
+| default total | 470 | 219 | 15 | 236 | 0 |
 
 [Machine-readable manifest](results/equivalence.jsonl) · [Coverage](results/coverage.csv) · [Feature map](results/features.csv) · [Module map](results/modules.csv) · [Route map](results/routes.csv)
 
@@ -55,9 +61,9 @@ The manifest uses crate, Cargo target and complete test name for default tests. 
 
 ## What runs
 
-* [Client state](replica.blood) handles queued edits, frozen original requests, newer edits, uncertain acknowledgements, stale reviews, immutable revision checks, cursor expiry, rebuilds and exact decimal comparisons. [Local persistence](replica_store.blood) uses private files, no-follow reads, advisory locks, optimistic generations and atomic rename. Tests cover concurrent writers, restarts, failed and repeated publication, legacy pending-choice migration, and exact synthetic epochs. Guarded saves use a local coordinator protocol. The disk schema differs from Rust and has a single synthetic workspace. Decisions and epochs are inert input. No authentication or remote dispatch occurs.
+* [Client state](replica.blood) handles queued edits, frozen original requests, newer edits, uncertain acknowledgements, stale reviews, immutable revision checks, cursor expiry, rebuilds and exact decimal comparisons. [Local persistence](replica_store.blood) uses private files, no-follow reads, advisory locks, optimistic generations and atomic rename. Tests cover concurrent writers, restarts, failed and repeated publication, legacy pending-choice migration, and exact synthetic epochs. Guarded saves use a local coordinator protocol. The disk schema differs from Rust and supports isolated synthetic partitions. Decisions and epochs are inert input. No authentication or remote dispatch occurs.
 * [Anonymous client](reader.blood) and [bounded pages](bounded.blood) use the actual HTTP client against ephemeral loopback listeners. Tests include 64-, 128- and 129-byte release versions via both list and detail, cursor mismatch before dispatch, integer strings above 2^53, redirect rejection, body limits and public document hashes. The body decoder aborts oversized streams, so the fixture accepts early socket closure for these cases. [SQLite expression checks](drafts_tests.blood) also test the UUID normalization expression over three spellings. Neither release publishing nor asset access is needed for those two ordinary cases.
-* [Developer tools](developer.blood) read TOML, inspect workspaces, discover test markers, run tests, analyze results and clean reports. [Unix library tests](install_tests.blood) use throwaway scripts and a real filesystem to check version output, directory hashes, failed upgrades, port contention, initialization and child timeout. No trusted managed SQL service is provided. The remaining partial core contract concerns a managed startup and the scope of the Cargo shim. A bounded foreground trial does not supply managed PID reporting. No CLI installation of user-supplied binaries is enabled.
+* [Developer tools](developer.blood) read TOML, inspect workspaces, discover test markers, run tests, analyze results and clean reports. [Unix library tests](install_tests.blood) use throwaway scripts and a real filesystem to check version output, directory hashes, failed upgrades, port contention, initialization and child timeout. No trusted managed SQL service is provided. No CLI installation of user-supplied binaries is enabled.
 * [Configuration planning](configuration.blood) remains a dry run. Actual startup refuses Railway deployment hints before opening storage. PreviewApp runs in process only. No admin assets are served by the loopback server. [Interchange checks](interchange.blood) validate template, profile and filter shapes without executing actions. All three original portable-document cases remain partial pending full sensitive-content screening. Use disposable synthetic data only.
 
 * [Startup](results/lifecycle.log) applies 64 empty tables and 42 explicit indexes under an isolated version ledger, rejects unknown future versions, rolls back conflicting DDL, persists across restarts and drains on SIGINT or SIGTERM. It never forges Rust migration stamps. Historical upgrades, data repair, PostgreSQL and managed libSQL remain unverified.
@@ -71,9 +77,9 @@ The manifest uses crate, Cargo target and complete test name for default tests. 
 
 | Median elapsed milliseconds | Rust dev | Blood dev |
 |---|---:|---:|
-| Launch to liveness | 17.618 | 31.577 |
-| Launch to first validated page | 19.205 | 32.638 |
-| 70 warm requests | 55.775 | 27.568 |
+| Launch to liveness | 15.262 | 26.714 |
+| Launch to first validated page | 16.730 | 27.782 |
+| 70 warm requests | 51.697 | 21.641 |
 
 Blood did less middleware work. These timings apply only to this synthetic workload. Readiness for a production service was never reached. The [older build measurements](https://github.com/RemakeLive/RemakeBackend/blob/2961e0f/blood/VIABILITY.md) belong to an earlier program. No fresh matched cold-build, edit cycle or installation timing is claimed.
 

@@ -98,6 +98,11 @@ repository_gaps = {
  'sqlite_temporary_publisher_approval_is_single_use_and_audited':'Missing scoped temporary approval consumption and audit.',
 }
 case_mapping = {
+    'db_up_never_invokes_cargo':'Same no-install and non-SQL pgrust script scenarios as the Rust test. Missing-install message, initdb PG_VERSION, two-second timeout, reaped child, managed PID absent, PID file removed and zero calls to Cargo. startup_contract.py also traps Cargo for the entire native test process.',
+    'origin_account_partitions_preserve_all_pending_and_reject_foreign_state':'Three independently hashed workspace-v2 directories. Save pending PUT and delete, reload both, check empty third, reject foreign save and copied envelope and retain generation one.',
+    'operation_lock_serializes_network_work_but_not_state_staging_and_is_identity_scoped':'Hold an operation lock in a process while checking same-account contention and independent other lock. Stage, save and reload a delete, release the first lock and reacquire while the other remains held.',
+    'concurrent_different_uploads_cannot_replace_each_other':'Two independent native processes submit first and other to one quarantine UUID pair. Require one winner, exact digest and verified download.',
+    'immutable_content_is_bounded_verified_and_never_overwritten':'Reference bytes and hashes, invalid size and digest, identical retry, differing write refused, download and capture, corruption and invalid key refusal. The path rejection uses an inert local name.',
     'accepts_a_widget_backup': 'Gift-combo document through the pinned widget compiler. Both sets are empty and the kind is gift.',
     'accepts_a_scripted_backup_and_labels_it': 'Original Vue ref and TypeScript handler compiled privately. Script flag true and false on original unscripted document. No evaluation.',
     'refuses_bad_behaviors_and_script_templates': 'All three behavior errors and three template rejections. Pinned compiler diagnostics for plain script and unsupported import.',
@@ -127,7 +132,6 @@ case_mapping = {
     'readiness_reason_truncation_preserves_utf8': 'Clip a two-byte character straddling byte 1024 after 1023 x bytes and preserve a short accented character.',
 }
 partial = {
- 'db_up_never_invokes_cargo':'Bounded initdb and postgres trial, process timeout and cleanup. PATH shim only in children. No full database manager or managed_pid API.',
  'variables_refuse_secrets_wrong_types_bad_names_and_oversize_values':'No trusted credential scanning for arbitrary portable documents',
 }
 related = {
@@ -162,17 +166,17 @@ protected = {
  'epoch_responses_reject_malformed_or_ambiguous_wire_values':'Requires native_session and write barrier requests including status mapping.',
 }
 process={}
-for stem in ('reader','store'):
+for stem in ('reader','store','local'):
     file='blood/'+stem+'_contract.py'
     logs=[stem+'-'+profile+'.log' for profile in profiles]
     dev_log,release_log=[(out/log).read_text() for log in logs]
     assert dev_log==release_log, 'Wait for both process profiles to finish'
-    assert len(dev_log.splitlines())=={'reader':15,'store':27}[stem]
+    assert len(dev_log.splitlines())=={'reader':15,'store':27,'local':4}[stem]
     for lineno,line in enumerate((root/file).read_text().splitlines(),1):
         m=re.match(r'def (\w+)\(',line)
         if m and all(re.search(r'^PASS '+m[1]+r'(?: \d+ requests)?$',(out/log).read_text(),re.M) for log in logs):
             process[m[1]]=(sites(file,lineno,m[1]),logs)
-assert len(process)==42
+assert len(process)==46
 records=[]
 for t in read('tests.csv'):
     c,case=t['crate'],t['test']
@@ -240,6 +244,13 @@ for t in read('tests.csv'):
     if name in case_mapping:
         assert r['result']=='equivalent-pass', name
         r['mapping']=case_mapping[name]
+        if name=='db_up_never_invokes_cargo':
+            for mode in profiles:
+                report=json.loads((out/f'startup-{mode}.json').read_text())
+                assert report['cargo_invocations']==0 and report['native']['ok']
+                assert report['native']['choices'][0]['name']=='remake.'+name
+                assert report['native']['release']==(mode=='release')
+            r['supplementary_evidence']=['startup-dev.json','startup-release.json']
     records.append(r)
 assert len(records)==470
 assert {r['id'].split('::')[-1] for r in records if r['crate']=='cloud-persistence' and r['result']=='blocked'} == set(repository_gaps)

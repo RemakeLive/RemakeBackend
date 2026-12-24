@@ -17,7 +17,7 @@ def mark(indices, reason, category='missing verified integration'):
             assert i not in review, i
             review[i]=(category,reason)
 
-mark('4 86-88 104 113-116 153-155 159 184 250 406','', 'verified')
+mark('4 86-88 104 113-116 153-155 159 184 250 338-339 406-408 434','', 'verified')
 mark('0 2 27 43 53 172','PostgreSQL migration history, upgrade fixture and readiness. The literal-IP verify-full probe fails before dialing. Other configurations and migration semantics remain unverified.')
 mark('14-22 25 29-33 46 48-49 55-56','Better Auth application context, trusted identity, provider or proxy middleware and isolated account state.')
 mark('23','Requires the live JWKS endpoint. No external provider requests in this experiment.')
@@ -36,12 +36,10 @@ mark('186-191','SQLite service harness with Better Auth, protected repository ad
 mark('192-207 219-226','Original authenticated OAuth, token verification, elevation or revocation flow including persistent identity and audit state.')
 mark('269 312 343-345 347 349','Full portable data and sensitive-content policy with account or collection isolation. Positive shape checks do not implement the refusal policy.')
 mark('275-277 279 285 291 294-302 304-309 311 336','Original client session transport, authenticated fixture requests and network response or proof handling are unavailable.')
-mark('338-339','Multi-origin and account partitioning and identity-specific operation locks. Current local store intentionally has one fixed partition.', 'missing implementation')
 mark("352","Requires proxy opt-in and a complete certificate and private key configuration policy for the peer relay.")
 mark('354-355 357 364 367 372-373 376-378 382-387 389-392 394-396','')  # individual boundaries in parity.repository_gaps
 mark('400-405 417-420','Requires verified artifact provenance, signing and independent package or seed inspection.')
-mark('407-412','Requires the original object integrity, quarantine and scoped storage capability layer. The directory lock alone is insufficient.')
-mark('434','Missing real managed database and PID lifecycle and full PATH isolation. The foreground timeout trial covers a subset.', 'missing implementation')
+mark('409-412','Requires the original object integrity, quarantine and scoped storage capability layer. The directory lock alone is insufficient.')
 
 expected = {i for i,r in enumerate(old[:470]) if r['result'] in {'partial','blocked'}}
 assert set(review)==expected and len(review)==272, (expected-set(review),set(review)-expected)
@@ -53,8 +51,6 @@ for i,reason in {
     364:'No remote libSQL connection-options object or redacted debug representation. URL parsing does not cover this.',
     367:'Missing local event persistence, deduplication, retention and redacted representation.',
     383:'Missing local package document CRUD and private versus published overlay revision visibility.',
-    407:'Missing concurrent object writes and immutable commit with digest verification.',
-    408:'Missing immutable object reader and bounded writer with independent byte verification.',
 }.items():
     review[i]=('missing implementation',reason)
 

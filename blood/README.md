@@ -64,7 +64,7 @@ curl -H 'Content-Type: application/json' -d '{"items":[{"kind":"plugin","id":"sa
 
 ## Additional native entry points
 
-Run in a **new disposable directory** each time. Never open an existing application database. The server has no protected routes or privileged actions. The local commands use one fixed synthetic partition named lab. They make no claim about who is running the program.
+Run in a **new disposable directory** each time. Never open an existing application database. The server has no protected routes or privileged actions. The journal and draft commands use one fixed synthetic partition named lab. They make no claim about who is running the program.
 
 * `./remake inspect` reads raw bytes from stdin and reports PNG, JPEG or WebP header dimensions. It does not validate entire images.
 * `sync` accepts a JSON [Edit](journal.blood). Operations include head, put, get, delete, list, snapshot, changes and advance. Set legacy to true for v1. See [restart and rollback checks](sync_contract.py).
@@ -79,7 +79,9 @@ Run the executable by absolute path in a new private temporary directory. Use on
 * `config-plan` reads a [ConfigInput](configuration.blood) JSON object. It only describes bind, storage and database settings. `fixture-shape` reads a literal URL for offline grammar checks. No connection or restore operation follows.
 * `catalog-read` reads [ReadQuery](reader.blood) JSON for one anonymous request on an unprivileged port at literal IPv4 loopback. [Examples](reader_contract.py) exercise the exact catalog and capabilities paths, response limits, cursor validation, origin pinning, and decimal strings. Use only an isolated fixture listener. Public document checks are for display diagnostics only. The code does not import content.
 * `reconcile` reads an array of [ReplicaStep](replica.blood) values. `replica load`, `edit`, `save`, `snapshot`, `operation`, `guarded-save`, `legacy-load`, `legacy-edit` and `legacy-save` work under the fixed directory `remake-replica-lab`. Generation zero represents no saved workspace. A save uses the previous generation and complete candidate state. Guarded save reads a newline-terminated request, holds a lock and awaits coordinator instructions. See [store_contract.py](store_contract.py) for frame ordering, aborts and uncertain outcomes. This is a single synthetic partition with a separate file format. Never point it at desktop client state. No credential handling or authorization occurs.
-* `dev` accepts setup, inspect, discover, changes, doctor, report, clean, test and a subset of db commands. Use a disposable trusted Cargo workspace. Test executes its build scripts and tests offline. Clean removes generated reports. The install and startup library tests use locally generated scripts in temporary directories. No interactive installer, managed database, supervisor or production backend is supplied. [dev_contract.py](dev_contract.py) builds the unchanged Rust CLI assertions with the path to a Blood invocation supplied at compile time.
+* `workspace OP ORIGIN ACCOUNT` uses a separate directory per synthetic pair under `remake-replica-lab/workspace-v2`. Use origins like https://cloud.example and accounts like account-a. Operations include load, save, edit, snapshot, operation and hold. Hold waits for a byte on stdin. The operation lock is independent from local edits. This tests identity consistency only. It confers no access rights.
+* `object put KEY SIZE SHA256` reads exactly SIZE bytes from stdin, between 1 and 134217728. Use a quarantine/UUID/UUID key and a lowercase hex digest. `object capture KEY SIZE` returns version metadata and `object download KEY SIZE SHA256` returns verified bytes. Uses `/usr/bin/sha256sum` and a private `remake-object-lab` directory. See [local examples](local_contract.py). Only use disposable fixtures.
+* `dev` accepts setup, inspect, discover, changes, doctor, report, clean, test and a subset of db commands. Use a disposable trusted Cargo workspace. Test executes its build scripts and tests offline. Clean removes generated reports. The install and startup library tests use locally generated scripts in temporary directories. The startup trial supervises a non-SQL child through timeout and cleanup. No interactive installer, working database service or production backend is supplied. [dev_contract.py](dev_contract.py) builds the unchanged Rust CLI assertions with the path to a Blood invocation supplied at compile time.
 * `inline-digests` uses Linux coreutils to check script and style bytes from the original HTML. The in-process PreviewApp mounts local fixture routes for tests only. The loopback server serves no admin UI. A system digest comparison establishes no trust in a release or document.
 
 ## Focused pass after 6c8f72e
@@ -134,8 +136,10 @@ for mode in dev release; do
   python3 dev_contract.py "$executable" >"results/$mode-cli.log" 2>&1
   python3 reader_contract.py "$executable" >"results/reader-$mode.log"
   python3 store_contract.py "$executable" >"results/store-$mode.log"
+  python3 local_contract.py "$executable" >"results/local-$mode.log"
   python3 check_tools.py "$executable" >"results/tools-$mode.log"
 done
+python3 startup_contract.py
 python3 sql_repro.py
 # Requires the official pg, sql.pg, pool and dependency sources in the Blood package cache.
 python3 pg_probe.py

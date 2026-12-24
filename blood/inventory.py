@@ -25,7 +25,7 @@ blocked={
     'remote_sqld_runs_migrations_transactions_and_constraint_classification':'Requires separate disposable loopback sqld, not libsql embedded',
 }
 def scope(crate,name,case):
-    if crate=='devtools' or any('def '+name.split('::')[-1]+'(' in (root/'blood'/script).read_text() for script in ('reader_contract.py','store_contract.py')):
+    if crate=='devtools' or any('def '+name.split('::')[-1]+'(' in (root/'blood'/script).read_text() for script in ('reader_contract.py','store_contract.py','local_contract.py')):
         return 'Process candidate. See equivalence.jsonl for both profiles and assertions'
     if case:
         return "Native test candidate. See equivalence.jsonl for verdict and assertion sites"
@@ -127,7 +127,7 @@ ports.update({
     'cloud-persistence/src/sqlite_remote_cluster':'Node heartbeat upsert only.',
     'cloud-api/src/moderation':'Advisory validation only.',
     'cloud-api/src/snapshot_worker':'Typed advisory mapping only.',
-    'cloud-storage/src/local':'Shared and exclusive store locks only.',
+    'cloud-storage/src/local':'Shared and exclusive locks plus bounded immutable quarantine file put, capture and download. No network storage.',
     'cloud-api/src/admin_static':'In-process PreviewApp routes over a local asset fixture. No security middleware or live admin server.',
     'cloud-api/src/schema_v2_recovery_tests':'configuration.fixture_shape only. No database, dump or restore.',
 
@@ -136,7 +136,7 @@ ports.update({
     'cloud-client/src/workspace':'reader anonymous loopback catalog and discovery',
     'cloud-client/src/workspace/validation':'reader public card and page validation subset',
     'cloud-client/src/workspace/bounded_catalog':'bounded cursor scope and exact decimal strings, no advisories',
-    'cloud-client/src/workspace_store':'replica_store disposable single partition, CAS and no-follow bounded files',
+    'cloud-client/src/workspace_store':'Offline synthetic origin/account partitions, independent operation locks, CAS and bounded no-follow reads',
     'cloud-client/src/workspace_state':'replica synthetic offline pending intents, no dispatch',
     **{'cloud-client/src/workspace_state/'+n:'replica staging, review and rebuild. No authenticated product dispatch.' for n in ['local','queries','remote','resolution','upload','validation']},
     'devtools/src/main':'developer subcommands, CLI harness and diagnostic reports',

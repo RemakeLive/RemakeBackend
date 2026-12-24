@@ -137,7 +137,7 @@ crates/cloud-client/src/workspace_state/resolution.rs,partial,"replica staging, 
 crates/cloud-client/src/workspace_state/tests.rs,unchanged,Original harness retained. See tests.csv for adapted cases.,
 crates/cloud-client/src/workspace_state/upload.rs,partial,"replica staging, review and rebuild. No authenticated product dispatch.",
 crates/cloud-client/src/workspace_state/validation.rs,partial,"replica staging, review and rebuild. No authenticated product dispatch.",
-crates/cloud-client/src/workspace_store.rs,partial,"replica_store disposable single partition, CAS and no-follow bounded files",
+crates/cloud-client/src/workspace_store.rs,partial,"Offline synthetic origin/account partitions, independent operation locks, CAS and bounded no-follow reads",
 crates/cloud-client/src/workspace_store/tests.rs,unchanged,Original harness retained. See tests.csv for adapted cases.,
 crates/cloud-client/tests/real_backend_epoch.rs,unchanged,Original harness retained. See tests.csv for adapted cases.,
 crates/cloud-contracts/Cargo.toml,unchanged,Original repository support file or build configuration.,
@@ -247,7 +247,7 @@ crates/cloud-snapshot/src/lib.rs,blocked,"Requires existing identity, trust or p
 crates/cloud-storage/Cargo.toml,unchanged,Original repository support file or build configuration.,
 crates/cloud-storage/examples/emulator_smoke.rs,blocked,"Requires trusted storage, publication or database lifecycle.",
 crates/cloud-storage/src/lib.rs,blocked,"Requires trusted storage, publication or database lifecycle.",tests
-crates/cloud-storage/src/local.rs,partial,Shared and exclusive store locks only.,tests
+crates/cloud-storage/src/local.rs,partial,"Shared and exclusive locks plus bounded immutable quarantine file put, capture and download. No network storage.",tests
 crates/cloud-verifier/Cargo.toml,unchanged,Original repository support file or build configuration.,
 crates/cloud-verifier/examples/verify_fixture.rs,blocked,"Requires existing identity, trust or privileged operations.",
 crates/cloud-verifier/examples/verify_registry_client.rs,blocked,"Requires existing identity, trust or privileged operations.",

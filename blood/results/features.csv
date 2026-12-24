@@ -18,9 +18,9 @@ Storage and verification,blocked,none,modules.csv,No verified artifact pipeline 
 PostgreSQL and remote libSQL,blocked,isolated pg and sql.pg probes,pg-probe.json,Unaudited remote authentication and TLS paths excluded
 Relay and remote devices,blocked,none,absent.csv,No authenticated socket lifecycle or scoped device controls
 Operational tools,partial,dev subcommands,dev-cli.log,No production supervisor or deployment replacement
-Offline replica,partial,reconcile and replica,store-release.log,One lab partition without authenticated proofs or production file compatibility
+Offline replica,partial,workspace and replica,local-release.log,Synthetic .example partitions only without authenticated proofs or production file compatibility
 Client catalog,partial,catalog-read,reader-release.log,Anonymous loopback only with bounded page subsets and no signed registry trust
-Developer database,partial,dev db status probe describe and library tests,release.json,No verified SQL readiness or real managed server
+Developer database,partial,dev db status probe describe and startup supervision,startup-release.json,Verified child timeout and cleanup only without successful SQL identity or long-running service
 Configuration,partial,config-plan and fixture-shape,tools-dev.log,Railway refusal before DB open plus dry run with no production credentials
 Static UI,partial,inline-digests and in-process PreviewApp,dev.json,No same-origin admin mount or security middleware
 Portable interchange,partial,interchange and replica,store-dev.log,Structural checks only without portable safety policy
@@ -30,4 +30,4 @@ Discovery parameters,partial,uniqueId discoveryCursor readinessReason,dev.json,I
 Admin fixture preflight,partial,admin-preflight,admin-release.log,No production backend or launcher
 Metadata,partial,advisory and backupRestriction,dev.json,Offline only without moderation or backup execution
 Node heartbeat,partial,heartbeat_if_due,dev.json,SQLite only without lease handling or sockets
-Storage exclusion,partial,storage_lock,release.json,No object upload or capability verification
+Storage exclusion,partial,storage_lock and object,local-release.log,Local UUID quarantine only without server capabilities or remote storage

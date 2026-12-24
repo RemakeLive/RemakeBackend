@@ -2,49 +2,49 @@ TAP version 13
 # Subtest: fixture refuses missing explicit database before launching a service
 ok 1 - fixture refuses missing explicit database before launching a service
   ---
-  duration_ms: 3.008303
+  duration_ms: 3.10854
   type: 'test'
   ...
 # Subtest: fixture refuses remote database before launching a service
 ok 2 - fixture refuses remote database before launching a service
   ---
-  duration_ms: 1.826454
+  duration_ms: 1.623249
   type: 'test'
   ...
 # Subtest: fixture refuses application database on loopback before launching a service
 ok 3 - fixture refuses application database on loopback before launching a service
   ---
-  duration_ms: 2.122918
+  duration_ms: 1.41664
   type: 'test'
   ...
 # Subtest: fixture refuses non-PostgreSQL database before launching a service
 ok 4 - fixture refuses non-PostgreSQL database before launching a service
   ---
-  duration_ms: 1.502308
+  duration_ms: 1.565583
   type: 'test'
   ...
 # Subtest: fixture refuses malformed credential-bearing URL before launching a service
 ok 5 - fixture refuses malformed credential-bearing URL before launching a service
   ---
-  duration_ms: 2.783346
+  duration_ms: 1.944159
   type: 'test'
   ...
 # Subtest: fixture refuses public application origin before launching a service
 ok 6 - fixture refuses public application origin before launching a service
   ---
-  duration_ms: 1.719564
+  duration_ms: 1.351482
   type: 'test'
   ...
 # Subtest: fixture refuses credential-bearing application origin before launching a service
 ok 7 - fixture refuses credential-bearing application origin before launching a service
   ---
-  duration_ms: 1.788126
+  duration_ms: 1.760054
   type: 'test'
   ...
 # Subtest: fixture refuses malformed application origin before launching a service
 ok 8 - fixture refuses malformed application origin before launching a service
   ---
-  duration_ms: 1.618412
+  duration_ms: 1.408778
   type: 'test'
   ...
 1..8
@@ -55,4 +55,4 @@ ok 8 - fixture refuses malformed application origin before launching a service
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 72.777711
+# duration_ms 62.834037
