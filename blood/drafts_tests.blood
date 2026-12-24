@@ -8,31 +8,36 @@ fn template_fixture(title: str) -> std.json.Value fails { std.json.Bad } {
 }
 
 test "sqlite_library_create_update_versions_and_delete" {
-    provide { std.sys.Clock.Live, sql.sqlite.Memory } {
+    provide { std.sys.Host, sql.sqlite.Memory } {
         bootstrap()?
         let e = fresh_edit("template")
-        e.slug = .Some("template-one")
-        e.title = .Some("One")
+        e.digest = .None
+        e.slug = .None
+        e.title = .None
         e.document = .Some(template_fixture("One")?)
-        assert draft("owner",e,10,8192)? == 1
+        assert library_write("owner",e,10,8192)? == 1
         assert owner_page("owner","","","",50)?.len() == 1
         assert owner_page("owner","","","one",50)?.len() == 1
         e.op = "update"
         e.expected = 1
-        e.title = .Some("Two")
         e.document = .Some(template_fixture("Two")?)
-        assert draft("owner",e,10,8192)? == 2
-        e.title = .Some("Three")
+        assert library_write("owner",e,10,8192)? == 2
         e.document = .Some(template_fixture("Three")?)
-        assert draft("owner",e,10,8192)? == -409
+        assert library_write("owner",e,10,8192)? == -409
         let rows = history("owner",e.id,0,50)?
         assert rows.len() == 2 && rows[1].revision == 1 && rows[1].title == "One"
-        assert history("owner","",0,-1)?.len() == 2
+        let original = library_version("owner",e.id,1)?
+        assert original is .Found(_)
+        if original is .Found(r) { assert r.title == "One" && r.sha256 == digest_text(ordered_json(template_fixture("One")?))? }
+        let exported = library_export("owner")?
+        assert exported is .Some(_)
+        if exported is .Some(all) { assert all.len() == 2 && all[0].revision == 1 && all[1].revision == 2 }
         assert history("other","",0,-1)?.len() == 0
         e.op = "delete"
+        e.document = .None
         e.expected = 2
-        assert draft("owner",e,10,8192)? == 0
-        assert owner_document("owner",e.id)? is .None
+        assert library_write("owner",e,10,8192)? == 0
+        assert library_version("owner",e.id,0)? is .NotFound
     }
 }
 

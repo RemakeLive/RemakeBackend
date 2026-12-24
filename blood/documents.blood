@@ -1,6 +1,6 @@
 namespace remake
 
-@derive(sql.Row)
+@derive(sql.Row,std.Json)
 struct DocumentRow {
     id: str
     kind: str

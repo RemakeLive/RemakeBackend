@@ -153,8 +153,16 @@ pub fn main() -> u8 {
                 if std.text.starts_with(command,"draft ") {
                     let raw: [u8] = command
                     let request = std.json.decode<DraftEdit>(std.text.from_utf8_slice(raw[6..raw.len()]) ?? "") catch { _ => return 2u8 }
-                    if request.op == "history" {
+                    if request.op == "export" {
+                        std.sys.Stdio.write_out(std.json.encode(library_export("lab")?))?
+                    } else if request.op == "version" {
+                        let lookup = library_version("lab",request.id,request.expected)?
+                        if lookup is .Found(row) { std.sys.Stdio.write_out(std.json.encode(row))? }
+                        else { std.sys.Stdio.write_out(error("notFound"))? }
+                    } else if request.op == "history" {
                         std.sys.Stdio.write_out(std.json.encode(history("lab",request.id,request.expected,50)?))?
+                    } else if request.kind != "overlay" && request.digest is .None {
+                        std.sys.Stdio.write_out(std.json.encode(library_write("lab",request,100,1000000)?))?
                     } else {
                         std.sys.Stdio.write_out(std.json.encode(draft("lab",request,100,1000000)?))?
                     }
