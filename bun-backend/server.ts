@@ -32,7 +32,13 @@ const db = pg
   : connectLocal("sqlite:" + resolve(dir!, "experimental.sqlite"));
 const close = () => (db instanceof Database ? db.close() : db.end());
 const origin = "http://127.0.0.1:" + port;
-const app = await create(db, origin, secret, ADMIN_DIST_DIR);
+const app = await create(
+  db,
+  origin,
+  secret,
+  ADMIN_DIST_DIR,
+  process.env.BUN_TEST_INTEGRATION_KEY,
+);
 if (mode === "migrate") {
   await close();
   console.log("migrations applied; exiting without starting the HTTP server");

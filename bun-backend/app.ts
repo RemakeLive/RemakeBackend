@@ -1,3 +1,4 @@
+import { integrations, parseKey } from "./integrations";
 import { adminRead } from "./admin-read";
 import { migrateHistory, completeHistory } from "./history";
 import { plugins } from "./plugin-catalog";
@@ -102,7 +103,9 @@ export async function create(
   origin: string,
   secret: string,
   admin?: string,
+  dedicatedKey?: string,
 ) {
+  const key = dedicatedKey === undefined ? undefined : parseKey(dedicatedKey);
   if (secret.length < 32) throw Error("Need a dedicated random secret");
   if (!(db instanceof Pool)) {
     db.exec(
@@ -199,9 +202,6 @@ export async function create(
     ),
   );
   app.get("/api/v1/auth/providers", (c) => c.json({ google: false }));
-  app.get("/api/v3/integrations/providers", (c) =>
-    c.json({ apiVersion: 3, providers: [] }),
-  );
   app.post(
     "/api/v3/integrations/connections/:connection/operations/:operation",
     () => reject("unsupported"),
@@ -318,6 +318,7 @@ export async function create(
     }
     return c.json({ username });
   });
+  integrations(app, db, session, key);
   adminRead(app, db, session);
   catalog(app, db, session);
   plugins(app, db);
@@ -327,7 +328,7 @@ export async function create(
   assets(app, db, session);
   backups(app, db, session);
   if (db instanceof Pool) {
-    sync(app, db, session);
+    sync(app, db, session, !!key);
     pgRoutes(app, db, session);
     return app;
   }
@@ -360,7 +361,7 @@ export async function create(
     read(db, c.var.user.id, c.req.param("id")!);
     return c.body(null, 204);
   });
-  sync(app, db, session);
+  sync(app, db, session, !!key);
 
   return app;
 }

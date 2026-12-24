@@ -237,6 +237,7 @@ export function sync(
   app: Hono<Env>,
   db: Database | Pool,
   session: MiddlewareHandler<Env>,
+  webhook = false,
 ) {
   const p = "/api/v2/sync";
   app.get("/api/v2/capabilities", (c) =>
@@ -275,7 +276,7 @@ export function sync(
       },
       integrations: {
         providersPath: "/api/v3/integrations/providers",
-        providers: 0,
+        providers: webhook ? 1 : 0,
       },
       sync: {
         basePath: p,

@@ -21,6 +21,7 @@ for path in sorted(Path(".").glob("*.test.ts")):
                 "pg-app",
                 "admin-read",
                 "epochs",
+                "integrations",
                 "recovery",
             ), line
             lane = "recovery" if path.name == "recovery.test.ts" else "postgres"
