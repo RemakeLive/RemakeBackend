@@ -28,7 +28,7 @@ fn decision(op: str, generation: i64, base: i64, rows: Vec<JournalRecord>) -> Re
     x
 }
 fn pending(s: Replica) -> LocalIntent {
-    s.entries[0].pending.clone() ?? LocalIntent { generation: -1, base: -1, status: "", value: .None }
+    s.entries[0].pending.clone() ?? LocalIntent { baseRecord: .None, generation: -1, base: -1, status: "", value: .None }
 }
 
 test "prepared_request_is_frozen_and_own_ack_retains_newer_local_edit_without_skipping_cursor" {
@@ -248,7 +248,7 @@ test "entry_and_value_capacity_failures_leave_every_prior_edit_intact" {
         let id = "test.p$i"
         let e = new_entry("plugin-selections",id)
         s.generation += 1
-        e.pending = .Some(LocalIntent { base: 0, generation: s.generation, value: .None, status: "queued" })
+        e.pending = .Some(LocalIntent { baseRecord: .None, base: 0, generation: s.generation, value: .None, status: "queued" })
         s.entries.push(move e)
     }
     assert check_replica(s) == ""
@@ -275,7 +275,7 @@ test "entry_and_value_capacity_failures_leave_every_prior_edit_intact" {
         } else {
             let e = new_entry("plugin-settings",id)
             big.generation += 1
-            e.pending = .Some(LocalIntent { generation: big.generation, base: 0, status: "queued", value: .Some(move value) })
+            e.pending = .Some(LocalIntent { baseRecord: .None, generation: big.generation, base: 0, status: "queued", value: .Some(move value) })
             big.entries.push(move e)
         }
     }

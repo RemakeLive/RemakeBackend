@@ -3,13 +3,16 @@ namespace remake
 // Offline workspace replica. A prepared write is a local record of uncertainty.
 // No operation sends it, acquires an identity or grants permission to write.
 @derive(std.Json)
+@std.Json(deny_unknown_fields)
 struct LocalIntent {
     generation: i64
     base: i64
+    baseRecord: Option<JournalRecord>
     value: Option<std.json.Value>
     status: str
 }
 @derive(std.Json)
+@std.Json(deny_unknown_fields)
 struct ReplicaEntry {
     collection: str
     key: str
@@ -18,6 +21,7 @@ struct ReplicaEntry {
     next: Option<LocalIntent>
 }
 @derive(std.Json)
+@std.Json(deny_unknown_fields)
 struct Replica {
     origin: str
     account: str
@@ -202,7 +206,7 @@ fn replica_mutate(mut s: Replica, step: ReplicaStep) -> str {
         if step.value is .Some(v) { if !replica_body(name,key,v) { return "invalid" } }
         if s.generation == std.i64.MAX { return "tooLarge" }
         s.generation += 1
-        let edit = LocalIntent { generation: s.generation, base: current, value: step.value.clone(), status: "queued" }
+        let edit = LocalIntent { generation: s.generation, base: current, baseRecord: e.remote.clone(), value: step.value.clone(), status: "queued" }
         if e.pending is .Some(old) {
             if old.status == "queued" { e.pending = .Some(move edit) } else { e.next = .Some(move edit) }
         } else { e.pending = .Some(move edit) }
@@ -234,6 +238,7 @@ fn replica_mutate(mut s: Replica, step: ReplicaStep) -> str {
         if (step.keep ?? false) && !(revision == 0 && desired.value is .None) {
             desired.status = "queued"
             desired.base = revision
+            desired.baseRecord = e.remote.clone()
             e.pending = .Some(move desired)
         } else {
             e.pending = .None
@@ -252,6 +257,7 @@ fn replica_mutate(mut s: Replica, step: ReplicaStep) -> str {
             if e.next is .Some(newer) {
                 let queued = newer.clone()
                 queued.base = revision
+                queued.baseRecord = .Some(rows[0].clone())
                 if current > revision { queued.status = "conflict" }
                 e.pending = .Some(move queued)
                 e.next = .None
@@ -274,7 +280,14 @@ fn replica_apply(mut s: Replica, step: ReplicaStep) -> str {
 
 fn reconcile(raw: str) -> str {
     let steps = std.json.decode<Vec<ReplicaStep>>(raw) catch { _ => return invalid() }
-    let state = new_replica("https://cloud.example","account")
+    run_steps(new_replica("https://cloud.example","account"),steps)
+}
+
+@derive(std.Json)
+struct ReplicaWork { state: Replica, steps: Vec<ReplicaStep> }
+
+fn run_steps(start: Replica, steps: Vec<ReplicaStep>) -> str {
+    let state = start.clone()
     let outcomes: Vec<str> = []
     for step in steps {
         let result = replica_apply(mut state,step)
