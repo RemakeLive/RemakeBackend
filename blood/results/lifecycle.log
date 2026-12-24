@@ -1,0 +1,5 @@
+PASS 106 reference objects, independent SQLite integrity, no false migration stamps
+PASS restart, catalog persistence, fail-closed readiness, graceful SIGTERM
+PASS restart, catalog persistence, fail-closed readiness, graceful SIGINT
+PASS refusal of future version before bind
+PASS rollback of DDL on late conflict

@@ -58,7 +58,6 @@ GET,/,404
 GET,/desktop/login,404
 GET,/desktop/login.js,404
 GET,/desktop/login.css,404
-GET,/health/ready,404
 GET,/api/v1/me/deletion-blockers,404
 GET,/api/v1/me/export,404
 DELETE,/api/v1/me/roles/sample,404

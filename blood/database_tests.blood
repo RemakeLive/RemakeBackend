@@ -1,0 +1,58 @@
+namespace remake
+
+test "memory_pool_reuses_shared_database_and_commits_transactions" {
+    provide { std.sys.Clock.Live, sql.sqlite.Memory } {
+        sql.exec_script("CREATE TABLE items(id TEXT PRIMARY KEY, n INTEGER)")?
+        let id = "a"
+        let n = 7i64
+        let written = sql.tx_write(|mut tx: sql.Tx| -> i64 {
+            tx.exec(sql"INSERT INTO items(id,n) VALUES($id,$n)")?
+        })?
+        assert written == 1
+        assert sql"SELECT n FROM items WHERE id=$id".scalar<i64>()? == 7
+    }
+}
+
+test "sqlite_constraint_errors_keep_sqlx_database_classification" {
+    provide { std.sys.Clock.Live, sql.sqlite.Memory } {
+        sql.exec_script("CREATE TABLE items(id TEXT PRIMARY KEY)")?
+        let id = "a"
+        let _ = sql"INSERT INTO items(id) VALUES($id)".exec()?
+        let unique = try {
+            let _ = sql"INSERT INTO items(id) VALUES($id)".exec()?
+            false
+        } catch {
+            sql.Error.UniqueViolation => true,
+            _ => false,
+        }
+        assert unique
+    }
+}
+
+test "sqlite_registry_mirror_lists_current_generation_and_file_pointer" {
+    provide { std.sys.Clock.Live, sql.sqlite.Memory } {
+        bootstrap()?
+        let a = std.text.repeat("a",64)
+        let b = std.text.repeat("b",64)
+        let c = std.text.repeat("c",64)
+        let d = std.text.repeat("d",64)
+        let _ = sql"INSERT INTO cloud_registry_generations(id,generation,candidate_id,inventory_sha256,manifest_sha256,root_fingerprint,index_key_id,release_count,file_count,status,created_at,activated_at,activated_by) VALUES('00000000-0000-4000-8000-000000000001',1,'00000000-0000-4000-8000-000000000002',$a,$b,$c,'key',2,3,'active','2026-01-01T00:00:00.000000Z','2026-01-01T00:01:00.000000Z','operator')".exec()?
+        let _ = sql"INSERT INTO cloud_registry_generation_files(generation,path,object_key,version_id,sha256,size) VALUES(1,'index.json','registry/1/index.json','v1',$d,10)".exec()?
+        assert generations()?[0].generation == 1
+        let g = current_generation()?
+        assert g is .Some(_)
+        if g is .Some(row) { assert row.release_count == 2 }
+        let pointer = generation_file(1,"index.json")?
+        assert pointer is .Some(_)
+        if pointer is .Some(file) { assert file.object_key == "registry/1/index.json" }
+    }
+}
+
+test "fresh schema is repeatable without stamping trusted upgrades" {
+    provide { std.sys.Clock.Live, sql.sqlite.Memory } {
+        bootstrap()?
+        bootstrap()?
+        assert !ready()?
+        assert sql"SELECT count(*) FROM cloud_sqlite_migrations".scalar<i64>()? == 0
+    }
+}

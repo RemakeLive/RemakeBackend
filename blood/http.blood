@@ -17,6 +17,7 @@ fn endpoints() -> Vec<http.Endpoint> {
         http.get_route("/api/v3/catalog/overlays"),
         http.get_route("/api/v3/catalog/overlays/{id}"),
         http.get_route("/api/v3/catalog/overlays/{id}/versions/{revision}"),
+        http.get_route("/health/ready"),
     ]
 }
 
@@ -133,6 +134,7 @@ fn present_page(f: Filters, data: Dataset) -> http.Response {
 fn handle_catalog(req: http.Request) -> http.Response needs { sql.Db } fails { sql.Error } {
     let n = req.route_id()
     if n == 0 { return http.Response.empty(200) }
+    if n == 15 { return http.Response.empty(if ready()? { 200u16 } else { 503u16 }) }
     if n == 3 {
         return http.Response.text(200, move r#"{"schemaVersion":1,"summaryPath":"/api/v2/catalog/plugin-summaries","versionPagePath":"/api/v2/catalog/plugins/{id}/version-pages","maxItems":50,"maxBytes":524288,"versionOrder":"ascii-version-target"}"#).with_content_type("application/json")
     }

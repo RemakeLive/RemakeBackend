@@ -32,7 +32,8 @@ def run(binary, root):
             assert get(ITEMS+'?'+query,400)['code']=='invalidRequest'
         for refs in [[],BATCH['items']*17]:
             assert get(ITEMS+'/resolve',400,{'items':refs})['code']=='invalidRequest'
-        for path in ['/health/ready','/api/v3/packages','/api/v2/library/documents','/api/v1/native/sync/head']:
+        get('/health/ready',503)
+        for path in ['/api/v3/packages','/api/v2/library/documents','/api/v1/native/sync/head']:
             get(path,404)
         for path in [PLUGINS,V2+'documents/abc/fork',V3+'overlays/abc/fork','/api/auth/sign-in/email']:
             assert request(port,path,{})[0] in (404,405)

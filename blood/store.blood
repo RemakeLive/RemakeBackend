@@ -83,17 +83,26 @@ fn load_lab(requested: Option<u64>) -> Option<Dataset> needs { sql.Db } fails { 
 pub fn main() -> u8 {
     provide { std.sys.Host } {
         try {
-            let input = std.sys.Stdio.read_all_bytes(1048576)?
-            let command = trimmed(std.bytes.to_str(input.view_of()) ?? "")
+            let args = std.os.args()
+            if args.len() > 1 { return 2u8 }
+            let command = if args.len() == 1 { args[0].clone() } else {
+                let input = std.sys.Stdio.read_all_bytes(1048576)?
+                trimmed(std.bytes.to_str(input.view_of()) ?? "")
+            }
+            if args.len() == 1 && command != "migrate" && command != "serve" && command != "sample" { return 2u8 }
             if command != "serve" && command != "migrate" && command != "sample" && !std.text.starts_with(command, "import ") {
                 offline(command)?
                 return 0u8
             }
             provide { sql.sqlite.Open("remake-lab.sqlite", .{}) } {
-                migrate_lab()?
+                bootstrap()?
                 if command == "serve" {
                     provide { CatalogService } {
-                        http.serve_with(18967, http.ServeOptions { addr: http.LOOPBACK }, |_ms: u64| -> http.TickAction { .Continue })?
+                        let sig = std.sys.Signals.open([std.sys.Signal.Int, std.sys.Signal.Term])?
+                        defer { std.sys.Signals.close(move sig) ?? () }
+                        let listener = http.listen_on(http.LOOPBACK,18967)?
+                        defer { std.sys.Net.close(listener) ?? () }
+                        http.serve_on_signals(listener, sig, http.ServeOptions { drain_ms: 500 }, |_ms: u64| -> http.TickAction { .Continue })?
                         0u8
                     }
                 } else if command == "migrate" { 0u8 }

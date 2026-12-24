@@ -209,6 +209,9 @@ for source in sorted((root/'crates/cloud-api/src').rglob('*.rs')):
             status='absent'
             reason=gap(path)
             if ok:
+                if path=='/health/ready':
+                    routes.append([str(source.relative_to(root)),code.count('\n',0,m.start())+1,verb,path,'fail-closed','SQL readiness probe returns 503 without Rust migration stamp and auth tables'])
+                    continue
                 status='projection'
                 reason='Synthetic public display metadata only. No signed or private content'
                 if path in ('/health/live','/api/v2/catalog/pagination-capabilities'):

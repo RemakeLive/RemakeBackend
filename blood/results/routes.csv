@@ -70,7 +70,7 @@ crates/cloud-api/src/main.rs,1535,GET,/desktop/login,absent,"Identity, policy or
 crates/cloud-api/src/main.rs,1536,GET,/desktop/login.js,absent,"Identity, policy or privileged workflow not ported"
 crates/cloud-api/src/main.rs,1537,GET,/desktop/login.css,absent,"Identity, policy or privileged workflow not ported"
 crates/cloud-api/src/main.rs,1538,GET,/health/live,matched,Status and parsed body match in contract.py
-crates/cloud-api/src/main.rs,1539,GET,/health/ready,absent,"Missing real database, scanner, configuration and worker readiness"
+crates/cloud-api/src/main.rs,1539,GET,/health/ready,fail-closed,SQL readiness probe returns 503 without Rust migration stamp and auth tables
 crates/cloud-api/src/main.rs,1540,GET,/api/v1/me/deletion-blockers,absent,Requires owner access and durable repository or write transaction
 crates/cloud-api/src/main.rs,1544,GET,/api/v1/me/export,absent,Requires owner access and durable repository or write transaction
 crates/cloud-api/src/main.rs,1548,DELETE,/api/v1/me/roles/{role},absent,"Identity, policy or privileged workflow not ported"

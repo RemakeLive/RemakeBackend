@@ -1,0 +1,42 @@
+namespace remake
+
+// Dedicated local snapshot. Never stamp Rust migration history for a fresh DDL replay.
+fn bootstrap() needs { sql.Db } fails { sql.Error } {
+    let _ = sql.tx_write(|mut tx: sql.Tx| -> bool {
+        let _ = tx.exec(sql"CREATE TABLE IF NOT EXISTS lab_schema(version INTEGER PRIMARY KEY)")?
+        let count = tx.scalar<i64>(sql"SELECT count(*) FROM lab_schema")?
+        if count == 0 {
+            let statements = fresh_schema()
+            for q in statements { let _ = tx.exec(sql.unsafe_raw(q))? }
+            let _ = tx.exec(sql"INSERT INTO lab_schema VALUES(1)")?
+        } else if count != 1 || tx.scalar<i64>(sql"SELECT version FROM lab_schema")? != 1 {
+            fail sql.Error.Usage
+        }
+        true
+    })?
+    migrate_lab()?
+}
+
+fn ready() -> bool needs { sql.Db } fails { sql.Error } {
+    let applied = sql"SELECT count(*) FROM cloud_sqlite_migrations WHERE name='0020_library_digest_repairs'".scalar<i64>()?
+    let tables = sql"SELECT count(*) FROM sqlite_master WHERE type='table' AND name IN ('user','_better_auth_kv')".scalar<i64>()?
+    applied == 1 && tables == 2
+}
+
+@derive(sql.Row)
+struct Generation { generation: i64, release_count: i64, status: str }
+
+@derive(sql.Row)
+struct FilePointer { object_key: str, version_id: str, sha256: str, size: i64 }
+
+fn generations() -> Vec<Generation> needs { sql.Db } fails { sql.Error } {
+    sql"SELECT generation,release_count,status FROM cloud_registry_generations ORDER BY generation DESC".query_as<Generation>()?
+}
+
+fn current_generation() -> Option<Generation> needs { sql.Db } fails { sql.Error } {
+    sql"SELECT generation,release_count,status FROM cloud_registry_generations WHERE status='active'".query_opt<Generation>()?
+}
+
+fn generation_file(g: i64, path: str) -> Option<FilePointer> needs { sql.Db } fails { sql.Error } {
+    sql"SELECT object_key,version_id,sha256,size FROM cloud_registry_generation_files WHERE generation=$g AND path=$path".query_opt<FilePointer>()?
+}
