@@ -1,0 +1,68 @@
+     Running unittests src/lib.rs (/workspace/history-build/debug/build/devtools-core/4e2896d0fbe0a930/out/devtools_core-4e2896d0fbe0a930)
+running 35 tests
+test binary::tests::a_release_without_share_is_refused ... ok
+test binary::tests::missing_binary_gives_the_install_instruction_and_never_builds ... ok
+test binary::tests::features_are_detected_from_the_source_manifest ... ok
+test build::tests::the_backend_set_never_contains_the_tools_or_the_old_launcher ... ok
+test clean::tests::clean_keeps_the_install_the_database_and_the_pid ... ok
+test config::tests::database_url_default_port ... ok
+test config::tests::config_defaults_follow_the_plan_and_reject_auto_build ... ok
+test config::tests::database_url_valid ... ok
+test config::tests::database_url_rejects_remote_injection_and_missing_password ... ok
+test config::tests::debug_never_prints_the_password ... ok
+test config::tests::partial_toml_uses_defaults ... ok
+test database::tests::database_urls_encode_credentials ... ok
+test database::tests::reset_needs_yes_and_never_names_the_dev_database ... ok
+test dev::tests::backend_env_never_carries_build_variables_and_respects_the_callers ... ok
+test dev::tests::only_backend_changes_restart_the_backend ... ok
+test env::tests::scripts_that_export_build_variables_are_reported_but_not_changed ... ok
+test env::tests::cargo_config_keys_that_affect_fingerprints_are_found ... ok
+test health::tests::identity_requires_pgrust_in_version ... ok
+test probe::tests::identifiers_are_quoted ... ok
+test health::tests::a_closed_port_is_unhealthy_without_a_sql_attempt ... ok
+test process::tests::cargo_commands_never_touch_the_users_build_environment ... ok
+test probe::tests::url_options_require_a_database ... ok
+test process::tests::our_own_pid_belongs_to_the_test_binary_and_not_to_something_else ... ok
+test process::tests::only_a_listening_port_is_reported_busy ... ok
+test report::tests::overall_status_never_calls_an_empty_history_a_pass ... ok
+test tests::unit::database_tests_run_serially_unless_parallel_is_enabled ... ok
+test tests::unit::marked_database_tests_are_discovered_by_name ... ok
+test binary::tests::install_verify_and_detect_tampering ... ok
+test tests::unit::a_run_that_executed_nothing_is_not_a_pass ... ok
+test tests::unit::statuses_serialize_as_stable_snake_case ... ok
+test tests::unit::output_is_folded_across_suites ... ok
+test util::tests::identifiers ... ok
+test util::tests::rfc3339_known_values ... ok
+test binary::tests::a_failed_install_keeps_the_previous_one ... ok
+test util::tests::tree_hash_ignores_skipped_names_and_is_stable ... ok
+test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (/workspace/history-build/debug/build/cloud-contracts/bff0b94cb1d27fad/out/cloud_contracts-bff0b94cb1d27fad)
+running 1 test
+test portable::tests::jsonb_numeric_equivalence_preserves_exact_decimal_wire_values ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (/workspace/history-build/debug/build/cloud-client/990f44f590f0c3e0/out/cloud_client-990f44f590f0c3e0)
+running 19 tests
+test workspace_state::tests::delete_without_base_requires_verified_absence_or_explicit_conflict_resolution ... ok
+test workspace_state::tests::expired_cursor_blocks_dispatch_and_application_until_explicit_complete_snapshot_rebuild ... ok
+test workspace_state::tests::held_absence_proof_cannot_clear_a_newer_equal_delete_generation ... ok
+test workspace_state::tests::all_five_collections_use_composite_keys_and_refuse_invalid_portable_data_atomically ... ok
+test workspace_state::tests::legacy_unconfirmed_cannot_acquire_an_epoch_retroactively ... ok
+test workspace_state::tests::lost_reply_equal_body_remains_unconfirmed_until_fresh_explicit_review ... ok
+test workspace_state::tests::prepared_request_is_frozen_and_own_ack_retains_newer_local_edit_without_skipping_cursor ... ok
+test workspace_state::tests::jsonb_normalized_ack_feed_rebuild_and_resolution_preserve_exact_decimal_values ... ok
+test workspace_state::tests::product_decision_receipt_survives_restart_and_snapshot_rebuild_without_restage ... ok
+test workspace_state::tests::product_guarded_state_keeps_identical_remote_edits_explicit ... ok
+test workspace_state::tests::queued_edit_against_a_different_remote_stays_a_manual_conflict ... ok
+test workspace_state::tests::product_recovery_proof_tracks_only_the_latest_uncertain_decision ... ok
+test workspace_state::tests::queued_edit_that_the_remote_already_holds_resolves_without_conflict ... ok
+test workspace_state::tests::resolution_is_bound_to_account_current_remote_and_latest_local_generation ... ok
+test workspace_state::tests::product_fenced_request_retains_original_epoch_across_restart_rebuild_and_next ... ok
+test workspace_state::tests::snapshot_review_cannot_rewind_cursor_point_reads_retained_ids_or_immutable_body ... ok
+test workspace_state::tests::v1_cutover_preserves_source_files_and_pending_choices_without_copying_base_or_cursor ... ok
+test workspace_state::tests::source_pages_are_atomic_and_cannot_clear_unknown_or_rewind_ahead_ack ... ok
+test workspace_state::tests::entry_and_value_capacity_failures_leave_every_prior_edit_intact ... ok
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 65 filtered out; finished in 0.82s
+     Running unittests src/lib.rs (/workspace/history-build/debug/build/cloud-persistence/b0b1737b8ce17774/out/cloud_persistence-b0b1737b8ce17774)
+running 1 test
+test sqlite_backups::tests::sqlite_backup_restores_and_exports_atomically ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.00s

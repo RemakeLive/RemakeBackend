@@ -12,7 +12,7 @@
       73,
       74
     ],
-    "evidence": "evidence/bun.txt:205",
+    "evidence": "evidence/bun.txt:267",
     "rustEvidence": "evidence/rust.txt:637",
     "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
@@ -25,7 +25,9 @@
     "sharedFixture": "postgres.test.ts:57-64",
     "sharedAssertions": [
       59
-    ]
+    ],
+    "junitId": "postgres.test.ts::migrate_mode_applies_schema_and_exits_without_listening",
+    "lane": "postgres"
   },
   {
     "target": "cloud-api/tests/startup.rs",
@@ -40,7 +42,7 @@
       36,
       37
     ],
-    "evidence": "evidence/bun.txt:204",
+    "evidence": "evidence/bun.txt:266",
     "rustEvidence": "evidence/rust.txt:262",
     "referenceAssertions": [
       115,
@@ -48,7 +50,9 @@
       118,
       119,
       120
-    ]
+    ],
+    "junitId": "postgres.test.ts::railway_configuration_is_rejected_before_connecting",
+    "lane": "local"
   },
   {
     "target": "cloud-api/tests/startup.rs",
@@ -61,7 +65,7 @@
     "assertions": [
       96
     ],
-    "evidence": "evidence/bun.txt:206",
+    "evidence": "evidence/bun.txt:268",
     "rustEvidence": "evidence/rust.txt:638",
     "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
@@ -72,7 +76,9 @@
     "sharedFixture": "postgres.test.ts:57-64",
     "sharedAssertions": [
       59
-    ]
+    ],
+    "junitId": "postgres.test.ts::server_mode_listens_and_reports_ready_after_migrations",
+    "lane": "postgres"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -97,7 +103,9 @@
       415,
       416,
       417
-    ]
+    ],
+    "junitId": "admin-read.test.ts::admin_page_limits_accept_only_bounded_values",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -116,7 +124,9 @@
     "referenceAssertions": [
       495,
       522
-    ]
+    ],
+    "junitId": "admin-read.test.ts::audit_event_projection_contains_no_secret_bearing_keys",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -133,7 +143,9 @@
     "rustEvidence": "evidence/rust.txt:5",
     "referenceAssertions": [
       454
-    ]
+    ],
+    "junitId": "admin-read.test.ts::overview_response_uses_stable_camel_case_keys",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -157,7 +169,9 @@
       426,
       427,
       428
-    ]
+    ],
+    "junitId": "admin-read.test.ts::publisher_status_filter_rejects_unknown_values",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -174,7 +188,9 @@
     "rustEvidence": "evidence/rust.txt:6",
     "referenceAssertions": [
       75
-    ]
+    ],
+    "junitId": "app.test.ts::csp_hashes_match_admin_bootstrap",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -191,7 +207,9 @@
     "rustEvidence": "evidence/rust.txt:15",
     "referenceAssertions": [
       97
-    ]
+    ],
+    "junitId": "app.test.ts::serves_ui_without_capturing_unknown_api_routes",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -206,7 +224,7 @@
       124,
       125
     ],
-    "evidence": "evidence/bun.txt:244",
+    "evidence": "evidence/bun.txt:327",
     "rustEvidence": "evidence/rust.txt:8",
     "referenceAssertions": [
       272,
@@ -214,7 +232,9 @@
       274,
       275,
       276
-    ]
+    ],
+    "junitId": "wire.test.ts::envelope_uses_documented_names_and_omits_absent_retry_hint",
+    "lane": "unit"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -228,7 +248,7 @@
       124,
       125
     ],
-    "evidence": "evidence/bun.txt:245",
+    "evidence": "evidence/bun.txt:328",
     "rustEvidence": "evidence/rust.txt:7",
     "referenceAssertions": [
       281,
@@ -237,7 +257,9 @@
       284,
       285,
       286
-    ]
+    ],
+    "junitId": "wire.test.ts::permanent_failures_are_not_retryable_and_map_to_distinct_statuses",
+    "lane": "unit"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -255,7 +277,9 @@
     "rustEvidence": "evidence/rust.txt:9",
     "referenceAssertions": [
       291
-    ]
+    ],
+    "junitId": "app.test.ts::request_ids_are_generated_and_unique",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -278,7 +302,9 @@
       250,
       254,
       266
-    ]
+    ],
+    "junitId": "assets.test.ts::labels_are_trimmed_bounded_and_free_of_control_characters",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -286,19 +312,21 @@
     "reference": [
       "../crates/cloud-api/src/assets.rs:271"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "assets.test.ts:51-56",
+    "assertions": [
+      54,
+      55
+    ],
+    "evidence": "evidence/bun.txt:41",
     "rustEvidence": "evidence/rust.txt:10",
-    "gap": "assets lacks a verified Bun equivalent for uuid_key_expression_strips_every_accepted_spelling",
-    "area": "cloud-api/assets",
     "referenceAssertions": [
       273,
       274
     ],
-    "workstream": "catalog, library and media",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "junitId": "assets.test.ts::uuid_key_expression_strips_every_accepted_spelling",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -407,7 +435,9 @@
       1015
     ],
     "workstream": "identity, scoped authorization and account lifecycle",
-    "constraint": "implementation gap"
+    "constraint": "implementation gap",
+    "junitId": "admin-read.test.ts::admin_read_apis_authorize_paginate_and_redact",
+    "lane": "postgres"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -446,7 +476,9 @@
     "referenceAssertions": [
       8616,
       8617
-    ]
+    ],
+    "junitId": "app.test.ts::auth_providers_hides_google_when_unconfigured",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -703,7 +735,7 @@
       451,
       459
     ],
-    "evidence": "evidence/bun.txt:211",
+    "evidence": "evidence/bun.txt:273",
     "rustEvidence": "evidence/rust.txt:523",
     "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
@@ -713,7 +745,9 @@
       3078,
       3085,
       3093
-    ]
+    ],
+    "junitId": "postgres.test.ts::migration_upgrade_preserves_data_through_revocation_tables",
+    "lane": "postgres"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1381,7 +1415,7 @@
       302,
       303
     ],
-    "evidence": "evidence/bun.txt:210",
+    "evidence": "evidence/bun.txt:272",
     "rustEvidence": "evidence/rust.txt:536",
     "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
@@ -1399,7 +1433,9 @@
       2668,
       2675,
       2681
-    ]
+    ],
+    "junitId": "postgres.test.ts::readiness_refuses_missing_or_incompatible_schema",
+    "lane": "postgres"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1702,7 +1738,9 @@
       2195
     ],
     "workstream": "identity, scoped authorization and account lifecycle",
-    "constraint": "implementation gap"
+    "constraint": "implementation gap",
+    "junitId": "app.test.ts::sync_conflicts_tombstones_and_user_isolation",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1885,7 +1923,9 @@
       8314
     ],
     "workstream": "identity, scoped authorization and account lifecycle",
-    "constraint": "implementation gap"
+    "constraint": "implementation gap",
+    "junitId": "app.test.ts::username_set_sign_in_and_availability",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1900,7 +1940,7 @@
       48,
       49
     ],
-    "evidence": "evidence/bun.txt:183",
+    "evidence": "evidence/bun.txt:236",
     "rustEvidence": "evidence/rust.txt:54",
     "referenceAssertions": [
       317,
@@ -1909,7 +1949,9 @@
       320,
       324,
       326
-    ]
+    ],
+    "junitId": "pages.test.ts::cursor_roundtrips_with_its_filter_and_rejects_unbounded_or_unknown_fields",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1924,13 +1966,15 @@
       61,
       64
     ],
-    "evidence": "evidence/bun.txt:184",
+    "evidence": "evidence/bun.txt:237",
     "rustEvidence": "evidence/rust.txt:55",
     "referenceAssertions": [
       331,
       335,
       339
-    ]
+    ],
+    "junitId": "pages.test.ts::metadata_paths_use_canonical_dot_shard_and_preserve_safe_paths",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1944,13 +1988,15 @@
       97,
       102
     ],
-    "evidence": "evidence/bun.txt:241",
+    "evidence": "evidence/bun.txt:324",
     "rustEvidence": "evidence/rust.txt:56",
     "referenceAssertions": [
       640,
       641,
       644
-    ]
+    ],
+    "junitId": "wire.test.ts::cursor_roundtrips_and_rejects_garbage",
+    "lane": "unit"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1965,13 +2011,15 @@
       112,
       113
     ],
-    "evidence": "evidence/bun.txt:243",
+    "evidence": "evidence/bun.txt:326",
     "rustEvidence": "evidence/rust.txt:57",
     "referenceAssertions": [
       686,
       690,
       694
-    ]
+    ],
+    "junitId": "wire.test.ts::kinds_default_to_all_and_reject_unknown",
+    "lane": "unit"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1986,14 +2034,16 @@
       78,
       79
     ],
-    "evidence": "evidence/bun.txt:239",
+    "evidence": "evidence/bun.txt:322",
     "rustEvidence": "evidence/rust.txt:58",
     "referenceAssertions": [
       660,
       661,
       662,
       663
-    ]
+    ],
+    "junitId": "wire.test.ts::limits_are_bounded",
+    "lane": "unit"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2009,14 +2059,16 @@
       107,
       108
     ],
-    "evidence": "evidence/bun.txt:242",
+    "evidence": "evidence/bun.txt:325",
     "rustEvidence": "evidence/rust.txt:59",
     "referenceAssertions": [
       668,
       672,
       676,
       680
-    ]
+    ],
+    "junitId": "wire.test.ts::localized_text_prefers_english_then_stable_order",
+    "lane": "unit"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2031,14 +2083,16 @@
       84,
       85
     ],
-    "evidence": "evidence/bun.txt:240",
+    "evidence": "evidence/bun.txt:323",
     "rustEvidence": "evidence/rust.txt:60",
     "referenceAssertions": [
       650,
       651,
       652,
       654
-    ]
+    ],
+    "junitId": "wire.test.ts::query_keys_are_closed_and_duplicates_are_refused",
+    "lane": "unit"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2051,7 +2105,7 @@
     "assertions": null,
     "evidence": null,
     "rustEvidence": "evidence/rust.txt:642",
-    "gap": "cloud_v2_tests lacks a verified Bun equivalent for actual_app_sdk_epoch_contract_against_postgres",
+    "gap": "Requires the actual native SDK child executable, scoped native identity and exact epoch contract against PostgreSQL.",
     "area": "cloud-api/cloud_v2_tests",
     "referenceAssertions": [
       160,
@@ -2064,7 +2118,8 @@
       212
     ],
     "workstream": "application API and persistence",
-    "constraint": "implementation gap"
+    "constraint": "verified integration required",
+    "queueAt": "2f2cce5"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2117,7 +2172,7 @@
       293,
       296
     ],
-    "evidence": "evidence/bun.txt:198",
+    "evidence": "evidence/bun.txt:251",
     "rustEvidence": "evidence/rust.txt:551",
     "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
@@ -2164,7 +2219,9 @@
       2325,
       2328
     ],
-    "transport": "Cookie loopback counterpart. Native bearer transport excluded."
+    "transport": "Cookie loopback counterpart. Native bearer transport excluded.",
+    "junitId": "pg-app.test.ts::ascii_punctuation_key_and_plugin_pages_use_locale_independent_exclusive_cursors",
+    "lane": "postgres"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2180,7 +2237,7 @@
       393,
       396
     ],
-    "evidence": "evidence/bun.txt:199",
+    "evidence": "evidence/bun.txt:252",
     "rustEvidence": "evidence/rust.txt:553",
     "sharedFixture": "pg-app.test.ts:340-351",
     "sharedAssertions": [
@@ -2193,7 +2250,9 @@
       3171,
       3189,
       3205
-    ]
+    ],
+    "junitId": "pg-app.test.ts::fork_respects_library_quotas_and_the_write_rate_limit",
+    "lane": "postgres"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2252,7 +2311,7 @@
       543,
       548
     ],
-    "evidence": "evidence/bun.txt:200",
+    "evidence": "evidence/bun.txt:253",
     "rustEvidence": "evidence/rust.txt:552",
     "gap": "Private copies and review exercised. Missing account export.",
     "sharedFixture": "pg-app.test.ts:340-351",
@@ -2305,7 +2364,9 @@
       3130
     ],
     "workstream": "application API and persistence",
-    "constraint": "implementation gap"
+    "constraint": "implementation gap",
+    "junitId": "pg-app.test.ts::forking_a_public_document_copies_it_privately_with_metadata_provenance",
+    "lane": "postgres"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2318,7 +2379,7 @@
     "assertions": null,
     "evidence": null,
     "rustEvidence": "evidence/rust.txt:554",
-    "gap": "cloud_v2_tests lacks a verified Bun equivalent for jsonb_numeric_normalization_preserves_library_identity_and_workspace_noops",
+    "gap": "Raw decimal comparison is separate. JSONB normalization needs end-to-end number token retention through writes, revisions and library hash validation.",
     "area": "cloud-api/cloud_v2_tests",
     "referenceAssertions": [
       1534,
@@ -2348,7 +2409,8 @@
       1688
     ],
     "workstream": "application API and persistence",
-    "constraint": "implementation gap"
+    "constraint": "implementation gap",
+    "queueAt": "2f2cce5"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2361,7 +2423,7 @@
     "assertions": null,
     "evidence": null,
     "rustEvidence": "evidence/rust.txt:555",
-    "gap": "cloud_v2_tests lacks a verified Bun equivalent for legacy_library_digest_mismatch_fails_closed_and_repairs_only_reviewed_metadata",
+    "gap": "PostgreSQL legacy JSONB digest auditing needs exact serde-compatible bytes and transactional operator evidence. SQLite audit covers only canonical local documents.",
     "area": "cloud-api/cloud_v2_tests",
     "referenceAssertions": [
       1712,
@@ -2395,7 +2457,8 @@
       2012
     ],
     "workstream": "application API and persistence",
-    "constraint": "implementation gap"
+    "constraint": "implementation gap",
+    "queueAt": "2f2cce5"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2404,7 +2467,7 @@
       "../crates/cloud-api/src/cloud_v2_tests.rs:1248"
     ],
     "status": "partial",
-    "fixture": "integration.test.ts:7-252",
+    "fixture": "integration.test.ts:7-277",
     "assertions": [
       125,
       127,
@@ -2423,7 +2486,7 @@
       171,
       178
     ],
-    "evidence": "evidence/bun.txt:141",
+    "evidence": "evidence/bun.txt:176",
     "rustEvidence": "evidence/rust.txt:556",
     "gap": "Two users, approval and withdrawal, incomplete cleanup assertions",
     "referenceAssertions": [
@@ -2449,7 +2512,9 @@
       1422
     ],
     "workstream": "application API and persistence",
-    "constraint": "implementation gap"
+    "constraint": "implementation gap",
+    "junitId": "integration.test.ts::migrate, serve, isolate two users, fence writes, restart and sign in",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2478,7 +2543,9 @@
       3234,
       3235,
       3236
-    ]
+    ],
+    "junitId": "app.test.ts::me_backup_and_restore_dry_run_report_a_versioned_summary",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2509,7 +2576,9 @@
       3266,
       3272,
       3273
-    ]
+    ],
+    "junitId": "app.test.ts::named_backups_are_listed_and_counted_in_plan_usage",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2518,16 +2587,16 @@
       "../crates/cloud-api/src/cloud_v2_tests.rs:741"
     ],
     "status": "passed",
-    "fixture": "postgres.test.ts:559-602",
+    "fixture": "postgres.test.ts:578-621",
     "assertions": [
-      580,
-      581,
-      586,
-      587,
-      592,
-      593
+      599,
+      600,
+      605,
+      606,
+      611,
+      612
     ],
-    "evidence": "evidence/bun.txt:213",
+    "evidence": "evidence/bun.txt:275",
     "rustEvidence": "evidence/rust.txt:559",
     "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
@@ -2537,7 +2606,9 @@
       783,
       796,
       809
-    ]
+    ],
+    "junitId": "postgres.test.ts::sync_feeds_refuse_missing_retained_changes_without_advancing_cursor",
+    "lane": "postgres"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2561,7 +2632,7 @@
       354,
       355
     ],
-    "evidence": "evidence/bun.txt:133",
+    "evidence": "evidence/bun.txt:168",
     "rustEvidence": "evidence/rust.txt:561",
     "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
@@ -2579,7 +2650,9 @@
       959,
       969,
       970
-    ]
+    ],
+    "junitId": "epochs.test.ts::sync_reads_refuse_corrupt_records_without_disclosing_their_contents",
+    "lane": "postgres"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2605,7 +2678,9 @@
       3308,
       3324,
       3326
-    ]
+    ],
+    "junitId": "app.test.ts::uploaded_manifest_is_stored_validated_and_stripped",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2613,13 +2688,27 @@
     "reference": [
       "../crates/cloud-api/src/cloud_v2_tests.rs:976"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "partial",
+    "fixture": "ordinary.test.ts:79-128",
+    "assertions": [
+      96,
+      97,
+      98,
+      109,
+      110,
+      111,
+      116,
+      117,
+      118,
+      121,
+      124,
+      126,
+      127
+    ],
+    "evidence": "evidence/bun.txt:227",
     "rustEvidence": "evidence/rust.txt:562",
-    "gap": "cloud_v2_tests lacks a verified Bun equivalent for v1_snapshot_pagination_uses_byte_order_for_punctuation_and_rebuild",
-    "area": "cloud-api/cloud_v2_tests",
+    "gap": "Byte ordering, exclusive continuation and pending state rebuild run with the cookie client. Original native SDK route unavailable.",
+    "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
       990,
       991,
@@ -2636,7 +2725,10 @@
       1045
     ],
     "workstream": "application API and persistence",
-    "constraint": "implementation gap"
+    "constraint": "verified integration required",
+    "queueAt": "2f2cce5",
+    "junitId": "ordinary.test.ts::v1_snapshot_pagination_uses_byte_order_for_punctuation_and_rebuild",
+    "lane": "postgres"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2644,13 +2736,46 @@
     "reference": [
       "../crates/cloud-api/src/cloud_v2_tests.rs:2418"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "partial",
+    "fixture": "ordinary.test.ts:129-276",
+    "assertions": [
+      155,
+      156,
+      157,
+      158,
+      169,
+      170,
+      171,
+      172,
+      174,
+      195,
+      207,
+      210,
+      214,
+      217,
+      222,
+      223,
+      224,
+      228,
+      236,
+      237,
+      241,
+      244,
+      245,
+      247,
+      250,
+      255,
+      256,
+      257,
+      263,
+      265,
+      272,
+      275
+    ],
+    "evidence": "evidence/bun.txt:228",
     "rustEvidence": "evidence/rust.txt:563",
-    "gap": "cloud_v2_tests lacks a verified Bun equivalent for variables_collection_validates_and_uses_the_regular_sync_write_path",
-    "area": "cloud-api/cloud_v2_tests",
+    "gap": "Variable matrix, ETags, quotas, stale fence and actual SDK read/write run over cookie HTTP. Native SDK login path unavailable.",
+    "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
       2439,
       2440,
@@ -2685,7 +2810,10 @@
       2782
     ],
     "workstream": "application API and persistence",
-    "constraint": "implementation gap"
+    "constraint": "verified integration required",
+    "queueAt": "2f2cce5",
+    "junitId": "ordinary.test.ts::variables_collection_validates_and_uses_the_regular_sync_write_path",
+    "lane": "postgres"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2700,14 +2828,16 @@
       173,
       183
     ],
-    "evidence": "evidence/bun.txt:208",
+    "evidence": "evidence/bun.txt:270",
     "rustEvidence": "evidence/rust.txt:565",
     "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
       2804,
       2818,
       2834
-    ]
+    ],
+    "junitId": "postgres.test.ts::variables_share_the_record_quota_and_the_write_rate_limit",
+    "lane": "postgres"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2733,7 +2863,7 @@
       136,
       137
     ],
-    "evidence": "evidence/bun.txt:129",
+    "evidence": "evidence/bun.txt:164",
     "rustEvidence": "evidence/rust.txt:564",
     "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
@@ -2751,7 +2881,9 @@
       374,
       404,
       414
-    ]
+    ],
+    "junitId": "epochs.test.ts::workspace_barrier_fences_a_delayed_http_write_and_is_account_scoped",
+    "lane": "postgres"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2764,7 +2896,7 @@
     "assertions": [
       254
     ],
-    "evidence": "evidence/bun.txt:131",
+    "evidence": "evidence/bun.txt:166",
     "rustEvidence": "evidence/rust.txt:566",
     "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
@@ -2783,7 +2915,9 @@
       241,
       243,
       244
-    ]
+    ],
+    "junitId": "epochs.test.ts::workspace_barrier_waits_for_write_already_in_transaction",
+    "lane": "postgres"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2810,7 +2944,9 @@
       1477,
       1478,
       1491
-    ]
+    ],
+    "junitId": "app.test.ts::workspace_quotas_and_untrusted_inputs_are_enforced_by_the_api",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2838,7 +2974,7 @@
       203,
       204
     ],
-    "evidence": "evidence/bun.txt:130",
+    "evidence": "evidence/bun.txt:165",
     "rustEvidence": "evidence/rust.txt:567",
     "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
@@ -2858,7 +2994,9 @@
       596,
       626,
       636
-    ]
+    ],
+    "junitId": "epochs.test.ts::workspace_required_epoch_blocks_delayed_legacy_and_is_irreversible",
+    "lane": "postgres"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2871,7 +3009,7 @@
     "assertions": [
       257
     ],
-    "evidence": "evidence/bun.txt:132",
+    "evidence": "evidence/bun.txt:167",
     "rustEvidence": "evidence/rust.txt:569",
     "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
@@ -2890,7 +3028,9 @@
       241,
       243,
       244
-    ]
+    ],
+    "junitId": "epochs.test.ts::workspace_required_epoch_waits_for_legacy_write_already_in_transaction",
+    "lane": "postgres"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2906,7 +3046,7 @@
       142,
       149
     ],
-    "evidence": "evidence/bun.txt:207",
+    "evidence": "evidence/bun.txt:269",
     "rustEvidence": "evidence/rust.txt:570",
     "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
@@ -2918,7 +3058,9 @@
       2367,
       2381,
       2397
-    ]
+    ],
+    "junitId": "postgres.test.ts::workspace_selection_accepts_legacy_ids_and_release_version_boundaries",
+    "lane": "postgres"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2926,13 +3068,40 @@
     "reference": [
       "../crates/cloud-api/src/cloud_v2_tests.rs:1050"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "partial",
+    "fixture": "ordinary.test.ts:340-482",
+    "assertions": [
+      348,
+      357,
+      365,
+      366,
+      367,
+      368,
+      369,
+      370,
+      371,
+      428,
+      429,
+      430,
+      431,
+      432,
+      433,
+      437,
+      438,
+      441,
+      444,
+      455,
+      470,
+      471,
+      472,
+      477,
+      478,
+      481
+    ],
+    "evidence": "evidence/bun.txt:232",
     "rustEvidence": "evidence/rust.txt:571",
-    "gap": "cloud_v2_tests lacks a verified Bun equivalent for workspace_two_sessions_conflicts_pagination_and_v1_isolation",
-    "area": "cloud-api/cloud_v2_tests",
+    "gap": "Two cookie logins, concurrency, expiry and v1 isolation run. Missing account export v1/v2 and native SDK sessions.",
+    "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
       1063,
       1064,
@@ -2964,7 +3133,10 @@
       1237
     ],
     "workstream": "application API and persistence",
-    "constraint": "implementation gap"
+    "constraint": "verified integration required",
+    "queueAt": "2f2cce5",
+    "junitId": "ordinary.test.ts::workspace_two_sessions_conflicts_pagination_and_v1_isolation",
+    "lane": "postgres"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2972,18 +3144,20 @@
     "reference": [
       "../crates/cloud-api/src/config.rs:613"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "config.test.ts:12-14",
+    "assertions": [
+      13
+    ],
+    "evidence": "evidence/bun.txt:80",
     "rustEvidence": "evidence/rust.txt:84",
-    "gap": "config lacks a verified Bun equivalent for jwks_policy_default_skips_startup_reload",
-    "area": "cloud-api/config",
     "referenceAssertions": [
       617
     ],
-    "workstream": "configuration and service lifecycle",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Offline reference configuration parser. Does not enable a hosted runtime or network client.",
+    "junitId": "config.test.ts::jwks_policy_default_skips_startup_reload",
+    "lane": "unit"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2991,21 +3165,24 @@
     "reference": [
       "../crates/cloud-api/src/config.rs:598"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "config.test.ts:15-23",
+    "assertions": [
+      21,
+      22
+    ],
+    "evidence": "evidence/bun.txt:81",
     "rustEvidence": "evidence/rust.txt:85",
-    "gap": "config lacks a verified Bun equivalent for jwks_policy_maps_env_values",
-    "area": "cloud-api/config",
     "referenceAssertions": [
       606,
       607,
       608,
       609
     ],
-    "workstream": "configuration and service lifecycle",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Offline reference configuration parser. Does not enable a hosted runtime or network client.",
+    "junitId": "config.test.ts::jwks_policy_maps_env_values",
+    "lane": "unit"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3013,13 +3190,17 @@
     "reference": [
       "../crates/cloud-api/src/config.rs:433"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "config.test.ts:24-39",
+    "assertions": [
+      27,
+      29,
+      30,
+      31,
+      38
+    ],
+    "evidence": "evidence/bun.txt:82",
     "rustEvidence": "evidence/rust.txt:86",
-    "gap": "config lacks a verified Bun equivalent for libsql_urls_select_sqlite_backend_and_require_a_token",
-    "area": "cloud-api/config",
     "referenceAssertions": [
       435,
       441,
@@ -3028,8 +3209,10 @@
       449,
       454
     ],
-    "workstream": "configuration and service lifecycle",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Offline reference configuration parser. Does not enable a hosted runtime or network client.",
+    "junitId": "config.test.ts::libsql_urls_select_sqlite_backend_and_require_a_token",
+    "lane": "unit"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3037,13 +3220,16 @@
     "reference": [
       "../crates/cloud-api/src/config.rs:570"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "config.test.ts:49-57",
+    "assertions": [
+      50,
+      52,
+      53,
+      54
+    ],
+    "evidence": "evidence/bun.txt:84",
     "rustEvidence": "evidence/rust.txt:88",
-    "gap": "config lacks a verified Bun equivalent for local_development_keeps_loopback_defaults",
-    "area": "cloud-api/config",
     "referenceAssertions": [
       572,
       573,
@@ -3051,8 +3237,10 @@
       576,
       577
     ],
-    "workstream": "configuration and service lifecycle",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Offline reference configuration parser. Does not enable a hosted runtime or network client.",
+    "junitId": "config.test.ts::local_development_keeps_loopback_defaults",
+    "lane": "unit"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3060,21 +3248,25 @@
     "reference": [
       "../crates/cloud-api/src/config.rs:581"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "config.test.ts:58-64",
+    "assertions": [
+      60,
+      62,
+      63
+    ],
+    "evidence": "evidence/bun.txt:85",
     "rustEvidence": "evidence/rust.txt:87",
-    "gap": "config lacks a verified Bun equivalent for local_storage_is_explicit_and_exclusive_with_s3",
-    "area": "cloud-api/config",
     "referenceAssertions": [
       582,
       588,
       589,
       590
     ],
-    "workstream": "configuration and service lifecycle",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Offline reference configuration parser. Does not enable a hosted runtime or network client.",
+    "junitId": "config.test.ts::local_storage_is_explicit_and_exclusive_with_s3",
+    "lane": "unit"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3082,13 +3274,16 @@
     "reference": [
       "../crates/cloud-api/src/config.rs:465"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "config.test.ts:65-72",
+    "assertions": [
+      66,
+      67,
+      68,
+      71
+    ],
+    "evidence": "evidence/bun.txt:86",
     "rustEvidence": "evidence/rust.txt:89",
-    "gap": "config lacks a verified Bun equivalent for platform_port_and_explicit_bind",
-    "area": "cloud-api/config",
     "referenceAssertions": [
       466,
       467,
@@ -3096,8 +3291,10 @@
       478,
       479
     ],
-    "workstream": "configuration and service lifecycle",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Offline reference configuration parser. Does not enable a hosted runtime or network client.",
+    "junitId": "config.test.ts::platform_port_and_explicit_bind",
+    "lane": "unit"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3105,13 +3302,22 @@
     "reference": [
       "../crates/cloud-api/src/config.rs:504"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "config.test.ts:73-121",
+    "assertions": [
+      83,
+      85,
+      86,
+      93,
+      99,
+      103,
+      106,
+      107,
+      110,
+      120
+    ],
+    "evidence": "evidence/bun.txt:87",
     "rustEvidence": "evidence/rust.txt:91",
-    "gap": "config lacks a verified Bun equivalent for railway_rules_bind_port_and_origin",
-    "area": "cloud-api/config",
     "referenceAssertions": [
       507,
       508,
@@ -3127,8 +3333,10 @@
       555,
       562
     ],
-    "workstream": "configuration and service lifecycle",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Offline reference configuration parser. Does not enable a hosted runtime or network client.",
+    "junitId": "config.test.ts::railway_rules_bind_port_and_origin",
+    "lane": "unit"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3136,13 +3344,15 @@
     "reference": [
       "../crates/cloud-api/src/config.rs:412"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "config.test.ts:122-134",
+    "assertions": [
+      123,
+      128,
+      133
+    ],
+    "evidence": "evidence/bun.txt:88",
     "rustEvidence": "evidence/rust.txt:90",
-    "gap": "config lacks a verified Bun equivalent for sqlite_urls_select_the_embedded_backend",
-    "area": "cloud-api/config",
     "referenceAssertions": [
       413,
       418,
@@ -3151,8 +3361,10 @@
       428,
       429
     ],
-    "workstream": "configuration and service lifecycle",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Offline reference configuration parser. Does not enable a hosted runtime or network client.",
+    "junitId": "config.test.ts::sqlite_urls_select_the_embedded_backend",
+    "lane": "unit"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3160,21 +3372,25 @@
     "reference": [
       "../crates/cloud-api/src/config.rs:358"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "config.test.ts:135-142",
+    "assertions": [
+      136,
+      138,
+      141
+    ],
+    "evidence": "evidence/bun.txt:89",
     "rustEvidence": "evidence/rust.txt:92",
-    "gap": "config lacks a verified Bun equivalent for temporary_log_approval_is_explicit_and_disabled_by_default",
-    "area": "cloud-api/config",
     "referenceAssertions": [
       359,
       360,
       365,
       370
     ],
-    "workstream": "configuration and service lifecycle",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Offline reference configuration parser. Does not enable a hosted runtime or network client.",
+    "junitId": "config.test.ts::temporary_log_approval_is_explicit_and_disabled_by_default",
+    "lane": "unit"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3182,13 +3398,14 @@
     "reference": [
       "../crates/cloud-api/src/config.rs:387"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "config.test.ts:143-170",
+    "assertions": [
+      150,
+      169
+    ],
+    "evidence": "evidence/bun.txt:90",
     "rustEvidence": "evidence/rust.txt:93",
-    "gap": "config lacks a verified Bun equivalent for validates_origin_and_credentials",
-    "area": "cloud-api/config",
     "referenceAssertions": [
       388,
       389,
@@ -3208,8 +3425,10 @@
       407,
       408
     ],
-    "workstream": "configuration and service lifecycle",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Offline reference configuration parser. Does not enable a hosted runtime or network client.",
+    "junitId": "config.test.ts::validates_origin_and_credentials",
+    "lane": "unit"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3286,21 +3505,26 @@
     "reference": [
       "../crates/cloud-api/src/integrations.rs:376"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "integrations.test.ts:8-19",
+    "assertions": [
+      13,
+      14,
+      15,
+      18
+    ],
+    "evidence": "evidence/bun.txt:179",
     "rustEvidence": "evidence/rust.txt:98",
-    "gap": "integrations lacks a verified Bun equivalent for sealed_secrets_open_only_for_their_connection",
-    "area": "cloud-api/integrations",
     "referenceAssertions": [
       380,
       384,
       388,
       391
     ],
-    "workstream": "application API and persistence",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Dedicated key and AES-GCM connection binding only.",
+    "junitId": "integrations.test.ts::sealed_secrets_open_only_for_their_connection",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3308,19 +3532,23 @@
     "reference": [
       "../crates/cloud-api/src/integrations.rs:395"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "integrations.test.ts:20-25",
+    "assertions": [
+      21,
+      23,
+      24
+    ],
+    "evidence": "evidence/bun.txt:180",
     "rustEvidence": "evidence/rust.txt:97",
-    "gap": "integrations lacks a verified Bun equivalent for the_key_must_be_thirty_two_base64_bytes",
-    "area": "cloud-api/integrations",
     "referenceAssertions": [
       397,
       398
     ],
-    "workstream": "application API and persistence",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Dedicated key and AES-GCM connection binding only.",
+    "junitId": "integrations.test.ts::the_key_must_be_thirty_two_base64_bytes",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3328,13 +3556,22 @@
     "reference": [
       "../crates/cloud-api/src/library_digest_repair.rs:307"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "library.test.ts:103-156",
+    "assertions": [
+      119,
+      120,
+      129,
+      130,
+      131,
+      134,
+      137,
+      140,
+      147,
+      154
+    ],
+    "evidence": "evidence/bun.txt:208",
     "rustEvidence": "evidence/rust.txt:159",
-    "gap": "library_digest_repair lacks a verified Bun equivalent for sqlite_audit_and_repair_only_rewrite_reviewed_digest_metadata",
-    "area": "cloud-api/library_digest_repair",
     "referenceAssertions": [
       347,
       359,
@@ -3348,8 +3585,9 @@
       407,
       409
     ],
-    "workstream": "catalog, library and media",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "junitId": "library.test.ts::sqlite_audit_and_repair_only_rewrite_reviewed_digest_metadata",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3364,13 +3602,15 @@
       97,
       100
     ],
-    "evidence": "evidence/bun.txt:179",
+    "evidence": "evidence/bun.txt:222",
     "rustEvidence": "evidence/rust.txt:99",
     "referenceAssertions": [
       692,
       694,
       697
-    ]
+    ],
+    "junitId": "offline.test.ts::backup_verifier_rejects_corrupt_or_extra_objects",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3387,7 +3627,7 @@
       31,
       32
     ],
-    "evidence": "evidence/bun.txt:216",
+    "evidence": "evidence/bun.txt:296",
     "rustEvidence": "evidence/rust.txt:100",
     "referenceAssertions": [
       818,
@@ -3399,7 +3639,9 @@
       836,
       839,
       840
-    ]
+    ],
+    "junitId": "recovery.test.ts::postgres_tools_receive_decoded_credentials_without_command_line_secrets",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3414,13 +3656,15 @@
       75,
       76
     ],
-    "evidence": "evidence/bun.txt:178",
+    "evidence": "evidence/bun.txt:221",
     "rustEvidence": "evidence/rust.txt:101",
     "referenceAssertions": [
       664,
       665,
       666
-    ]
+    ],
+    "junitId": "offline.test.ts::remote_libsql_is_rejected_instead_of_being_treated_as_postgres",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3445,7 +3689,7 @@
       149,
       152
     ],
-    "evidence": "evidence/bun.txt:180",
+    "evidence": "evidence/bun.txt:223",
     "rustEvidence": "evidence/rust.txt:184",
     "referenceAssertions": [
       722,
@@ -3455,7 +3699,9 @@
       782,
       789,
       806
-    ]
+    ],
+    "junitId": "offline.test.ts::sqlite_backup_verify_restore_round_trip_uses_database_bytes",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3534,13 +3780,15 @@
       27,
       28
     ],
-    "evidence": "evidence/bun.txt:169",
+    "evidence": "evidence/bun.txt:212",
     "rustEvidence": "evidence/rust.txt:106",
     "referenceAssertions": [
       190,
       198,
       206
-    ]
+    ],
+    "junitId": "media.test.ts::accepts_png_jpeg_and_webp_with_header_dimensions",
+    "lane": "unit"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3553,12 +3801,14 @@
     "assertions": [
       39
     ],
-    "evidence": "evidence/bun.txt:170",
+    "evidence": "evidence/bun.txt:213",
     "rustEvidence": "evidence/rust.txt:107",
     "referenceAssertions": [
       218,
       222
-    ]
+    ],
+    "junitId": "media.test.ts::detects_format_from_bytes_not_from_claims_and_refuses_svg",
+    "lane": "unit"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3573,14 +3823,16 @@
       43,
       45
     ],
-    "evidence": "evidence/bun.txt:171",
+    "evidence": "evidence/bun.txt:214",
     "rustEvidence": "evidence/rust.txt:108",
     "referenceAssertions": [
       230,
       231,
       232,
       233
-    ]
+    ],
+    "junitId": "media.test.ts::enforces_size_and_dimension_bounds",
+    "lane": "unit"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3593,13 +3845,15 @@
     "assertions": [
       55
     ],
-    "evidence": "evidence/bun.txt:172",
+    "evidence": "evidence/bun.txt:215",
     "rustEvidence": "evidence/rust.txt:109",
     "referenceAssertions": [
       243,
       244,
       247
-    ]
+    ],
+    "junitId": "media.test.ts::truncated_or_inconsistent_headers_are_malformed",
+    "lane": "unit"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3615,7 +3869,7 @@
       22,
       29
     ],
-    "evidence": "evidence/bun.txt:197",
+    "evidence": "evidence/bun.txt:250",
     "rustEvidence": "evidence/rust.txt:110",
     "referenceAssertions": [
       287,
@@ -3623,7 +3877,9 @@
       295,
       299,
       316
-    ]
+    ],
+    "junitId": "pg-app.test.ts::advisory_validation_mirrors_registry_writer_rules",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3803,7 +4059,7 @@
     "assertions": [
       61
     ],
-    "evidence": "evidence/bun.txt:237",
+    "evidence": "evidence/bun.txt:320",
     "rustEvidence": "evidence/rust.txt:119",
     "referenceAssertions": [
       127,
@@ -3812,7 +4068,9 @@
       130,
       133,
       135
-    ]
+    ],
+    "junitId": "wire.test.ts::foreign_scope_owner_shape_and_garbage_are_refused",
+    "lane": "unit"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3827,13 +4085,15 @@
       65,
       74
     ],
-    "evidence": "evidence/bun.txt:238",
+    "evidence": "evidence/bun.txt:321",
     "rustEvidence": "evidence/rust.txt:120",
     "referenceAssertions": [
       140,
       141,
       153
-    ]
+    ],
+    "junitId": "wire.test.ts::requests_accept_only_limit_and_cursor",
+    "lane": "unit"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3847,12 +4107,14 @@
       31,
       33
     ],
-    "evidence": "evidence/bun.txt:236",
+    "evidence": "evidence/bun.txt:319",
     "rustEvidence": "evidence/rust.txt:121",
     "referenceAssertions": [
       112,
       117
-    ]
+    ],
+    "junitId": "wire.test.ts::time_and_number_cursors_round_trip_at_microsecond_precision",
+    "lane": "unit"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3878,7 +4140,9 @@
       232,
       233,
       234
-    ]
+    ],
+    "junitId": "app.test.ts::absent_plan_is_free_with_historical_limits",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3896,7 +4160,7 @@
       180,
       181
     ],
-    "evidence": "evidence/bun.txt:122",
+    "evidence": "evidence/bun.txt:143",
     "rustEvidence": "evidence/rust.txt:123",
     "referenceAssertions": [
       270,
@@ -3905,7 +4169,9 @@
       274,
       275,
       276
-    ]
+    ],
+    "junitId": "discovery.test.ts::plan_view_never_exposes_admin_fields",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3933,7 +4199,9 @@
       248,
       249,
       250
-    ]
+    ],
+    "junitId": "app.test.ts::plans_parse_and_are_monotonically_more_permissive",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3955,7 +4223,9 @@
       356,
       360,
       370
-    ]
+    ],
+    "junitId": "app.test.ts::admin_plan_assignment_checks_the_role_inside_the_unit_of_work",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3980,7 +4250,9 @@
       327,
       328,
       329
-    ]
+    ],
+    "junitId": "app.test.ts::usage_counts_the_owners_assets_and_ignores_other_accounts",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3993,7 +4265,7 @@
     "assertions": null,
     "evidence": null,
     "rustEvidence": "evidence/rust.txt:575",
-    "gap": "portal_tests lacks a verified Bun equivalent for publisher_release_listing_reports_verification_moderation_and_revocation",
+    "gap": "Requires publisher membership, authoritative signing-key revocation and moderation and verification history for release views.",
     "area": "cloud-api/portal_tests",
     "referenceAssertions": [
       304,
@@ -4009,7 +4281,8 @@
       316
     ],
     "workstream": "application API and persistence",
-    "constraint": "implementation gap"
+    "constraint": "verified integration required",
+    "queueAt": "2f2cce5"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4022,7 +4295,7 @@
     "assertions": null,
     "evidence": null,
     "rustEvidence": "evidence/rust.txt:576",
-    "gap": "portal_tests lacks a verified Bun equivalent for publisher_release_listing_scopes_by_membership_and_paginates",
+    "gap": "Needs publisher membership-scoped listing with restricted cursor pagination and access checks.",
     "area": "cloud-api/portal_tests",
     "referenceAssertions": [
       168,
@@ -4052,7 +4325,8 @@
       239
     ],
     "workstream": "application API and persistence",
-    "constraint": "implementation gap"
+    "constraint": "verified integration required",
+    "queueAt": "2f2cce5"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4065,13 +4339,14 @@
     "assertions": null,
     "evidence": null,
     "rustEvidence": "evidence/rust.txt:574",
-    "gap": "portal_tests lacks a verified Bun equivalent for release_submit_rejects_revoked_keys",
+    "gap": "Needs verified publisher signing-key lifecycle and transaction-time revocation checks at release submission.",
     "area": "cloud-api/portal_tests",
     "referenceAssertions": [
       480
     ],
     "workstream": "application API and persistence",
-    "constraint": "implementation gap"
+    "constraint": "verified integration required",
+    "queueAt": "2f2cce5"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4084,7 +4359,7 @@
     "assertions": null,
     "evidence": null,
     "rustEvidence": "evidence/rust.txt:577",
-    "gap": "portal_tests lacks a verified Bun equivalent for upload_complete_rejects_expired_reservations_and_outsiders",
+    "gap": "Needs reservation ownership, expiry and versioned completion transaction before accepting uploads.",
     "area": "cloud-api/portal_tests",
     "referenceAssertions": [
       390,
@@ -4093,7 +4368,8 @@
       400
     ],
     "workstream": "application API and persistence",
-    "constraint": "implementation gap"
+    "constraint": "verified integration required",
+    "queueAt": "2f2cce5"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4937,12 +5213,14 @@
       333,
       334
     ],
-    "evidence": "evidence/bun.txt:219",
+    "evidence": "evidence/bun.txt:299",
     "rustEvidence": "evidence/rust.txt:167",
     "referenceAssertions": [
       715,
       718
-    ]
+    ],
+    "junitId": "recovery.test.ts::fixture_urls_accept_literal_loopback_test_databases_without_connecting",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4956,12 +5234,14 @@
       321,
       323
     ],
-    "evidence": "evidence/bun.txt:218",
+    "evidence": "evidence/bun.txt:298",
     "rustEvidence": "evidence/rust.txt:168",
     "referenceAssertions": [
       695,
       703
-    ]
+    ],
+    "junitId": "recovery.test.ts::fixture_urls_reject_overrides_and_nonlocal_or_ambiguous_targets",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4994,7 +5274,7 @@
       281,
       284
     ],
-    "evidence": "evidence/bun.txt:217",
+    "evidence": "evidence/bun.txt:297",
     "rustEvidence": "evidence/rust.txt:648",
     "gap": "Staged migrations and real archive with synthetic auth and object data. Missing complete Rust identity, review, trust history and lock assertions.",
     "driver": "PostgreSQL 17.12",
@@ -5027,7 +5307,9 @@
     ],
     "referenceHelper": "../crates/cloud-api/src/schema_v2_recovery_tests.rs:405-673",
     "workstream": "storage and recovery",
-    "constraint": "implementation gap"
+    "constraint": "implementation gap",
+    "junitId": "recovery.test.ts::populated_pre_v2_upgrade_and_real_archive_restore_preserve_all_domains",
+    "lane": "recovery"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -5053,7 +5335,9 @@
       64,
       65,
       66
-    ]
+    ],
+    "junitId": "app.test.ts::baseline_headers_are_always_present",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -5071,7 +5355,9 @@
     "rustEvidence": "evidence/rust.txt:171",
     "referenceAssertions": [
       72
-    ]
+    ],
+    "junitId": "app.test.ts::hsts_is_emitted_only_for_https_origins",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -5327,7 +5613,9 @@
     "referenceAssertions": [
       111,
       112
-    ]
+    ],
+    "junitId": "app.test.ts::sqlite_auth_and_repositories_share_one_file_database",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -5336,7 +5624,7 @@
       "../crates/cloud-api/src/sqlite_mode_tests.rs:116"
     ],
     "status": "partial",
-    "fixture": "integration.test.ts:7-252",
+    "fixture": "integration.test.ts:7-277",
     "assertions": [
       69,
       70,
@@ -5353,7 +5641,7 @@
       90,
       91
     ],
-    "evidence": "evidence/bun.txt:141",
+    "evidence": "evidence/bun.txt:176",
     "rustEvidence": "evidence/rust.txt:186",
     "gap": "Local authenticated sync only, no remote control",
     "referenceAssertions": [
@@ -5367,7 +5655,9 @@
       217
     ],
     "workstream": "application API and persistence",
-    "constraint": "implementation gap"
+    "constraint": "implementation gap",
+    "junitId": "integration.test.ts::migrate, serve, isolate two users, fence writes, restart and sign in",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -5380,7 +5670,7 @@
     "assertions": null,
     "evidence": null,
     "rustEvidence": "evidence/rust.txt:187",
-    "gap": "sqlite_mode_tests lacks a verified Bun equivalent for sqlite_opaque_relay_tunnel_preserves_scope_sequence_and_fencing",
+    "gap": "SQLite relay needs confirmed peer grants, tunnel fencing and ordered session delivery.",
     "area": "cloud-api/sqlite_mode_tests",
     "referenceAssertions": [
       1046,
@@ -5407,7 +5697,8 @@
       1219
     ],
     "workstream": "application API and persistence",
-    "constraint": "implementation gap"
+    "constraint": "verified integration required",
+    "queueAt": "2f2cce5"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -5420,7 +5711,7 @@
     "assertions": null,
     "evidence": null,
     "rustEvidence": "evidence/rust.txt:216",
-    "gap": "sqlite_mode_tests lacks a verified Bun equivalent for sqlite_peer_endpoints_and_webrtc_signaling_follow_scoped_ordering",
+    "gap": "Requires registered peers, verified endpoint proof and ordered WebRTC signaling on SQLite.",
     "area": "cloud-api/sqlite_mode_tests",
     "referenceAssertions": [
       756,
@@ -5459,7 +5750,8 @@
       973
     ],
     "workstream": "application API and persistence",
-    "constraint": "implementation gap"
+    "constraint": "verified integration required",
+    "queueAt": "2f2cce5"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -5472,7 +5764,7 @@
     "assertions": null,
     "evidence": null,
     "rustEvidence": "evidence/rust.txt:256",
-    "gap": "sqlite_mode_tests lacks a verified Bun equivalent for sqlite_publication_pipeline_releases_moderate_and_prepare_through_routes",
+    "gap": "Missing verified SQLite publisher onboarding, signed uploads, release moderation, scanning and preparation.",
     "area": "cloud-api/sqlite_mode_tests",
     "referenceAssertions": [
       1334,
@@ -5520,7 +5812,8 @@
       1666
     ],
     "workstream": "application API and persistence",
-    "constraint": "implementation gap"
+    "constraint": "verified integration required",
+    "queueAt": "2f2cce5"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -5533,7 +5826,7 @@
     "assertions": null,
     "evidence": null,
     "rustEvidence": "evidence/rust.txt:257",
-    "gap": "sqlite_mode_tests lacks a verified Bun equivalent for sqlite_remote_control_and_login_code_complete_their_websocket_lifecycle",
+    "gap": "Requires authenticated host/controller WebSocket lifecycle and single-use login-code redemption.",
     "area": "cloud-api/sqlite_mode_tests",
     "referenceAssertions": [
       487,
@@ -5566,7 +5859,8 @@
       699
     ],
     "workstream": "application API and persistence",
-    "constraint": "implementation gap"
+    "constraint": "verified integration required",
+    "queueAt": "2f2cce5"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -5984,7 +6278,7 @@
     "assertions": [
       138
     ],
-    "evidence": "evidence/bun.txt:153",
+    "evidence": "evidence/bun.txt:194",
     "rustEvidence": "evidence/rust.txt:205",
     "referenceAssertions": [
       672,
@@ -5992,7 +6286,9 @@
       674,
       675,
       676
-    ]
+    ],
+    "junitId": "legacy.test.ts::allowlist_rejects_unknown_collections",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6005,13 +6301,15 @@
     "assertions": [
       64
     ],
-    "evidence": "evidence/bun.txt:145",
+    "evidence": "evidence/bun.txt:186",
     "rustEvidence": "evidence/rust.txt:206",
     "referenceAssertions": [
       496,
       501,
       506
-    ]
+    ],
+    "junitId": "legacy.test.ts::automation_profiles_accepts_valid_library_record",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6024,11 +6322,13 @@
     "assertions": [
       67
     ],
-    "evidence": "evidence/bun.txt:146",
+    "evidence": "evidence/bun.txt:187",
     "rustEvidence": "evidence/rust.txt:207",
     "referenceAssertions": [
       511
-    ]
+    ],
+    "junitId": "legacy.test.ts::automation_profiles_accepts_valid_v2_library_record",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6043,7 +6343,7 @@
       108,
       109
     ],
-    "evidence": "evidence/bun.txt:150",
+    "evidence": "evidence/bun.txt:191",
     "rustEvidence": "evidence/rust.txt:208",
     "referenceAssertions": [
       559,
@@ -6058,7 +6358,9 @@
       595,
       601,
       605
-    ]
+    ],
+    "junitId": "legacy.test.ts::automation_profiles_rejects_invalid_library_records",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6071,11 +6373,13 @@
     "assertions": [
       90
     ],
-    "evidence": "evidence/bun.txt:149",
+    "evidence": "evidence/bun.txt:190",
     "rustEvidence": "evidence/rust.txt:209",
     "referenceAssertions": [
       549
-    ]
+    ],
+    "junitId": "legacy.test.ts::automation_profiles_rejects_keys_other_than_library",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6089,12 +6393,14 @@
       77,
       78
     ],
-    "evidence": "evidence/bun.txt:148",
+    "evidence": "evidence/bun.txt:189",
     "rustEvidence": "evidence/rust.txt:210",
     "referenceAssertions": [
       530,
       534
-    ]
+    ],
+    "junitId": "legacy.test.ts::automation_profiles_rejects_mismatched_schema_and_snapshot_format",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6107,11 +6413,13 @@
     "assertions": [
       74
     ],
-    "evidence": "evidence/bun.txt:147",
+    "evidence": "evidence/bun.txt:188",
     "rustEvidence": "evidence/rust.txt:211",
     "referenceAssertions": [
       523
-    ]
+    ],
+    "junitId": "legacy.test.ts::automation_profiles_rejects_v2_duplicate_record_ownership",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6125,12 +6433,14 @@
       114,
       115
     ],
-    "evidence": "evidence/bun.txt:151",
+    "evidence": "evidence/bun.txt:192",
     "rustEvidence": "evidence/rust.txt:212",
     "referenceAssertions": [
       613,
       619
-    ]
+    ],
+    "junitId": "legacy.test.ts::automation_profiles_rejects_value_over_one_mib",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6147,7 +6457,7 @@
       58,
       59
     ],
-    "evidence": "evidence/bun.txt:144",
+    "evidence": "evidence/bun.txt:185",
     "rustEvidence": "evidence/rust.txt:213",
     "referenceAssertions": [
       479,
@@ -6155,7 +6465,9 @@
       483,
       484,
       486
-    ]
+    ],
+    "junitId": "legacy.test.ts::rejects_credentials_and_unreviewed_fields",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6174,7 +6486,7 @@
       151,
       152
     ],
-    "evidence": "evidence/bun.txt:154",
+    "evidence": "evidence/bun.txt:195",
     "rustEvidence": "evidence/rust.txt:214",
     "referenceAssertions": [
       429,
@@ -6184,7 +6496,9 @@
       433,
       434,
       435
-    ]
+    ],
+    "junitId": "legacy.test.ts::retained_feed_page_rejects_missing_middle_and_tail_without_overflow",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6201,7 +6515,7 @@
       134,
       135
     ],
-    "evidence": "evidence/bun.txt:152",
+    "evidence": "evidence/bun.txt:193",
     "rustEvidence": "evidence/rust.txt:215",
     "referenceAssertions": [
       631,
@@ -6209,7 +6523,9 @@
       649,
       658,
       667
-    ]
+    ],
+    "junitId": "legacy.test.ts::valid_record_accepts_both_allowed_collections",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6409,7 +6725,7 @@
       "../crates/cloud-api/src/v3_tests.rs:1666"
     ],
     "status": "partial",
-    "fixture": "integration.test.ts:7-252",
+    "fixture": "integration.test.ts:7-277",
     "assertions": [
       188,
       190,
@@ -6423,7 +6739,7 @@
       208,
       209
     ],
-    "evidence": "evidence/bun.txt:141",
+    "evidence": "evidence/bun.txt:176",
     "rustEvidence": "evidence/rust.txt:609",
     "gap": "HTTP label and owner-bound pages, overlay reference tested separately at repository level",
     "referenceAssertions": [
@@ -6474,7 +6790,9 @@
       1920
     ],
     "workstream": "catalog, library and media",
-    "constraint": "implementation gap"
+    "constraint": "implementation gap",
+    "junitId": "integration.test.ts::migrate, serve, isolate two users, fence writes, restart and sign in",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6505,7 +6823,9 @@
       1969,
       1975,
       1985
-    ]
+    ],
+    "junitId": "app.test.ts::asset_quota_is_freed_by_delete_and_writes_are_rate_limited",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6518,7 +6838,7 @@
     "assertions": null,
     "evidence": null,
     "rustEvidence": "evidence/rust.txt:611",
-    "gap": "v3_tests lacks a verified Bun equivalent for assets_overlays_and_packages_are_owned_validated_and_preflighted",
+    "gap": "Raster assets work independently. Overlay asset ownership and immutable package preflight remain missing.",
     "area": "cloud-api/v3_tests",
     "referenceAssertions": [
       1138,
@@ -6550,7 +6870,8 @@
       1331
     ],
     "workstream": "catalog, library and media",
-    "constraint": "implementation gap"
+    "constraint": "implementation gap",
+    "queueAt": "2f2cce5"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6558,13 +6879,25 @@
     "reference": [
       "../crates/cloud-api/src/v3_tests.rs:2447"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "partial",
+    "fixture": "ordinary.test.ts:277-302",
+    "assertions": [
+      280,
+      281,
+      282,
+      283,
+      284,
+      285,
+      291,
+      292,
+      299,
+      300,
+      301
+    ],
+    "evidence": "evidence/bun.txt:229",
     "rustEvidence": "evidence/rust.txt:610",
-    "gap": "v3_tests lacks a verified Bun equivalent for capabilities_announce_assets_overlays_variables_and_fork_additively",
-    "area": "cloud-api/v3_tests",
+    "gap": "Checked assets, variables and fork metadata. Overlay and package operations and quota advertisement await implementation.",
+    "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
       2450,
       2451,
@@ -6583,7 +6916,10 @@
       2504
     ],
     "workstream": "catalog, library and media",
-    "constraint": "implementation gap"
+    "constraint": "implementation gap",
+    "queueAt": "2f2cce5",
+    "junitId": "ordinary.test.ts::capabilities_announce_assets_overlays_variables_and_fork_additively",
+    "lane": "postgres"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6627,7 +6963,9 @@
       480,
       486,
       493
-    ]
+    ],
+    "junitId": "app.test.ts::catalog_lists_published_documents_with_cursors_bound_to_their_query",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6640,7 +6978,7 @@
     "assertions": null,
     "evidence": null,
     "rustEvidence": "evidence/rust.txt:617",
-    "gap": "v3_tests lacks a verified Bun equivalent for commands_cross_relay_nodes_through_the_coordinated_queue",
+    "gap": "Needs coordinated command queues, grant enforcement and cross-node session delivery.",
     "area": "cloud-api/v3_tests",
     "referenceAssertions": [
       1437,
@@ -6655,7 +6993,8 @@
       1483
     ],
     "workstream": "catalog, library and media",
-    "constraint": "implementation gap"
+    "constraint": "verified integration required",
+    "queueAt": "2f2cce5"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6676,7 +7015,9 @@
       2531,
       2532,
       2545
-    ]
+    ],
+    "junitId": "app.test.ts::concurrent_uploads_cannot_pass_the_asset_quota_together",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6689,7 +7030,7 @@
     "assertions": null,
     "evidence": null,
     "rustEvidence": "evidence/rust.txt:614",
-    "gap": "v3_tests lacks a verified Bun equivalent for device_proof_and_invitations_are_single_use_and_bound",
+    "gap": "Needs device possession proof, invitation scope and atomic single-use redemption.",
     "area": "cloud-api/v3_tests",
     "referenceAssertions": [
       514,
@@ -6712,7 +7053,8 @@
       691
     ],
     "workstream": "catalog, library and media",
-    "constraint": "implementation gap"
+    "constraint": "verified integration required",
+    "queueAt": "2f2cce5"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6720,13 +7062,24 @@
     "reference": [
       "../crates/cloud-api/src/v3_tests.rs:320"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "partial",
+    "fixture": "ordinary.test.ts:303-321",
+    "assertions": [
+      305,
+      306,
+      307,
+      308,
+      309,
+      311,
+      312,
+      318,
+      319,
+      320
+    ],
+    "evidence": "evidence/bun.txt:230",
     "rustEvidence": "evidence/rust.txt:615",
-    "gap": "v3_tests lacks a verified Bun equivalent for errors_use_the_envelope_and_capabilities_stay_additive",
-    "area": "cloud-api/v3_tests",
+    "gap": "Error envelopes, versioned catalog and request IDs run. Remote control, RTC and mutual TLS capabilities stay unadvertised.",
+    "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
       324,
       325,
@@ -6747,7 +7100,10 @@
       373
     ],
     "workstream": "catalog, library and media",
-    "constraint": "implementation gap"
+    "constraint": "verified integration required",
+    "queueAt": "2f2cce5",
+    "junitId": "ordinary.test.ts::errors_use_the_envelope_and_capabilities_stay_additive",
+    "lane": "postgres"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6755,19 +7111,26 @@
     "reference": [
       "../crates/cloud-api/src/v3_tests.rs:1005"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "partial",
+    "fixture": "ordinary.test.ts:483-527",
+    "assertions": [
+      515,
+      525,
+      526
+    ],
+    "evidence": "evidence/bun.txt:233",
     "rustEvidence": "evidence/rust.txt:616",
-    "gap": "v3_tests lacks a verified Bun equivalent for expiry_sweep_expires_accepted_receipts_and_keeps_running_ones_in_flight",
-    "area": "cloud-api/v3_tests",
+    "gap": "Real PostgreSQL sweep and receipt state assertions run. No live relay hub or session dispatch.",
+    "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
       1077,
       1078
     ],
     "workstream": "catalog, library and media",
-    "constraint": "implementation gap"
+    "constraint": "verified integration required",
+    "queueAt": "2f2cce5",
+    "junitId": "ordinary.test.ts::expiry_sweep_expires_accepted_receipts_and_keeps_running_ones_in_flight",
+    "lane": "postgres"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6780,7 +7143,7 @@
     "assertions": null,
     "evidence": null,
     "rustEvidence": "evidence/rust.txt:618",
-    "gap": "v3_tests lacks a verified Bun equivalent for ice_discovery_uses_only_operator_configuration_and_requires_authentication",
+    "gap": "Requires authenticated peer configuration and operator-managed ICE policy. Relay URL parser alone is insufficient.",
     "area": "cloud-api/v3_tests",
     "referenceAssertions": [
       2555,
@@ -6789,7 +7152,8 @@
       2569
     ],
     "workstream": "catalog, library and media",
-    "constraint": "implementation gap"
+    "constraint": "verified integration required",
+    "queueAt": "2f2cce5"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6802,7 +7166,7 @@
     "assertions": null,
     "evidence": null,
     "rustEvidence": "evidence/rust.txt:620",
-    "gap": "v3_tests lacks a verified Bun equivalent for login_code_is_relayed_to_a_connected_device_and_redeemed_once",
+    "gap": "Requires connected device relay with accountable one-time login code delivery and redemption.",
     "area": "cloud-api/v3_tests",
     "referenceAssertions": [
       2646,
@@ -6820,7 +7184,8 @@
       2735
     ],
     "workstream": "catalog, library and media",
-    "constraint": "implementation gap"
+    "constraint": "verified integration required",
+    "queueAt": "2f2cce5"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6833,7 +7198,7 @@
     "assertions": null,
     "evidence": null,
     "rustEvidence": "evidence/rust.txt:619",
-    "gap": "v3_tests lacks a verified Bun equivalent for overlay_review_flow_publishes_scripted_overlay_over_http",
+    "gap": "Missing scripted overlay source policy, independent review workflow, notifications and publication.",
     "area": "cloud-api/v3_tests",
     "referenceAssertions": [
       2763,
@@ -6873,7 +7238,8 @@
       2943
     ],
     "workstream": "catalog, library and media",
-    "constraint": "implementation gap"
+    "constraint": "verified integration required",
+    "queueAt": "2f2cce5"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6886,7 +7252,7 @@
     "assertions": null,
     "evidence": null,
     "rustEvidence": "evidence/rust.txt:623",
-    "gap": "v3_tests lacks a verified Bun equivalent for overlays_list_history_delete_pins_quotas_and_stay_out_of_the_v2_library",
+    "gap": "Missing overlay histories, deletion and pin checks, bounded pagination and overlay quotas.",
     "area": "cloud-api/v3_tests",
     "referenceAssertions": [
       2009,
@@ -6948,7 +7314,8 @@
       2438
     ],
     "workstream": "catalog, library and media",
-    "constraint": "implementation gap"
+    "constraint": "implementation gap",
+    "queueAt": "2f2cce5"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6961,7 +7328,7 @@
     "assertions": null,
     "evidence": null,
     "rustEvidence": "evidence/rust.txt:621",
-    "gap": "peer_tests lacks a verified Bun equivalent for controller_can_renew_an_expired_relay_lease_but_not_restore_a_revoked_grant",
+    "gap": "Requires peer lease renewal guarded by active confirmed grant revision and immediate revocation.",
     "area": "cloud-api/v3_tests",
     "referenceAssertions": [
       302,
@@ -6975,7 +7342,8 @@
       342
     ],
     "workstream": "catalog, library and media",
-    "constraint": "implementation gap"
+    "constraint": "verified integration required",
+    "queueAt": "2f2cce5"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6988,7 +7356,7 @@
     "assertions": null,
     "evidence": null,
     "rustEvidence": "evidence/rust.txt:622",
-    "gap": "peer_tests lacks a verified Bun equivalent for native_host_confirms_the_exact_owner_approved_grant_without_a_relay_socket",
+    "gap": "Needs verified native host device proof and confirmation of exact approved owner grant.",
     "area": "cloud-api/v3_tests",
     "referenceAssertions": [
       366,
@@ -7000,7 +7368,8 @@
       433
     ],
     "workstream": "catalog, library and media",
-    "constraint": "implementation gap"
+    "constraint": "verified integration required",
+    "queueAt": "2f2cce5"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -7013,7 +7382,7 @@
     "assertions": null,
     "evidence": null,
     "rustEvidence": "evidence/rust.txt:628",
-    "gap": "native_relay_tests lacks a verified Bun equivalent for opaque_relay_crosses_backend_nodes_with_bounded_fenced_queues",
+    "gap": "Needs cross-node opaque relay coordination, bounded queues and session fencing.",
     "area": "cloud-api/v3_tests",
     "referenceAssertions": [
       53,
@@ -7052,7 +7421,8 @@
     ],
     "referenceHelper": "../crates/cloud-api/src/remote/native_relay_tests.rs:43-313",
     "workstream": "catalog, library and media",
-    "constraint": "implementation gap"
+    "constraint": "verified integration required",
+    "queueAt": "2f2cce5"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -7065,7 +7435,7 @@
     "assertions": null,
     "evidence": null,
     "rustEvidence": "evidence/rust.txt:625",
-    "gap": "native_relay_tests lacks a verified Bun equivalent for opaque_relay_pins_device_session_revision_order_and_live_socket_generations",
+    "gap": "Needs active socket generations pinned to grants, device revisions and ordering.",
     "area": "cloud-api/v3_tests",
     "referenceAssertions": [
       53,
@@ -7104,7 +7474,8 @@
     ],
     "referenceHelper": "../crates/cloud-api/src/remote/native_relay_tests.rs:43-313",
     "workstream": "catalog, library and media",
-    "constraint": "implementation gap"
+    "constraint": "verified integration required",
+    "queueAt": "2f2cce5"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -7117,7 +7488,7 @@
     "assertions": null,
     "evidence": null,
     "rustEvidence": "evidence/rust.txt:624",
-    "gap": "peer_tests lacks a verified Bun equivalent for nickname_search_and_targeted_invites_hide_emails_and_reject_another_account",
+    "gap": "Requires privacy-preserving nickname directory and recipient-bound invitations.",
     "area": "cloud-api/v3_tests",
     "referenceAssertions": [
       512,
@@ -7134,7 +7505,8 @@
       573
     ],
     "workstream": "catalog, library and media",
-    "constraint": "implementation gap"
+    "constraint": "verified integration required",
+    "queueAt": "2f2cce5"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -7147,7 +7519,7 @@
     "assertions": null,
     "evidence": null,
     "rustEvidence": "evidence/rust.txt:626",
-    "gap": "peer_tests lacks a verified Bun equivalent for peer_directory_requires_both_keys_cas_and_a_fresh_single_use_challenge",
+    "gap": "Needs dual-key peer proof, scoped CAS and single-use challenges.",
     "area": "cloud-api/v3_tests",
     "referenceAssertions": [
       85,
@@ -7167,7 +7539,8 @@
       128
     ],
     "workstream": "catalog, library and media",
-    "constraint": "implementation gap"
+    "constraint": "verified integration required",
+    "queueAt": "2f2cce5"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -7180,7 +7553,7 @@
     "assertions": null,
     "evidence": null,
     "rustEvidence": "evidence/rust.txt:627",
-    "gap": "peer_tests lacks a verified Bun equivalent for peer_discovery_tracks_confirmed_grants_revocation_and_expiry",
+    "gap": "Requires peer directory synchronized to current verified grants, expiry and revocation.",
     "area": "cloud-api/v3_tests",
     "referenceAssertions": [
       143,
@@ -7218,7 +7591,8 @@
       265
     ],
     "workstream": "catalog, library and media",
-    "constraint": "implementation gap"
+    "constraint": "verified integration required",
+    "queueAt": "2f2cce5"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -7231,7 +7605,7 @@
     "assertions": null,
     "evidence": null,
     "rustEvidence": "evidence/rust.txt:629",
-    "gap": "peer_tests lacks a verified Bun equivalent for private_relay_moves_encrypted_peer_frames_and_disconnects_revoked_devices",
+    "gap": "Needs mutually authenticated private peer transport and live revocation propagation.",
     "area": "cloud-api/v3_tests",
     "referenceAssertions": [
       446,
@@ -7243,7 +7617,8 @@
       489
     ],
     "workstream": "catalog, library and media",
-    "constraint": "implementation gap"
+    "constraint": "verified integration required",
+    "queueAt": "2f2cce5"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -7251,20 +7626,24 @@
     "reference": [
       "../crates/cloud-api/src/remote/peer_tests.rs:269"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "config.test.ts:171-183",
+    "assertions": [
+      172,
+      173,
+      182
+    ],
+    "evidence": "evidence/bun.txt:91",
     "rustEvidence": "evidence/rust.txt:247",
-    "gap": "peer_tests lacks a verified Bun equivalent for relay_configuration_only_accepts_bounded_operator_https_origins",
-    "area": "cloud-api/v3_tests",
     "referenceAssertions": [
       271,
       272,
       285
     ],
-    "workstream": "catalog, library and media",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Offline reference configuration parser. Does not enable a hosted runtime or network client.",
+    "junitId": "config.test.ts::relay_configuration_only_accepts_bounded_operator_https_origins",
+    "lane": "unit"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -7277,7 +7656,7 @@
     "assertions": null,
     "evidence": null,
     "rustEvidence": "evidence/rust.txt:631",
-    "gap": "rtc_signaling_tests lacks a verified Bun equivalent for signed_webrtc_negotiations_cross_backend_nodes_with_the_same_permission_checks",
+    "gap": "Requires validated signed RTC negotiations across coordinated nodes and permission checks.",
     "area": "cloud-api/v3_tests",
     "referenceAssertions": [
       47,
@@ -7306,7 +7685,8 @@
     ],
     "referenceHelper": "../crates/cloud-api/src/remote/rtc_signaling_tests.rs:37-319",
     "workstream": "catalog, library and media",
-    "constraint": "implementation gap"
+    "constraint": "verified integration required",
+    "queueAt": "2f2cce5"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -7319,7 +7699,7 @@
     "assertions": null,
     "evidence": null,
     "rustEvidence": "evidence/rust.txt:630",
-    "gap": "rtc_signaling_tests lacks a verified Bun equivalent for signed_webrtc_signaling_routes_only_current_scoped_and_ordered_negotiations",
+    "gap": "Requires signed RTC messages, scoped sequencing and current negotiation state.",
     "area": "cloud-api/v3_tests",
     "referenceAssertions": [
       47,
@@ -7348,7 +7728,8 @@
     ],
     "referenceHelper": "../crates/cloud-api/src/remote/rtc_signaling_tests.rs:37-319",
     "workstream": "catalog, library and media",
-    "constraint": "implementation gap"
+    "constraint": "verified integration required",
+    "queueAt": "2f2cce5"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -7361,7 +7742,7 @@
     "assertions": null,
     "evidence": null,
     "rustEvidence": "evidence/rust.txt:632",
-    "gap": "v3_tests lacks a verified Bun equivalent for relay_routes_commands_through_confirmed_grants_and_closes_on_revocation",
+    "gap": "Requires verified host grants, command routing and disconnect on revocation.",
     "area": "cloud-api/v3_tests",
     "referenceAssertions": [
       766,
@@ -7395,7 +7776,8 @@
       961
     ],
     "workstream": "catalog, library and media",
-    "constraint": "implementation gap"
+    "constraint": "verified integration required",
+    "queueAt": "2f2cce5"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -7403,13 +7785,19 @@
     "reference": [
       "../crates/cloud-api/src/v3_tests.rs:966"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "partial",
+    "fixture": "ordinary.test.ts:322-339",
+    "assertions": [
+      327,
+      329,
+      330,
+      337,
+      338
+    ],
+    "evidence": "evidence/bun.txt:231",
     "rustEvidence": "evidence/rust.txt:633",
-    "gap": "v3_tests lacks a verified Bun equivalent for socket_refuses_untrusted_origins_and_integrations_publish_no_provider",
-    "area": "cloud-api/v3_tests",
+    "gap": "Verified HTTP Origin rejection and unsupported provider response. No actual WebSocket upgrade handshake.",
+    "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
       985,
       989,
@@ -7418,7 +7806,10 @@
       1000
     ],
     "workstream": "catalog, library and media",
-    "constraint": "implementation gap"
+    "constraint": "verified integration required",
+    "queueAt": "2f2cce5",
+    "junitId": "ordinary.test.ts::socket_refuses_untrusted_origins_and_integrations_publish_no_provider",
+    "lane": "postgres"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -7426,13 +7817,39 @@
     "reference": [
       "../crates/cloud-api/src/v3_tests.rs:1528"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "integrations.test.ts:137-154",
+    "assertions": [],
+    "evidence": "evidence/bun.txt:182",
     "rustEvidence": "evidence/rust.txt:634",
-    "gap": "v3_tests lacks a verified Bun equivalent for webhook_integration_verifies_signatures_deduplicates_and_refuses_without_a_key",
-    "area": "cloud-api/v3_tests",
+    "driver": "PostgreSQL 17.12",
+    "sharedFixture": "integrations.test.ts:26-127",
+    "sharedAssertions": [
+      69,
+      78,
+      79,
+      80,
+      84,
+      86,
+      89,
+      90,
+      103,
+      105,
+      106,
+      107,
+      108,
+      110,
+      111,
+      112,
+      113,
+      114,
+      115,
+      116,
+      119,
+      120,
+      122,
+      123
+    ],
     "referenceAssertions": [
       1536,
       1537,
@@ -7454,8 +7871,10 @@
       1637,
       1638
     ],
-    "workstream": "catalog, library and media",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "PostgreSQL owner cookie HTTP, dedicated test key. Key removal via application reload. No AUTH_SECRET fallback.",
+    "junitId": "integrations.test.ts::webhook_integration_verifies_signatures_deduplicates_and_refuses_without_a_key",
+    "lane": "postgres"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -7471,14 +7890,16 @@
       215,
       216
     ],
-    "evidence": "evidence/bun.txt:256",
+    "evidence": "evidence/bun.txt:339",
     "rustEvidence": "evidence/rust.txt:253",
     "referenceAssertions": [
       396,
       401,
       403,
       404
-    ]
+    ],
+    "junitId": "workspace.test.ts::only_one_canonical_strong_precondition_is_accepted",
+    "lane": "local"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -7494,14 +7915,16 @@
       223,
       224
     ],
-    "evidence": "evidence/bun.txt:257",
+    "evidence": "evidence/bun.txt:340",
     "rustEvidence": "evidence/rust.txt:254",
     "referenceAssertions": [
       412,
       416,
       421,
       423
-    ]
+    ],
+    "junitId": "workspace.test.ts::optional_epoch_requires_one_canonical_nonnegative_i64",
+    "lane": "local"
   },
   {
     "target": "cloud-client/tests/real_backend_epoch.rs",
@@ -7514,7 +7937,7 @@
     "assertions": null,
     "evidence": null,
     "rustEvidence": "child via evidence/rust.txt:642",
-    "gap": "real_backend_epoch lacks a verified Bun equivalent for real_backend_epoch_contract",
+    "gap": "Real SDK child requires its original native authentication and application parent harness.",
     "area": "cloud-client/real_backend_epoch_contract",
     "referenceAssertions": [
       28,
@@ -7547,7 +7970,8 @@
       102
     ],
     "workstream": "client and durable synchronization",
-    "constraint": "implementation gap"
+    "constraint": "verified integration required",
+    "queueAt": "2f2cce5"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -7562,7 +7986,7 @@
       158,
       163
     ],
-    "evidence": "evidence/bun.txt:121",
+    "evidence": "evidence/bun.txt:142",
     "rustEvidence": "evidence/rust.txt:268",
     "referenceAssertions": [
       137,
@@ -7573,7 +7997,9 @@
       142,
       143,
       144
-    ]
+    ],
+    "junitId": "discovery.test.ts::plan_response_decodes_limits_and_usage",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -7586,7 +8012,7 @@
     "assertions": [
       39
     ],
-    "evidence": "evidence/bun.txt:77",
+    "evidence": "evidence/bun.txt:96",
     "rustEvidence": "evidence/rust.txt:265",
     "referenceAssertions": [
       222,
@@ -7594,7 +8020,9 @@
       224,
       225,
       226
-    ]
+    ],
+    "junitId": "contracts.test.ts::library_paths",
+    "lane": "unit"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -7607,11 +8035,13 @@
     "assertions": [
       68
     ],
-    "evidence": "evidence/bun.txt:80",
+    "evidence": "evidence/bun.txt:99",
     "rustEvidence": "evidence/rust.txt:267",
     "referenceAssertions": [
       266
-    ]
+    ],
+    "junitId": "contracts.test.ts::library_record_accepts_schema_versions_one_and_two",
+    "lane": "unit"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -7624,11 +8054,13 @@
     "assertions": [
       78
     ],
-    "evidence": "evidence/bun.txt:82",
+    "evidence": "evidence/bun.txt:101",
     "rustEvidence": "evidence/rust.txt:266",
     "referenceAssertions": [
       291
-    ]
+    ],
+    "junitId": "contracts.test.ts::library_record_rejects_invalid_origin",
+    "lane": "unit"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -7641,11 +8073,13 @@
     "assertions": [
       73
     ],
-    "evidence": "evidence/bun.txt:81",
+    "evidence": "evidence/bun.txt:100",
     "rustEvidence": "evidence/rust.txt:269",
     "referenceAssertions": [
       279
-    ]
+    ],
+    "junitId": "contracts.test.ts::library_record_rejects_other_schema_version",
+    "lane": "unit"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -7658,11 +8092,13 @@
     "assertions": [
       62
     ],
-    "evidence": "evidence/bun.txt:79",
+    "evidence": "evidence/bun.txt:98",
     "rustEvidence": "evidence/rust.txt:270",
     "referenceAssertions": [
       253
-    ]
+    ],
+    "junitId": "contracts.test.ts::library_record_rejects_unknown_field",
+    "lane": "unit"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -7676,14 +8112,16 @@
       54,
       59
     ],
-    "evidence": "evidence/bun.txt:78",
+    "evidence": "evidence/bun.txt:97",
     "rustEvidence": "evidence/rust.txt:271",
     "referenceAssertions": [
       236,
       237,
       238,
       240
-    ]
+    ],
+    "junitId": "contracts.test.ts::library_record_round_trip",
+    "lane": "unit"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -7698,13 +8136,15 @@
       126,
       131
     ],
-    "evidence": "evidence/bun.txt:44",
+    "evidence": "evidence/bun.txt:45",
     "rustEvidence": "evidence/rust.txt:278",
     "referenceAssertions": [
       317,
       318,
       325
-    ]
+    ],
+    "junitId": "client.test.ts::corrupt_or_future_state_is_not_overwritten",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -7718,12 +8158,14 @@
       136,
       140
     ],
-    "evidence": "evidence/bun.txt:45",
+    "evidence": "evidence/bun.txt:46",
     "rustEvidence": "evidence/rust.txt:273",
     "referenceAssertions": [
       333,
       340
-    ]
+    ],
+    "junitId": "client.test.ts::rejects_public_directory_and_symlinked_state",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -7744,7 +8186,7 @@
       108,
       111
     ],
-    "evidence": "evidence/bun.txt:43",
+    "evidence": "evidence/bun.txt:44",
     "rustEvidence": "evidence/rust.txt:279",
     "referenceAssertions": [
       233,
@@ -7764,7 +8206,9 @@
     "sharedAssertions": [
       80,
       87
-    ]
+    ],
+    "junitId": "client.test.ts::state_survives_restart_and_stale_writers_cannot_overwrite",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -7780,14 +8224,16 @@
       123,
       130
     ],
-    "evidence": "evidence/bun.txt:229",
+    "evidence": "evidence/bun.txt:309",
     "rustEvidence": "evidence/rust.txt:272",
     "referenceAssertions": [
       197,
       198,
       203,
       209
-    ]
+    ],
+    "junitId": "selections.test.ts::account_export_is_account_bound_bounded_and_secret_free",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -7795,19 +8241,22 @@
     "reference": [
       "../crates/cloud-client/src/tests.rs:55"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "discovery.test.ts:448-457",
+    "assertions": [
+      451,
+      454
+    ],
+    "evidence": "evidence/bun.txt:151",
     "rustEvidence": "evidence/rust.txt:290",
-    "gap": "tests lacks a verified Bun equivalent for account_export_response_limit_allows_large_bounded_payloads",
-    "area": "cloud-client/tests",
     "referenceAssertions": [
       77,
       79
     ],
-    "workstream": "client and durable synchronization",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Client contract on synthetic values or loopback replies. No server-side account export or native credential transport claim.",
+    "junitId": "discovery.test.ts::account_export_response_limit_allows_large_bounded_payloads",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -7821,12 +8270,14 @@
       51,
       53
     ],
-    "evidence": "evidence/bun.txt:224",
+    "evidence": "evidence/bun.txt:304",
     "rustEvidence": "evidence/rust.txt:274",
     "referenceAssertions": [
       252,
       254
-    ]
+    ],
+    "junitId": "selections.test.ts::bare_plugin_ids_stage_like_dotted_ones",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -7834,13 +8285,14 @@
     "reference": [
       "../crates/cloud-client/src/tests.rs:111"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "discovery.test.ts:379-394",
+    "assertions": [
+      392,
+      393
+    ],
+    "evidence": "evidence/bun.txt:148",
     "rustEvidence": "evidence/rust.txt:275",
-    "gap": "tests lacks a verified Bun equivalent for deletion_blocker_pages_reject_invalid_roles_and_cursors",
-    "area": "cloud-client/tests",
     "referenceAssertions": [
       122,
       124,
@@ -7848,8 +8300,10 @@
       130,
       132
     ],
-    "workstream": "client and durable synchronization",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Client contract on synthetic values or loopback replies. No server-side account export or native credential transport claim.",
+    "junitId": "discovery.test.ts::deletion_blocker_pages_reject_invalid_roles_and_cursors",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -7863,12 +8317,14 @@
       73,
       78
     ],
-    "evidence": "evidence/bun.txt:227",
+    "evidence": "evidence/bun.txt:307",
     "rustEvidence": "evidence/rust.txt:276",
     "referenceAssertions": [
       333,
       334
-    ]
+    ],
+    "junitId": "selections.test.ts::differing_remote_still_requires_explicit_resolution",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -7884,14 +8340,16 @@
       44,
       46
     ],
-    "evidence": "evidence/bun.txt:223",
+    "evidence": "evidence/bun.txt:303",
     "rustEvidence": "evidence/rust.txt:277",
     "referenceAssertions": [
       219,
       220,
       231,
       233
-    ]
+    ],
+    "junitId": "selections.test.ts::offline_edits_require_explicit_resolution",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -7910,7 +8368,7 @@
       163,
       164
     ],
-    "evidence": "evidence/bun.txt:230",
+    "evidence": "evidence/bun.txt:310",
     "rustEvidence": "evidence/rust.txt:282",
     "referenceAssertions": [
       35,
@@ -7920,7 +8378,9 @@
       49,
       50
     ],
-    "transport": "Cookie loopback counterpart. Native bearer transport excluded."
+    "transport": "Cookie loopback counterpart. Native bearer transport excluded.",
+    "junitId": "selections.test.ts::pull_count_includes_final_and_empty_pages_and_preserves_legacy_api",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -7936,7 +8396,7 @@
       220,
       221
     ],
-    "evidence": "evidence/bun.txt:231",
+    "evidence": "evidence/bun.txt:311",
     "rustEvidence": "evidence/rust.txt:288",
     "referenceAssertions": [
       378,
@@ -7949,7 +8409,9 @@
       198,
       202
     ],
-    "transport": "Cookie loopback counterpart. Native bearer transport excluded."
+    "transport": "Cookie loopback counterpart. Native bearer transport excluded.",
+    "junitId": "selections.test.ts::push_conflict_that_the_feed_resolves_identically_succeeds_automatically",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -7963,7 +8425,7 @@
       225,
       226
     ],
-    "evidence": "evidence/bun.txt:232",
+    "evidence": "evidence/bun.txt:312",
     "rustEvidence": "evidence/rust.txt:280",
     "referenceAssertions": [
       397,
@@ -7975,7 +8437,9 @@
       198,
       202
     ],
-    "transport": "Cookie loopback counterpart. Native bearer transport excluded."
+    "transport": "Cookie loopback counterpart. Native bearer transport excluded.",
+    "junitId": "selections.test.ts::push_conflict_with_a_different_remote_stays_manual",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -7991,7 +8455,7 @@
       33,
       36
     ],
-    "evidence": "evidence/bun.txt:222",
+    "evidence": "evidence/bun.txt:302",
     "rustEvidence": "evidence/rust.txt:281",
     "referenceAssertions": [
       138,
@@ -7999,7 +8463,9 @@
       142,
       144,
       146
-    ]
+    ],
+    "junitId": "selections.test.ts::rate_limit_retry_delay_is_bounded_and_unambiguous",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8012,14 +8478,15 @@
     "assertions": null,
     "evidence": null,
     "rustEvidence": "evidence/rust.txt:295",
-    "gap": "tests lacks a verified Bun equivalent for refuses_redirects_before_forwarding_bearer",
+    "gap": "Native bearer client unavailable. Cookie request redirect refusal does not demonstrate the original bearer behavior.",
     "area": "cloud-client/tests",
     "referenceAssertions": [
       98,
       103
     ],
     "workstream": "client and durable synchronization",
-    "constraint": "implementation gap"
+    "constraint": "verified integration required",
+    "queueAt": "2f2cce5"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8033,12 +8500,14 @@
       59,
       60
     ],
-    "evidence": "evidence/bun.txt:225",
+    "evidence": "evidence/bun.txt:305",
     "rustEvidence": "evidence/rust.txt:283",
     "referenceAssertions": [
       302,
       306
-    ]
+    ],
+    "junitId": "selections.test.ts::remote_identical_to_a_pending_edit_resolves_without_conflict",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8051,11 +8520,13 @@
     "assertions": [
       66
     ],
-    "evidence": "evidence/bun.txt:226",
+    "evidence": "evidence/bun.txt:306",
     "rustEvidence": "evidence/rust.txt:284",
     "referenceAssertions": [
       314
-    ]
+    ],
+    "junitId": "selections.test.ts::remote_identical_tombstone_resolves_a_pending_delete",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8068,7 +8539,7 @@
     "assertions": [
       93
     ],
-    "evidence": "evidence/bun.txt:228",
+    "evidence": "evidence/bun.txt:308",
     "rustEvidence": "evidence/rust.txt:285",
     "referenceAssertions": [
       163,
@@ -8076,7 +8547,9 @@
       168,
       171,
       172
-    ]
+    ],
+    "junitId": "selections.test.ts::sync_export_rejects_inconsistent_or_unrecognized_records",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8092,7 +8565,7 @@
       15,
       18
     ],
-    "evidence": "evidence/bun.txt:75",
+    "evidence": "evidence/bun.txt:94",
     "rustEvidence": "evidence/rust.txt:286",
     "referenceAssertions": [
       72,
@@ -8101,7 +8574,9 @@
       75,
       76,
       77
-    ]
+    ],
+    "junitId": "contracts.test.ts::cursors_and_ids_are_bounded_to_the_wire_alphabet",
+    "lane": "unit"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8116,13 +8591,15 @@
       26,
       27
     ],
-    "evidence": "evidence/bun.txt:76",
+    "evidence": "evidence/bun.txt:95",
     "rustEvidence": "evidence/rust.txt:287",
     "referenceAssertions": [
       84,
       87,
       89
-    ]
+    ],
+    "junitId": "contracts.test.ts::page_shape_is_checked_before_forwarding",
+    "lane": "unit"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8130,13 +8607,23 @@
     "reference": [
       "../crates/cloud-client/src/workspace/tests.rs:1092"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "discovery.test.ts:585-606",
+    "assertions": [
+      590,
+      591,
+      592,
+      593,
+      594,
+      595,
+      596,
+      597,
+      598,
+      604,
+      605
+    ],
+    "evidence": "evidence/bun.txt:156",
     "rustEvidence": "evidence/rust.txt:291",
-    "gap": "tests lacks a verified Bun equivalent for added_methods_fail_closed_before_dispatch_and_require_real_no_content_success",
-    "area": "cloud-client/workspace",
     "referenceAssertions": [
       1095,
       1099,
@@ -8148,8 +8635,10 @@
       1130,
       1144
     ],
-    "workstream": "client and durable synchronization",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Client contract on synthetic values or loopback replies. No server-side account export or native credential transport claim.",
+    "junitId": "discovery.test.ts::added_methods_fail_closed_before_dispatch_and_require_real_no_content_success",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8170,7 +8659,7 @@
       202,
       207
     ],
-    "evidence": "evidence/bun.txt:188",
+    "evidence": "evidence/bun.txt:241",
     "rustEvidence": "evidence/rust.txt:289",
     "referenceAssertions": [
       1275,
@@ -8182,7 +8671,9 @@
       1321,
       1322,
       1325
-    ]
+    ],
+    "junitId": "pages.test.ts::bounded_catalog_pages_validate_cursors_and_keep_integer_precision",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8197,13 +8688,15 @@
       252,
       253
     ],
-    "evidence": "evidence/bun.txt:189",
+    "evidence": "evidence/bun.txt:242",
     "rustEvidence": "evidence/rust.txt:294",
     "referenceAssertions": [
       1345,
       1355,
       1365
-    ]
+    ],
+    "junitId": "pages.test.ts::bounded_catalog_rejects_wrong_paths_extra_fields_and_oversized_bodies",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8219,7 +8712,7 @@
       373,
       374
     ],
-    "evidence": "evidence/bun.txt:191",
+    "evidence": "evidence/bun.txt:244",
     "rustEvidence": "evidence/rust.txt:293",
     "referenceAssertions": [
       1026,
@@ -8229,7 +8722,9 @@
       1043,
       1044,
       1046
-    ]
+    ],
+    "junitId": "pages.test.ts::catalog_accepts_release_semver_up_to_backend_128_byte_limit",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8247,7 +8742,7 @@
       502,
       503
     ],
-    "evidence": "evidence/bun.txt:194",
+    "evidence": "evidence/bun.txt:247",
     "rustEvidence": "evidence/rust.txt:292",
     "referenceAssertions": [
       498,
@@ -8261,7 +8756,9 @@
       521,
       522,
       523
-    ]
+    ],
+    "junitId": "pages.test.ts::catalog_is_anonymous_and_pins_all_paths_to_one_origin",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8269,13 +8766,23 @@
     "reference": [
       "../crates/cloud-client/src/workspace/tests.rs:935"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "discovery.test.ts:763-825",
+    "assertions": [
+      802,
+      803,
+      804,
+      807,
+      809,
+      810,
+      811,
+      818,
+      819,
+      822,
+      823
+    ],
+    "evidence": "evidence/bun.txt:161",
     "rustEvidence": "evidence/rust.txt:303",
-    "gap": "tests lacks a verified Bun equivalent for catalog_uses_manifest_ids_and_v2_sync_supports_legacy_plugins",
-    "area": "cloud-client/workspace",
     "referenceAssertions": [
       965,
       966,
@@ -8289,8 +8796,10 @@
       1004,
       1011
     ],
-    "workstream": "client and durable synchronization",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Client contract on synthetic values or loopback replies. No server-side account export or native credential transport claim.",
+    "junitId": "discovery.test.ts::catalog_uses_manifest_ids_and_v2_sync_supports_legacy_plugins",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8298,20 +8807,24 @@
     "reference": [
       "../crates/cloud-client/src/workspace/tests.rs:879"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "discovery.test.ts:494-532",
+    "assertions": [
+      505,
+      521,
+      530
+    ],
+    "evidence": "evidence/bun.txt:153",
     "rustEvidence": "evidence/rust.txt:300",
-    "gap": "tests lacks a verified Bun equivalent for document_pages_and_reads_reject_malformed_metadata_identity_and_source",
-    "area": "cloud-client/workspace",
     "referenceAssertions": [
       888,
       914,
       926
     ],
-    "workstream": "client and durable synchronization",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Client contract on synthetic values or loopback replies. No server-side account export or native credential transport claim.",
+    "junitId": "discovery.test.ts::document_pages_and_reads_reject_malformed_metadata_identity_and_source",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8326,12 +8839,14 @@
       409,
       410
     ],
-    "evidence": "evidence/bun.txt:192",
+    "evidence": "evidence/bun.txt:245",
     "rustEvidence": "evidence/rust.txt:298",
     "referenceAssertions": [
       1068,
       1081
-    ]
+    ],
+    "junitId": "pages.test.ts::filtered_catalog_rejects_generation_cursor_target_and_trust_path_drift",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8347,7 +8862,7 @@
       441,
       446
     ],
-    "evidence": "evidence/bun.txt:193",
+    "evidence": "evidence/bun.txt:246",
     "rustEvidence": "evidence/rust.txt:296",
     "referenceAssertions": [
       738,
@@ -8356,7 +8871,9 @@
       754,
       755,
       757
-    ]
+    ],
+    "junitId": "pages.test.ts::filtered_public_catalog_uses_target_query_and_monotonic_pagination",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8364,13 +8881,18 @@
     "reference": [
       "../crates/cloud-client/src/workspace/tests.rs:428"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "discovery.test.ts:553-584",
+    "assertions": [
+      570,
+      573,
+      574,
+      575,
+      576,
+      583
+    ],
+    "evidence": "evidence/bun.txt:155",
     "rustEvidence": "evidence/rust.txt:297",
-    "gap": "tests lacks a verified Bun equivalent for invalid_portable_input_never_dispatches_or_selects_an_external_origin",
-    "area": "cloud-client/workspace",
     "referenceAssertions": [
       444,
       449,
@@ -8379,8 +8901,10 @@
       463,
       470
     ],
-    "workstream": "client and durable synchronization",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Client contract on synthetic values or loopback replies. No server-side account export or native credential transport claim.",
+    "junitId": "discovery.test.ts::invalid_portable_input_never_dispatches_or_selects_an_external_origin",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8393,7 +8917,7 @@
     "assertions": null,
     "evidence": null,
     "rustEvidence": "evidence/rust.txt:301",
-    "gap": "tests lacks a verified Bun equivalent for library_body_digest_links_private_public_and_exported_source",
+    "gap": "Requires lossless serde body hashing across private, export and public documents including u64 and integer versus float representation.",
     "area": "cloud-client/workspace",
     "referenceAssertions": [
       1158,
@@ -8408,7 +8932,8 @@
       1208
     ],
     "workstream": "client and durable synchronization",
-    "constraint": "implementation gap"
+    "constraint": "implementation gap",
+    "queueAt": "2f2cce5"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8416,21 +8941,25 @@
     "reference": [
       "../crates/cloud-client/src/workspace/tests.rs:1447"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "discovery.test.ts:533-552",
+    "assertions": [
+      548,
+      549,
+      551
+    ],
+    "evidence": "evidence/bun.txt:154",
     "rustEvidence": "evidence/rust.txt:299",
-    "gap": "tests lacks a verified Bun equivalent for library_documents_accept_fork_provenance_only_on_private_metadata",
-    "area": "cloud-client/workspace",
     "referenceAssertions": [
       1467,
       1470,
       1475,
       1481
     ],
-    "workstream": "client and durable synchronization",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Client contract on synthetic values or loopback replies. No server-side account export or native credential transport claim.",
+    "junitId": "discovery.test.ts::library_documents_accept_fork_provenance_only_on_private_metadata",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8443,7 +8972,7 @@
     "assertions": null,
     "evidence": null,
     "rustEvidence": "evidence/rust.txt:310",
-    "gap": "tests lacks a verified Bun equivalent for native_and_anonymous_v2_requests_refuse_redirects_and_surface_server_outcomes",
+    "gap": "Requires native and anonymous redirect transport tests and native server error mapping.",
     "area": "cloud-client/workspace",
     "referenceAssertions": [
       540,
@@ -8456,7 +8985,8 @@
       573
     ],
     "workstream": "client and durable synchronization",
-    "constraint": "implementation gap"
+    "constraint": "verified integration required",
+    "queueAt": "2f2cce5"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8464,13 +8994,19 @@
     "reference": [
       "../crates/cloud-client/src/workspace/tests.rs:838"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "partial",
+    "fixture": "discovery.test.ts:608-633",
+    "assertions": [
+      625,
+      626,
+      627,
+      630,
+      631,
+      632
+    ],
+    "evidence": "evidence/bun.txt:157",
     "rustEvidence": "evidence/rust.txt:302",
-    "gap": "tests lacks a verified Bun equivalent for private_document_filters_versions_and_conditional_delete_follow_actual_routes",
-    "area": "cloud-client/workspace",
+    "gap": "Actual conditional DELETE and version/search paths verified over cookie HTTP. Native header assertion unavailable.",
     "referenceAssertions": [
       861,
       862,
@@ -8480,7 +9016,10 @@
       875
     ],
     "workstream": "client and durable synchronization",
-    "constraint": "implementation gap"
+    "constraint": "verified integration required",
+    "queueAt": "2f2cce5",
+    "junitId": "discovery.test.ts::private_document_filters_versions_and_conditional_delete_follow_actual_routes",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8488,13 +9027,20 @@
     "reference": [
       "../crates/cloud-client/src/workspace/tests.rs:624"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "partial",
+    "fixture": "discovery.test.ts:634-677",
+    "assertions": [
+      650,
+      658,
+      667,
+      671,
+      672,
+      675,
+      676
+    ],
+    "evidence": "evidence/bun.txt:158",
     "rustEvidence": "evidence/rust.txt:304",
-    "gap": "tests lacks a verified Bun equivalent for private_library_mutations_use_native_session_and_strong_revision_headers",
-    "area": "cloud-client/workspace",
+    "gap": "Create/update/submit/withdraw/delete wire paths and conditions verified with cookies. Native authorization unavailable.",
     "referenceAssertions": [
       638,
       659,
@@ -8513,7 +9059,10 @@
       693
     ],
     "workstream": "client and durable synchronization",
-    "constraint": "implementation gap"
+    "constraint": "verified integration required",
+    "queueAt": "2f2cce5",
+    "junitId": "discovery.test.ts::private_library_mutations_use_native_session_and_strong_revision_headers",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8521,20 +9070,23 @@
     "reference": [
       "../crates/cloud-client/src/workspace/tests.rs:604"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "discovery.test.ts:429-447",
+    "assertions": [
+      442,
+      446
+    ],
+    "evidence": "evidence/bun.txt:150",
     "rustEvidence": "evidence/rust.txt:308",
-    "gap": "tests lacks a verified Bun equivalent for v2_account_export_rejects_other_account_and_invalid_workspace",
-    "area": "cloud-client/workspace",
     "referenceAssertions": [
       611,
       619,
       620
     ],
-    "workstream": "client and durable synchronization",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Client contract on synthetic values or loopback replies. No server-side account export or native credential transport claim.",
+    "junitId": "discovery.test.ts::v2_account_export_rejects_other_account_and_invalid_workspace",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8542,19 +9094,22 @@
     "reference": [
       "../crates/cloud-client/src/workspace/tests.rs:581"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "discovery.test.ts:458-493",
+    "assertions": [
+      489,
+      490
+    ],
+    "evidence": "evidence/bun.txt:152",
     "rustEvidence": "evidence/rust.txt:305",
-    "gap": "tests lacks a verified Bun equivalent for v2_response_limit_checks_declared_and_streamed_bytes",
-    "area": "cloud-client/workspace",
     "referenceAssertions": [
       585,
       596
     ],
-    "workstream": "client and durable synchronization",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Client contract on synthetic values or loopback replies. No server-side account export or native credential transport claim.",
+    "junitId": "discovery.test.ts::v2_response_limit_checks_declared_and_streamed_bytes",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8573,7 +9128,7 @@
       334,
       337
     ],
-    "evidence": "evidence/bun.txt:126",
+    "evidence": "evidence/bun.txt:147",
     "rustEvidence": "evidence/rust.txt:306",
     "referenceAssertions": [
       1385,
@@ -8585,7 +9140,9 @@
       1436,
       1443
     ],
-    "transport": "Cookie loopback counterpart. Native bearer transport excluded."
+    "transport": "Cookie loopback counterpart. Native bearer transport excluded.",
+    "junitId": "discovery.test.ts::variables_are_discovered_as_an_optional_collection_and_staged_through_the_normal_path",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8606,7 +9163,7 @@
       90,
       91
     ],
-    "evidence": "evidence/bun.txt:119",
+    "evidence": "evidence/bun.txt:140",
     "rustEvidence": "evidence/rust.txt:307",
     "referenceAssertions": [
       178,
@@ -8618,7 +9175,9 @@
       196,
       197,
       198
-    ]
+    ],
+    "junitId": "discovery.test.ts::workspace_capability_discovery_is_anonymous_and_checks_contract",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8651,7 +9210,7 @@
       254,
       255
     ],
-    "evidence": "evidence/bun.txt:124",
+    "evidence": "evidence/bun.txt:145",
     "rustEvidence": "evidence/rust.txt:309",
     "gap": "Cookie transport. Missing explicit native session header assertions.",
     "referenceAssertions": [
@@ -8679,7 +9238,9 @@
     ],
     "transport": "Cookie loopback counterpart. Native bearer transport excluded.",
     "workstream": "client and durable synchronization",
-    "constraint": "implementation gap"
+    "constraint": "implementation gap",
+    "junitId": "discovery.test.ts::workspace_conditional_crud_keeps_v2_cursors_and_wire_preconditions",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8699,7 +9260,7 @@
       300,
       301
     ],
-    "evidence": "evidence/bun.txt:125",
+    "evidence": "evidence/bun.txt:146",
     "rustEvidence": "evidence/rust.txt:311",
     "gap": "Cookie transport. Missing explicit native session header assertions.",
     "referenceAssertions": [
@@ -8716,7 +9277,9 @@
     ],
     "transport": "Cookie loopback counterpart. Native bearer transport excluded.",
     "workstream": "client and durable synchronization",
-    "constraint": "implementation gap"
+    "constraint": "implementation gap",
+    "junitId": "discovery.test.ts::workspace_head_and_key_pages_are_strict_and_keep_collection_identity",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8733,7 +9296,7 @@
       218,
       219
     ],
-    "evidence": "evidence/bun.txt:123",
+    "evidence": "evidence/bun.txt:144",
     "rustEvidence": "evidence/rust.txt:314",
     "referenceAssertions": [
       347,
@@ -8742,7 +9305,9 @@
       369,
       377
     ],
-    "transport": "Cookie loopback counterpart. Native bearer transport excluded."
+    "transport": "Cookie loopback counterpart. Native bearer transport excluded.",
+    "junitId": "discovery.test.ts::workspace_responses_reject_wrong_identity_body_and_regressing_revisions",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8750,20 +9315,24 @@
     "reference": [
       "../crates/cloud-client/src/workspace/tests.rs:389"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "discovery.test.ts:395-428",
+    "assertions": [
+      410,
+      420,
+      427
+    ],
+    "evidence": "evidence/bun.txt:149",
     "rustEvidence": "evidence/rust.txt:340",
-    "gap": "tests lacks a verified Bun equivalent for workspace_snapshot_and_changes_validate_complete_identity_and_cursor_links",
-    "area": "cloud-client/workspace",
     "referenceAssertions": [
       399,
       413,
       423
     ],
-    "workstream": "client and durable synchronization",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Client contract on synthetic values or loopback replies. No server-side account export or native credential transport claim.",
+    "junitId": "discovery.test.ts::workspace_snapshot_and_changes_validate_complete_identity_and_cursor_links",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8776,7 +9345,7 @@
     "assertions": null,
     "evidence": null,
     "rustEvidence": "evidence/rust.txt:312",
-    "gap": "tests lacks a verified Bun equivalent for workspace_write_acknowledgement_accepts_jsonb_decimal_normalization_without_rounding",
+    "gap": "Requires exact decimal token transport in workspace writes, acknowledgement and rejection of rounded responses.",
     "area": "cloud-client/workspace",
     "referenceAssertions": [
       1226,
@@ -8785,7 +9354,8 @@
       1239
     ],
     "workstream": "client and durable synchronization",
-    "constraint": "implementation gap"
+    "constraint": "implementation gap",
+    "queueAt": "2f2cce5"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8793,13 +9363,39 @@
     "reference": [
       "../crates/cloud-client/src/workspace/tests/write_epoch.rs:4"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "partial",
+    "fixture": "discovery.test.ts:698-762",
+    "assertions": [
+      712,
+      719,
+      721,
+      722,
+      723,
+      724,
+      725,
+      726,
+      727,
+      728,
+      730,
+      731,
+      732,
+      735,
+      736,
+      739,
+      743,
+      744,
+      748,
+      752,
+      753,
+      754,
+      755,
+      756,
+      757,
+      758
+    ],
+    "evidence": "evidence/bun.txt:160",
     "rustEvidence": "evidence/rust.txt:313",
-    "gap": "write_epoch lacks a verified Bun equivalent for epoch_barrier_and_fenced_writes_preserve_identity_and_decimal_contract",
-    "area": "cloud-client/workspace",
+    "gap": "Identity checks, epoch wire contract, barriers and headers run with cookies. Native authorization header missing.",
     "referenceAssertions": [
       16,
       17,
@@ -8838,7 +9434,10 @@
       133
     ],
     "workstream": "client and durable synchronization",
-    "constraint": "implementation gap"
+    "constraint": "verified integration required",
+    "queueAt": "2f2cce5",
+    "junitId": "discovery.test.ts::epoch_barrier_and_fenced_writes_preserve_identity_and_decimal_contract",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8856,7 +9455,7 @@
       126,
       127
     ],
-    "evidence": "evidence/bun.txt:120",
+    "evidence": "evidence/bun.txt:141",
     "rustEvidence": "evidence/rust.txt:317",
     "referenceAssertions": [
       193,
@@ -8867,7 +9466,9 @@
       209,
       214,
       215
-    ]
+    ],
+    "junitId": "discovery.test.ts::epoch_capability_is_optional_and_validates_fixed_contract",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8875,20 +9476,24 @@
     "reference": [
       "../crates/cloud-client/src/workspace/tests/write_epoch.rs:137"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "discovery.test.ts:680-697",
+    "assertions": [
+      694,
+      695,
+      696
+    ],
+    "evidence": "evidence/bun.txt:159",
     "rustEvidence": "evidence/rust.txt:327",
-    "gap": "write_epoch lacks a verified Bun equivalent for epoch_responses_reject_malformed_or_ambiguous_wire_values",
-    "area": "cloud-client/workspace",
     "referenceAssertions": [
       151,
       156,
       160
     ],
-    "workstream": "client and durable synchronization",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Client contract on synthetic values or loopback replies. No server-side account export or native credential transport claim.",
+    "junitId": "discovery.test.ts::epoch_responses_reject_malformed_or_ambiguous_wire_values",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8904,14 +9509,16 @@
       378,
       385
     ],
-    "evidence": "evidence/bun.txt:57",
+    "evidence": "evidence/bun.txt:58",
     "rustEvidence": "evidence/rust.txt:315",
     "referenceAssertions": [
       204,
       207,
       216,
       217
-    ]
+    ],
+    "junitId": "client.test.ts::all_five_collections_use_composite_keys_and_refuse_invalid_portable_data_atomically",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8928,7 +9535,7 @@
       503,
       511
     ],
-    "evidence": "evidence/bun.txt:63",
+    "evidence": "evidence/bun.txt:64",
     "rustEvidence": "evidence/rust.txt:316",
     "referenceAssertions": [
       346,
@@ -8937,7 +9544,9 @@
       356,
       360,
       383
-    ]
+    ],
+    "junitId": "client.test.ts::delete_without_base_requires_verified_absence_or_explicit_conflict_resolution",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8953,14 +9562,16 @@
       742,
       749
     ],
-    "evidence": "evidence/bun.txt:72",
+    "evidence": "evidence/bun.txt:73",
     "rustEvidence": "evidence/rust.txt:350",
     "referenceAssertions": [
       632,
       636,
       665,
       674
-    ]
+    ],
+    "junitId": "client.test.ts::entry_and_value_capacity_failures_leave_every_prior_edit_intact",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8982,7 +9593,7 @@
       612,
       614
     ],
-    "evidence": "evidence/bun.txt:67",
+    "evidence": "evidence/bun.txt:68",
     "rustEvidence": "evidence/rust.txt:318",
     "referenceAssertions": [
       460,
@@ -8994,7 +9605,9 @@
       478,
       479,
       483
-    ]
+    ],
+    "junitId": "client.test.ts::expired_cursor_blocks_dispatch_and_application_until_explicit_complete_snapshot_rebuild",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -9011,7 +9624,7 @@
       523,
       525
     ],
-    "evidence": "evidence/bun.txt:64",
+    "evidence": "evidence/bun.txt:65",
     "rustEvidence": "evidence/rust.txt:319",
     "referenceAssertions": [
       393,
@@ -9019,7 +9632,9 @@
       397,
       401,
       405
-    ]
+    ],
+    "junitId": "client.test.ts::held_absence_proof_cannot_clear_a_newer_equal_delete_generation",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -9032,7 +9647,7 @@
     "assertions": null,
     "evidence": null,
     "rustEvidence": "evidence/rust.txt:320",
-    "gap": "tests lacks a verified Bun equivalent for jsonb_normalized_ack_feed_rebuild_and_resolution_preserve_exact_decimal_values",
+    "gap": "Exact comparison is standalone. Pending values, acknowledgment, feed and snapshot still need lossless durable encoding.",
     "area": "cloud-client/workspace_state",
     "referenceAssertions": [
       704,
@@ -9045,7 +9660,8 @@
       747
     ],
     "workstream": "client and durable synchronization",
-    "constraint": "implementation gap"
+    "constraint": "implementation gap",
+    "queueAt": "2f2cce5"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -9053,13 +9669,18 @@
     "reference": [
       "../crates/cloud-client/src/workspace_state/tests.rs:137"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "partial",
+    "fixture": "client.test.ts:859-881",
+    "assertions": [
+      866,
+      868,
+      871,
+      879,
+      880
+    ],
+    "evidence": "evidence/bun.txt:77",
     "rustEvidence": "evidence/rust.txt:321",
-    "gap": "tests lacks a verified Bun equivalent for legacy_unconfirmed_cannot_acquire_an_epoch_retroactively",
-    "area": "cloud-client/workspace_state",
+    "gap": "Restored unconfirmed tickets reject retroactive epochs. Bun persists an explicit guarded flag and has a different state serialization.",
     "referenceAssertions": [
       152,
       153,
@@ -9069,7 +9690,10 @@
       162
     ],
     "workstream": "client and durable synchronization",
-    "constraint": "implementation gap"
+    "constraint": "implementation gap",
+    "queueAt": "2f2cce5",
+    "junitId": "client.test.ts::legacy_unconfirmed_cannot_acquire_an_epoch_retroactively",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -9089,7 +9713,7 @@
       677,
       679
     ],
-    "evidence": "evidence/bun.txt:70",
+    "evidence": "evidence/bun.txt:71",
     "rustEvidence": "evidence/rust.txt:322",
     "referenceAssertions": [
       286,
@@ -9100,7 +9724,9 @@
       321,
       330,
       338
-    ]
+    ],
+    "junitId": "client.test.ts::lost_reply_equal_body_remains_unconfirmed_until_fresh_explicit_review",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -9124,7 +9750,7 @@
       430,
       431
     ],
-    "evidence": "evidence/bun.txt:61",
+    "evidence": "evidence/bun.txt:62",
     "rustEvidence": "evidence/rust.txt:323",
     "referenceAssertions": [
       233,
@@ -9140,7 +9766,9 @@
       260,
       264,
       265
-    ]
+    ],
+    "junitId": "client.test.ts::prepared_request_is_frozen_and_own_ack_retains_newer_local_edit_without_skipping_cursor",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -9148,13 +9776,21 @@
     "reference": [
       "../crates/cloud-client/src/workspace_state/tests.rs:751"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "client.test.ts:760-795",
+    "assertions": [
+      767,
+      772,
+      776,
+      780,
+      781,
+      782,
+      783,
+      792,
+      794
+    ],
+    "evidence": "evidence/bun.txt:74",
     "rustEvidence": "evidence/rust.txt:324",
-    "gap": "tests lacks a verified Bun equivalent for product_decision_receipt_survives_restart_and_snapshot_rebuild_without_restage",
-    "area": "cloud-client/workspace_state",
     "referenceAssertions": [
       760,
       764,
@@ -9170,8 +9806,10 @@
       804,
       808
     ],
-    "workstream": "client and durable synchronization",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Durable state and recovery proof behavior in the Bun state format. No product dispatch.",
+    "junitId": "client.test.ts::product_decision_receipt_survives_restart_and_snapshot_rebuild_without_restage",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -9179,13 +9817,27 @@
     "reference": [
       "../crates/cloud-client/src/workspace_state/tests.rs:52"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "client.test.ts:817-858",
+    "assertions": [
+      824,
+      825,
+      826,
+      833,
+      840,
+      842,
+      847,
+      848,
+      849,
+      850,
+      851,
+      853,
+      854,
+      856,
+      857
+    ],
+    "evidence": "evidence/bun.txt:76",
     "rustEvidence": "evidence/rust.txt:325",
-    "gap": "tests lacks a verified Bun equivalent for product_fenced_request_retains_original_epoch_across_restart_rebuild_and_next",
-    "area": "cloud-client/workspace_state",
     "referenceAssertions": [
       68,
       69,
@@ -9203,8 +9855,10 @@
       132,
       133
     ],
-    "workstream": "client and durable synchronization",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Durable state and recovery proof behavior in the Bun state format. No product dispatch.",
+    "junitId": "client.test.ts::product_fenced_request_retains_original_epoch_across_restart_rebuild_and_next",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -9217,11 +9871,13 @@
     "assertions": [
       405
     ],
-    "evidence": "evidence/bun.txt:60",
+    "evidence": "evidence/bun.txt:61",
     "rustEvidence": "evidence/rust.txt:326",
     "referenceAssertions": [
       889
-    ]
+    ],
+    "junitId": "client.test.ts::product_guarded_state_keeps_identical_remote_edits_explicit",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -9229,13 +9885,19 @@
     "reference": [
       "../crates/cloud-client/src/workspace_state/tests.rs:812"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "client.test.ts:796-816",
+    "assertions": [
+      803,
+      806,
+      808,
+      810,
+      811,
+      813,
+      815
+    ],
+    "evidence": "evidence/bun.txt:75",
     "rustEvidence": "evidence/rust.txt:330",
-    "gap": "tests lacks a verified Bun equivalent for product_recovery_proof_tracks_only_the_latest_uncertain_decision",
-    "area": "cloud-client/workspace_state",
     "referenceAssertions": [
       820,
       823,
@@ -9245,8 +9907,10 @@
       832,
       839
     ],
-    "workstream": "client and durable synchronization",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Durable state and recovery proof behavior in the Bun state format. No product dispatch.",
+    "junitId": "client.test.ts::product_recovery_proof_tracks_only_the_latest_uncertain_decision",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -9259,11 +9923,13 @@
     "assertions": [
       398
     ],
-    "evidence": "evidence/bun.txt:59",
+    "evidence": "evidence/bun.txt:60",
     "rustEvidence": "evidence/rust.txt:328",
     "referenceAssertions": [
       871
-    ]
+    ],
+    "junitId": "client.test.ts::queued_edit_against_a_different_remote_stays_a_manual_conflict",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -9277,12 +9943,14 @@
       391,
       392
     ],
-    "evidence": "evidence/bun.txt:58",
+    "evidence": "evidence/bun.txt:59",
     "rustEvidence": "evidence/rust.txt:329",
     "referenceAssertions": [
       853,
       854
-    ]
+    ],
+    "junitId": "client.test.ts::queued_edit_that_the_remote_already_holds_resolves_without_conflict",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -9298,14 +9966,16 @@
       655,
       657
     ],
-    "evidence": "evidence/bun.txt:69",
+    "evidence": "evidence/bun.txt:70",
     "rustEvidence": "evidence/rust.txt:331",
     "referenceAssertions": [
       542,
       546,
       550,
       552
-    ]
+    ],
+    "junitId": "client.test.ts::resolution_is_bound_to_account_current_remote_and_latest_local_generation",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -9320,13 +9990,15 @@
       632,
       635
     ],
-    "evidence": "evidence/bun.txt:68",
+    "evidence": "evidence/bun.txt:69",
     "rustEvidence": "evidence/rust.txt:332",
     "referenceAssertions": [
       508,
       516,
       524
-    ]
+    ],
+    "junitId": "client.test.ts::snapshot_review_cannot_rewind_cursor_point_reads_retained_ids_or_immutable_body",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -9342,14 +10014,16 @@
       592,
       593
     ],
-    "evidence": "evidence/bun.txt:66",
+    "evidence": "evidence/bun.txt:67",
     "rustEvidence": "evidence/rust.txt:334",
     "referenceAssertions": [
       428,
       433,
       442,
       443
-    ]
+    ],
+    "junitId": "client.test.ts::source_pages_are_atomic_and_cannot_clear_unknown_or_rewind_ahead_ack",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -9369,7 +10043,7 @@
       700,
       701
     ],
-    "evidence": "evidence/bun.txt:71",
+    "evidence": "evidence/bun.txt:72",
     "rustEvidence": "evidence/rust.txt:333",
     "referenceAssertions": [
       585,
@@ -9381,7 +10055,9 @@
       600,
       601,
       604
-    ]
+    ],
+    "junitId": "client.test.ts::v1_cutover_preserves_source_files_and_pending_choices_without_copying_base_or_cursor",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -9395,7 +10071,7 @@
       167,
       170
     ],
-    "evidence": "evidence/bun.txt:47",
+    "evidence": "evidence/bun.txt:48",
     "rustEvidence": "evidence/rust.txt:336",
     "referenceAssertions": [
       148,
@@ -9407,7 +10083,9 @@
     "sharedAssertions": [
       80,
       87
-    ]
+    ],
+    "junitId": "client.test.ts::concurrent_generation_cas_has_one_winner_and_retains_the_other_staged_copy",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -9424,7 +10102,7 @@
       291,
       292
     ],
-    "evidence": "evidence/bun.txt:54",
+    "evidence": "evidence/bun.txt:55",
     "rustEvidence": "evidence/rust.txt:335",
     "referenceAssertions": [
       69,
@@ -9434,7 +10112,9 @@
       83,
       84,
       85
-    ]
+    ],
+    "junitId": "client.test.ts::durable_unknown_and_frozen_base_survive_restart_and_v1_file_is_untouched",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -9454,7 +10134,7 @@
       347,
       348
     ],
-    "evidence": "evidence/bun.txt:56",
+    "evidence": "evidence/bun.txt:57",
     "rustEvidence": "evidence/rust.txt:337",
     "referenceAssertions": [
       242,
@@ -9466,7 +10146,9 @@
       251,
       252,
       253
-    ]
+    ],
+    "junitId": "client.test.ts::fenced_product_request_and_newer_edit_survive_restart_with_exact_epoch",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -9484,7 +10166,7 @@
       269,
       272
     ],
-    "evidence": "evidence/bun.txt:53",
+    "evidence": "evidence/bun.txt:54",
     "rustEvidence": "evidence/rust.txt:338",
     "referenceAssertions": [
       490,
@@ -9493,7 +10175,9 @@
       503,
       506,
       511
-    ]
+    ],
+    "junitId": "client.test.ts::guard_cannot_hide_failed_or_repeated_publication",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -9513,7 +10197,7 @@
       252,
       253
     ],
-    "evidence": "evidence/bun.txt:52",
+    "evidence": "evidence/bun.txt:53",
     "rustEvidence": "evidence/rust.txt:339",
     "referenceAssertions": [
       452,
@@ -9525,7 +10209,9 @@
       471,
       478,
       479
-    ]
+    ],
+    "junitId": "client.test.ts::guarded_publication_rejection_preserves_previous_generation",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -9545,7 +10231,7 @@
       561,
       563
     ],
-    "evidence": "evidence/bun.txt:65",
+    "evidence": "evidence/bun.txt:66",
     "rustEvidence": "evidence/rust.txt:342",
     "referenceAssertions": [
       390,
@@ -9555,7 +10241,9 @@
       438,
       439
     ],
-    "transport": "Cookie loopback counterpart. Native bearer transport excluded."
+    "transport": "Cookie loopback counterpart. Native bearer transport excluded.",
+    "junitId": "client.test.ts::held_real_absence_response_cannot_clear_a_newer_durable_delete_after_reload",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -9571,14 +10259,16 @@
       211,
       214
     ],
-    "evidence": "evidence/bun.txt:50",
+    "evidence": "evidence/bun.txt:51",
     "rustEvidence": "evidence/rust.txt:349",
     "referenceAssertions": [
       338,
       339,
       340,
       349
-    ]
+    ],
+    "junitId": "client.test.ts::invalid_unknown_format_deep_or_oversized_files_fail_without_replacement",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -9593,13 +10283,15 @@
       183,
       186
     ],
-    "evidence": "evidence/bun.txt:48",
+    "evidence": "evidence/bun.txt:49",
     "rustEvidence": "evidence/rust.txt:341",
     "referenceAssertions": [
       266,
       271,
       273
-    ]
+    ],
+    "junitId": "client.test.ts::operation_lock_serializes_network_work_but_not_state_staging_and_is_identity_scoped",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -9619,7 +10311,7 @@
       159,
       161
     ],
-    "evidence": "evidence/bun.txt:46",
+    "evidence": "evidence/bun.txt:47",
     "rustEvidence": "evidence/rust.txt:343",
     "referenceAssertions": [
       101,
@@ -9630,7 +10322,9 @@
       106,
       110,
       116
-    ]
+    ],
+    "junitId": "client.test.ts::origin_account_partitions_preserve_all_pending_and_reject_foreign_state",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -9649,7 +10343,7 @@
       310,
       311
     ],
-    "evidence": "evidence/bun.txt:55",
+    "evidence": "evidence/bun.txt:56",
     "rustEvidence": "evidence/rust.txt:344",
     "referenceAssertions": [
       181,
@@ -9660,7 +10354,9 @@
       193,
       194,
       198
-    ]
+    ],
+    "junitId": "client.test.ts::product_workspace_upgrade_preserves_pending_and_rejects_downgrade",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -9676,14 +10372,16 @@
       228,
       229
     ],
-    "evidence": "evidence/bun.txt:51",
+    "evidence": "evidence/bun.txt:52",
     "rustEvidence": "evidence/rust.txt:345",
     "referenceAssertions": [
       360,
       369,
       377,
       378
-    ]
+    ],
+    "junitId": "client.test.ts::state_namespace_and_files_refuse_nonprivate_paths_and_symlinks",
+    "lane": "local"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -9697,7 +10395,7 @@
       196,
       197
     ],
-    "evidence": "evidence/bun.txt:49",
+    "evidence": "evidence/bun.txt:50",
     "rustEvidence": "evidence/rust.txt:348",
     "referenceAssertions": [
       283,
@@ -9706,7 +10404,9 @@
       307,
       312,
       316
-    ]
+    ],
+    "junitId": "client.test.ts::workspace_locks_contend_across_processes",
+    "lane": "local"
   },
   {
     "target": "cloud-contracts/unittests src/lib.rs",
@@ -9721,13 +10421,15 @@
       40,
       42
     ],
-    "evidence": "evidence/bun.txt:249",
+    "evidence": "evidence/bun.txt:332",
     "rustEvidence": "evidence/rust.txt:363",
     "referenceAssertions": [
       506,
       520,
       528
-    ]
+    ],
+    "junitId": "workspace.test.ts::desktop_event_filters_survive_portable_validation",
+    "lane": "local"
   },
   {
     "target": "cloud-contracts/unittests src/lib.rs",
@@ -9740,11 +10442,13 @@
     "assertions": [
       51
     ],
-    "evidence": "evidence/bun.txt:250",
+    "evidence": "evidence/bun.txt:333",
     "rustEvidence": "evidence/rust.txt:358",
     "referenceAssertions": [
       541
-    ]
+    ],
+    "junitId": "workspace.test.ts::desktop_v1_interchange_fixture_is_accepted",
+    "lane": "local"
   },
   {
     "target": "cloud-contracts/unittests src/lib.rs",
@@ -9761,7 +10465,7 @@
       64,
       71
     ],
-    "evidence": "evidence/bun.txt:251",
+    "evidence": "evidence/bun.txt:334",
     "rustEvidence": "evidence/rust.txt:357",
     "referenceAssertions": [
       546,
@@ -9770,7 +10474,9 @@
       549,
       553,
       558
-    ]
+    ],
+    "junitId": "workspace.test.ts::documents_and_portable_collections_validate",
+    "lane": "local"
   },
   {
     "target": "cloud-contracts/unittests src/lib.rs",
@@ -9778,20 +10484,24 @@
     "reference": [
       "../crates/cloud-contracts/src/portable.rs:707"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "contracts.test.ts:101-126",
+    "assertions": [
+      113,
+      114,
+      125
+    ],
+    "evidence": "evidence/bun.txt:103",
     "rustEvidence": "evidence/rust.txt:356",
-    "gap": "portable lacks a verified Bun equivalent for jsonb_numeric_equivalence_preserves_exact_decimal_wire_values",
-    "area": "cloud-contracts/portable",
     "referenceAssertions": [
       721,
       722,
       733
     ],
-    "workstream": "application API and persistence",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Raw JSON decimal comparison only. No service-wide normalization.",
+    "junitId": "contracts.test.ts::jsonb_numeric_equivalence_preserves_exact_decimal_wire_values",
+    "lane": "unit"
   },
   {
     "target": "cloud-contracts/unittests src/lib.rs",
@@ -9808,7 +10518,7 @@
       119,
       127
     ],
-    "evidence": "evidence/bun.txt:253",
+    "evidence": "evidence/bun.txt:336",
     "rustEvidence": "evidence/rust.txt:360",
     "referenceAssertions": [
       600,
@@ -9816,7 +10526,9 @@
       603,
       608,
       613
-    ]
+    ],
+    "junitId": "workspace.test.ts::secrets_sources_and_unbounded_documents_are_refused",
+    "lane": "local"
   },
   {
     "target": "cloud-contracts/unittests src/lib.rs",
@@ -9832,7 +10544,7 @@
       150,
       155
     ],
-    "evidence": "evidence/bun.txt:254",
+    "evidence": "evidence/bun.txt:337",
     "rustEvidence": "evidence/rust.txt:359",
     "referenceAssertions": [
       632,
@@ -9840,7 +10552,9 @@
       635,
       636,
       637
-    ]
+    ],
+    "junitId": "workspace.test.ts::variables_accept_each_type_with_a_matching_value",
+    "lane": "local"
   },
   {
     "target": "cloud-contracts/unittests src/lib.rs",
@@ -9858,7 +10572,7 @@
       197,
       207
     ],
-    "evidence": "evidence/bun.txt:255",
+    "evidence": "evidence/bun.txt:338",
     "rustEvidence": "evidence/rust.txt:364",
     "referenceAssertions": [
       646,
@@ -9889,7 +10603,9 @@
       702,
       703,
       704
-    ]
+    ],
+    "junitId": "workspace.test.ts::variables_refuse_secrets_wrong_types_bad_names_and_oversize_values",
+    "lane": "local"
   },
   {
     "target": "cloud-contracts/unittests src/lib.rs",
@@ -9906,7 +10622,7 @@
       95,
       96
     ],
-    "evidence": "evidence/bun.txt:252",
+    "evidence": "evidence/bun.txt:335",
     "rustEvidence": "evidence/rust.txt:361",
     "referenceAssertions": [
       567,
@@ -9916,7 +10632,9 @@
       579,
       580,
       582
-    ]
+    ],
+    "junitId": "workspace.test.ts::workspace_accepts_manifest_ids_and_existing_keys_without_truncating_versions",
+    "lane": "local"
   },
   {
     "target": "cloud-contracts/unittests src/lib.rs",
@@ -9933,7 +10651,7 @@
       96,
       98
     ],
-    "evidence": "evidence/bun.txt:83",
+    "evidence": "evidence/bun.txt:102",
     "rustEvidence": "evidence/rust.txt:362",
     "referenceAssertions": [
       103,
@@ -9941,7 +10659,9 @@
       111,
       112,
       114
-    ]
+    ],
+    "junitId": "contracts.test.ts::snapshots_and_changes_refuse_duplicates_and_invalid_revisions",
+    "lane": "unit"
   },
   {
     "target": "cloud-peer-relay/unittests src/main.rs",
@@ -10052,7 +10772,9 @@
       334,
       339,
       349
-    ]
+    ],
+    "junitId": "assets.test.ts::sqlite_assets_upload_read_rename_and_guarded_delete",
+    "lane": "local"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -10068,14 +10790,16 @@
       24,
       25
     ],
-    "evidence": "evidence/bun.txt:136",
+    "evidence": "evidence/bun.txt:171",
     "rustEvidence": "evidence/rust.txt:374",
     "referenceAssertions": [
       92,
       99,
       100,
       101
-    ]
+    ],
+    "junitId": "history.test.ts::sqlite_auth_user_projection_round_trips_better_auth_shape",
+    "lane": "local"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -10083,13 +10807,24 @@
     "reference": [
       "../crates/cloud-persistence/src/sqlite_backups.rs:405"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "offline.test.ts:158-254",
+    "assertions": [
+      235,
+      236,
+      237,
+      238,
+      239,
+      240,
+      241,
+      244,
+      245,
+      248,
+      249,
+      250
+    ],
+    "evidence": "evidence/bun.txt:224",
     "rustEvidence": "evidence/rust.txt:376",
-    "gap": "sqlite_backups lacks a verified Bun equivalent for sqlite_backup_restores_and_exports_atomically",
-    "area": "cloud-persistence/sqlite_backups",
     "referenceAssertions": [
       481,
       482,
@@ -10097,8 +10832,10 @@
       484,
       491
     ],
-    "workstream": "storage and recovery",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Raw SQLite restore preview in an isolated in-memory store. Not an HTTP import or a publication path.",
+    "junitId": "offline.test.ts::sqlite_backup_restores_and_exports_atomically",
+    "lane": "local"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -10123,7 +10860,9 @@
       518,
       519,
       521
-    ]
+    ],
+    "junitId": "app.test.ts::sqlite_stored_backup_metadata_round_trips",
+    "lane": "local"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -10138,13 +10877,15 @@
       70,
       71
     ],
-    "evidence": "evidence/bun.txt:185",
+    "evidence": "evidence/bun.txt:238",
     "rustEvidence": "evidence/rust.txt:377",
     "referenceAssertions": [
       199,
       200,
       201
-    ]
+    ],
+    "junitId": "pages.test.ts::sqlite_catalog_page_is_pinned_to_requested_generation",
+    "lane": "local"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -10162,7 +10903,7 @@
       83,
       84
     ],
-    "evidence": "evidence/bun.txt:186",
+    "evidence": "evidence/bun.txt:239",
     "rustEvidence": "evidence/rust.txt:378",
     "referenceAssertions": [
       278,
@@ -10171,7 +10912,9 @@
       285,
       286,
       287
-    ]
+    ],
+    "junitId": "pages.test.ts::sqlite_catalog_pages_summaries_and_versions_are_generation_scoped",
+    "lane": "local"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -10188,14 +10931,16 @@
       94,
       95
     ],
-    "evidence": "evidence/bun.txt:166",
+    "evidence": "evidence/bun.txt:207",
     "rustEvidence": "evidence/rust.txt:379",
     "referenceAssertions": [
       348,
       355,
       363,
       370
-    ]
+    ],
+    "junitId": "library.test.ts::sqlite_catalog_v3_document_pages_filter_owner_and_publication",
+    "lane": "local"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -10213,7 +10958,7 @@
       96,
       97
     ],
-    "evidence": "evidence/bun.txt:187",
+    "evidence": "evidence/bun.txt:240",
     "rustEvidence": "evidence/rust.txt:381",
     "referenceAssertions": [
       311,
@@ -10222,7 +10967,9 @@
       323,
       324,
       325
-    ]
+    ],
+    "junitId": "pages.test.ts::sqlite_catalog_v3_plugins_filter_page_and_decode_metadata",
+    "lane": "local"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -10230,19 +10977,23 @@
     "reference": [
       "../crates/cloud-persistence/src/sqlite_driver.rs:1314"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "config.test.ts:40-48",
+    "assertions": [
+      45,
+      46,
+      47
+    ],
+    "evidence": "evidence/bun.txt:83",
     "rustEvidence": "evidence/rust.txt:380",
-    "gap": "sqlite_driver lacks a verified Bun equivalent for connect_options_redact_remote_auth_tokens_in_debug_output",
-    "area": "cloud-persistence/sqlite_driver",
     "referenceAssertions": [
       1319,
       1320
     ],
-    "workstream": "storage and recovery",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Offline reference configuration parser. Does not enable a hosted runtime or network client.",
+    "junitId": "config.test.ts::connect_options_redact_remote_auth_tokens_in_debug_output",
+    "lane": "unit"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -10255,11 +11006,13 @@
     "assertions": [
       242
     ],
-    "evidence": "evidence/bun.txt:160",
+    "evidence": "evidence/bun.txt:201",
     "rustEvidence": "evidence/rust.txt:382",
     "referenceAssertions": [
       1310
-    ]
+    ],
+    "junitId": "legacy.test.ts::memory_pool_reuses_shared_database_and_commits_transactions",
+    "lane": "local"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -10272,11 +11025,13 @@
     "assertions": [
       257
     ],
-    "evidence": "evidence/bun.txt:161",
+    "evidence": "evidence/bun.txt:202",
     "rustEvidence": "evidence/rust.txt:383",
     "referenceAssertions": [
       1347
-    ]
+    ],
+    "junitId": "legacy.test.ts::sqlite_constraint_errors_keep_sqlx_database_classification",
+    "lane": "local"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -10284,13 +11039,26 @@
     "reference": [
       "../crates/cloud-persistence/src/sqlite_integrations.rs:189"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "library.test.ts:157-178",
+    "assertions": [
+      163,
+      164,
+      165,
+      166,
+      167,
+      168,
+      169,
+      170,
+      171,
+      172,
+      173,
+      174,
+      175,
+      176
+    ],
+    "evidence": "evidence/bun.txt:209",
     "rustEvidence": "evidence/rust.txt:384",
-    "gap": "sqlite_integrations lacks a verified Bun equivalent for sqlite_integrations_deduplicate_redact_and_retain_events",
-    "area": "cloud-persistence/sqlite_integrations",
     "referenceAssertions": [
       197,
       201,
@@ -10300,8 +11068,10 @@
       220,
       224
     ],
-    "workstream": "application API and persistence",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "SQLite repository with opaque synthetic sealed bytes.",
+    "junitId": "library.test.ts::sqlite_integrations_deduplicate_redact_and_retain_events",
+    "lane": "local"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -10316,13 +11086,15 @@
       205,
       206
     ],
-    "evidence": "evidence/bun.txt:157",
+    "evidence": "evidence/bun.txt:198",
     "rustEvidence": "evidence/rust.txt:385",
     "referenceAssertions": [
       442,
       453,
       454
-    ]
+    ],
+    "junitId": "legacy.test.ts::sqlite_legacy_sync_enforces_revision_preconditions",
+    "lane": "local"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -10341,7 +11113,7 @@
       170,
       171
     ],
-    "evidence": "evidence/bun.txt:155",
+    "evidence": "evidence/bun.txt:196",
     "rustEvidence": "evidence/rust.txt:386",
     "referenceAssertions": [
       346,
@@ -10351,7 +11123,9 @@
       355,
       357,
       358
-    ]
+    ],
+    "junitId": "legacy.test.ts::sqlite_legacy_sync_mutates_lists_and_feeds_atomically",
+    "lane": "local"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -10365,12 +11139,14 @@
       197,
       198
     ],
-    "evidence": "evidence/bun.txt:156",
+    "evidence": "evidence/bun.txt:197",
     "rustEvidence": "evidence/rust.txt:387",
     "referenceAssertions": [
       408,
       418
-    ]
+    ],
+    "junitId": "legacy.test.ts::sqlite_legacy_sync_rejects_v1_overwrite_of_v2_library",
+    "lane": "local"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -10391,7 +11167,7 @@
       42,
       44
     ],
-    "evidence": "evidence/bun.txt:164",
+    "evidence": "evidence/bun.txt:205",
     "rustEvidence": "evidence/rust.txt:390",
     "referenceAssertions": [
       811,
@@ -10403,7 +11179,9 @@
       846,
       850,
       852
-    ]
+    ],
+    "junitId": "library.test.ts::sqlite_library_create_update_versions_and_delete",
+    "lane": "local"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -10425,7 +11203,7 @@
       67,
       68
     ],
-    "evidence": "evidence/bun.txt:165",
+    "evidence": "evidence/bun.txt:206",
     "rustEvidence": "evidence/rust.txt:392",
     "referenceAssertions": [
       866,
@@ -10437,7 +11215,9 @@
       886,
       890,
       894
-    ]
+    ],
+    "junitId": "library.test.ts::sqlite_library_publication_requires_independent_reviewer_and_hides_provenance",
+    "lane": "local"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -10445,19 +11225,24 @@
     "reference": [
       "../crates/cloud-persistence/src/sqlite_local.rs:392"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "sqld.test.ts:10-83",
+    "assertions": [
+      12,
+      46,
+      71
+    ],
+    "evidence": "evidence/bun.txt:315",
     "rustEvidence": "evidence/rust.txt:668",
-    "gap": "sqlite_local lacks a verified Bun equivalent for remote_sqld_runs_migrations_transactions_and_constraint_classification",
-    "area": "cloud-persistence/sqlite_local",
+    "driver": "sqld 0.24.32",
     "referenceAssertions": [
       403,
       427
     ],
-    "workstream": "storage and recovery",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Temporary loopback sqld 0.24.32 over HTTP. No hosted adapter.",
+    "junitId": "sqld.test.ts::remote_sqld_runs_migrations_transactions_and_constraint_classification",
+    "lane": "sqld"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -10470,11 +11255,13 @@
     "assertions": [
       230
     ],
-    "evidence": "evidence/bun.txt:159",
+    "evidence": "evidence/bun.txt:200",
     "rustEvidence": "evidence/rust.txt:418",
     "referenceAssertions": [
       385
-    ]
+    ],
+    "junitId": "legacy.test.ts::sqlite_local_connects_file_urls",
+    "lane": "local"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -10490,12 +11277,14 @@
       217,
       218
     ],
-    "evidence": "evidence/bun.txt:158",
+    "evidence": "evidence/bun.txt:199",
     "rustEvidence": "evidence/rust.txt:406",
     "referenceAssertions": [
       373,
       374
-    ]
+    ],
+    "junitId": "legacy.test.ts::sqlite_local_runner_is_idempotent_and_exposes_repositories",
+    "lane": "local"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -10508,7 +11297,7 @@
     "assertions": null,
     "evidence": null,
     "rustEvidence": "evidence/rust.txt:405",
-    "gap": "sqlite_local lacks a verified Bun equivalent for sqlite_publication_pipeline_repositories_enforce_the_release_state_machine",
+    "gap": "Missing transactional SQLite upload, verification and release transitions with publisher authority checks.",
     "area": "cloud-persistence/sqlite_local",
     "referenceAssertions": [
       499,
@@ -10523,7 +11312,8 @@
       595
     ],
     "workstream": "storage and recovery",
-    "constraint": "implementation gap"
+    "constraint": "verified integration required",
+    "queueAt": "2f2cce5"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -10549,7 +11339,9 @@
       237,
       238,
       239
-    ]
+    ],
+    "junitId": "app.test.ts::create_list_read_and_reviewer_fanout",
+    "lane": "local"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -10711,7 +11503,9 @@
       192,
       193,
       194
-    ]
+    ],
+    "junitId": "app.test.ts::sqlite_plans_usage_and_admin_assignment",
+    "lane": "local"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -11012,7 +11806,7 @@
       259,
       260
     ],
-    "evidence": "evidence/bun.txt:259",
+    "evidence": "evidence/bun.txt:342",
     "rustEvidence": "evidence/rust.txt:413",
     "referenceAssertions": [
       491,
@@ -11020,7 +11814,9 @@
       519,
       532,
       533
-    ]
+    ],
+    "junitId": "workspace.test.ts::sqlite_workspace_epochs_preconditions_and_noops_match_contracts",
+    "lane": "local"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -11039,7 +11835,7 @@
       250,
       251
     ],
-    "evidence": "evidence/bun.txt:258",
+    "evidence": "evidence/bun.txt:341",
     "rustEvidence": "evidence/rust.txt:414",
     "referenceAssertions": [
       472,
@@ -11049,7 +11845,9 @@
       482,
       484,
       485
-    ]
+    ],
+    "junitId": "workspace.test.ts::sqlite_workspace_mutates_feeds_and_snapshots_atomically",
+    "lane": "local"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -11064,13 +11862,15 @@
       275,
       276
     ],
-    "evidence": "evidence/bun.txt:260",
+    "evidence": "evidence/bun.txt:343",
     "rustEvidence": "evidence/rust.txt:417",
     "referenceAssertions": [
       552,
       553,
       558
-    ]
+    ],
+    "junitId": "workspace.test.ts::sqlite_workspace_retention_refuses_missing_suffix",
+    "lane": "local"
   },
   {
     "target": "cloud-snapshot/unittests src/lib.rs",
@@ -11229,7 +12029,7 @@
       67,
       69
     ],
-    "evidence": "evidence/bun.txt:177",
+    "evidence": "evidence/bun.txt:220",
     "rustEvidence": "evidence/rust.txt:429",
     "referenceAssertions": [
       427,
@@ -11237,7 +12037,9 @@
       432,
       433,
       435
-    ]
+    ],
+    "junitId": "offline.test.ts::backup_lock_excludes_open_stores_and_other_backups",
+    "lane": "local"
   },
   {
     "target": "cloud-storage/unittests src/lib.rs",
@@ -11251,11 +12053,13 @@
       51,
       52
     ],
-    "evidence": "evidence/bun.txt:176",
+    "evidence": "evidence/bun.txt:219",
     "rustEvidence": "evidence/rust.txt:430",
     "referenceAssertions": [
       412
-    ]
+    ],
+    "junitId": "offline.test.ts::concurrent_different_uploads_cannot_replace_each_other",
+    "lane": "local"
   },
   {
     "target": "cloud-storage/unittests src/lib.rs",
@@ -11276,7 +12080,7 @@
       37,
       38
     ],
-    "evidence": "evidence/bun.txt:175",
+    "evidence": "evidence/bun.txt:218",
     "rustEvidence": "evidence/rust.txt:432",
     "referenceAssertions": [
       359,
@@ -11288,7 +12092,9 @@
       388,
       390,
       394
-    ]
+    ],
+    "junitId": "offline.test.ts::immutable_content_is_bounded_verified_and_never_overwritten",
+    "lane": "local"
   },
   {
     "target": "cloud-storage/unittests src/lib.rs",
@@ -11296,13 +12102,21 @@
     "reference": [
       "../crates/cloud-storage/src/lib.rs:880"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "quarantine.test.ts:78-91",
+    "assertions": [
+      81,
+      83,
+      84,
+      85,
+      86,
+      87,
+      88,
+      89,
+      90
+    ],
+    "evidence": "evidence/bun.txt:292",
     "rustEvidence": "evidence/rust.txt:434",
-    "gap": "lib lacks a verified Bun equivalent for inspection_capability_is_bound_to_object_version_and_attachment",
-    "area": "cloud-storage/tests",
     "referenceAssertions": [
       890,
       896,
@@ -11314,8 +12128,10 @@
       936,
       940
     ],
-    "workstream": "storage and recovery",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "AWS SDK and loopback versioning fixture only. No cloud or live object claim.",
+    "junitId": "quarantine.test.ts::inspection_capability_is_bound_to_object_version_and_attachment",
+    "lane": "local"
   },
   {
     "target": "cloud-storage/unittests src/lib.rs",
@@ -11323,13 +12139,17 @@
     "reference": [
       "../crates/cloud-storage/src/lib.rs:706"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "quarantine.test.ts:92-134",
+    "assertions": [
+      117,
+      121,
+      123,
+      131,
+      133
+    ],
+    "evidence": "evidence/bun.txt:293",
     "rustEvidence": "evidence/rust.txt:431",
-    "gap": "lib lacks a verified Bun equivalent for local_capabilities_bind_key_size_digest_expiry_and_scope",
-    "area": "cloud-storage/tests",
     "referenceAssertions": [
       736,
       739,
@@ -11341,8 +12161,10 @@
       778,
       786
     ],
-    "workstream": "storage and recovery",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Private local volume and scoped MAC library. No HTTP capability issuer.",
+    "junitId": "quarantine.test.ts::local_capabilities_bind_key_size_digest_expiry_and_scope",
+    "lane": "local"
   },
   {
     "target": "cloud-storage/unittests src/lib.rs",
@@ -11350,13 +12172,19 @@
     "reference": [
       "../crates/cloud-storage/src/lib.rs:834"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "quarantine.test.ts:63-77",
+    "assertions": [
+      66,
+      67,
+      68,
+      72,
+      74,
+      75,
+      76
+    ],
+    "evidence": "evidence/bun.txt:291",
     "rustEvidence": "evidence/rust.txt:435",
-    "gap": "lib lacks a verified Bun equivalent for presigned_upload_binds_required_headers",
-    "area": "cloud-storage/tests",
     "referenceAssertions": [
       844,
       850,
@@ -11366,8 +12194,10 @@
       872,
       875
     ],
-    "workstream": "storage and recovery",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "AWS SDK and loopback versioning fixture only. No cloud or live object claim.",
+    "junitId": "quarantine.test.ts::presigned_upload_binds_required_headers",
+    "lane": "local"
   },
   {
     "target": "cloud-storage/unittests src/lib.rs",
@@ -11375,13 +12205,16 @@
     "reference": [
       "../crates/cloud-storage/src/lib.rs:789"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "quarantine.test.ts:45-62",
+    "assertions": [
+      48,
+      49,
+      51,
+      59
+    ],
+    "evidence": "evidence/bun.txt:290",
     "rustEvidence": "evidence/rust.txt:433",
-    "gap": "lib lacks a verified Bun equivalent for validates_quarantine_paths_and_endpoints",
-    "area": "cloud-storage/tests",
     "referenceAssertions": [
       791,
       792,
@@ -11392,8 +12225,10 @@
       815,
       821
     ],
-    "workstream": "storage and recovery",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "AWS SDK and loopback versioning fixture only. No cloud or live object claim.",
+    "junitId": "quarantine.test.ts::validates_quarantine_paths_and_endpoints",
+    "lane": "local"
   },
   {
     "target": "cloud-verifier/unittests src/lib.rs",
@@ -11576,13 +12411,17 @@
     "reference": [
       "../crates/devtools-core/tests/acceptance.rs:9"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "partial",
+    "fixture": "prebuilt.test.ts:127-141",
+    "assertions": [
+      132,
+      133,
+      134,
+      137
+    ],
+    "evidence": "evidence/bun.txt:285",
     "rustEvidence": "evidence/rust.txt:499",
-    "gap": "acceptance lacks a verified Bun equivalent for a_port_held_by_another_server_is_neither_reused_nor_touched",
-    "area": "devtools-core/a_port_held_by_another_server_is_neither_reused_nor_touched",
+    "gap": "Verified installed release and busy port refusal with no PID or cluster. No managed successful pgrust startup path.",
     "referenceAssertions": [
       16,
       18,
@@ -11590,7 +12429,10 @@
       21
     ],
     "workstream": "developer tools and process management",
-    "constraint": "implementation gap"
+    "constraint": "verified integration required",
+    "queueAt": "2f2cce5",
+    "junitId": "prebuilt.test.ts::a_port_held_by_another_server_is_neither_reused_nor_touched",
+    "lane": "local"
   },
   {
     "target": "devtools-core/tests/acceptance.rs",
@@ -11598,20 +12440,24 @@
     "reference": [
       "../crates/devtools-core/tests/acceptance.rs:54"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "prebuilt.test.ts:60-70",
+    "assertions": [
+      63,
+      68,
+      69
+    ],
+    "evidence": "evidence/bun.txt:279",
     "rustEvidence": "evidence/rust.txt:498",
-    "gap": "acceptance lacks a verified Bun equivalent for installing_twice_needs_force_and_a_failed_upgrade_keeps_the_working_install",
-    "area": "devtools-core/installing_twice_needs_force_and_a_failed_upgrade_keeps_the_working_install",
     "referenceAssertions": [
       66,
       81,
       82
     ],
-    "workstream": "developer tools and process management",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Local installer with synthetic executable fixtures, no positive SQL engine claim.",
+    "junitId": "prebuilt.test.ts::installing_twice_needs_force_and_a_failed_upgrade_keeps_the_working_install",
+    "lane": "local"
   },
   {
     "target": "devtools-core/tests/acceptance.rs",
@@ -11619,19 +12465,22 @@
     "reference": [
       "../crates/devtools-core/tests/acceptance.rs:34"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "prebuilt.test.ts:82-92",
+    "assertions": [
+      90,
+      91
+    ],
+    "evidence": "evidence/bun.txt:282",
     "rustEvidence": "evidence/rust.txt:497",
-    "gap": "acceptance lacks a verified Bun equivalent for modifying_the_backend_never_changes_the_installed_binary_or_its_hash",
-    "area": "devtools-core/modifying_the_backend_never_changes_the_installed_binary_or_its_hash",
     "referenceAssertions": [
       49,
       50
     ],
-    "workstream": "developer tools and process management",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Local installer with synthetic executable fixtures, no positive SQL engine claim.",
+    "junitId": "prebuilt.test.ts::modifying_the_backend_never_changes_the_installed_binary_or_its_hash",
+    "lane": "local"
   },
   {
     "target": "devtools-core/tests/acceptance.rs",
@@ -11639,19 +12488,24 @@
     "reference": [
       "../crates/devtools-core/tests/acceptance.rs:86"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "partial",
+    "fixture": "prebuilt.test.ts:142-149",
+    "assertions": [
+      147,
+      148
+    ],
+    "evidence": "evidence/bun.txt:286",
     "rustEvidence": "evidence/rust.txt:501",
-    "gap": "acceptance lacks a verified Bun equivalent for reset_refuses_without_yes_and_never_touches_the_dev_database",
-    "area": "devtools-core/reset_refuses_without_yes_and_never_touches_the_dev_database",
+    "gap": "CLI enforces confirmation, target isolation and stopped server refusal. Actual reset requires verified managed database ownership.",
     "referenceAssertions": [
       90,
       97
     ],
     "workstream": "developer tools and process management",
-    "constraint": "implementation gap"
+    "constraint": "verified integration required",
+    "queueAt": "2f2cce5",
+    "junitId": "prebuilt.test.ts::reset_refuses_without_yes_and_never_touches_the_dev_database",
+    "lane": "local"
   },
   {
     "target": "devtools-core/tests/acceptance.rs",
@@ -11665,11 +12519,13 @@
       123,
       124
     ],
-    "evidence": "evidence/bun.txt:92",
+    "evidence": "evidence/bun.txt:112",
     "rustEvidence": "evidence/rust.txt:500",
     "referenceAssertions": [
       30
-    ]
+    ],
+    "junitId": "dev.test.ts::status_of_an_uninstalled_database_is_a_clean_report_not_an_error",
+    "lane": "local"
   },
   {
     "target": "devtools-core/tests/no_cargo.rs",
@@ -11682,7 +12538,7 @@
     "assertions": null,
     "evidence": null,
     "rustEvidence": "evidence/rust.txt:504",
-    "gap": "no_cargo lacks a verified Bun equivalent for db_up_never_invokes_cargo",
+    "gap": "No managed pgrust initialization, timeout and child shutdown path. Missing installation refusal alone is insufficient.",
     "area": "devtools-core/db_up_never_invokes_cargo",
     "referenceAssertions": [
       36,
@@ -11693,7 +12549,8 @@
       53
     ],
     "workstream": "developer tools and process management",
-    "constraint": "implementation gap"
+    "constraint": "verified integration required",
+    "queueAt": "2f2cce5"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -11701,20 +12558,24 @@
     "reference": [
       "../crates/devtools-core/src/binary.rs:434"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "prebuilt.test.ts:46-59",
+    "assertions": [
+      49,
+      57,
+      58
+    ],
+    "evidence": "evidence/bun.txt:278",
     "rustEvidence": "evidence/rust.txt:493",
-    "gap": "binary lacks a verified Bun equivalent for a_failed_install_keeps_the_previous_one",
-    "area": "devtools-core/binary",
     "referenceAssertions": [
       446,
       447,
       453
     ],
-    "workstream": "developer tools and process management",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Local installer with synthetic executable fixtures, no positive SQL engine claim.",
+    "junitId": "prebuilt.test.ts::a_failed_install_keeps_the_previous_one",
+    "lane": "local"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -11722,18 +12583,20 @@
     "reference": [
       "../crates/devtools-core/src/binary.rs:457"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "prebuilt.test.ts:71-76",
+    "assertions": [
+      73
+    ],
+    "evidence": "evidence/bun.txt:280",
     "rustEvidence": "evidence/rust.txt:460",
-    "gap": "binary lacks a verified Bun equivalent for a_release_without_share_is_refused",
-    "area": "devtools-core/binary",
     "referenceAssertions": [
       464
     ],
-    "workstream": "developer tools and process management",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Local installer with synthetic executable fixtures, no positive SQL engine claim.",
+    "junitId": "prebuilt.test.ts::a_release_without_share_is_refused",
+    "lane": "local"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -11741,19 +12604,22 @@
     "reference": [
       "../crates/devtools-core/src/binary.rs:472"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "prebuilt.test.ts:107-115",
+    "assertions": [
+      112,
+      114
+    ],
+    "evidence": "evidence/bun.txt:284",
     "rustEvidence": "evidence/rust.txt:462",
-    "gap": "binary lacks a verified Bun equivalent for features_are_detected_from_the_source_manifest",
-    "area": "devtools-core/binary",
     "referenceAssertions": [
       477,
       482
     ],
-    "workstream": "developer tools and process management",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Local installer with synthetic executable fixtures, no positive SQL engine claim.",
+    "junitId": "prebuilt.test.ts::features_are_detected_from_the_source_manifest",
+    "lane": "local"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -11761,13 +12627,16 @@
     "reference": [
       "../crates/devtools-core/src/binary.rs:404"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "prebuilt.test.ts:93-106",
+    "assertions": [
+      96,
+      101,
+      103,
+      105
+    ],
+    "evidence": "evidence/bun.txt:283",
     "rustEvidence": "evidence/rust.txt:486",
-    "gap": "binary lacks a verified Bun equivalent for install_verify_and_detect_tampering",
-    "area": "devtools-core/binary",
     "referenceAssertions": [
       414,
       415,
@@ -11776,8 +12645,10 @@
       420,
       426
     ],
-    "workstream": "developer tools and process management",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Local installer with synthetic executable fixtures, no positive SQL engine claim.",
+    "junitId": "prebuilt.test.ts::install_verify_and_detect_tampering",
+    "lane": "local"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -11785,19 +12656,22 @@
     "reference": [
       "../crates/devtools-core/src/binary.rs:395"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "prebuilt.test.ts:77-81",
+    "assertions": [
+      79,
+      80
+    ],
+    "evidence": "evidence/bun.txt:281",
     "rustEvidence": "evidence/rust.txt:461",
-    "gap": "binary lacks a verified Bun equivalent for missing_binary_gives_the_install_instruction_and_never_builds",
-    "area": "devtools-core/binary",
     "referenceAssertions": [
       399,
       400
     ],
-    "workstream": "developer tools and process management",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Local installer with synthetic executable fixtures, no positive SQL engine claim.",
+    "junitId": "prebuilt.test.ts::missing_binary_gives_the_install_instruction_and_never_builds",
+    "lane": "local"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -11811,12 +12685,14 @@
       292,
       293
     ],
-    "evidence": "evidence/bun.txt:112",
+    "evidence": "evidence/bun.txt:132",
     "rustEvidence": "evidence/rust.txt:463",
     "referenceAssertions": [
       137,
       139
-    ]
+    ],
+    "junitId": "dev.test.ts::the_backend_set_never_contains_the_tools_or_the_old_launcher",
+    "lane": "local"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -11831,7 +12707,7 @@
       156,
       157
     ],
-    "evidence": "evidence/bun.txt:95",
+    "evidence": "evidence/bun.txt:115",
     "rustEvidence": "evidence/rust.txt:469",
     "referenceAssertions": [
       82,
@@ -11839,7 +12715,9 @@
       84,
       85,
       86
-    ]
+    ],
+    "junitId": "dev.test.ts::clean_keeps_the_install_the_database_and_the_pid",
+    "lane": "local"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -11854,14 +12732,16 @@
       161,
       162
     ],
-    "evidence": "evidence/bun.txt:96",
+    "evidence": "evidence/bun.txt:116",
     "rustEvidence": "evidence/rust.txt:464",
     "referenceAssertions": [
       472,
       473,
       476,
       483
-    ]
+    ],
+    "junitId": "dev.test.ts::config_defaults_follow_the_plan_and_reject_auto_build",
+    "lane": "local"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -11874,11 +12754,13 @@
     "assertions": [
       178
     ],
-    "evidence": "evidence/bun.txt:99",
+    "evidence": "evidence/bun.txt:119",
     "rustEvidence": "evidence/rust.txt:465",
     "referenceAssertions": [
       437
-    ]
+    ],
+    "junitId": "dev.test.ts::database_url_default_port",
+    "lane": "local"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -11893,13 +12775,15 @@
       184,
       187
     ],
-    "evidence": "evidence/bun.txt:100",
+    "evidence": "evidence/bun.txt:120",
     "rustEvidence": "evidence/rust.txt:466",
     "referenceAssertions": [
       447,
       453,
       459
-    ]
+    ],
+    "junitId": "dev.test.ts::database_url_rejects_remote_injection_and_missing_password",
+    "lane": "local"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -11913,14 +12797,16 @@
       174,
       175
     ],
-    "evidence": "evidence/bun.txt:98",
+    "evidence": "evidence/bun.txt:118",
     "rustEvidence": "evidence/rust.txt:467",
     "referenceAssertions": [
       429,
       430,
       431,
       432
-    ]
+    ],
+    "junitId": "dev.test.ts::database_url_valid",
+    "lane": "local"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -11933,11 +12819,13 @@
     "assertions": [
       196
     ],
-    "evidence": "evidence/bun.txt:102",
+    "evidence": "evidence/bun.txt:122",
     "rustEvidence": "evidence/rust.txt:468",
     "referenceAssertions": [
       465
-    ]
+    ],
+    "junitId": "dev.test.ts::debug_never_prints_the_password",
+    "lane": "local"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -11950,13 +12838,15 @@
     "assertions": [
       165
     ],
-    "evidence": "evidence/bun.txt:97",
+    "evidence": "evidence/bun.txt:117",
     "rustEvidence": "evidence/rust.txt:473",
     "referenceAssertions": [
       489,
       490,
       491
-    ]
+    ],
+    "junitId": "dev.test.ts::partial_toml_uses_defaults",
+    "lane": "local"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -11969,11 +12859,13 @@
     "assertions": [
       199
     ],
-    "evidence": "evidence/bun.txt:103",
+    "evidence": "evidence/bun.txt:123",
     "rustEvidence": "evidence/rust.txt:470",
     "referenceAssertions": [
       661
-    ]
+    ],
+    "junitId": "dev.test.ts::database_urls_encode_credentials",
+    "lane": "local"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -11981,21 +12873,26 @@
     "reference": [
       "../crates/devtools-core/src/database.rs:630"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "planning.test.ts:17-27",
+    "assertions": [
+      19,
+      20,
+      21,
+      24
+    ],
+    "evidence": "evidence/bun.txt:257",
     "rustEvidence": "evidence/rust.txt:471",
-    "gap": "database lacks a verified Bun equivalent for reset_needs_yes_and_never_names_the_dev_database",
-    "area": "devtools-core/database",
     "referenceAssertions": [
       632,
       636,
       643,
       649
     ],
-    "workstream": "developer tools and process management",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Command planning, diagnostics or reference output parsing only. Does not execute the Rust backend.",
+    "junitId": "planning.test.ts::reset_needs_yes_and_never_names_the_dev_database",
+    "lane": "unit"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -12003,21 +12900,26 @@
     "reference": [
       "../crates/devtools-core/src/dev.rs:351"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "planning.test.ts:47-58",
+    "assertions": [
+      54,
+      55,
+      56,
+      57
+    ],
+    "evidence": "evidence/bun.txt:261",
     "rustEvidence": "evidence/rust.txt:472",
-    "gap": "dev lacks a verified Bun equivalent for backend_env_never_carries_build_variables_and_respects_the_callers",
-    "area": "devtools-core/dev",
     "referenceAssertions": [
       355,
       357,
       362,
       363
     ],
-    "workstream": "developer tools and process management",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Command planning, diagnostics or reference output parsing only. Does not execute the Rust backend.",
+    "junitId": "planning.test.ts::backend_env_never_carries_build_variables_and_respects_the_callers",
+    "lane": "unit"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -12030,7 +12932,7 @@
     "assertions": [
       313
     ],
-    "evidence": "evidence/bun.txt:113",
+    "evidence": "evidence/bun.txt:133",
     "rustEvidence": "evidence/rust.txt:474",
     "referenceAssertions": [
       311,
@@ -12045,7 +12947,9 @@
       339,
       340,
       344
-    ]
+    ],
+    "junitId": "dev.test.ts::only_backend_changes_restart_the_backend",
+    "lane": "local"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -12059,12 +12963,14 @@
       285,
       286
     ],
-    "evidence": "evidence/bun.txt:111",
+    "evidence": "evidence/bun.txt:131",
     "rustEvidence": "evidence/rust.txt:476",
     "referenceAssertions": [
       232,
       233
-    ]
+    ],
+    "junitId": "dev.test.ts::cargo_config_keys_that_affect_fingerprints_are_found",
+    "lane": "local"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -12079,14 +12985,16 @@
       275,
       276
     ],
-    "evidence": "evidence/bun.txt:110",
+    "evidence": "evidence/bun.txt:130",
     "rustEvidence": "evidence/rust.txt:475",
     "referenceAssertions": [
       213,
       214,
       215,
       219
-    ]
+    ],
+    "junitId": "dev.test.ts::scripts_that_export_build_variables_are_reported_but_not_changed",
+    "lane": "local"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -12101,12 +13009,14 @@
       345,
       350
     ],
-    "evidence": "evidence/bun.txt:116",
+    "evidence": "evidence/bun.txt:136",
     "rustEvidence": "evidence/rust.txt:479",
     "referenceAssertions": [
       123,
       124
-    ]
+    ],
+    "junitId": "dev.test.ts::a_closed_port_is_unhealthy_without_a_sql_attempt",
+    "lane": "local"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -12120,12 +13030,14 @@
       324,
       327
     ],
-    "evidence": "evidence/bun.txt:115",
+    "evidence": "evidence/bun.txt:135",
     "rustEvidence": "evidence/rust.txt:477",
     "referenceAssertions": [
       103,
       107
-    ]
+    ],
+    "junitId": "dev.test.ts::identity_requires_pgrust_in_version",
+    "lane": "local"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -12133,19 +13045,22 @@
     "reference": [
       "../crates/devtools-core/src/probe.rs:845"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "planning.test.ts:28-31",
+    "assertions": [
+      29,
+      30
+    ],
+    "evidence": "evidence/bun.txt:258",
     "rustEvidence": "evidence/rust.txt:478",
-    "gap": "probe lacks a verified Bun equivalent for identifiers_are_quoted",
-    "area": "devtools-core/probe",
     "referenceAssertions": [
       846,
       847
     ],
-    "workstream": "developer tools and process management",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Command planning, diagnostics or reference output parsing only. Does not execute the Rust backend.",
+    "junitId": "planning.test.ts::identifiers_are_quoted",
+    "lane": "unit"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -12159,12 +13074,14 @@
       190,
       191
     ],
-    "evidence": "evidence/bun.txt:101",
+    "evidence": "evidence/bun.txt:121",
     "rustEvidence": "evidence/rust.txt:482",
     "referenceAssertions": [
       852,
       853
-    ]
+    ],
+    "junitId": "dev.test.ts::url_options_require_a_database",
+    "lane": "local"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -12172,20 +13089,24 @@
     "reference": [
       "../crates/devtools-core/src/process.rs:207"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "planning.test.ts:37-46",
+    "assertions": [
+      39,
+      42,
+      45
+    ],
+    "evidence": "evidence/bun.txt:260",
     "rustEvidence": "evidence/rust.txt:480",
-    "gap": "process lacks a verified Bun equivalent for cargo_commands_never_touch_the_users_build_environment",
-    "area": "devtools-core/process",
     "referenceAssertions": [
       209,
       212,
       215
     ],
-    "workstream": "developer tools and process management",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Command planning, diagnostics or reference output parsing only. Does not execute the Rust backend.",
+    "junitId": "planning.test.ts::cargo_commands_never_touch_the_users_build_environment",
+    "lane": "unit"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -12193,19 +13114,22 @@
     "reference": [
       "../crates/devtools-core/src/process.rs:219"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "prebuilt.test.ts:150-182",
+    "assertions": [
+      170,
+      173,
+      176
+    ],
+    "evidence": "evidence/bun.txt:287",
     "rustEvidence": "evidence/rust.txt:481",
-    "gap": "process lacks a verified Bun equivalent for only_a_listening_port_is_reported_busy",
-    "area": "devtools-core/process",
     "referenceAssertions": [
       228,
       230
     ],
-    "workstream": "developer tools and process management",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "junitId": "prebuilt.test.ts::only_a_listening_port_is_reported_busy",
+    "lane": "local"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -12220,14 +13144,16 @@
       320,
       321
     ],
-    "evidence": "evidence/bun.txt:114",
+    "evidence": "evidence/bun.txt:134",
     "rustEvidence": "evidence/rust.txt:483",
     "referenceAssertions": [
       237,
       238,
       239,
       240
-    ]
+    ],
+    "junitId": "dev.test.ts::our_own_pid_belongs_to_the_test_binary_and_not_to_something_else",
+    "lane": "local"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -12240,7 +13166,7 @@
     "assertions": [
       230
     ],
-    "evidence": "evidence/bun.txt:107",
+    "evidence": "evidence/bun.txt:127",
     "rustEvidence": "evidence/rust.txt:484",
     "referenceAssertions": [
       536,
@@ -12249,7 +13175,9 @@
       545,
       552,
       556
-    ]
+    ],
+    "junitId": "dev.test.ts::overall_status_never_calls_an_empty_history_a_pass",
+    "lane": "local"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -12268,7 +13196,7 @@
       256,
       257
     ],
-    "evidence": "evidence/bun.txt:108",
+    "evidence": "evidence/bun.txt:128",
     "rustEvidence": "evidence/rust.txt:488",
     "referenceAssertions": [
       618,
@@ -12278,7 +13206,9 @@
       636,
       637,
       641
-    ]
+    ],
+    "junitId": "dev.test.ts::a_run_that_executed_nothing_is_not_a_pass",
+    "lane": "local"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -12286,19 +13216,23 @@
     "reference": [
       "../crates/devtools-core/src/tests.rs:549"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "planning.test.ts:32-36",
+    "assertions": [
+      33,
+      34,
+      35
+    ],
+    "evidence": "evidence/bun.txt:259",
     "rustEvidence": "evidence/rust.txt:485",
-    "gap": "tests lacks a verified Bun equivalent for database_tests_run_serially_unless_parallel_is_enabled",
-    "area": "devtools-core/tests",
     "referenceAssertions": [
       550,
       552
     ],
-    "workstream": "developer tools and process management",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Command planning, diagnostics or reference output parsing only. Does not execute the Rust backend.",
+    "junitId": "planning.test.ts::database_tests_run_serially_unless_parallel_is_enabled",
+    "lane": "unit"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -12306,20 +13240,24 @@
     "reference": [
       "../crates/devtools-core/src/tests.rs:569"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "planning.test.ts:59-91",
+    "assertions": [
+      75,
+      78,
+      83
+    ],
+    "evidence": "evidence/bun.txt:262",
     "rustEvidence": "evidence/rust.txt:487",
-    "gap": "tests lacks a verified Bun equivalent for marked_database_tests_are_discovered_by_name",
-    "area": "devtools-core/tests",
     "referenceAssertions": [
       580,
       588,
       594
     ],
-    "workstream": "developer tools and process management",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Command planning, diagnostics or reference output parsing only. Does not execute the Rust backend.",
+    "junitId": "planning.test.ts::marked_database_tests_are_discovered_by_name",
+    "lane": "unit"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -12327,21 +13265,26 @@
     "reference": [
       "../crates/devtools-core/src/tests.rs:556"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "planning.test.ts:92-118",
+    "assertions": [
+      114,
+      115,
+      116,
+      117
+    ],
+    "evidence": "evidence/bun.txt:263",
     "rustEvidence": "evidence/rust.txt:490",
-    "gap": "tests lacks a verified Bun equivalent for output_is_folded_across_suites",
-    "area": "devtools-core/tests",
     "referenceAssertions": [
       558,
       559,
       560,
       561
     ],
-    "workstream": "developer tools and process management",
-    "constraint": "implementation gap"
+    "queueAt": "2f2cce5",
+    "scope": "Command planning, diagnostics or reference output parsing only. Does not execute the Rust backend.",
+    "junitId": "planning.test.ts::output_is_folded_across_suites",
+    "lane": "unit"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -12355,12 +13298,14 @@
       260,
       261
     ],
-    "evidence": "evidence/bun.txt:109",
+    "evidence": "evidence/bun.txt:129",
     "rustEvidence": "evidence/rust.txt:489",
     "referenceAssertions": [
       646,
       650
-    ]
+    ],
+    "junitId": "dev.test.ts::statuses_serialize_as_stable_snake_case",
+    "lane": "local"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -12374,14 +13319,16 @@
       207,
       209
     ],
-    "evidence": "evidence/bun.txt:104",
+    "evidence": "evidence/bun.txt:124",
     "rustEvidence": "evidence/rust.txt:491",
     "referenceAssertions": [
       161,
       162,
       163,
       164
-    ]
+    ],
+    "junitId": "dev.test.ts::identifiers",
+    "lane": "local"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -12394,13 +13341,15 @@
     "assertions": [
       212
     ],
-    "evidence": "evidence/bun.txt:105",
+    "evidence": "evidence/bun.txt:125",
     "rustEvidence": "evidence/rust.txt:492",
     "referenceAssertions": [
       154,
       155,
       156
-    ]
+    ],
+    "junitId": "dev.test.ts::rfc3339_known_values",
+    "lane": "local"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -12414,12 +13363,14 @@
       225,
       227
     ],
-    "evidence": "evidence/bun.txt:106",
+    "evidence": "evidence/bun.txt:126",
     "rustEvidence": "evidence/rust.txt:494",
     "referenceAssertions": [
       175,
       177
-    ]
+    ],
+    "junitId": "dev.test.ts::tree_hash_ignores_skipped_names_and_is_stable",
+    "lane": "local"
   },
   {
     "target": "devtools/tests/cli.rs",
@@ -12434,7 +13385,7 @@
       72,
       73
     ],
-    "evidence": "evidence/bun.txt:86",
+    "evidence": "evidence/bun.txt:106",
     "rustEvidence": "evidence/rust.txt:453",
     "referenceAssertions": [
       50,
@@ -12444,7 +13395,9 @@
       58,
       59,
       60
-    ]
+    ],
+    "junitId": "dev.test.ts::a_failing_test_gives_a_non_zero_exit_and_names_the_failure",
+    "lane": "local"
   },
   {
     "target": "devtools/tests/cli.rs",
@@ -12457,11 +13410,13 @@
     "assertions": [
       91
     ],
-    "evidence": "evidence/bun.txt:88",
+    "evidence": "evidence/bun.txt:108",
     "rustEvidence": "evidence/rust.txt:452",
     "referenceAssertions": [
       84
-    ]
+    ],
+    "junitId": "dev.test.ts::a_run_with_no_tests_is_skipped_never_passed",
+    "lane": "local"
   },
   {
     "target": "devtools/tests/cli.rs",
@@ -12477,7 +13432,7 @@
       148,
       149
     ],
-    "evidence": "evidence/bun.txt:94",
+    "evidence": "evidence/bun.txt:114",
     "rustEvidence": "evidence/rust.txt:455",
     "referenceAssertions": [
       159,
@@ -12485,7 +13440,9 @@
       161,
       162,
       163
-    ]
+    ],
+    "junitId": "dev.test.ts::clean_removes_generated_files_and_keeps_the_install_and_data",
+    "lane": "local"
   },
   {
     "target": "devtools/tests/cli.rs",
@@ -12499,12 +13456,14 @@
       112,
       113
     ],
-    "evidence": "evidence/bun.txt:90",
+    "evidence": "evidence/bun.txt:110",
     "rustEvidence": "evidence/rust.txt:450",
     "referenceAssertions": [
       111,
       113
-    ]
+    ],
+    "junitId": "dev.test.ts::db_up_without_an_install_explains_how_to_install_and_fails",
+    "lane": "local"
   },
   {
     "target": "devtools/tests/cli.rs",
@@ -12519,13 +13478,15 @@
       118,
       119
     ],
-    "evidence": "evidence/bun.txt:91",
+    "evidence": "evidence/bun.txt:111",
     "rustEvidence": "evidence/rust.txt:451",
     "referenceAssertions": [
       120,
       122,
       129
-    ]
+    ],
+    "junitId": "dev.test.ts::doctor_fails_when_pgrust_is_missing_and_says_so_in_json",
+    "lane": "local"
   },
   {
     "target": "devtools/tests/cli.rs",
@@ -12539,12 +13500,14 @@
       87,
       88
     ],
-    "evidence": "evidence/bun.txt:87",
+    "evidence": "evidence/bun.txt:107",
     "rustEvidence": "evidence/rust.txt:454",
     "referenceAssertions": [
       67,
       74
-    ]
+    ],
+    "junitId": "dev.test.ts::passing_tests_exit_zero_with_real_counts",
+    "lane": "local"
   },
   {
     "target": "devtools/tests/cli.rs",
@@ -12562,7 +13525,7 @@
       107,
       108
     ],
-    "evidence": "evidence/bun.txt:89",
+    "evidence": "evidence/bun.txt:109",
     "rustEvidence": "evidence/rust.txt:457",
     "referenceAssertions": [
       92,
@@ -12575,7 +13538,9 @@
       102,
       103,
       104
-    ]
+    ],
+    "junitId": "dev.test.ts::report_is_versioned_json_and_does_not_invent_results",
+    "lane": "local"
   },
   {
     "target": "devtools/tests/cli.rs",
@@ -12592,7 +13557,7 @@
       132,
       133
     ],
-    "evidence": "evidence/bun.txt:93",
+    "evidence": "evidence/bun.txt:113",
     "rustEvidence": "evidence/rust.txt:456",
     "referenceAssertions": [
       136,
@@ -12601,6 +13566,8 @@
       140,
       145,
       146
-    ]
+    ],
+    "junitId": "dev.test.ts::setup_creates_the_config_and_the_gitignore_entry_once",
+    "lane": "local"
   }
 ]

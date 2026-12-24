@@ -1,1 +1,2106 @@
-{"runs":[{"kind":"unit","status":"passed","passed":197,"failed":0,"failures":[]}]}
+{
+  "runs": [
+    {
+      "kind": "unit",
+      "expected": [
+        "config.test.ts::jwks_policy_default_skips_startup_reload",
+        "config.test.ts::jwks_policy_maps_env_values",
+        "config.test.ts::libsql_urls_select_sqlite_backend_and_require_a_token",
+        "config.test.ts::connect_options_redact_remote_auth_tokens_in_debug_output",
+        "config.test.ts::local_development_keeps_loopback_defaults",
+        "config.test.ts::local_storage_is_explicit_and_exclusive_with_s3",
+        "config.test.ts::platform_port_and_explicit_bind",
+        "config.test.ts::railway_rules_bind_port_and_origin",
+        "config.test.ts::sqlite_urls_select_the_embedded_backend",
+        "config.test.ts::temporary_log_approval_is_explicit_and_disabled_by_default",
+        "config.test.ts::validates_origin_and_credentials",
+        "config.test.ts::relay_configuration_only_accepts_bounded_operator_https_origins",
+        "contracts.test.ts::cursors_and_ids_are_bounded_to_the_wire_alphabet",
+        "contracts.test.ts::page_shape_is_checked_before_forwarding",
+        "contracts.test.ts::library_paths",
+        "contracts.test.ts::library_record_round_trip",
+        "contracts.test.ts::library_record_rejects_unknown_field",
+        "contracts.test.ts::library_record_accepts_schema_versions_one_and_two",
+        "contracts.test.ts::library_record_rejects_other_schema_version",
+        "contracts.test.ts::library_record_rejects_invalid_origin",
+        "contracts.test.ts::snapshots_and_changes_refuse_duplicates_and_invalid_revisions",
+        "contracts.test.ts::jsonb_numeric_equivalence_preserves_exact_decimal_wire_values",
+        "media.test.ts::accepts_png_jpeg_and_webp_with_header_dimensions",
+        "media.test.ts::detects_format_from_bytes_not_from_claims_and_refuses_svg",
+        "media.test.ts::enforces_size_and_dimension_bounds",
+        "media.test.ts::truncated_or_inconsistent_headers_are_malformed",
+        "planning.test.ts::reset_needs_yes_and_never_names_the_dev_database",
+        "planning.test.ts::identifiers_are_quoted",
+        "planning.test.ts::database_tests_run_serially_unless_parallel_is_enabled",
+        "planning.test.ts::cargo_commands_never_touch_the_users_build_environment",
+        "planning.test.ts::backend_env_never_carries_build_variables_and_respects_the_callers",
+        "planning.test.ts::marked_database_tests_are_discovered_by_name",
+        "planning.test.ts::output_is_folded_across_suites",
+        "wire.test.ts::Clever generated API over reference bounds",
+        "wire.test.ts::time_and_number_cursors_round_trip_at_microsecond_precision",
+        "wire.test.ts::foreign_scope_owner_shape_and_garbage_are_refused",
+        "wire.test.ts::requests_accept_only_limit_and_cursor",
+        "wire.test.ts::limits_are_bounded",
+        "wire.test.ts::query_keys_are_closed_and_duplicates_are_refused",
+        "wire.test.ts::cursor_roundtrips_and_rejects_garbage",
+        "wire.test.ts::localized_text_prefers_english_then_stable_order",
+        "wire.test.ts::kinds_default_to_all_and_reject_unknown",
+        "wire.test.ts::envelope_uses_documented_names_and_omits_absent_retry_hint",
+        "wire.test.ts::permanent_failures_are_not_retryable_and_map_to_distinct_statuses",
+        "wire.test.ts::Clever capacity rule against exact arithmetic and JS admission guard"
+      ],
+      "startedAt": "2026-12-24T23:18:04.895Z",
+      "status": "passed",
+      "passed": 45,
+      "failed": 0,
+      "skipped": 0,
+      "failures": [],
+      "cases": [
+        {
+          "id": "config.test.ts::jwks_policy_default_skips_startup_reload",
+          "name": "jwks_policy_default_skips_startup_reload",
+          "status": "passed",
+          "durationMs": 0.516
+        },
+        {
+          "id": "config.test.ts::jwks_policy_maps_env_values",
+          "name": "jwks_policy_maps_env_values",
+          "status": "passed",
+          "durationMs": 0.044
+        },
+        {
+          "id": "config.test.ts::libsql_urls_select_sqlite_backend_and_require_a_token",
+          "name": "libsql_urls_select_sqlite_backend_and_require_a_token",
+          "status": "passed",
+          "durationMs": 0.10900000000000001
+        },
+        {
+          "id": "config.test.ts::connect_options_redact_remote_auth_tokens_in_debug_output",
+          "name": "connect_options_redact_remote_auth_tokens_in_debug_output",
+          "status": "passed",
+          "durationMs": 0.2
+        },
+        {
+          "id": "config.test.ts::local_development_keeps_loopback_defaults",
+          "name": "local_development_keeps_loopback_defaults",
+          "status": "passed",
+          "durationMs": 0.213
+        },
+        {
+          "id": "config.test.ts::local_storage_is_explicit_and_exclusive_with_s3",
+          "name": "local_storage_is_explicit_and_exclusive_with_s3",
+          "status": "passed",
+          "durationMs": 0.161
+        },
+        {
+          "id": "config.test.ts::platform_port_and_explicit_bind",
+          "name": "platform_port_and_explicit_bind",
+          "status": "passed",
+          "durationMs": 0.09000000000000001
+        },
+        {
+          "id": "config.test.ts::railway_rules_bind_port_and_origin",
+          "name": "railway_rules_bind_port_and_origin",
+          "status": "passed",
+          "durationMs": 0.6579999999999999
+        },
+        {
+          "id": "config.test.ts::sqlite_urls_select_the_embedded_backend",
+          "name": "sqlite_urls_select_the_embedded_backend",
+          "status": "passed",
+          "durationMs": 0.153
+        },
+        {
+          "id": "config.test.ts::temporary_log_approval_is_explicit_and_disabled_by_default",
+          "name": "temporary_log_approval_is_explicit_and_disabled_by_default",
+          "status": "passed",
+          "durationMs": 0.087
+        },
+        {
+          "id": "config.test.ts::validates_origin_and_credentials",
+          "name": "validates_origin_and_credentials",
+          "status": "passed",
+          "durationMs": 1.5939999999999999
+        },
+        {
+          "id": "config.test.ts::relay_configuration_only_accepts_bounded_operator_https_origins",
+          "name": "relay_configuration_only_accepts_bounded_operator_https_origins",
+          "status": "passed",
+          "durationMs": 0.078
+        },
+        {
+          "id": "contracts.test.ts::cursors_and_ids_are_bounded_to_the_wire_alphabet",
+          "name": "cursors_and_ids_are_bounded_to_the_wire_alphabet",
+          "status": "passed",
+          "durationMs": 0.08600000000000001
+        },
+        {
+          "id": "contracts.test.ts::page_shape_is_checked_before_forwarding",
+          "name": "page_shape_is_checked_before_forwarding",
+          "status": "passed",
+          "durationMs": 1.338
+        },
+        {
+          "id": "contracts.test.ts::library_paths",
+          "name": "library_paths",
+          "status": "passed",
+          "durationMs": 0.013
+        },
+        {
+          "id": "contracts.test.ts::library_record_round_trip",
+          "name": "library_record_round_trip",
+          "status": "passed",
+          "durationMs": 1.055
+        },
+        {
+          "id": "contracts.test.ts::library_record_rejects_unknown_field",
+          "name": "library_record_rejects_unknown_field",
+          "status": "passed",
+          "durationMs": 0.038
+        },
+        {
+          "id": "contracts.test.ts::library_record_accepts_schema_versions_one_and_two",
+          "name": "library_record_accepts_schema_versions_one_and_two",
+          "status": "passed",
+          "durationMs": 0.031
+        },
+        {
+          "id": "contracts.test.ts::library_record_rejects_other_schema_version",
+          "name": "library_record_rejects_other_schema_version",
+          "status": "passed",
+          "durationMs": 0.025
+        },
+        {
+          "id": "contracts.test.ts::library_record_rejects_invalid_origin",
+          "name": "library_record_rejects_invalid_origin",
+          "status": "passed",
+          "durationMs": 0.014
+        },
+        {
+          "id": "contracts.test.ts::snapshots_and_changes_refuse_duplicates_and_invalid_revisions",
+          "name": "snapshots_and_changes_refuse_duplicates_and_invalid_revisions",
+          "status": "passed",
+          "durationMs": 2.085
+        },
+        {
+          "id": "contracts.test.ts::jsonb_numeric_equivalence_preserves_exact_decimal_wire_values",
+          "name": "jsonb_numeric_equivalence_preserves_exact_decimal_wire_values",
+          "status": "passed",
+          "durationMs": 0.734
+        },
+        {
+          "id": "media.test.ts::accepts_png_jpeg_and_webp_with_header_dimensions",
+          "name": "accepts_png_jpeg_and_webp_with_header_dimensions",
+          "status": "passed",
+          "durationMs": 0.247
+        },
+        {
+          "id": "media.test.ts::detects_format_from_bytes_not_from_claims_and_refuses_svg",
+          "name": "detects_format_from_bytes_not_from_claims_and_refuses_svg",
+          "status": "passed",
+          "durationMs": 0.04
+        },
+        {
+          "id": "media.test.ts::enforces_size_and_dimension_bounds",
+          "name": "enforces_size_and_dimension_bounds",
+          "status": "passed",
+          "durationMs": 0.041999999999999996
+        },
+        {
+          "id": "media.test.ts::truncated_or_inconsistent_headers_are_malformed",
+          "name": "truncated_or_inconsistent_headers_are_malformed",
+          "status": "passed",
+          "durationMs": 0.036000000000000004
+        },
+        {
+          "id": "planning.test.ts::reset_needs_yes_and_never_names_the_dev_database",
+          "name": "reset_needs_yes_and_never_names_the_dev_database",
+          "status": "passed",
+          "durationMs": 0.06899999999999999
+        },
+        {
+          "id": "planning.test.ts::identifiers_are_quoted",
+          "name": "identifiers_are_quoted",
+          "status": "passed",
+          "durationMs": 0.019
+        },
+        {
+          "id": "planning.test.ts::database_tests_run_serially_unless_parallel_is_enabled",
+          "name": "database_tests_run_serially_unless_parallel_is_enabled",
+          "status": "passed",
+          "durationMs": 0.030000000000000002
+        },
+        {
+          "id": "planning.test.ts::cargo_commands_never_touch_the_users_build_environment",
+          "name": "cargo_commands_never_touch_the_users_build_environment",
+          "status": "passed",
+          "durationMs": 0.049
+        },
+        {
+          "id": "planning.test.ts::backend_env_never_carries_build_variables_and_respects_the_callers",
+          "name": "backend_env_never_carries_build_variables_and_respects_the_callers",
+          "status": "passed",
+          "durationMs": 0.054
+        },
+        {
+          "id": "planning.test.ts::marked_database_tests_are_discovered_by_name",
+          "name": "marked_database_tests_are_discovered_by_name",
+          "status": "passed",
+          "durationMs": 0.5640000000000001
+        },
+        {
+          "id": "planning.test.ts::output_is_folded_across_suites",
+          "name": "output_is_folded_across_suites",
+          "status": "passed",
+          "durationMs": 0.184
+        },
+        {
+          "id": "wire.test.ts::Clever generated API over reference bounds",
+          "name": "Clever generated API over reference bounds",
+          "status": "passed",
+          "durationMs": 4.158
+        },
+        {
+          "id": "wire.test.ts::time_and_number_cursors_round_trip_at_microsecond_precision",
+          "name": "time_and_number_cursors_round_trip_at_microsecond_precision",
+          "status": "passed",
+          "durationMs": 1.517
+        },
+        {
+          "id": "wire.test.ts::foreign_scope_owner_shape_and_garbage_are_refused",
+          "name": "foreign_scope_owner_shape_and_garbage_are_refused",
+          "status": "passed",
+          "durationMs": 1.296
+        },
+        {
+          "id": "wire.test.ts::requests_accept_only_limit_and_cursor",
+          "name": "requests_accept_only_limit_and_cursor",
+          "status": "passed",
+          "durationMs": 0.23800000000000002
+        },
+        {
+          "id": "wire.test.ts::limits_are_bounded",
+          "name": "limits_are_bounded",
+          "status": "passed",
+          "durationMs": 0.038
+        },
+        {
+          "id": "wire.test.ts::query_keys_are_closed_and_duplicates_are_refused",
+          "name": "query_keys_are_closed_and_duplicates_are_refused",
+          "status": "passed",
+          "durationMs": 0.038
+        },
+        {
+          "id": "wire.test.ts::cursor_roundtrips_and_rejects_garbage",
+          "name": "cursor_roundtrips_and_rejects_garbage",
+          "status": "passed",
+          "durationMs": 1.0759999999999998
+        },
+        {
+          "id": "wire.test.ts::localized_text_prefers_english_then_stable_order",
+          "name": "localized_text_prefers_english_then_stable_order",
+          "status": "passed",
+          "durationMs": 0.076
+        },
+        {
+          "id": "wire.test.ts::kinds_default_to_all_and_reject_unknown",
+          "name": "kinds_default_to_all_and_reject_unknown",
+          "status": "passed",
+          "durationMs": 0.034
+        },
+        {
+          "id": "wire.test.ts::envelope_uses_documented_names_and_omits_absent_retry_hint",
+          "name": "envelope_uses_documented_names_and_omits_absent_retry_hint",
+          "status": "passed",
+          "durationMs": 0.025
+        },
+        {
+          "id": "wire.test.ts::permanent_failures_are_not_retryable_and_map_to_distinct_statuses",
+          "name": "permanent_failures_are_not_retryable_and_map_to_distinct_statuses",
+          "status": "passed",
+          "durationMs": 0.025
+        },
+        {
+          "id": "wire.test.ts::Clever capacity rule against exact arithmetic and JS admission guard",
+          "name": "Clever capacity rule against exact arithmetic and JS admission guard",
+          "status": "passed",
+          "durationMs": 0.569
+        }
+      ],
+      "filtered": [],
+      "missing": [],
+      "unexpected": [],
+      "durationMs": 58.779196000000006
+    },
+    {
+      "kind": "local",
+      "expected": [
+        "admin-read.test.ts::admin_page_limits_accept_only_bounded_values",
+        "admin-read.test.ts::publisher_status_filter_rejects_unknown_values",
+        "admin-read.test.ts::overview_response_uses_stable_camel_case_keys",
+        "admin-read.test.ts::audit_event_projection_contains_no_secret_bearing_keys",
+        "admin-read.test.ts::SQLite admin read access follows current roles and returns only redacted fields",
+        "app.test.ts::baseline_headers_are_always_present",
+        "app.test.ts::hsts_is_emitted_only_for_https_origins",
+        "app.test.ts::auth_providers_hides_google_when_unconfigured",
+        "app.test.ts::serves_ui_without_capturing_unknown_api_routes",
+        "app.test.ts::csp_hashes_match_admin_bootstrap",
+        "app.test.ts::request_ids_are_generated_and_unique",
+        "app.test.ts::absent_plan_is_free_with_historical_limits",
+        "app.test.ts::plans_parse_and_are_monotonically_more_permissive",
+        "app.test.ts::sqlite_plans_usage_and_admin_assignment",
+        "app.test.ts::create_list_read_and_reviewer_fanout",
+        "app.test.ts::sqlite_auth_and_repositories_share_one_file_database",
+        "app.test.ts::catalog_lists_published_documents_with_cursors_bound_to_their_query",
+        "app.test.ts::sqlite_stored_backup_metadata_round_trips",
+        "app.test.ts::username_set_sign_in_and_availability",
+        "app.test.ts::concurrent_uploads_cannot_pass_the_asset_quota_together",
+        "app.test.ts::asset_quota_is_freed_by_delete_and_writes_are_rate_limited",
+        "app.test.ts::named_backups_are_listed_and_counted_in_plan_usage",
+        "app.test.ts::usage_counts_the_owners_assets_and_ignores_other_accounts",
+        "app.test.ts::admin_plan_assignment_checks_the_role_inside_the_unit_of_work",
+        "app.test.ts::local public surface and disabled integrations",
+        "app.test.ts::me_backup_and_restore_dry_run_report_a_versioned_summary",
+        "app.test.ts::uploaded_manifest_is_stored_validated_and_stripped",
+        "app.test.ts::SQLite restore rolls back previews, corrupt assets and foreign collisions",
+        "app.test.ts::sync_conflicts_tombstones_and_user_isolation",
+        "app.test.ts::workspace_quotas_and_untrusted_inputs_are_enforced_by_the_api",
+        "assets.test.ts::labels_are_trimmed_bounded_and_free_of_control_characters",
+        "assets.test.ts::sqlite_assets_upload_read_rename_and_guarded_delete",
+        "assets.test.ts::uuid_key_expression_strips_every_accepted_spelling",
+        "client.test.ts::state_survives_restart_and_stale_writers_cannot_overwrite",
+        "client.test.ts::corrupt_or_future_state_is_not_overwritten",
+        "client.test.ts::rejects_public_directory_and_symlinked_state",
+        "client.test.ts::origin_account_partitions_preserve_all_pending_and_reject_foreign_state",
+        "client.test.ts::concurrent_generation_cas_has_one_winner_and_retains_the_other_staged_copy",
+        "client.test.ts::operation_lock_serializes_network_work_but_not_state_staging_and_is_identity_scoped",
+        "client.test.ts::workspace_locks_contend_across_processes",
+        "client.test.ts::invalid_unknown_format_deep_or_oversized_files_fail_without_replacement",
+        "client.test.ts::state_namespace_and_files_refuse_nonprivate_paths_and_symlinks",
+        "client.test.ts::guarded_publication_rejection_preserves_previous_generation",
+        "client.test.ts::guard_cannot_hide_failed_or_repeated_publication",
+        "client.test.ts::durable_unknown_and_frozen_base_survive_restart_and_v1_file_is_untouched",
+        "client.test.ts::product_workspace_upgrade_preserves_pending_and_rejects_downgrade",
+        "client.test.ts::fenced_product_request_and_newer_edit_survive_restart_with_exact_epoch",
+        "client.test.ts::all_five_collections_use_composite_keys_and_refuse_invalid_portable_data_atomically",
+        "client.test.ts::queued_edit_that_the_remote_already_holds_resolves_without_conflict",
+        "client.test.ts::queued_edit_against_a_different_remote_stays_a_manual_conflict",
+        "client.test.ts::product_guarded_state_keeps_identical_remote_edits_explicit",
+        "client.test.ts::prepared_request_is_frozen_and_own_ack_retains_newer_local_edit_without_skipping_cursor",
+        "client.test.ts::loopback client persists, pushes, reads anonymous catalog and pulls a deletion",
+        "client.test.ts::delete_without_base_requires_verified_absence_or_explicit_conflict_resolution",
+        "client.test.ts::held_absence_proof_cannot_clear_a_newer_equal_delete_generation",
+        "client.test.ts::held_real_absence_response_cannot_clear_a_newer_durable_delete_after_reload",
+        "client.test.ts::source_pages_are_atomic_and_cannot_clear_unknown_or_rewind_ahead_ack",
+        "client.test.ts::expired_cursor_blocks_dispatch_and_application_until_explicit_complete_snapshot_rebuild",
+        "client.test.ts::snapshot_review_cannot_rewind_cursor_point_reads_retained_ids_or_immutable_body",
+        "client.test.ts::resolution_is_bound_to_account_current_remote_and_latest_local_generation",
+        "client.test.ts::lost_reply_equal_body_remains_unconfirmed_until_fresh_explicit_review",
+        "client.test.ts::v1_cutover_preserves_source_files_and_pending_choices_without_copying_base_or_cursor",
+        "client.test.ts::entry_and_value_capacity_failures_leave_every_prior_edit_intact",
+        "client.test.ts::product_decision_receipt_survives_restart_and_snapshot_rebuild_without_restage",
+        "client.test.ts::product_recovery_proof_tracks_only_the_latest_uncertain_decision",
+        "client.test.ts::product_fenced_request_retains_original_epoch_across_restart_rebuild_and_next",
+        "client.test.ts::legacy_unconfirmed_cannot_acquire_an_epoch_retroactively",
+        "dev.test.ts::a_failing_test_gives_a_non_zero_exit_and_names_the_failure",
+        "dev.test.ts::passing_tests_exit_zero_with_real_counts",
+        "dev.test.ts::a_run_with_no_tests_is_skipped_never_passed",
+        "dev.test.ts::report_is_versioned_json_and_does_not_invent_results",
+        "dev.test.ts::db_up_without_an_install_explains_how_to_install_and_fails",
+        "dev.test.ts::doctor_fails_when_pgrust_is_missing_and_says_so_in_json",
+        "dev.test.ts::status_of_an_uninstalled_database_is_a_clean_report_not_an_error",
+        "dev.test.ts::setup_creates_the_config_and_the_gitignore_entry_once",
+        "dev.test.ts::clean_removes_generated_files_and_keeps_the_install_and_data",
+        "dev.test.ts::clean_keeps_the_install_the_database_and_the_pid",
+        "dev.test.ts::config_defaults_follow_the_plan_and_reject_auto_build",
+        "dev.test.ts::partial_toml_uses_defaults",
+        "dev.test.ts::database_url_valid",
+        "dev.test.ts::database_url_default_port",
+        "dev.test.ts::database_url_rejects_remote_injection_and_missing_password",
+        "dev.test.ts::url_options_require_a_database",
+        "dev.test.ts::debug_never_prints_the_password",
+        "dev.test.ts::database_urls_encode_credentials",
+        "dev.test.ts::identifiers",
+        "dev.test.ts::rfc3339_known_values",
+        "dev.test.ts::tree_hash_ignores_skipped_names_and_is_stable",
+        "dev.test.ts::overall_status_never_calls_an_empty_history_a_pass",
+        "dev.test.ts::a_run_that_executed_nothing_is_not_a_pass",
+        "dev.test.ts::statuses_serialize_as_stable_snake_case",
+        "dev.test.ts::scripts_that_export_build_variables_are_reported_but_not_changed",
+        "dev.test.ts::cargo_config_keys_that_affect_fingerprints_are_found",
+        "dev.test.ts::the_backend_set_never_contains_the_tools_or_the_old_launcher",
+        "dev.test.ts::only_backend_changes_restart_the_backend",
+        "dev.test.ts::our_own_pid_belongs_to_the_test_binary_and_not_to_something_else",
+        "dev.test.ts::identity_requires_pgrust_in_version",
+        "dev.test.ts::a_closed_port_is_unhealthy_without_a_sql_attempt",
+        "dev.test.ts::CLI preserves fixture failures and skipped JUnit identities",
+        "discovery.test.ts::workspace_capability_discovery_is_anonymous_and_checks_contract",
+        "discovery.test.ts::epoch_capability_is_optional_and_validates_fixed_contract",
+        "discovery.test.ts::plan_response_decodes_limits_and_usage",
+        "discovery.test.ts::plan_view_never_exposes_admin_fields",
+        "discovery.test.ts::workspace_responses_reject_wrong_identity_body_and_regressing_revisions",
+        "discovery.test.ts::workspace_conditional_crud_keeps_v2_cursors_and_wire_preconditions",
+        "discovery.test.ts::workspace_head_and_key_pages_are_strict_and_keep_collection_identity",
+        "discovery.test.ts::variables_are_discovered_as_an_optional_collection_and_staged_through_the_normal_path",
+        "discovery.test.ts::deletion_blocker_pages_reject_invalid_roles_and_cursors",
+        "discovery.test.ts::workspace_snapshot_and_changes_validate_complete_identity_and_cursor_links",
+        "discovery.test.ts::v2_account_export_rejects_other_account_and_invalid_workspace",
+        "discovery.test.ts::account_export_response_limit_allows_large_bounded_payloads",
+        "discovery.test.ts::v2_response_limit_checks_declared_and_streamed_bytes",
+        "discovery.test.ts::document_pages_and_reads_reject_malformed_metadata_identity_and_source",
+        "discovery.test.ts::library_documents_accept_fork_provenance_only_on_private_metadata",
+        "discovery.test.ts::invalid_portable_input_never_dispatches_or_selects_an_external_origin",
+        "discovery.test.ts::added_methods_fail_closed_before_dispatch_and_require_real_no_content_success",
+        "discovery.test.ts::private_document_filters_versions_and_conditional_delete_follow_actual_routes",
+        "discovery.test.ts::private_library_mutations_use_native_session_and_strong_revision_headers",
+        "discovery.test.ts::epoch_responses_reject_malformed_or_ambiguous_wire_values",
+        "discovery.test.ts::epoch_barrier_and_fenced_writes_preserve_identity_and_decimal_contract",
+        "discovery.test.ts::catalog_uses_manifest_ids_and_v2_sync_supports_legacy_plugins",
+        "history.test.ts::sqlite_auth_user_projection_round_trips_better_auth_shape",
+        "history.test.ts::SQLite reference history converges across restarts with missing role, release identity and RTC timestamp",
+        "history.test.ts::SQLite migration refuses data loss, ledger gaps and incomplete service readiness",
+        "integration.test.ts::migrate, serve, isolate two users, fence writes, restart and sign in",
+        "integrations.test.ts::sealed_secrets_open_only_for_their_connection",
+        "integrations.test.ts::the_key_must_be_thirty_two_base64_bytes",
+        "integrations.test.ts::SQLite webhook reception and revocation survive application reload",
+        "legacy.test.ts::rejects_credentials_and_unreviewed_fields",
+        "legacy.test.ts::automation_profiles_accepts_valid_library_record",
+        "legacy.test.ts::automation_profiles_accepts_valid_v2_library_record",
+        "legacy.test.ts::automation_profiles_rejects_v2_duplicate_record_ownership",
+        "legacy.test.ts::automation_profiles_rejects_mismatched_schema_and_snapshot_format",
+        "legacy.test.ts::automation_profiles_rejects_keys_other_than_library",
+        "legacy.test.ts::automation_profiles_rejects_invalid_library_records",
+        "legacy.test.ts::automation_profiles_rejects_value_over_one_mib",
+        "legacy.test.ts::valid_record_accepts_both_allowed_collections",
+        "legacy.test.ts::allowlist_rejects_unknown_collections",
+        "legacy.test.ts::retained_feed_page_rejects_missing_middle_and_tail_without_overflow",
+        "legacy.test.ts::sqlite_legacy_sync_mutates_lists_and_feeds_atomically",
+        "legacy.test.ts::sqlite_legacy_sync_rejects_v1_overwrite_of_v2_library",
+        "legacy.test.ts::sqlite_legacy_sync_enforces_revision_preconditions",
+        "legacy.test.ts::sqlite_local_runner_is_idempotent_and_exposes_repositories",
+        "legacy.test.ts::sqlite_local_connects_file_urls",
+        "legacy.test.ts::memory_pool_reuses_shared_database_and_commits_transactions",
+        "legacy.test.ts::sqlite_constraint_errors_keep_sqlx_database_classification",
+        "library.test.ts::sqlite_library_create_update_versions_and_delete",
+        "library.test.ts::sqlite_library_publication_requires_independent_reviewer_and_hides_provenance",
+        "library.test.ts::sqlite_catalog_v3_document_pages_filter_owner_and_publication",
+        "library.test.ts::sqlite_audit_and_repair_only_rewrite_reviewed_digest_metadata",
+        "library.test.ts::sqlite_integrations_deduplicate_redact_and_retain_events",
+        "offline.test.ts::immutable_content_is_bounded_verified_and_never_overwritten",
+        "offline.test.ts::concurrent_different_uploads_cannot_replace_each_other",
+        "offline.test.ts::backup_lock_excludes_open_stores_and_other_backups",
+        "offline.test.ts::remote_libsql_is_rejected_instead_of_being_treated_as_postgres",
+        "offline.test.ts::backup_verifier_rejects_corrupt_or_extra_objects",
+        "offline.test.ts::sqlite_backup_verify_restore_round_trip_uses_database_bytes",
+        "offline.test.ts::sqlite_backup_restores_and_exports_atomically",
+        "pages.test.ts::cursor_roundtrips_with_its_filter_and_rejects_unbounded_or_unknown_fields",
+        "pages.test.ts::metadata_paths_use_canonical_dot_shard_and_preserve_safe_paths",
+        "pages.test.ts::sqlite_catalog_page_is_pinned_to_requested_generation",
+        "pages.test.ts::sqlite_catalog_pages_summaries_and_versions_are_generation_scoped",
+        "pages.test.ts::sqlite_catalog_v3_plugins_filter_page_and_decode_metadata",
+        "pages.test.ts::bounded_catalog_pages_validate_cursors_and_keep_integer_precision",
+        "pages.test.ts::bounded_catalog_rejects_wrong_paths_extra_fields_and_oversized_bodies",
+        "pages.test.ts::bounded HTTP catalog follows live status, ASCII order, target and response budget",
+        "pages.test.ts::catalog_accepts_release_semver_up_to_backend_128_byte_limit",
+        "pages.test.ts::filtered_catalog_rejects_generation_cursor_target_and_trust_path_drift",
+        "pages.test.ts::filtered_public_catalog_uses_target_query_and_monotonic_pagination",
+        "pages.test.ts::catalog_is_anonymous_and_pins_all_paths_to_one_origin",
+        "pg-app.test.ts::advisory_validation_mirrors_registry_writer_rules",
+        "postgres.test.ts::railway_configuration_is_rejected_before_connecting",
+        "prebuilt.test.ts::a_failed_install_keeps_the_previous_one",
+        "prebuilt.test.ts::installing_twice_needs_force_and_a_failed_upgrade_keeps_the_working_install",
+        "prebuilt.test.ts::a_release_without_share_is_refused",
+        "prebuilt.test.ts::missing_binary_gives_the_install_instruction_and_never_builds",
+        "prebuilt.test.ts::modifying_the_backend_never_changes_the_installed_binary_or_its_hash",
+        "prebuilt.test.ts::install_verify_and_detect_tampering",
+        "prebuilt.test.ts::features_are_detected_from_the_source_manifest",
+        "prebuilt.test.ts::a_port_held_by_another_server_is_neither_reused_nor_touched",
+        "prebuilt.test.ts::reset_refuses_without_yes_and_never_touches_the_dev_database",
+        "prebuilt.test.ts::only_a_listening_port_is_reported_busy",
+        "quarantine.test.ts::validates_quarantine_paths_and_endpoints",
+        "quarantine.test.ts::presigned_upload_binds_required_headers",
+        "quarantine.test.ts::inspection_capability_is_bound_to_object_version_and_attachment",
+        "quarantine.test.ts::local_capabilities_bind_key_size_digest_expiry_and_scope",
+        "recovery.test.ts::postgres_tools_receive_decoded_credentials_without_command_line_secrets",
+        "recovery.test.ts::fixture_urls_reject_overrides_and_nonlocal_or_ambiguous_targets",
+        "recovery.test.ts::fixture_urls_accept_literal_loopback_test_databases_without_connecting",
+        "selections.test.ts::rate_limit_retry_delay_is_bounded_and_unambiguous",
+        "selections.test.ts::offline_edits_require_explicit_resolution",
+        "selections.test.ts::bare_plugin_ids_stage_like_dotted_ones",
+        "selections.test.ts::remote_identical_to_a_pending_edit_resolves_without_conflict",
+        "selections.test.ts::remote_identical_tombstone_resolves_a_pending_delete",
+        "selections.test.ts::differing_remote_still_requires_explicit_resolution",
+        "selections.test.ts::sync_export_rejects_inconsistent_or_unrecognized_records",
+        "selections.test.ts::account_export_is_account_bound_bounded_and_secret_free",
+        "selections.test.ts::pull_count_includes_final_and_empty_pages_and_preserves_legacy_api",
+        "selections.test.ts::push_conflict_that_the_feed_resolves_identically_succeeds_automatically",
+        "selections.test.ts::push_conflict_with_a_different_remote_stays_manual",
+        "workspace.test.ts::desktop_event_filters_survive_portable_validation",
+        "workspace.test.ts::desktop_v1_interchange_fixture_is_accepted",
+        "workspace.test.ts::documents_and_portable_collections_validate",
+        "workspace.test.ts::workspace_accepts_manifest_ids_and_existing_keys_without_truncating_versions",
+        "workspace.test.ts::secrets_sources_and_unbounded_documents_are_refused",
+        "workspace.test.ts::variables_accept_each_type_with_a_matching_value",
+        "workspace.test.ts::variables_refuse_secrets_wrong_types_bad_names_and_oversize_values",
+        "workspace.test.ts::only_one_canonical_strong_precondition_is_accepted",
+        "workspace.test.ts::optional_epoch_requires_one_canonical_nonnegative_i64",
+        "workspace.test.ts::sqlite_workspace_mutates_feeds_and_snapshots_atomically",
+        "workspace.test.ts::sqlite_workspace_epochs_preconditions_and_noops_match_contracts",
+        "workspace.test.ts::sqlite_workspace_retention_refuses_missing_suffix"
+      ],
+      "startedAt": "2026-12-24T23:18:04.954Z",
+      "status": "passed",
+      "passed": 212,
+      "failed": 0,
+      "skipped": 0,
+      "failures": [],
+      "cases": [
+        {
+          "id": "admin-read.test.ts::admin_page_limits_accept_only_bounded_values",
+          "name": "admin_page_limits_accept_only_bounded_values",
+          "status": "passed",
+          "durationMs": 0.38499999999999995
+        },
+        {
+          "id": "admin-read.test.ts::publisher_status_filter_rejects_unknown_values",
+          "name": "publisher_status_filter_rejects_unknown_values",
+          "status": "passed",
+          "durationMs": 0.061
+        },
+        {
+          "id": "admin-read.test.ts::overview_response_uses_stable_camel_case_keys",
+          "name": "overview_response_uses_stable_camel_case_keys",
+          "status": "passed",
+          "durationMs": 0.055
+        },
+        {
+          "id": "admin-read.test.ts::audit_event_projection_contains_no_secret_bearing_keys",
+          "name": "audit_event_projection_contains_no_secret_bearing_keys",
+          "status": "passed",
+          "durationMs": 0.067
+        },
+        {
+          "id": "admin-read.test.ts::SQLite admin read access follows current roles and returns only redacted fields",
+          "name": "SQLite admin read access follows current roles and returns only redacted fields",
+          "status": "passed",
+          "durationMs": 162.79399999999998
+        },
+        {
+          "id": "app.test.ts::baseline_headers_are_always_present",
+          "name": "baseline_headers_are_always_present",
+          "status": "passed",
+          "durationMs": 1.245
+        },
+        {
+          "id": "app.test.ts::hsts_is_emitted_only_for_https_origins",
+          "name": "hsts_is_emitted_only_for_https_origins",
+          "status": "passed",
+          "durationMs": 7.698
+        },
+        {
+          "id": "app.test.ts::auth_providers_hides_google_when_unconfigured",
+          "name": "auth_providers_hides_google_when_unconfigured",
+          "status": "passed",
+          "durationMs": 0.17200000000000001
+        },
+        {
+          "id": "app.test.ts::serves_ui_without_capturing_unknown_api_routes",
+          "name": "serves_ui_without_capturing_unknown_api_routes",
+          "status": "passed",
+          "durationMs": 0.751
+        },
+        {
+          "id": "app.test.ts::csp_hashes_match_admin_bootstrap",
+          "name": "csp_hashes_match_admin_bootstrap",
+          "status": "passed",
+          "durationMs": 0.264
+        },
+        {
+          "id": "app.test.ts::request_ids_are_generated_and_unique",
+          "name": "request_ids_are_generated_and_unique",
+          "status": "passed",
+          "durationMs": 0.193
+        },
+        {
+          "id": "app.test.ts::absent_plan_is_free_with_historical_limits",
+          "name": "absent_plan_is_free_with_historical_limits",
+          "status": "passed",
+          "durationMs": 0.14100000000000001
+        },
+        {
+          "id": "app.test.ts::plans_parse_and_are_monotonically_more_permissive",
+          "name": "plans_parse_and_are_monotonically_more_permissive",
+          "status": "passed",
+          "durationMs": 0.108
+        },
+        {
+          "id": "app.test.ts::sqlite_plans_usage_and_admin_assignment",
+          "name": "sqlite_plans_usage_and_admin_assignment",
+          "status": "passed",
+          "durationMs": 1.4809999999999999
+        },
+        {
+          "id": "app.test.ts::create_list_read_and_reviewer_fanout",
+          "name": "create_list_read_and_reviewer_fanout",
+          "status": "passed",
+          "durationMs": 2.643
+        },
+        {
+          "id": "app.test.ts::sqlite_auth_and_repositories_share_one_file_database",
+          "name": "sqlite_auth_and_repositories_share_one_file_database",
+          "status": "passed",
+          "durationMs": 110.834
+        },
+        {
+          "id": "app.test.ts::catalog_lists_published_documents_with_cursors_bound_to_their_query",
+          "name": "catalog_lists_published_documents_with_cursors_bound_to_their_query",
+          "status": "passed",
+          "durationMs": 50.579
+        },
+        {
+          "id": "app.test.ts::sqlite_stored_backup_metadata_round_trips",
+          "name": "sqlite_stored_backup_metadata_round_trips",
+          "status": "passed",
+          "durationMs": 1.057
+        },
+        {
+          "id": "app.test.ts::username_set_sign_in_and_availability",
+          "name": "username_set_sign_in_and_availability",
+          "status": "passed",
+          "durationMs": 142.90800000000002
+        },
+        {
+          "id": "app.test.ts::concurrent_uploads_cannot_pass_the_asset_quota_together",
+          "name": "concurrent_uploads_cannot_pass_the_asset_quota_together",
+          "status": "passed",
+          "durationMs": 66.726
+        },
+        {
+          "id": "app.test.ts::asset_quota_is_freed_by_delete_and_writes_are_rate_limited",
+          "name": "asset_quota_is_freed_by_delete_and_writes_are_rate_limited",
+          "status": "passed",
+          "durationMs": 137.397
+        },
+        {
+          "id": "app.test.ts::named_backups_are_listed_and_counted_in_plan_usage",
+          "name": "named_backups_are_listed_and_counted_in_plan_usage",
+          "status": "passed",
+          "durationMs": 54.924
+        },
+        {
+          "id": "app.test.ts::usage_counts_the_owners_assets_and_ignores_other_accounts",
+          "name": "usage_counts_the_owners_assets_and_ignores_other_accounts",
+          "status": "passed",
+          "durationMs": 97.297
+        },
+        {
+          "id": "app.test.ts::admin_plan_assignment_checks_the_role_inside_the_unit_of_work",
+          "name": "admin_plan_assignment_checks_the_role_inside_the_unit_of_work",
+          "status": "passed",
+          "durationMs": 137.918
+        },
+        {
+          "id": "app.test.ts::local public surface and disabled integrations",
+          "name": "local public surface and disabled integrations",
+          "status": "passed",
+          "durationMs": 1.3699999999999999
+        },
+        {
+          "id": "app.test.ts::me_backup_and_restore_dry_run_report_a_versioned_summary",
+          "name": "me_backup_and_restore_dry_run_report_a_versioned_summary",
+          "status": "passed",
+          "durationMs": 57.22
+        },
+        {
+          "id": "app.test.ts::uploaded_manifest_is_stored_validated_and_stripped",
+          "name": "uploaded_manifest_is_stored_validated_and_stripped",
+          "status": "passed",
+          "durationMs": 57.056999999999995
+        },
+        {
+          "id": "app.test.ts::SQLite restore rolls back previews, corrupt assets and foreign collisions",
+          "name": "SQLite restore rolls back previews, corrupt assets and foreign collisions",
+          "status": "passed",
+          "durationMs": 104.19399999999999
+        },
+        {
+          "id": "app.test.ts::sync_conflicts_tombstones_and_user_isolation",
+          "name": "sync_conflicts_tombstones_and_user_isolation",
+          "status": "passed",
+          "durationMs": 104.987
+        },
+        {
+          "id": "app.test.ts::workspace_quotas_and_untrusted_inputs_are_enforced_by_the_api",
+          "name": "workspace_quotas_and_untrusted_inputs_are_enforced_by_the_api",
+          "status": "passed",
+          "durationMs": 67.93
+        },
+        {
+          "id": "assets.test.ts::labels_are_trimmed_bounded_and_free_of_control_characters",
+          "name": "labels_are_trimmed_bounded_and_free_of_control_characters",
+          "status": "passed",
+          "durationMs": 0.19699999999999998
+        },
+        {
+          "id": "assets.test.ts::sqlite_assets_upload_read_rename_and_guarded_delete",
+          "name": "sqlite_assets_upload_read_rename_and_guarded_delete",
+          "status": "passed",
+          "durationMs": 3.0140000000000002
+        },
+        {
+          "id": "assets.test.ts::uuid_key_expression_strips_every_accepted_spelling",
+          "name": "uuid_key_expression_strips_every_accepted_spelling",
+          "status": "passed",
+          "durationMs": 0.049
+        },
+        {
+          "id": "client.test.ts::state_survives_restart_and_stale_writers_cannot_overwrite",
+          "name": "state_survives_restart_and_stale_writers_cannot_overwrite",
+          "status": "passed",
+          "durationMs": 70.316
+        },
+        {
+          "id": "client.test.ts::corrupt_or_future_state_is_not_overwritten",
+          "name": "corrupt_or_future_state_is_not_overwritten",
+          "status": "passed",
+          "durationMs": 1.683
+        },
+        {
+          "id": "client.test.ts::rejects_public_directory_and_symlinked_state",
+          "name": "rejects_public_directory_and_symlinked_state",
+          "status": "passed",
+          "durationMs": 0.252
+        },
+        {
+          "id": "client.test.ts::origin_account_partitions_preserve_all_pending_and_reject_foreign_state",
+          "name": "origin_account_partitions_preserve_all_pending_and_reject_foreign_state",
+          "status": "passed",
+          "durationMs": 4.021
+        },
+        {
+          "id": "client.test.ts::concurrent_generation_cas_has_one_winner_and_retains_the_other_staged_copy",
+          "name": "concurrent_generation_cas_has_one_winner_and_retains_the_other_staged_copy",
+          "status": "passed",
+          "durationMs": 49.168000000000006
+        },
+        {
+          "id": "client.test.ts::operation_lock_serializes_network_work_but_not_state_staging_and_is_identity_scoped",
+          "name": "operation_lock_serializes_network_work_but_not_state_staging_and_is_identity_scoped",
+          "status": "passed",
+          "durationMs": 2.3040000000000003
+        },
+        {
+          "id": "client.test.ts::workspace_locks_contend_across_processes",
+          "name": "workspace_locks_contend_across_processes",
+          "status": "passed",
+          "durationMs": 33.736000000000004
+        },
+        {
+          "id": "client.test.ts::invalid_unknown_format_deep_or_oversized_files_fail_without_replacement",
+          "name": "invalid_unknown_format_deep_or_oversized_files_fail_without_replacement",
+          "status": "passed",
+          "durationMs": 1.691
+        },
+        {
+          "id": "client.test.ts::state_namespace_and_files_refuse_nonprivate_paths_and_symlinks",
+          "name": "state_namespace_and_files_refuse_nonprivate_paths_and_symlinks",
+          "status": "passed",
+          "durationMs": 1.82
+        },
+        {
+          "id": "client.test.ts::guarded_publication_rejection_preserves_previous_generation",
+          "name": "guarded_publication_rejection_preserves_previous_generation",
+          "status": "passed",
+          "durationMs": 4.876
+        },
+        {
+          "id": "client.test.ts::guard_cannot_hide_failed_or_repeated_publication",
+          "name": "guard_cannot_hide_failed_or_repeated_publication",
+          "status": "passed",
+          "durationMs": 2.009
+        },
+        {
+          "id": "client.test.ts::durable_unknown_and_frozen_base_survive_restart_and_v1_file_is_untouched",
+          "name": "durable_unknown_and_frozen_base_survive_restart_and_v1_file_is_untouched",
+          "status": "passed",
+          "durationMs": 3.786
+        },
+        {
+          "id": "client.test.ts::product_workspace_upgrade_preserves_pending_and_rejects_downgrade",
+          "name": "product_workspace_upgrade_preserves_pending_and_rejects_downgrade",
+          "status": "passed",
+          "durationMs": 9.540999999999999
+        },
+        {
+          "id": "client.test.ts::fenced_product_request_and_newer_edit_survive_restart_with_exact_epoch",
+          "name": "fenced_product_request_and_newer_edit_survive_restart_with_exact_epoch",
+          "status": "passed",
+          "durationMs": 5.2379999999999995
+        },
+        {
+          "id": "client.test.ts::all_five_collections_use_composite_keys_and_refuse_invalid_portable_data_atomically",
+          "name": "all_five_collections_use_composite_keys_and_refuse_invalid_portable_data_atomically",
+          "status": "passed",
+          "durationMs": 3.269
+        },
+        {
+          "id": "client.test.ts::queued_edit_that_the_remote_already_holds_resolves_without_conflict",
+          "name": "queued_edit_that_the_remote_already_holds_resolves_without_conflict",
+          "status": "passed",
+          "durationMs": 0.743
+        },
+        {
+          "id": "client.test.ts::queued_edit_against_a_different_remote_stays_a_manual_conflict",
+          "name": "queued_edit_against_a_different_remote_stays_a_manual_conflict",
+          "status": "passed",
+          "durationMs": 0.575
+        },
+        {
+          "id": "client.test.ts::product_guarded_state_keeps_identical_remote_edits_explicit",
+          "name": "product_guarded_state_keeps_identical_remote_edits_explicit",
+          "status": "passed",
+          "durationMs": 0.565
+        },
+        {
+          "id": "client.test.ts::prepared_request_is_frozen_and_own_ack_retains_newer_local_edit_without_skipping_cursor",
+          "name": "prepared_request_is_frozen_and_own_ack_retains_newer_local_edit_without_skipping_cursor",
+          "status": "passed",
+          "durationMs": 1.717
+        },
+        {
+          "id": "client.test.ts::loopback client persists, pushes, reads anonymous catalog and pulls a deletion",
+          "name": "loopback client persists, pushes, reads anonymous catalog and pulls a deletion",
+          "status": "passed",
+          "durationMs": 85.44300000000001
+        },
+        {
+          "id": "client.test.ts::delete_without_base_requires_verified_absence_or_explicit_conflict_resolution",
+          "name": "delete_without_base_requires_verified_absence_or_explicit_conflict_resolution",
+          "status": "passed",
+          "durationMs": 1.072
+        },
+        {
+          "id": "client.test.ts::held_absence_proof_cannot_clear_a_newer_equal_delete_generation",
+          "name": "held_absence_proof_cannot_clear_a_newer_equal_delete_generation",
+          "status": "passed",
+          "durationMs": 0.116
+        },
+        {
+          "id": "client.test.ts::held_real_absence_response_cannot_clear_a_newer_durable_delete_after_reload",
+          "name": "held_real_absence_response_cannot_clear_a_newer_durable_delete_after_reload",
+          "status": "passed",
+          "durationMs": 12.174000000000001
+        },
+        {
+          "id": "client.test.ts::source_pages_are_atomic_and_cannot_clear_unknown_or_rewind_ahead_ack",
+          "name": "source_pages_are_atomic_and_cannot_clear_unknown_or_rewind_ahead_ack",
+          "status": "passed",
+          "durationMs": 1.379
+        },
+        {
+          "id": "client.test.ts::expired_cursor_blocks_dispatch_and_application_until_explicit_complete_snapshot_rebuild",
+          "name": "expired_cursor_blocks_dispatch_and_application_until_explicit_complete_snapshot_rebuild",
+          "status": "passed",
+          "durationMs": 1.676
+        },
+        {
+          "id": "client.test.ts::snapshot_review_cannot_rewind_cursor_point_reads_retained_ids_or_immutable_body",
+          "name": "snapshot_review_cannot_rewind_cursor_point_reads_retained_ids_or_immutable_body",
+          "status": "passed",
+          "durationMs": 0.848
+        },
+        {
+          "id": "client.test.ts::resolution_is_bound_to_account_current_remote_and_latest_local_generation",
+          "name": "resolution_is_bound_to_account_current_remote_and_latest_local_generation",
+          "status": "passed",
+          "durationMs": 0.348
+        },
+        {
+          "id": "client.test.ts::lost_reply_equal_body_remains_unconfirmed_until_fresh_explicit_review",
+          "name": "lost_reply_equal_body_remains_unconfirmed_until_fresh_explicit_review",
+          "status": "passed",
+          "durationMs": 1.302
+        },
+        {
+          "id": "client.test.ts::v1_cutover_preserves_source_files_and_pending_choices_without_copying_base_or_cursor",
+          "name": "v1_cutover_preserves_source_files_and_pending_choices_without_copying_base_or_cursor",
+          "status": "passed",
+          "durationMs": 1.002
+        },
+        {
+          "id": "client.test.ts::entry_and_value_capacity_failures_leave_every_prior_edit_intact",
+          "name": "entry_and_value_capacity_failures_leave_every_prior_edit_intact",
+          "status": "passed",
+          "durationMs": 43.526
+        },
+        {
+          "id": "client.test.ts::product_decision_receipt_survives_restart_and_snapshot_rebuild_without_restage",
+          "name": "product_decision_receipt_survives_restart_and_snapshot_rebuild_without_restage",
+          "status": "passed",
+          "durationMs": 3.424
+        },
+        {
+          "id": "client.test.ts::product_recovery_proof_tracks_only_the_latest_uncertain_decision",
+          "name": "product_recovery_proof_tracks_only_the_latest_uncertain_decision",
+          "status": "passed",
+          "durationMs": 1.363
+        },
+        {
+          "id": "client.test.ts::product_fenced_request_retains_original_epoch_across_restart_rebuild_and_next",
+          "name": "product_fenced_request_retains_original_epoch_across_restart_rebuild_and_next",
+          "status": "passed",
+          "durationMs": 5.83
+        },
+        {
+          "id": "client.test.ts::legacy_unconfirmed_cannot_acquire_an_epoch_retroactively",
+          "name": "legacy_unconfirmed_cannot_acquire_an_epoch_retroactively",
+          "status": "passed",
+          "durationMs": 0.479
+        },
+        {
+          "id": "dev.test.ts::a_failing_test_gives_a_non_zero_exit_and_names_the_failure",
+          "name": "a_failing_test_gives_a_non_zero_exit_and_names_the_failure",
+          "status": "passed",
+          "durationMs": 49.762
+        },
+        {
+          "id": "dev.test.ts::passing_tests_exit_zero_with_real_counts",
+          "name": "passing_tests_exit_zero_with_real_counts",
+          "status": "passed",
+          "durationMs": 49.285000000000004
+        },
+        {
+          "id": "dev.test.ts::a_run_with_no_tests_is_skipped_never_passed",
+          "name": "a_run_with_no_tests_is_skipped_never_passed",
+          "status": "passed",
+          "durationMs": 40.988
+        },
+        {
+          "id": "dev.test.ts::report_is_versioned_json_and_does_not_invent_results",
+          "name": "report_is_versioned_json_and_does_not_invent_results",
+          "status": "passed",
+          "durationMs": 115.816
+        },
+        {
+          "id": "dev.test.ts::db_up_without_an_install_explains_how_to_install_and_fails",
+          "name": "db_up_without_an_install_explains_how_to_install_and_fails",
+          "status": "passed",
+          "durationMs": 41.967999999999996
+        },
+        {
+          "id": "dev.test.ts::doctor_fails_when_pgrust_is_missing_and_says_so_in_json",
+          "name": "doctor_fails_when_pgrust_is_missing_and_says_so_in_json",
+          "status": "passed",
+          "durationMs": 43.947
+        },
+        {
+          "id": "dev.test.ts::status_of_an_uninstalled_database_is_a_clean_report_not_an_error",
+          "name": "status_of_an_uninstalled_database_is_a_clean_report_not_an_error",
+          "status": "passed",
+          "durationMs": 47.79
+        },
+        {
+          "id": "dev.test.ts::setup_creates_the_config_and_the_gitignore_entry_once",
+          "name": "setup_creates_the_config_and_the_gitignore_entry_once",
+          "status": "passed",
+          "durationMs": 94.66
+        },
+        {
+          "id": "dev.test.ts::clean_removes_generated_files_and_keeps_the_install_and_data",
+          "name": "clean_removes_generated_files_and_keeps_the_install_and_data",
+          "status": "passed",
+          "durationMs": 152.424
+        },
+        {
+          "id": "dev.test.ts::clean_keeps_the_install_the_database_and_the_pid",
+          "name": "clean_keeps_the_install_the_database_and_the_pid",
+          "status": "passed",
+          "durationMs": 0.882
+        },
+        {
+          "id": "dev.test.ts::config_defaults_follow_the_plan_and_reject_auto_build",
+          "name": "config_defaults_follow_the_plan_and_reject_auto_build",
+          "status": "passed",
+          "durationMs": 2.335
+        },
+        {
+          "id": "dev.test.ts::partial_toml_uses_defaults",
+          "name": "partial_toml_uses_defaults",
+          "status": "passed",
+          "durationMs": 0.258
+        },
+        {
+          "id": "dev.test.ts::database_url_valid",
+          "name": "database_url_valid",
+          "status": "passed",
+          "durationMs": 0.217
+        },
+        {
+          "id": "dev.test.ts::database_url_default_port",
+          "name": "database_url_default_port",
+          "status": "passed",
+          "durationMs": 0.049
+        },
+        {
+          "id": "dev.test.ts::database_url_rejects_remote_injection_and_missing_password",
+          "name": "database_url_rejects_remote_injection_and_missing_password",
+          "status": "passed",
+          "durationMs": 0.06999999999999999
+        },
+        {
+          "id": "dev.test.ts::url_options_require_a_database",
+          "name": "url_options_require_a_database",
+          "status": "passed",
+          "durationMs": 0.055
+        },
+        {
+          "id": "dev.test.ts::debug_never_prints_the_password",
+          "name": "debug_never_prints_the_password",
+          "status": "passed",
+          "durationMs": 1.282
+        },
+        {
+          "id": "dev.test.ts::database_urls_encode_credentials",
+          "name": "database_urls_encode_credentials",
+          "status": "passed",
+          "durationMs": 0.058
+        },
+        {
+          "id": "dev.test.ts::identifiers",
+          "name": "identifiers",
+          "status": "passed",
+          "durationMs": 0.128
+        },
+        {
+          "id": "dev.test.ts::rfc3339_known_values",
+          "name": "rfc3339_known_values",
+          "status": "passed",
+          "durationMs": 0.051
+        },
+        {
+          "id": "dev.test.ts::tree_hash_ignores_skipped_names_and_is_stable",
+          "name": "tree_hash_ignores_skipped_names_and_is_stable",
+          "status": "passed",
+          "durationMs": 0.465
+        },
+        {
+          "id": "dev.test.ts::overall_status_never_calls_an_empty_history_a_pass",
+          "name": "overall_status_never_calls_an_empty_history_a_pass",
+          "status": "passed",
+          "durationMs": 0.088
+        },
+        {
+          "id": "dev.test.ts::a_run_that_executed_nothing_is_not_a_pass",
+          "name": "a_run_that_executed_nothing_is_not_a_pass",
+          "status": "passed",
+          "durationMs": 0.076
+        },
+        {
+          "id": "dev.test.ts::statuses_serialize_as_stable_snake_case",
+          "name": "statuses_serialize_as_stable_snake_case",
+          "status": "passed",
+          "durationMs": 0.017
+        },
+        {
+          "id": "dev.test.ts::scripts_that_export_build_variables_are_reported_but_not_changed",
+          "name": "scripts_that_export_build_variables_are_reported_but_not_changed",
+          "status": "passed",
+          "durationMs": 58.295
+        },
+        {
+          "id": "dev.test.ts::cargo_config_keys_that_affect_fingerprints_are_found",
+          "name": "cargo_config_keys_that_affect_fingerprints_are_found",
+          "status": "passed",
+          "durationMs": 59.7
+        },
+        {
+          "id": "dev.test.ts::the_backend_set_never_contains_the_tools_or_the_old_launcher",
+          "name": "the_backend_set_never_contains_the_tools_or_the_old_launcher",
+          "status": "passed",
+          "durationMs": 58.571999999999996
+        },
+        {
+          "id": "dev.test.ts::only_backend_changes_restart_the_backend",
+          "name": "only_backend_changes_restart_the_backend",
+          "status": "passed",
+          "durationMs": 59.268
+        },
+        {
+          "id": "dev.test.ts::our_own_pid_belongs_to_the_test_binary_and_not_to_something_else",
+          "name": "our_own_pid_belongs_to_the_test_binary_and_not_to_something_else",
+          "status": "passed",
+          "durationMs": 0.11699999999999999
+        },
+        {
+          "id": "dev.test.ts::identity_requires_pgrust_in_version",
+          "name": "identity_requires_pgrust_in_version",
+          "status": "passed",
+          "durationMs": 0.030000000000000002
+        },
+        {
+          "id": "dev.test.ts::a_closed_port_is_unhealthy_without_a_sql_attempt",
+          "name": "a_closed_port_is_unhealthy_without_a_sql_attempt",
+          "status": "passed",
+          "durationMs": 7.168
+        },
+        {
+          "id": "dev.test.ts::CLI preserves fixture failures and skipped JUnit identities",
+          "name": "CLI preserves fixture failures and skipped JUnit identities",
+          "status": "passed",
+          "durationMs": 141.862
+        },
+        {
+          "id": "discovery.test.ts::workspace_capability_discovery_is_anonymous_and_checks_contract",
+          "name": "workspace_capability_discovery_is_anonymous_and_checks_contract",
+          "status": "passed",
+          "durationMs": 4.673
+        },
+        {
+          "id": "discovery.test.ts::epoch_capability_is_optional_and_validates_fixed_contract",
+          "name": "epoch_capability_is_optional_and_validates_fixed_contract",
+          "status": "passed",
+          "durationMs": 2.541
+        },
+        {
+          "id": "discovery.test.ts::plan_response_decodes_limits_and_usage",
+          "name": "plan_response_decodes_limits_and_usage",
+          "status": "passed",
+          "durationMs": 0.8019999999999999
+        },
+        {
+          "id": "discovery.test.ts::plan_view_never_exposes_admin_fields",
+          "name": "plan_view_never_exposes_admin_fields",
+          "status": "passed",
+          "durationMs": 2.521
+        },
+        {
+          "id": "discovery.test.ts::workspace_responses_reject_wrong_identity_body_and_regressing_revisions",
+          "name": "workspace_responses_reject_wrong_identity_body_and_regressing_revisions",
+          "status": "passed",
+          "durationMs": 17.049000000000003
+        },
+        {
+          "id": "discovery.test.ts::workspace_conditional_crud_keeps_v2_cursors_and_wire_preconditions",
+          "name": "workspace_conditional_crud_keeps_v2_cursors_and_wire_preconditions",
+          "status": "passed",
+          "durationMs": 3.058
+        },
+        {
+          "id": "discovery.test.ts::workspace_head_and_key_pages_are_strict_and_keep_collection_identity",
+          "name": "workspace_head_and_key_pages_are_strict_and_keep_collection_identity",
+          "status": "passed",
+          "durationMs": 17.182
+        },
+        {
+          "id": "discovery.test.ts::variables_are_discovered_as_an_optional_collection_and_staged_through_the_normal_path",
+          "name": "variables_are_discovered_as_an_optional_collection_and_staged_through_the_normal_path",
+          "status": "passed",
+          "durationMs": 4.88
+        },
+        {
+          "id": "discovery.test.ts::deletion_blocker_pages_reject_invalid_roles_and_cursors",
+          "name": "deletion_blocker_pages_reject_invalid_roles_and_cursors",
+          "status": "passed",
+          "durationMs": 1.366
+        },
+        {
+          "id": "discovery.test.ts::workspace_snapshot_and_changes_validate_complete_identity_and_cursor_links",
+          "name": "workspace_snapshot_and_changes_validate_complete_identity_and_cursor_links",
+          "status": "passed",
+          "durationMs": 17.477
+        },
+        {
+          "id": "discovery.test.ts::v2_account_export_rejects_other_account_and_invalid_workspace",
+          "name": "v2_account_export_rejects_other_account_and_invalid_workspace",
+          "status": "passed",
+          "durationMs": 7.008
+        },
+        {
+          "id": "discovery.test.ts::account_export_response_limit_allows_large_bounded_payloads",
+          "name": "account_export_response_limit_allows_large_bounded_payloads",
+          "status": "passed",
+          "durationMs": 3.391
+        },
+        {
+          "id": "discovery.test.ts::v2_response_limit_checks_declared_and_streamed_bytes",
+          "name": "v2_response_limit_checks_declared_and_streamed_bytes",
+          "status": "passed",
+          "durationMs": 10.14
+        },
+        {
+          "id": "discovery.test.ts::document_pages_and_reads_reject_malformed_metadata_identity_and_source",
+          "name": "document_pages_and_reads_reject_malformed_metadata_identity_and_source",
+          "status": "passed",
+          "durationMs": 24.666
+        },
+        {
+          "id": "discovery.test.ts::library_documents_accept_fork_provenance_only_on_private_metadata",
+          "name": "library_documents_accept_fork_provenance_only_on_private_metadata",
+          "status": "passed",
+          "durationMs": 3.709
+        },
+        {
+          "id": "discovery.test.ts::invalid_portable_input_never_dispatches_or_selects_an_external_origin",
+          "name": "invalid_portable_input_never_dispatches_or_selects_an_external_origin",
+          "status": "passed",
+          "durationMs": 3.859
+        },
+        {
+          "id": "discovery.test.ts::added_methods_fail_closed_before_dispatch_and_require_real_no_content_success",
+          "name": "added_methods_fail_closed_before_dispatch_and_require_real_no_content_success",
+          "status": "passed",
+          "durationMs": 4.118
+        },
+        {
+          "id": "discovery.test.ts::private_document_filters_versions_and_conditional_delete_follow_actual_routes",
+          "name": "private_document_filters_versions_and_conditional_delete_follow_actual_routes",
+          "status": "passed",
+          "durationMs": 3.04
+        },
+        {
+          "id": "discovery.test.ts::private_library_mutations_use_native_session_and_strong_revision_headers",
+          "name": "private_library_mutations_use_native_session_and_strong_revision_headers",
+          "status": "passed",
+          "durationMs": 3.771
+        },
+        {
+          "id": "discovery.test.ts::epoch_responses_reject_malformed_or_ambiguous_wire_values",
+          "name": "epoch_responses_reject_malformed_or_ambiguous_wire_values",
+          "status": "passed",
+          "durationMs": 3.214
+        },
+        {
+          "id": "discovery.test.ts::epoch_barrier_and_fenced_writes_preserve_identity_and_decimal_contract",
+          "name": "epoch_barrier_and_fenced_writes_preserve_identity_and_decimal_contract",
+          "status": "passed",
+          "durationMs": 3.084
+        },
+        {
+          "id": "discovery.test.ts::catalog_uses_manifest_ids_and_v2_sync_supports_legacy_plugins",
+          "name": "catalog_uses_manifest_ids_and_v2_sync_supports_legacy_plugins",
+          "status": "passed",
+          "durationMs": 18.106
+        },
+        {
+          "id": "history.test.ts::sqlite_auth_user_projection_round_trips_better_auth_shape",
+          "name": "sqlite_auth_user_projection_round_trips_better_auth_shape",
+          "status": "passed",
+          "durationMs": 4.306
+        },
+        {
+          "id": "history.test.ts::SQLite reference history converges across restarts with missing role, release identity and RTC timestamp",
+          "name": "SQLite reference history converges across restarts with missing role, release identity and RTC timestamp",
+          "status": "passed",
+          "durationMs": 36.901999999999994
+        },
+        {
+          "id": "history.test.ts::SQLite migration refuses data loss, ledger gaps and incomplete service readiness",
+          "name": "SQLite migration refuses data loss, ledger gaps and incomplete service readiness",
+          "status": "passed",
+          "durationMs": 12.173
+        },
+        {
+          "id": "integration.test.ts::migrate, serve, isolate two users, fence writes, restart and sign in",
+          "name": "migrate, serve, isolate two users, fence writes, restart and sign in",
+          "status": "passed",
+          "durationMs": 704.7639999999999
+        },
+        {
+          "id": "integrations.test.ts::sealed_secrets_open_only_for_their_connection",
+          "name": "sealed_secrets_open_only_for_their_connection",
+          "status": "passed",
+          "durationMs": 0.412
+        },
+        {
+          "id": "integrations.test.ts::the_key_must_be_thirty_two_base64_bytes",
+          "name": "the_key_must_be_thirty_two_base64_bytes",
+          "status": "passed",
+          "durationMs": 0.057
+        },
+        {
+          "id": "integrations.test.ts::SQLite webhook reception and revocation survive application reload",
+          "name": "SQLite webhook reception and revocation survive application reload",
+          "status": "passed",
+          "durationMs": 114.631
+        },
+        {
+          "id": "legacy.test.ts::rejects_credentials_and_unreviewed_fields",
+          "name": "rejects_credentials_and_unreviewed_fields",
+          "status": "passed",
+          "durationMs": 0.395
+        },
+        {
+          "id": "legacy.test.ts::automation_profiles_accepts_valid_library_record",
+          "name": "automation_profiles_accepts_valid_library_record",
+          "status": "passed",
+          "durationMs": 0.363
+        },
+        {
+          "id": "legacy.test.ts::automation_profiles_accepts_valid_v2_library_record",
+          "name": "automation_profiles_accepts_valid_v2_library_record",
+          "status": "passed",
+          "durationMs": 0.8350000000000001
+        },
+        {
+          "id": "legacy.test.ts::automation_profiles_rejects_v2_duplicate_record_ownership",
+          "name": "automation_profiles_rejects_v2_duplicate_record_ownership",
+          "status": "passed",
+          "durationMs": 0.134
+        },
+        {
+          "id": "legacy.test.ts::automation_profiles_rejects_mismatched_schema_and_snapshot_format",
+          "name": "automation_profiles_rejects_mismatched_schema_and_snapshot_format",
+          "status": "passed",
+          "durationMs": 0.078
+        },
+        {
+          "id": "legacy.test.ts::automation_profiles_rejects_keys_other_than_library",
+          "name": "automation_profiles_rejects_keys_other_than_library",
+          "status": "passed",
+          "durationMs": 0.024
+        },
+        {
+          "id": "legacy.test.ts::automation_profiles_rejects_invalid_library_records",
+          "name": "automation_profiles_rejects_invalid_library_records",
+          "status": "passed",
+          "durationMs": 0.18100000000000002
+        },
+        {
+          "id": "legacy.test.ts::automation_profiles_rejects_value_over_one_mib",
+          "name": "automation_profiles_rejects_value_over_one_mib",
+          "status": "passed",
+          "durationMs": 0.27
+        },
+        {
+          "id": "legacy.test.ts::valid_record_accepts_both_allowed_collections",
+          "name": "valid_record_accepts_both_allowed_collections",
+          "status": "passed",
+          "durationMs": 0.27999999999999997
+        },
+        {
+          "id": "legacy.test.ts::allowlist_rejects_unknown_collections",
+          "name": "allowlist_rejects_unknown_collections",
+          "status": "passed",
+          "durationMs": 0.023
+        },
+        {
+          "id": "legacy.test.ts::retained_feed_page_rejects_missing_middle_and_tail_without_overflow",
+          "name": "retained_feed_page_rejects_missing_middle_and_tail_without_overflow",
+          "status": "passed",
+          "durationMs": 0.032
+        },
+        {
+          "id": "legacy.test.ts::sqlite_legacy_sync_mutates_lists_and_feeds_atomically",
+          "name": "sqlite_legacy_sync_mutates_lists_and_feeds_atomically",
+          "status": "passed",
+          "durationMs": 2.767
+        },
+        {
+          "id": "legacy.test.ts::sqlite_legacy_sync_rejects_v1_overwrite_of_v2_library",
+          "name": "sqlite_legacy_sync_rejects_v1_overwrite_of_v2_library",
+          "status": "passed",
+          "durationMs": 2.227
+        },
+        {
+          "id": "legacy.test.ts::sqlite_legacy_sync_enforces_revision_preconditions",
+          "name": "sqlite_legacy_sync_enforces_revision_preconditions",
+          "status": "passed",
+          "durationMs": 2.263
+        },
+        {
+          "id": "legacy.test.ts::sqlite_local_runner_is_idempotent_and_exposes_repositories",
+          "name": "sqlite_local_runner_is_idempotent_and_exposes_repositories",
+          "status": "passed",
+          "durationMs": 11.392
+        },
+        {
+          "id": "legacy.test.ts::sqlite_local_connects_file_urls",
+          "name": "sqlite_local_connects_file_urls",
+          "status": "passed",
+          "durationMs": 11.842
+        },
+        {
+          "id": "legacy.test.ts::memory_pool_reuses_shared_database_and_commits_transactions",
+          "name": "memory_pool_reuses_shared_database_and_commits_transactions",
+          "status": "passed",
+          "durationMs": 0.195
+        },
+        {
+          "id": "legacy.test.ts::sqlite_constraint_errors_keep_sqlx_database_classification",
+          "name": "sqlite_constraint_errors_keep_sqlx_database_classification",
+          "status": "passed",
+          "durationMs": 0.11900000000000001
+        },
+        {
+          "id": "library.test.ts::sqlite_library_create_update_versions_and_delete",
+          "name": "sqlite_library_create_update_versions_and_delete",
+          "status": "passed",
+          "durationMs": 3.794
+        },
+        {
+          "id": "library.test.ts::sqlite_library_publication_requires_independent_reviewer_and_hides_provenance",
+          "name": "sqlite_library_publication_requires_independent_reviewer_and_hides_provenance",
+          "status": "passed",
+          "durationMs": 3.166
+        },
+        {
+          "id": "library.test.ts::sqlite_catalog_v3_document_pages_filter_owner_and_publication",
+          "name": "sqlite_catalog_v3_document_pages_filter_owner_and_publication",
+          "status": "passed",
+          "durationMs": 2.029
+        },
+        {
+          "id": "library.test.ts::sqlite_audit_and_repair_only_rewrite_reviewed_digest_metadata",
+          "name": "sqlite_audit_and_repair_only_rewrite_reviewed_digest_metadata",
+          "status": "passed",
+          "durationMs": 3.689
+        },
+        {
+          "id": "library.test.ts::sqlite_integrations_deduplicate_redact_and_retain_events",
+          "name": "sqlite_integrations_deduplicate_redact_and_retain_events",
+          "status": "passed",
+          "durationMs": 2.367
+        },
+        {
+          "id": "offline.test.ts::immutable_content_is_bounded_verified_and_never_overwritten",
+          "name": "immutable_content_is_bounded_verified_and_never_overwritten",
+          "status": "passed",
+          "durationMs": 3.59
+        },
+        {
+          "id": "offline.test.ts::concurrent_different_uploads_cannot_replace_each_other",
+          "name": "concurrent_different_uploads_cannot_replace_each_other",
+          "status": "passed",
+          "durationMs": 1.2
+        },
+        {
+          "id": "offline.test.ts::backup_lock_excludes_open_stores_and_other_backups",
+          "name": "backup_lock_excludes_open_stores_and_other_backups",
+          "status": "passed",
+          "durationMs": 0.6809999999999999
+        },
+        {
+          "id": "offline.test.ts::remote_libsql_is_rejected_instead_of_being_treated_as_postgres",
+          "name": "remote_libsql_is_rejected_instead_of_being_treated_as_postgres",
+          "status": "passed",
+          "durationMs": 0.081
+        },
+        {
+          "id": "offline.test.ts::backup_verifier_rejects_corrupt_or_extra_objects",
+          "name": "backup_verifier_rejects_corrupt_or_extra_objects",
+          "status": "passed",
+          "durationMs": 0.9700000000000001
+        },
+        {
+          "id": "offline.test.ts::sqlite_backup_verify_restore_round_trip_uses_database_bytes",
+          "name": "sqlite_backup_verify_restore_round_trip_uses_database_bytes",
+          "status": "passed",
+          "durationMs": 311.221
+        },
+        {
+          "id": "offline.test.ts::sqlite_backup_restores_and_exports_atomically",
+          "name": "sqlite_backup_restores_and_exports_atomically",
+          "status": "passed",
+          "durationMs": 9.469999999999999
+        },
+        {
+          "id": "pages.test.ts::cursor_roundtrips_with_its_filter_and_rejects_unbounded_or_unknown_fields",
+          "name": "cursor_roundtrips_with_its_filter_and_rejects_unbounded_or_unknown_fields",
+          "status": "passed",
+          "durationMs": 0.838
+        },
+        {
+          "id": "pages.test.ts::metadata_paths_use_canonical_dot_shard_and_preserve_safe_paths",
+          "name": "metadata_paths_use_canonical_dot_shard_and_preserve_safe_paths",
+          "status": "passed",
+          "durationMs": 0.06999999999999999
+        },
+        {
+          "id": "pages.test.ts::sqlite_catalog_page_is_pinned_to_requested_generation",
+          "name": "sqlite_catalog_page_is_pinned_to_requested_generation",
+          "status": "passed",
+          "durationMs": 2.621
+        },
+        {
+          "id": "pages.test.ts::sqlite_catalog_pages_summaries_and_versions_are_generation_scoped",
+          "name": "sqlite_catalog_pages_summaries_and_versions_are_generation_scoped",
+          "status": "passed",
+          "durationMs": 3.041
+        },
+        {
+          "id": "pages.test.ts::sqlite_catalog_v3_plugins_filter_page_and_decode_metadata",
+          "name": "sqlite_catalog_v3_plugins_filter_page_and_decode_metadata",
+          "status": "passed",
+          "durationMs": 3.785
+        },
+        {
+          "id": "pages.test.ts::bounded_catalog_pages_validate_cursors_and_keep_integer_precision",
+          "name": "bounded_catalog_pages_validate_cursors_and_keep_integer_precision",
+          "status": "passed",
+          "durationMs": 18.526
+        },
+        {
+          "id": "pages.test.ts::bounded_catalog_rejects_wrong_paths_extra_fields_and_oversized_bodies",
+          "name": "bounded_catalog_rejects_wrong_paths_extra_fields_and_oversized_bodies",
+          "status": "passed",
+          "durationMs": 2.3280000000000003
+        },
+        {
+          "id": "pages.test.ts::bounded HTTP catalog follows live status, ASCII order, target and response budget",
+          "name": "bounded HTTP catalog follows live status, ASCII order, target and response budget",
+          "status": "passed",
+          "durationMs": 18.172
+        },
+        {
+          "id": "pages.test.ts::catalog_accepts_release_semver_up_to_backend_128_byte_limit",
+          "name": "catalog_accepts_release_semver_up_to_backend_128_byte_limit",
+          "status": "passed",
+          "durationMs": 6.823
+        },
+        {
+          "id": "pages.test.ts::filtered_catalog_rejects_generation_cursor_target_and_trust_path_drift",
+          "name": "filtered_catalog_rejects_generation_cursor_target_and_trust_path_drift",
+          "status": "passed",
+          "durationMs": 4.633
+        },
+        {
+          "id": "pages.test.ts::filtered_public_catalog_uses_target_query_and_monotonic_pagination",
+          "name": "filtered_public_catalog_uses_target_query_and_monotonic_pagination",
+          "status": "passed",
+          "durationMs": 3.431
+        },
+        {
+          "id": "pages.test.ts::catalog_is_anonymous_and_pins_all_paths_to_one_origin",
+          "name": "catalog_is_anonymous_and_pins_all_paths_to_one_origin",
+          "status": "passed",
+          "durationMs": 2.985
+        },
+        {
+          "id": "pg-app.test.ts::advisory_validation_mirrors_registry_writer_rules",
+          "name": "advisory_validation_mirrors_registry_writer_rules",
+          "status": "passed",
+          "durationMs": 0.16799999999999998
+        },
+        {
+          "id": "postgres.test.ts::railway_configuration_is_rejected_before_connecting",
+          "name": "railway_configuration_is_rejected_before_connecting",
+          "status": "passed",
+          "durationMs": 91.196
+        },
+        {
+          "id": "prebuilt.test.ts::a_failed_install_keeps_the_previous_one",
+          "name": "a_failed_install_keeps_the_previous_one",
+          "status": "passed",
+          "durationMs": 114.917
+        },
+        {
+          "id": "prebuilt.test.ts::installing_twice_needs_force_and_a_failed_upgrade_keeps_the_working_install",
+          "name": "installing_twice_needs_force_and_a_failed_upgrade_keeps_the_working_install",
+          "status": "passed",
+          "durationMs": 141.06199999999998
+        },
+        {
+          "id": "prebuilt.test.ts::a_release_without_share_is_refused",
+          "name": "a_release_without_share_is_refused",
+          "status": "passed",
+          "durationMs": 68.605
+        },
+        {
+          "id": "prebuilt.test.ts::missing_binary_gives_the_install_instruction_and_never_builds",
+          "name": "missing_binary_gives_the_install_instruction_and_never_builds",
+          "status": "passed",
+          "durationMs": 48.602
+        },
+        {
+          "id": "prebuilt.test.ts::modifying_the_backend_never_changes_the_installed_binary_or_its_hash",
+          "name": "modifying_the_backend_never_changes_the_installed_binary_or_its_hash",
+          "status": "passed",
+          "durationMs": 82.184
+        },
+        {
+          "id": "prebuilt.test.ts::install_verify_and_detect_tampering",
+          "name": "install_verify_and_detect_tampering",
+          "status": "passed",
+          "durationMs": 113.36699999999999
+        },
+        {
+          "id": "prebuilt.test.ts::features_are_detected_from_the_source_manifest",
+          "name": "features_are_detected_from_the_source_manifest",
+          "status": "passed",
+          "durationMs": 72.464
+        },
+        {
+          "id": "prebuilt.test.ts::a_port_held_by_another_server_is_neither_reused_nor_touched",
+          "name": "a_port_held_by_another_server_is_neither_reused_nor_touched",
+          "status": "passed",
+          "durationMs": 87.10600000000001
+        },
+        {
+          "id": "prebuilt.test.ts::reset_refuses_without_yes_and_never_touches_the_dev_database",
+          "name": "reset_refuses_without_yes_and_never_touches_the_dev_database",
+          "status": "passed",
+          "durationMs": 117.233
+        },
+        {
+          "id": "prebuilt.test.ts::only_a_listening_port_is_reported_busy",
+          "name": "only_a_listening_port_is_reported_busy",
+          "status": "passed",
+          "durationMs": 12.377
+        },
+        {
+          "id": "quarantine.test.ts::validates_quarantine_paths_and_endpoints",
+          "name": "validates_quarantine_paths_and_endpoints",
+          "status": "passed",
+          "durationMs": 3.16
+        },
+        {
+          "id": "quarantine.test.ts::presigned_upload_binds_required_headers",
+          "name": "presigned_upload_binds_required_headers",
+          "status": "passed",
+          "durationMs": 21.239
+        },
+        {
+          "id": "quarantine.test.ts::inspection_capability_is_bound_to_object_version_and_attachment",
+          "name": "inspection_capability_is_bound_to_object_version_and_attachment",
+          "status": "passed",
+          "durationMs": 6.999
+        },
+        {
+          "id": "quarantine.test.ts::local_capabilities_bind_key_size_digest_expiry_and_scope",
+          "name": "local_capabilities_bind_key_size_digest_expiry_and_scope",
+          "status": "passed",
+          "durationMs": 3.092
+        },
+        {
+          "id": "recovery.test.ts::postgres_tools_receive_decoded_credentials_without_command_line_secrets",
+          "name": "postgres_tools_receive_decoded_credentials_without_command_line_secrets",
+          "status": "passed",
+          "durationMs": 0.166
+        },
+        {
+          "id": "recovery.test.ts::fixture_urls_reject_overrides_and_nonlocal_or_ambiguous_targets",
+          "name": "fixture_urls_reject_overrides_and_nonlocal_or_ambiguous_targets",
+          "status": "passed",
+          "durationMs": 0.155
+        },
+        {
+          "id": "recovery.test.ts::fixture_urls_accept_literal_loopback_test_databases_without_connecting",
+          "name": "fixture_urls_accept_literal_loopback_test_databases_without_connecting",
+          "status": "passed",
+          "durationMs": 0.036000000000000004
+        },
+        {
+          "id": "selections.test.ts::rate_limit_retry_delay_is_bounded_and_unambiguous",
+          "name": "rate_limit_retry_delay_is_bounded_and_unambiguous",
+          "status": "passed",
+          "durationMs": 0.103
+        },
+        {
+          "id": "selections.test.ts::offline_edits_require_explicit_resolution",
+          "name": "offline_edits_require_explicit_resolution",
+          "status": "passed",
+          "durationMs": 0.201
+        },
+        {
+          "id": "selections.test.ts::bare_plugin_ids_stage_like_dotted_ones",
+          "name": "bare_plugin_ids_stage_like_dotted_ones",
+          "status": "passed",
+          "durationMs": 0.038
+        },
+        {
+          "id": "selections.test.ts::remote_identical_to_a_pending_edit_resolves_without_conflict",
+          "name": "remote_identical_to_a_pending_edit_resolves_without_conflict",
+          "status": "passed",
+          "durationMs": 0.241
+        },
+        {
+          "id": "selections.test.ts::remote_identical_tombstone_resolves_a_pending_delete",
+          "name": "remote_identical_tombstone_resolves_a_pending_delete",
+          "status": "passed",
+          "durationMs": 0.024
+        },
+        {
+          "id": "selections.test.ts::differing_remote_still_requires_explicit_resolution",
+          "name": "differing_remote_still_requires_explicit_resolution",
+          "status": "passed",
+          "durationMs": 0.045000000000000005
+        },
+        {
+          "id": "selections.test.ts::sync_export_rejects_inconsistent_or_unrecognized_records",
+          "name": "sync_export_rejects_inconsistent_or_unrecognized_records",
+          "status": "passed",
+          "durationMs": 0.27
+        },
+        {
+          "id": "selections.test.ts::account_export_is_account_bound_bounded_and_secret_free",
+          "name": "account_export_is_account_bound_bounded_and_secret_free",
+          "status": "passed",
+          "durationMs": 1.3470000000000002
+        },
+        {
+          "id": "selections.test.ts::pull_count_includes_final_and_empty_pages_and_preserves_legacy_api",
+          "name": "pull_count_includes_final_and_empty_pages_and_preserves_legacy_api",
+          "status": "passed",
+          "durationMs": 4.04
+        },
+        {
+          "id": "selections.test.ts::push_conflict_that_the_feed_resolves_identically_succeeds_automatically",
+          "name": "push_conflict_that_the_feed_resolves_identically_succeeds_automatically",
+          "status": "passed",
+          "durationMs": 66.386
+        },
+        {
+          "id": "selections.test.ts::push_conflict_with_a_different_remote_stays_manual",
+          "name": "push_conflict_with_a_different_remote_stays_manual",
+          "status": "passed",
+          "durationMs": 64.295
+        },
+        {
+          "id": "workspace.test.ts::desktop_event_filters_survive_portable_validation",
+          "name": "desktop_event_filters_survive_portable_validation",
+          "status": "passed",
+          "durationMs": 1.153
+        },
+        {
+          "id": "workspace.test.ts::desktop_v1_interchange_fixture_is_accepted",
+          "name": "desktop_v1_interchange_fixture_is_accepted",
+          "status": "passed",
+          "durationMs": 0.22599999999999998
+        },
+        {
+          "id": "workspace.test.ts::documents_and_portable_collections_validate",
+          "name": "documents_and_portable_collections_validate",
+          "status": "passed",
+          "durationMs": 0.317
+        },
+        {
+          "id": "workspace.test.ts::workspace_accepts_manifest_ids_and_existing_keys_without_truncating_versions",
+          "name": "workspace_accepts_manifest_ids_and_existing_keys_without_truncating_versions",
+          "status": "passed",
+          "durationMs": 0.46
+        },
+        {
+          "id": "workspace.test.ts::secrets_sources_and_unbounded_documents_are_refused",
+          "name": "secrets_sources_and_unbounded_documents_are_refused",
+          "status": "passed",
+          "durationMs": 0.312
+        },
+        {
+          "id": "workspace.test.ts::variables_accept_each_type_with_a_matching_value",
+          "name": "variables_accept_each_type_with_a_matching_value",
+          "status": "passed",
+          "durationMs": 0.217
+        },
+        {
+          "id": "workspace.test.ts::variables_refuse_secrets_wrong_types_bad_names_and_oversize_values",
+          "name": "variables_refuse_secrets_wrong_types_bad_names_and_oversize_values",
+          "status": "passed",
+          "durationMs": 0.391
+        },
+        {
+          "id": "workspace.test.ts::only_one_canonical_strong_precondition_is_accepted",
+          "name": "only_one_canonical_strong_precondition_is_accepted",
+          "status": "passed",
+          "durationMs": 0.1
+        },
+        {
+          "id": "workspace.test.ts::optional_epoch_requires_one_canonical_nonnegative_i64",
+          "name": "optional_epoch_requires_one_canonical_nonnegative_i64",
+          "status": "passed",
+          "durationMs": 0.061
+        },
+        {
+          "id": "workspace.test.ts::sqlite_workspace_mutates_feeds_and_snapshots_atomically",
+          "name": "sqlite_workspace_mutates_feeds_and_snapshots_atomically",
+          "status": "passed",
+          "durationMs": 2.643
+        },
+        {
+          "id": "workspace.test.ts::sqlite_workspace_epochs_preconditions_and_noops_match_contracts",
+          "name": "sqlite_workspace_epochs_preconditions_and_noops_match_contracts",
+          "status": "passed",
+          "durationMs": 2.193
+        },
+        {
+          "id": "workspace.test.ts::sqlite_workspace_retention_refuses_missing_suffix",
+          "name": "sqlite_workspace_retention_refuses_missing_suffix",
+          "status": "passed",
+          "durationMs": 2.542
+        }
+      ],
+      "filtered": [],
+      "missing": [],
+      "unexpected": [],
+      "durationMs": 5579.917489
+    },
+    {
+      "kind": "postgres",
+      "expected": [
+        "admin-read.test.ts::admin_read_apis_authorize_paginate_and_redact",
+        "epochs.test.ts::workspace_barrier_fences_a_delayed_http_write_and_is_account_scoped",
+        "epochs.test.ts::workspace_required_epoch_blocks_delayed_legacy_and_is_irreversible",
+        "epochs.test.ts::workspace_barrier_waits_for_write_already_in_transaction",
+        "epochs.test.ts::workspace_required_epoch_waits_for_legacy_write_already_in_transaction",
+        "epochs.test.ts::sync_reads_refuse_corrupt_records_without_disclosing_their_contents",
+        "integrations.test.ts::webhook_integration_verifies_signatures_deduplicates_and_refuses_without_a_key",
+        "ordinary.test.ts::v1_snapshot_pagination_uses_byte_order_for_punctuation_and_rebuild",
+        "ordinary.test.ts::variables_collection_validates_and_uses_the_regular_sync_write_path",
+        "ordinary.test.ts::capabilities_announce_assets_overlays_variables_and_fork_additively",
+        "ordinary.test.ts::errors_use_the_envelope_and_capabilities_stay_additive",
+        "ordinary.test.ts::socket_refuses_untrusted_origins_and_integrations_publish_no_provider",
+        "ordinary.test.ts::workspace_two_sessions_conflicts_pagination_and_v1_isolation",
+        "ordinary.test.ts::expiry_sweep_expires_accepted_receipts_and_keeps_running_ones_in_flight",
+        "pg-app.test.ts::ascii_punctuation_key_and_plugin_pages_use_locale_independent_exclusive_cursors",
+        "pg-app.test.ts::fork_respects_library_quotas_and_the_write_rate_limit",
+        "pg-app.test.ts::forking_a_public_document_copies_it_privately_with_metadata_provenance",
+        "pg-app.test.ts::PostgreSQL draft history restores by id and rolls back preview and foreign collisions",
+        "postgres.test.ts::migrate_mode_applies_schema_and_exits_without_listening",
+        "postgres.test.ts::server_mode_listens_and_reports_ready_after_migrations",
+        "postgres.test.ts::workspace_selection_accepts_legacy_ids_and_release_version_boundaries",
+        "postgres.test.ts::variables_share_the_record_quota_and_the_write_rate_limit",
+        "postgres.test.ts::PostgreSQL owner notifications and plan",
+        "postgres.test.ts::readiness_refuses_missing_or_incompatible_schema",
+        "postgres.test.ts::migration_upgrade_preserves_data_through_revocation_tables",
+        "postgres.test.ts::PostgreSQL snapshot restores workspace, legacy records and immutable asset ids",
+        "postgres.test.ts::sync_feeds_refuse_missing_retained_changes_without_advancing_cursor"
+      ],
+      "startedAt": "2026-12-24T23:18:10.534Z",
+      "status": "passed",
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "failures": [],
+      "cases": [
+        {
+          "id": "admin-read.test.ts::admin_read_apis_authorize_paginate_and_redact",
+          "name": "admin_read_apis_authorize_paginate_and_redact",
+          "status": "passed",
+          "durationMs": 334.775
+        },
+        {
+          "id": "epochs.test.ts::workspace_barrier_fences_a_delayed_http_write_and_is_account_scoped",
+          "name": "workspace_barrier_fences_a_delayed_http_write_and_is_account_scoped",
+          "status": "passed",
+          "durationMs": 136.192
+        },
+        {
+          "id": "epochs.test.ts::workspace_required_epoch_blocks_delayed_legacy_and_is_irreversible",
+          "name": "workspace_required_epoch_blocks_delayed_legacy_and_is_irreversible",
+          "status": "passed",
+          "durationMs": 179.096
+        },
+        {
+          "id": "epochs.test.ts::workspace_barrier_waits_for_write_already_in_transaction",
+          "name": "workspace_barrier_waits_for_write_already_in_transaction",
+          "status": "passed",
+          "durationMs": 79.311
+        },
+        {
+          "id": "epochs.test.ts::workspace_required_epoch_waits_for_legacy_write_already_in_transaction",
+          "name": "workspace_required_epoch_waits_for_legacy_write_already_in_transaction",
+          "status": "passed",
+          "durationMs": 78.625
+        },
+        {
+          "id": "epochs.test.ts::sync_reads_refuse_corrupt_records_without_disclosing_their_contents",
+          "name": "sync_reads_refuse_corrupt_records_without_disclosing_their_contents",
+          "status": "passed",
+          "durationMs": 176.133
+        },
+        {
+          "id": "integrations.test.ts::webhook_integration_verifies_signatures_deduplicates_and_refuses_without_a_key",
+          "name": "webhook_integration_verifies_signatures_deduplicates_and_refuses_without_a_key",
+          "status": "passed",
+          "durationMs": 304.991
+        },
+        {
+          "id": "ordinary.test.ts::v1_snapshot_pagination_uses_byte_order_for_punctuation_and_rebuild",
+          "name": "v1_snapshot_pagination_uses_byte_order_for_punctuation_and_rebuild",
+          "status": "passed",
+          "durationMs": 134.616
+        },
+        {
+          "id": "ordinary.test.ts::variables_collection_validates_and_uses_the_regular_sync_write_path",
+          "name": "variables_collection_validates_and_uses_the_regular_sync_write_path",
+          "status": "passed",
+          "durationMs": 179.125
+        },
+        {
+          "id": "ordinary.test.ts::capabilities_announce_assets_overlays_variables_and_fork_additively",
+          "name": "capabilities_announce_assets_overlays_variables_and_fork_additively",
+          "status": "passed",
+          "durationMs": 0.281
+        },
+        {
+          "id": "ordinary.test.ts::errors_use_the_envelope_and_capabilities_stay_additive",
+          "name": "errors_use_the_envelope_and_capabilities_stay_additive",
+          "status": "passed",
+          "durationMs": 0.5509999999999999
+        },
+        {
+          "id": "ordinary.test.ts::socket_refuses_untrusted_origins_and_integrations_publish_no_provider",
+          "name": "socket_refuses_untrusted_origins_and_integrations_publish_no_provider",
+          "status": "passed",
+          "durationMs": 45.605
+        },
+        {
+          "id": "ordinary.test.ts::workspace_two_sessions_conflicts_pagination_and_v1_isolation",
+          "name": "workspace_two_sessions_conflicts_pagination_and_v1_isolation",
+          "status": "passed",
+          "durationMs": 339.1
+        },
+        {
+          "id": "ordinary.test.ts::expiry_sweep_expires_accepted_receipts_and_keeps_running_ones_in_flight",
+          "name": "expiry_sweep_expires_accepted_receipts_and_keeps_running_ones_in_flight",
+          "status": "passed",
+          "durationMs": 54.293
+        },
+        {
+          "id": "pg-app.test.ts::ascii_punctuation_key_and_plugin_pages_use_locale_independent_exclusive_cursors",
+          "name": "ascii_punctuation_key_and_plugin_pages_use_locale_independent_exclusive_cursors",
+          "status": "passed",
+          "durationMs": 175.875
+        },
+        {
+          "id": "pg-app.test.ts::fork_respects_library_quotas_and_the_write_rate_limit",
+          "name": "fork_respects_library_quotas_and_the_write_rate_limit",
+          "status": "passed",
+          "durationMs": 310.13
+        },
+        {
+          "id": "pg-app.test.ts::forking_a_public_document_copies_it_privately_with_metadata_provenance",
+          "name": "forking_a_public_document_copies_it_privately_with_metadata_provenance",
+          "status": "passed",
+          "durationMs": 218.142
+        },
+        {
+          "id": "pg-app.test.ts::PostgreSQL draft history restores by id and rolls back preview and foreign collisions",
+          "name": "PostgreSQL draft history restores by id and rolls back preview and foreign collisions",
+          "status": "passed",
+          "durationMs": 176.601
+        },
+        {
+          "id": "postgres.test.ts::migrate_mode_applies_schema_and_exits_without_listening",
+          "name": "migrate_mode_applies_schema_and_exits_without_listening",
+          "status": "passed",
+          "durationMs": 242.384
+        },
+        {
+          "id": "postgres.test.ts::server_mode_listens_and_reports_ready_after_migrations",
+          "name": "server_mode_listens_and_reports_ready_after_migrations",
+          "status": "passed",
+          "durationMs": 300.209
+        },
+        {
+          "id": "postgres.test.ts::workspace_selection_accepts_legacy_ids_and_release_version_boundaries",
+          "name": "workspace_selection_accepts_legacy_ids_and_release_version_boundaries",
+          "status": "passed",
+          "durationMs": 96.431
+        },
+        {
+          "id": "postgres.test.ts::variables_share_the_record_quota_and_the_write_rate_limit",
+          "name": "variables_share_the_record_quota_and_the_write_rate_limit",
+          "status": "passed",
+          "durationMs": 276.03
+        },
+        {
+          "id": "postgres.test.ts::PostgreSQL owner notifications and plan",
+          "name": "PostgreSQL owner notifications and plan",
+          "status": "passed",
+          "durationMs": 219.29000000000002
+        },
+        {
+          "id": "postgres.test.ts::readiness_refuses_missing_or_incompatible_schema",
+          "name": "readiness_refuses_missing_or_incompatible_schema",
+          "status": "passed",
+          "durationMs": 50.736999999999995
+        },
+        {
+          "id": "postgres.test.ts::migration_upgrade_preserves_data_through_revocation_tables",
+          "name": "migration_upgrade_preserves_data_through_revocation_tables",
+          "status": "passed",
+          "durationMs": 465.96999999999997
+        },
+        {
+          "id": "postgres.test.ts::PostgreSQL snapshot restores workspace, legacy records and immutable asset ids",
+          "name": "PostgreSQL snapshot restores workspace, legacy records and immutable asset ids",
+          "status": "passed",
+          "durationMs": 147.147
+        },
+        {
+          "id": "postgres.test.ts::sync_feeds_refuse_missing_retained_changes_without_advancing_cursor",
+          "name": "sync_feeds_refuse_missing_retained_changes_without_advancing_cursor",
+          "status": "passed",
+          "durationMs": 62.68600000000001
+        }
+      ],
+      "filtered": [
+        "admin-read.test.ts::admin_page_limits_accept_only_bounded_values",
+        "admin-read.test.ts::publisher_status_filter_rejects_unknown_values",
+        "admin-read.test.ts::overview_response_uses_stable_camel_case_keys",
+        "admin-read.test.ts::audit_event_projection_contains_no_secret_bearing_keys",
+        "admin-read.test.ts::SQLite admin read access follows current roles and returns only redacted fields",
+        "integrations.test.ts::sealed_secrets_open_only_for_their_connection",
+        "integrations.test.ts::the_key_must_be_thirty_two_base64_bytes",
+        "integrations.test.ts::SQLite webhook reception and revocation survive application reload",
+        "pg-app.test.ts::advisory_validation_mirrors_registry_writer_rules",
+        "postgres.test.ts::railway_configuration_is_rejected_before_connecting"
+      ],
+      "missing": [],
+      "unexpected": [],
+      "durationMs": 5344.745034999999
+    },
+    {
+      "kind": "recovery",
+      "expected": [
+        "recovery.test.ts::populated_pre_v2_upgrade_and_real_archive_restore_preserve_all_domains"
+      ],
+      "startedAt": "2026-12-24T23:18:15.879Z",
+      "status": "passed",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "failures": [],
+      "cases": [
+        {
+          "id": "recovery.test.ts::populated_pre_v2_upgrade_and_real_archive_restore_preserve_all_domains",
+          "name": "populated_pre_v2_upgrade_and_real_archive_restore_preserve_all_domains",
+          "status": "passed",
+          "durationMs": 949.899
+        }
+      ],
+      "filtered": [
+        "recovery.test.ts::postgres_tools_receive_decoded_credentials_without_command_line_secrets",
+        "recovery.test.ts::fixture_urls_reject_overrides_and_nonlocal_or_ambiguous_targets",
+        "recovery.test.ts::fixture_urls_accept_literal_loopback_test_databases_without_connecting"
+      ],
+      "missing": [],
+      "unexpected": [],
+      "durationMs": 1111.3426760000002
+    },
+    {
+      "kind": "sqld",
+      "expected": [
+        "sqld.test.ts::remote_sqld_runs_migrations_transactions_and_constraint_classification"
+      ],
+      "startedAt": "2026-12-24T23:18:16.990Z",
+      "status": "passed",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "failures": [],
+      "cases": [
+        {
+          "id": "sqld.test.ts::remote_sqld_runs_migrations_transactions_and_constraint_classification",
+          "name": "remote_sqld_runs_migrations_transactions_and_constraint_classification",
+          "status": "passed",
+          "durationMs": 177.32999999999998
+        }
+      ],
+      "filtered": [],
+      "missing": [],
+      "unexpected": [],
+      "durationMs": 202.48249899999973
+    }
+  ]
+}

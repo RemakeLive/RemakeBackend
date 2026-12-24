@@ -1,0 +1,29 @@
+{
+  "application API and persistence": {
+    "unported": 11,
+    "partial": 3,
+    "passed": 4
+  },
+  "catalog, library and media": {
+    "passed": 4,
+    "unported": 18,
+    "partial": 4
+  },
+  "client and durable synchronization": {
+    "unported": 6,
+    "passed": 14,
+    "partial": 4
+  },
+  "configuration and service lifecycle": {
+    "passed": 10
+  },
+  "developer tools and process management": {
+    "partial": 2,
+    "passed": 15,
+    "unported": 1
+  },
+  "storage and recovery": {
+    "passed": 7,
+    "unported": 1
+  }
+}

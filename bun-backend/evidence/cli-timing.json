@@ -1,0 +1,56 @@
+[
+  {
+    "fixture": false,
+    "scope": "unit",
+    "elapsedMs": 97.83253899968258,
+    "count": 45
+  },
+  {
+    "fixture": true,
+    "scope": "unit",
+    "elapsedMs": 94.96799899989128,
+    "count": 45
+  },
+  {
+    "fixture": true,
+    "scope": "all",
+    "elapsedMs": 12625.269559999651,
+    "count": 286
+  },
+  {
+    "fixture": false,
+    "scope": "unit",
+    "elapsedMs": 101.95043699968664,
+    "count": 45
+  },
+  {
+    "fixture": true,
+    "scope": "unit",
+    "elapsedMs": 109.5738670001083,
+    "count": 45
+  },
+  {
+    "fixture": true,
+    "scope": "all",
+    "elapsedMs": 12572.905177000393,
+    "count": 286
+  },
+  {
+    "fixture": false,
+    "scope": "unit",
+    "elapsedMs": 101.66360399944097,
+    "count": 45
+  },
+  {
+    "fixture": true,
+    "scope": "unit",
+    "elapsedMs": 99.99788899949635,
+    "count": 45
+  },
+  {
+    "fixture": true,
+    "scope": "all",
+    "elapsedMs": 12338.575600000695,
+    "count": 286
+  }
+]

@@ -1,70 +1,95 @@
 bun test v1.5.0 (9749a871a)
 
 admin-read.test.ts:
-(pass) admin_page_limits_accept_only_bounded_values [0.42ms]
+(pass) admin_page_limits_accept_only_bounded_values [0.40ms]
 (pass) publisher_status_filter_rejects_unknown_values [0.04ms]
-(pass) overview_response_uses_stable_camel_case_keys [0.04ms]
+(pass) overview_response_uses_stable_camel_case_keys [0.05ms]
 (pass) audit_event_projection_contains_no_secret_bearing_keys [0.05ms]
-(pass) SQLite admin read access follows current roles and returns only redacted fields [221.64ms]
-(pass) admin_read_apis_authorize_paginate_and_redact [383.39ms]
+(pass) SQLite admin read access follows current roles and returns only redacted fields [147.99ms]
+(pass) admin_read_apis_authorize_paginate_and_redact [321.64ms]
 
 epochs.test.ts:
-(pass) workspace_barrier_fences_a_delayed_http_write_and_is_account_scoped [135.79ms]
-(pass) workspace_required_epoch_blocks_delayed_legacy_and_is_irreversible [166.69ms]
-(pass) workspace_barrier_waits_for_write_already_in_transaction [88.14ms]
-(pass) workspace_required_epoch_waits_for_legacy_write_already_in_transaction [71.85ms]
-(pass) sync_reads_refuse_corrupt_records_without_disclosing_their_contents [177.03ms]
+(pass) workspace_barrier_fences_a_delayed_http_write_and_is_account_scoped [140.55ms]
+(pass) workspace_required_epoch_blocks_delayed_legacy_and_is_irreversible [153.64ms]
+(pass) workspace_barrier_waits_for_write_already_in_transaction [85.95ms]
+(pass) workspace_required_epoch_waits_for_legacy_write_already_in_transaction [73.76ms]
+(pass) sync_reads_refuse_corrupt_records_without_disclosing_their_contents [163.77ms]
 
 integration.test.ts:
-(pass) migrate, serve, isolate two users, fence writes, restart and sign in [752.40ms]
+(pass) migrate, serve, isolate two users, fence writes, restart and sign in [775.02ms]
+
+integrations.test.ts:
+(pass) sealed_secrets_open_only_for_their_connection [0.37ms]
+(pass) the_key_must_be_thirty_two_base64_bytes [0.07ms]
+(pass) SQLite webhook reception and revocation survive application reload [125.73ms]
+(pass) webhook_integration_verifies_signatures_deduplicates_and_refuses_without_a_key [266.27ms]
 
 offline.test.ts:
-(pass) immutable_content_is_bounded_verified_and_never_overwritten [4.78ms]
-(pass) concurrent_different_uploads_cannot_replace_each_other [2.15ms]
-(pass) backup_lock_excludes_open_stores_and_other_backups [1.06ms]
-(pass) remote_libsql_is_rejected_instead_of_being_treated_as_postgres [0.10ms]
-(pass) backup_verifier_rejects_corrupt_or_extra_objects [1.89ms]
-(pass) sqlite_backup_verify_restore_round_trip_uses_database_bytes [361.86ms]
+(pass) immutable_content_is_bounded_verified_and_never_overwritten [4.52ms]
+(pass) concurrent_different_uploads_cannot_replace_each_other [1.51ms]
+(pass) backup_lock_excludes_open_stores_and_other_backups [0.89ms]
+(pass) remote_libsql_is_rejected_instead_of_being_treated_as_postgres [0.09ms]
+(pass) backup_verifier_rejects_corrupt_or_extra_objects [1.13ms]
+(pass) sqlite_backup_verify_restore_round_trip_uses_database_bytes [340.34ms]
+(pass) sqlite_backup_restores_and_exports_atomically [10.90ms]
+
+ordinary.test.ts:
+(pass) v1_snapshot_pagination_uses_byte_order_for_punctuation_and_rebuild [144.82ms]
+(pass) variables_collection_validates_and_uses_the_regular_sync_write_path [196.24ms]
+(pass) capabilities_announce_assets_overlays_variables_and_fork_additively [0.28ms]
+(pass) errors_use_the_envelope_and_capabilities_stay_additive [0.65ms]
+(pass) socket_refuses_untrusted_origins_and_integrations_publish_no_provider [57.52ms]
+(pass) workspace_two_sessions_conflicts_pagination_and_v1_isolation [360.92ms]
+(pass) expiry_sweep_expires_accepted_receipts_and_keeps_running_ones_in_flight [51.57ms]
 
 pg-app.test.ts:
-(pass) advisory_validation_mirrors_registry_writer_rules [0.46ms]
-(pass) ascii_punctuation_key_and_plugin_pages_use_locale_independent_exclusive_cursors [159.42ms]
-(pass) fork_respects_library_quotas_and_the_write_rate_limit [306.70ms]
-(pass) forking_a_public_document_copies_it_privately_with_metadata_provenance [222.73ms]
-(pass) PostgreSQL draft history restores by id and rolls back preview and foreign collisions [128.05ms]
+(pass) advisory_validation_mirrors_registry_writer_rules [0.37ms]
+(pass) ascii_punctuation_key_and_plugin_pages_use_locale_independent_exclusive_cursors [164.87ms]
+(pass) fork_respects_library_quotas_and_the_write_rate_limit [293.70ms]
+(pass) forking_a_public_document_copies_it_privately_with_metadata_provenance [225.01ms]
+(pass) PostgreSQL draft history restores by id and rolls back preview and foreign collisions [127.47ms]
 
 postgres.test.ts:
-(pass) railway_configuration_is_rejected_before_connecting [114.91ms]
-(pass) migrate_mode_applies_schema_and_exits_without_listening [290.42ms]
-(pass) server_mode_listens_and_reports_ready_after_migrations [346.89ms]
-(pass) workspace_selection_accepts_legacy_ids_and_release_version_boundaries [109.24ms]
-(pass) variables_share_the_record_quota_and_the_write_rate_limit [344.89ms]
-(pass) PostgreSQL owner notifications and plan [235.13ms]
-(pass) readiness_refuses_missing_or_incompatible_schema [51.92ms]
-(pass) migration_upgrade_preserves_data_through_revocation_tables [428.68ms]
-(pass) PostgreSQL snapshot restores workspace, legacy records and immutable asset ids [204.54ms]
-(pass) sync_feeds_refuse_missing_retained_changes_without_advancing_cursor [69.07ms]
+(pass) railway_configuration_is_rejected_before_connecting [109.70ms]
+(pass) migrate_mode_applies_schema_and_exits_without_listening [249.25ms]
+(pass) server_mode_listens_and_reports_ready_after_migrations [305.86ms]
+(pass) workspace_selection_accepts_legacy_ids_and_release_version_boundaries [104.82ms]
+(pass) variables_share_the_record_quota_and_the_write_rate_limit [308.37ms]
+(pass) PostgreSQL owner notifications and plan [337.79ms]
+(pass) readiness_refuses_missing_or_incompatible_schema [50.89ms]
+(pass) migration_upgrade_preserves_data_through_revocation_tables [578.57ms]
+(pass) PostgreSQL snapshot restores workspace, legacy records and immutable asset ids [147.94ms]
+(pass) sync_feeds_refuse_missing_retained_changes_without_advancing_cursor [73.25ms]
+
+quarantine.test.ts:
+(pass) validates_quarantine_paths_and_endpoints [3.09ms]
+(pass) presigned_upload_binds_required_headers [21.87ms]
+(pass) inspection_capability_is_bound_to_object_version_and_attachment [9.13ms]
+(pass) local_capabilities_bind_key_size_digest_expiry_and_scope [3.30ms]
 
 recovery.test.ts:
-(pass) postgres_tools_receive_decoded_credentials_without_command_line_secrets [0.26ms]
-(pass) populated_pre_v2_upgrade_and_real_archive_restore_preserve_all_domains [895.99ms]
-(pass) fixture_urls_reject_overrides_and_nonlocal_or_ambiguous_targets [0.39ms]
-(pass) fixture_urls_accept_literal_loopback_test_databases_without_connecting [0.06ms]
+(pass) postgres_tools_receive_decoded_credentials_without_command_line_secrets [0.18ms]
+(pass) populated_pre_v2_upgrade_and_real_archive_restore_preserve_all_domains [855.83ms]
+(pass) fixture_urls_reject_overrides_and_nonlocal_or_ambiguous_targets [0.42ms]
+(pass) fixture_urls_accept_literal_loopback_test_databases_without_connecting [0.05ms]
 
 selections.test.ts:
-(pass) rate_limit_retry_delay_is_bounded_and_unambiguous [0.12ms]
-(pass) offline_edits_require_explicit_resolution [0.47ms]
+(pass) rate_limit_retry_delay_is_bounded_and_unambiguous [0.11ms]
+(pass) offline_edits_require_explicit_resolution [0.42ms]
 (pass) bare_plugin_ids_stage_like_dotted_ones [0.05ms]
-(pass) remote_identical_to_a_pending_edit_resolves_without_conflict [0.46ms]
+(pass) remote_identical_to_a_pending_edit_resolves_without_conflict [0.08ms]
 (pass) remote_identical_tombstone_resolves_a_pending_delete [0.03ms]
-(pass) differing_remote_still_requires_explicit_resolution [0.19ms]
-(pass) sync_export_rejects_inconsistent_or_unrecognized_records [0.29ms]
-(pass) account_export_is_account_bound_bounded_and_secret_free [1.54ms]
-(pass) pull_count_includes_final_and_empty_pages_and_preserves_legacy_api [6.75ms]
-(pass) push_conflict_that_the_feed_resolves_identically_succeeds_automatically [72.98ms]
-(pass) push_conflict_with_a_different_remote_stays_manual [68.93ms]
+(pass) differing_remote_still_requires_explicit_resolution [0.05ms]
+(pass) sync_export_rejects_inconsistent_or_unrecognized_records [0.22ms]
+(pass) account_export_is_account_bound_bounded_and_secret_free [1.79ms]
+(pass) pull_count_includes_final_and_empty_pages_and_preserves_legacy_api [3.28ms]
+(pass) push_conflict_that_the_feed_resolves_identically_succeeds_automatically [73.61ms]
+(pass) push_conflict_with_a_different_remote_stays_manual [68.03ms]
 
- 48 pass
+sqld.test.ts:
+(pass) remote_sqld_runs_migrations_transactions_and_constraint_classification [153.13ms]
+
+ 65 pass
  0 fail
- 785 expect() calls
-Ran 48 tests across 8 files. [7.03s]
+ 1031 expect() calls
+Ran 65 tests across 12 files. [8.32s]

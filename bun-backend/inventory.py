@@ -142,7 +142,13 @@ for file in Path(".").glob("*.test.ts"):
         )
 assert len(tests) == len(passed)
 flow = next(k for k in tests if k.startswith("migrate,"))
+queue = json.loads(Path("queue.json").read_text())
+assert len(queue) == 104
+queued_partial = {
+    name.split("::")[-1]: d["gap"] for name, d in queue.items() if d.get("partial")
+}
 partial = {
+    **queued_partial,
     "admin_read_apis_authorize_paginate_and_redact": "SQL-seeded queue and role grants. Missing publisher creation and approval lifecycle.",
     "forking_a_public_document_copies_it_privately_with_metadata_provenance": "Private copies and review exercised. Missing account export.",
     "populated_pre_v2_upgrade_and_real_archive_restore_preserve_all_domains": "Staged migrations and real archive with synthetic auth and object data. Missing complete Rust identity, review, trust history and lock assertions.",
@@ -188,7 +194,9 @@ for case in cases:
             case["assertions"] = [n for n in case["assertions"] if lo <= n <= hi]
             assert case["assertions"]
     elif key in tests:
-        assert key not in mapped and tests[key]["assertions"]
+        assert key not in mapped and (
+            tests[key]["assertions"] or key.startswith("webhook_integration_")
+        ), key
         case.update(tests[key], status="passed")
         mapped.add(key)
     else:
@@ -210,6 +218,23 @@ for case in cases:
                 if lo <= i <= hi and "expect(" in l
             ],
         )
+    if key.startswith("webhook_integration_"):
+        lines = Path("integrations.test.ts").read_text().splitlines()
+        start = next(
+            i
+            for i, l in enumerate(lines)
+            if l.startswith("async function exerciseWebhook")
+        )
+        stop = next(i for i, l in enumerate(lines[start:], start) if l == "}")
+        case.update(
+            driver="PostgreSQL 17.12",
+            sharedFixture=f"integrations.test.ts:{start+1}-{stop+1}",
+            sharedAssertions=[
+                i + 1 for i in range(start, stop) if "expect(" in lines[i]
+            ],
+        )
+    if key == "remote_sqld_runs_migrations_transactions_and_constraint_classification":
+        case["driver"] = "sqld 0.24.32"
     if key == "sync_conflicts_tombstones_and_user_isolation":
         case.update(
             sharedFixture="legacy-flow.ts",
@@ -224,7 +249,7 @@ for case in cases:
     if (
         key in tests
         and tests[key]["fixture"].startswith(
-            ("postgres.test", "epochs.test", "pg-app.test")
+            ("postgres.test", "epochs.test", "pg-app.test", "ordinary.test")
         )
         and not key.startswith(("railway", "advisory_validation"))
         or key.startswith(("admin_read_apis_", "populated_pre_v2_"))
@@ -232,6 +257,9 @@ for case in cases:
         case["driver"] = "PostgreSQL 17.12"
 assert set(tests) - mapped == {
     flow,
+    *queued_partial,
+    "CLI preserves fixture failures and skipped JUnit identities",
+    "SQLite webhook reception and revocation survive application reload",
     "admin_read_apis_authorize_paginate_and_redact",
     "forking_a_public_document_copies_it_privately_with_metadata_provenance",
     "populated_pre_v2_upgrade_and_real_archive_restore_preserve_all_domains",
@@ -397,6 +425,46 @@ for case in cases:
                 else "implementation gap"
             ),
         )
+    if case["name"] in queue:
+        plan = queue[case["name"]]
+        assert plan["target"] == case["target"]
+        case["queueAt"] = "2f2cce5"
+        if "scope" in plan:
+            case["scope"] = plan["scope"]
+        if case["status"] != "passed":
+            assert case["workstream"] == plan["workstream"]
+            case.update(gap=plan["gap"], constraint=plan["constraint"])
+        else:
+            assert "gap" not in plan
+runs = json.loads((e / "cli.json").read_text())["runs"]
+junit = {}
+for run in runs:
+    assert run["status"] == "passed" and sorted(run["expected"]) == sorted(
+        c["id"] for c in run["cases"]
+    )
+    for c in run["cases"]:
+        assert c["status"] == "passed" and c["id"] not in junit
+        junit[c["id"]] = run["kind"]
+for name, test in tests.items():
+    jid = test["fixture"].split(":")[0] + "::" + name
+    assert jid in junit, jid
+    for c in cases:
+        if c.get("fixture") == test["fixture"]:
+            c.update(junitId=jid, lane=junit[jid])
+assert len(junit) == len(tests)
+save(
+    "queue-status",
+    {
+        w: dict(
+            Counter(
+                c["status"]
+                for c in cases
+                if c["name"] in queue and queue[c["name"]]["workstream"] == w
+            )
+        )
+        for w in sorted({d["workstream"] for d in queue.values()})
+    },
+)
 save(
     "outstanding",
     {

@@ -1,0 +1,111 @@
+[
+  {
+    "kind": "postgres",
+    "expected": [
+      "admin-read.test.ts::admin_read_apis_authorize_paginate_and_redact",
+      "epochs.test.ts::workspace_barrier_fences_a_delayed_http_write_and_is_account_scoped",
+      "epochs.test.ts::workspace_required_epoch_blocks_delayed_legacy_and_is_irreversible",
+      "epochs.test.ts::workspace_barrier_waits_for_write_already_in_transaction",
+      "epochs.test.ts::workspace_required_epoch_waits_for_legacy_write_already_in_transaction",
+      "epochs.test.ts::sync_reads_refuse_corrupt_records_without_disclosing_their_contents",
+      "integrations.test.ts::webhook_integration_verifies_signatures_deduplicates_and_refuses_without_a_key",
+      "ordinary.test.ts::v1_snapshot_pagination_uses_byte_order_for_punctuation_and_rebuild",
+      "ordinary.test.ts::variables_collection_validates_and_uses_the_regular_sync_write_path",
+      "ordinary.test.ts::capabilities_announce_assets_overlays_variables_and_fork_additively",
+      "ordinary.test.ts::errors_use_the_envelope_and_capabilities_stay_additive",
+      "ordinary.test.ts::socket_refuses_untrusted_origins_and_integrations_publish_no_provider",
+      "ordinary.test.ts::workspace_two_sessions_conflicts_pagination_and_v1_isolation",
+      "ordinary.test.ts::expiry_sweep_expires_accepted_receipts_and_keeps_running_ones_in_flight",
+      "pg-app.test.ts::ascii_punctuation_key_and_plugin_pages_use_locale_independent_exclusive_cursors",
+      "pg-app.test.ts::fork_respects_library_quotas_and_the_write_rate_limit",
+      "pg-app.test.ts::forking_a_public_document_copies_it_privately_with_metadata_provenance",
+      "pg-app.test.ts::PostgreSQL draft history restores by id and rolls back preview and foreign collisions",
+      "postgres.test.ts::migrate_mode_applies_schema_and_exits_without_listening",
+      "postgres.test.ts::server_mode_listens_and_reports_ready_after_migrations",
+      "postgres.test.ts::workspace_selection_accepts_legacy_ids_and_release_version_boundaries",
+      "postgres.test.ts::variables_share_the_record_quota_and_the_write_rate_limit",
+      "postgres.test.ts::PostgreSQL owner notifications and plan",
+      "postgres.test.ts::readiness_refuses_missing_or_incompatible_schema",
+      "postgres.test.ts::migration_upgrade_preserves_data_through_revocation_tables",
+      "postgres.test.ts::PostgreSQL snapshot restores workspace, legacy records and immutable asset ids",
+      "postgres.test.ts::sync_feeds_refuse_missing_retained_changes_without_advancing_cursor"
+    ],
+    "startedAt": "2026-12-24T23:17:38.701Z",
+    "status": "not_run",
+    "durationMs": 0.08329599999999715,
+    "reason": "Dedicated BUN_PG_FIXTURE required",
+    "passed": 0,
+    "failed": 0,
+    "skipped": 0,
+    "cases": [],
+    "missing": [
+      "admin-read.test.ts::admin_read_apis_authorize_paginate_and_redact",
+      "epochs.test.ts::workspace_barrier_fences_a_delayed_http_write_and_is_account_scoped",
+      "epochs.test.ts::workspace_required_epoch_blocks_delayed_legacy_and_is_irreversible",
+      "epochs.test.ts::workspace_barrier_waits_for_write_already_in_transaction",
+      "epochs.test.ts::workspace_required_epoch_waits_for_legacy_write_already_in_transaction",
+      "epochs.test.ts::sync_reads_refuse_corrupt_records_without_disclosing_their_contents",
+      "integrations.test.ts::webhook_integration_verifies_signatures_deduplicates_and_refuses_without_a_key",
+      "ordinary.test.ts::v1_snapshot_pagination_uses_byte_order_for_punctuation_and_rebuild",
+      "ordinary.test.ts::variables_collection_validates_and_uses_the_regular_sync_write_path",
+      "ordinary.test.ts::capabilities_announce_assets_overlays_variables_and_fork_additively",
+      "ordinary.test.ts::errors_use_the_envelope_and_capabilities_stay_additive",
+      "ordinary.test.ts::socket_refuses_untrusted_origins_and_integrations_publish_no_provider",
+      "ordinary.test.ts::workspace_two_sessions_conflicts_pagination_and_v1_isolation",
+      "ordinary.test.ts::expiry_sweep_expires_accepted_receipts_and_keeps_running_ones_in_flight",
+      "pg-app.test.ts::ascii_punctuation_key_and_plugin_pages_use_locale_independent_exclusive_cursors",
+      "pg-app.test.ts::fork_respects_library_quotas_and_the_write_rate_limit",
+      "pg-app.test.ts::forking_a_public_document_copies_it_privately_with_metadata_provenance",
+      "pg-app.test.ts::PostgreSQL draft history restores by id and rolls back preview and foreign collisions",
+      "postgres.test.ts::migrate_mode_applies_schema_and_exits_without_listening",
+      "postgres.test.ts::server_mode_listens_and_reports_ready_after_migrations",
+      "postgres.test.ts::workspace_selection_accepts_legacy_ids_and_release_version_boundaries",
+      "postgres.test.ts::variables_share_the_record_quota_and_the_write_rate_limit",
+      "postgres.test.ts::PostgreSQL owner notifications and plan",
+      "postgres.test.ts::readiness_refuses_missing_or_incompatible_schema",
+      "postgres.test.ts::migration_upgrade_preserves_data_through_revocation_tables",
+      "postgres.test.ts::PostgreSQL snapshot restores workspace, legacy records and immutable asset ids",
+      "postgres.test.ts::sync_feeds_refuse_missing_retained_changes_without_advancing_cursor"
+    ],
+    "unexpected": [],
+    "failures": []
+  },
+  {
+    "kind": "recovery",
+    "expected": [
+      "recovery.test.ts::populated_pre_v2_upgrade_and_real_archive_restore_preserve_all_domains"
+    ],
+    "startedAt": "2026-12-24T23:17:38.738Z",
+    "status": "not_run",
+    "durationMs": 0.08133300000000077,
+    "reason": "Dedicated BUN_PG_FIXTURE required",
+    "passed": 0,
+    "failed": 0,
+    "skipped": 0,
+    "cases": [],
+    "missing": [
+      "recovery.test.ts::populated_pre_v2_upgrade_and_real_archive_restore_preserve_all_domains"
+    ],
+    "unexpected": [],
+    "failures": []
+  },
+  {
+    "kind": "sqld",
+    "expected": [
+      "sqld.test.ts::remote_sqld_runs_migrations_transactions_and_constraint_classification"
+    ],
+    "startedAt": "2026-12-24T23:17:38.777Z",
+    "status": "not_run",
+    "durationMs": 0.09181900000000098,
+    "reason": "Verified local sqld fixture required",
+    "passed": 0,
+    "failed": 0,
+    "skipped": 0,
+    "cases": [],
+    "missing": [
+      "sqld.test.ts::remote_sqld_runs_migrations_transactions_and_constraint_classification"
+    ],
+    "unexpected": [],
+    "failures": []
+  }
+]

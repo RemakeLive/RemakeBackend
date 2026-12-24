@@ -752,33 +752,53 @@
     "method": "GET",
     "path": "/api/v3/integrations/connections",
     "source": "../crates/cloud-api/src/integrations.rs:43",
-    "status": "unported",
-    "bun": [],
-    "postgres": []
+    "status": "partial",
+    "bun": [
+      "GET /api/v3/integrations/connections"
+    ],
+    "postgres": [
+      "GET /api/v3/integrations/connections"
+    ],
+    "evidence": "evidence/hono.json"
   },
   {
     "method": "POST",
     "path": "/api/v3/integrations/{provider_id}/connect",
     "source": "../crates/cloud-api/src/integrations.rs:44",
-    "status": "unported",
-    "bun": [],
-    "postgres": []
+    "status": "partial",
+    "bun": [
+      "POST /api/v3/integrations/:provider/connect"
+    ],
+    "postgres": [
+      "POST /api/v3/integrations/:provider/connect"
+    ],
+    "evidence": "evidence/hono.json"
   },
   {
     "method": "DELETE",
     "path": "/api/v3/integrations/connections/{connection_id}",
     "source": "../crates/cloud-api/src/integrations.rs:45",
-    "status": "unported",
-    "bun": [],
-    "postgres": []
+    "status": "partial",
+    "bun": [
+      "DELETE /api/v3/integrations/connections/:id"
+    ],
+    "postgres": [
+      "DELETE /api/v3/integrations/connections/:id"
+    ],
+    "evidence": "evidence/hono.json"
   },
   {
     "method": "GET",
     "path": "/api/v3/integrations/connections/{connection_id}/events",
     "source": "../crates/cloud-api/src/integrations.rs:49",
-    "status": "unported",
-    "bun": [],
-    "postgres": []
+    "status": "partial",
+    "bun": [
+      "GET /api/v3/integrations/connections/:id/events"
+    ],
+    "postgres": [
+      "GET /api/v3/integrations/connections/:id/events"
+    ],
+    "evidence": "evidence/hono.json"
   },
   {
     "method": "POST",
@@ -797,9 +817,14 @@
     "method": "POST",
     "path": "/api/v3/integrations/webhook/{connection_id}/deliveries",
     "source": "../crates/cloud-api/src/integrations.rs:57",
-    "status": "unported",
-    "bun": [],
-    "postgres": []
+    "status": "partial",
+    "bun": [
+      "POST /api/v3/integrations/webhook/:id/deliveries"
+    ],
+    "postgres": [
+      "POST /api/v3/integrations/webhook/:id/deliveries"
+    ],
+    "evidence": "evidence/hono.json"
   },
   {
     "method": "PUT",

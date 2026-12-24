@@ -1,0 +1,582 @@
+{
+  "assets::tests::uuid_key_expression_strips_every_accepted_spelling": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "catalog, library and media"
+  },
+  "cloud_v2_tests::actual_app_sdk_epoch_contract_against_postgres": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "application API and persistence",
+    "gap": "Requires the actual native SDK child executable, scoped native identity and exact epoch contract against PostgreSQL.",
+    "constraint": "verified integration required"
+  },
+  "cloud_v2_tests::jsonb_numeric_normalization_preserves_library_identity_and_workspace_noops": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "application API and persistence",
+    "gap": "Raw decimal comparison is separate. JSONB normalization needs end-to-end number token retention through writes, revisions and library hash validation.",
+    "constraint": "implementation gap"
+  },
+  "cloud_v2_tests::legacy_library_digest_mismatch_fails_closed_and_repairs_only_reviewed_metadata": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "application API and persistence",
+    "gap": "PostgreSQL legacy JSONB digest auditing needs exact serde-compatible bytes and transactional operator evidence. SQLite audit covers only canonical local documents.",
+    "constraint": "implementation gap"
+  },
+  "cloud_v2_tests::v1_snapshot_pagination_uses_byte_order_for_punctuation_and_rebuild": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "application API and persistence",
+    "gap": "Byte ordering, exclusive continuation and pending state rebuild run with the cookie client. Original native SDK route unavailable.",
+    "constraint": "verified integration required",
+    "partial": true
+  },
+  "cloud_v2_tests::variables_collection_validates_and_uses_the_regular_sync_write_path": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "application API and persistence",
+    "gap": "Variable matrix, ETags, quotas, stale fence and actual SDK read/write run over cookie HTTP. Native SDK login path unavailable.",
+    "constraint": "verified integration required",
+    "partial": true
+  },
+  "cloud_v2_tests::workspace_two_sessions_conflicts_pagination_and_v1_isolation": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "application API and persistence",
+    "gap": "Two cookie logins, concurrency, expiry and v1 isolation run. Missing account export v1/v2 and native SDK sessions.",
+    "constraint": "verified integration required",
+    "partial": true
+  },
+  "config::tests::jwks_policy_default_skips_startup_reload": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "configuration and service lifecycle",
+    "scope": "Offline reference configuration parser. Does not enable a hosted runtime or network client."
+  },
+  "config::tests::jwks_policy_maps_env_values": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "configuration and service lifecycle",
+    "scope": "Offline reference configuration parser. Does not enable a hosted runtime or network client."
+  },
+  "config::tests::libsql_urls_select_sqlite_backend_and_require_a_token": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "configuration and service lifecycle",
+    "scope": "Offline reference configuration parser. Does not enable a hosted runtime or network client."
+  },
+  "config::tests::local_development_keeps_loopback_defaults": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "configuration and service lifecycle",
+    "scope": "Offline reference configuration parser. Does not enable a hosted runtime or network client."
+  },
+  "config::tests::local_storage_is_explicit_and_exclusive_with_s3": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "configuration and service lifecycle",
+    "scope": "Offline reference configuration parser. Does not enable a hosted runtime or network client."
+  },
+  "config::tests::platform_port_and_explicit_bind": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "configuration and service lifecycle",
+    "scope": "Offline reference configuration parser. Does not enable a hosted runtime or network client."
+  },
+  "config::tests::railway_rules_bind_port_and_origin": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "configuration and service lifecycle",
+    "scope": "Offline reference configuration parser. Does not enable a hosted runtime or network client."
+  },
+  "config::tests::sqlite_urls_select_the_embedded_backend": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "configuration and service lifecycle",
+    "scope": "Offline reference configuration parser. Does not enable a hosted runtime or network client."
+  },
+  "config::tests::temporary_log_approval_is_explicit_and_disabled_by_default": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "configuration and service lifecycle",
+    "scope": "Offline reference configuration parser. Does not enable a hosted runtime or network client."
+  },
+  "config::tests::validates_origin_and_credentials": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "configuration and service lifecycle",
+    "scope": "Offline reference configuration parser. Does not enable a hosted runtime or network client."
+  },
+  "integrations::tests::sealed_secrets_open_only_for_their_connection": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "application API and persistence",
+    "scope": "Dedicated key and AES-GCM connection binding only."
+  },
+  "integrations::tests::the_key_must_be_thirty_two_base64_bytes": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "application API and persistence",
+    "scope": "Dedicated key and AES-GCM connection binding only."
+  },
+  "library_digest_repair::tests::sqlite_audit_and_repair_only_rewrite_reviewed_digest_metadata": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "catalog, library and media"
+  },
+  "portal_tests::publisher_release_listing_reports_verification_moderation_and_revocation": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "application API and persistence",
+    "gap": "Requires publisher membership, authoritative signing-key revocation and moderation and verification history for release views.",
+    "constraint": "verified integration required"
+  },
+  "portal_tests::publisher_release_listing_scopes_by_membership_and_paginates": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "application API and persistence",
+    "gap": "Needs publisher membership-scoped listing with restricted cursor pagination and access checks.",
+    "constraint": "verified integration required"
+  },
+  "portal_tests::release_submit_rejects_revoked_keys": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "application API and persistence",
+    "gap": "Needs verified publisher signing-key lifecycle and transaction-time revocation checks at release submission.",
+    "constraint": "verified integration required"
+  },
+  "portal_tests::upload_complete_rejects_expired_reservations_and_outsiders": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "application API and persistence",
+    "gap": "Needs reservation ownership, expiry and versioned completion transaction before accepting uploads.",
+    "constraint": "verified integration required"
+  },
+  "sqlite_mode_tests::sqlite_opaque_relay_tunnel_preserves_scope_sequence_and_fencing": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "application API and persistence",
+    "gap": "SQLite relay needs confirmed peer grants, tunnel fencing and ordered session delivery.",
+    "constraint": "verified integration required"
+  },
+  "sqlite_mode_tests::sqlite_peer_endpoints_and_webrtc_signaling_follow_scoped_ordering": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "application API and persistence",
+    "gap": "Requires registered peers, verified endpoint proof and ordered WebRTC signaling on SQLite.",
+    "constraint": "verified integration required"
+  },
+  "sqlite_mode_tests::sqlite_publication_pipeline_releases_moderate_and_prepare_through_routes": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "application API and persistence",
+    "gap": "Missing verified SQLite publisher onboarding, signed uploads, release moderation, scanning and preparation.",
+    "constraint": "verified integration required"
+  },
+  "sqlite_mode_tests::sqlite_remote_control_and_login_code_complete_their_websocket_lifecycle": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "application API and persistence",
+    "gap": "Requires authenticated host/controller WebSocket lifecycle and single-use login-code redemption.",
+    "constraint": "verified integration required"
+  },
+  "v3_tests::assets_overlays_and_packages_are_owned_validated_and_preflighted": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "catalog, library and media",
+    "gap": "Raster assets work independently. Overlay asset ownership and immutable package preflight remain missing.",
+    "constraint": "implementation gap"
+  },
+  "v3_tests::capabilities_announce_assets_overlays_variables_and_fork_additively": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "catalog, library and media",
+    "gap": "Checked assets, variables and fork metadata. Overlay and package operations and quota advertisement await implementation.",
+    "constraint": "implementation gap",
+    "partial": true
+  },
+  "v3_tests::commands_cross_relay_nodes_through_the_coordinated_queue": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "catalog, library and media",
+    "gap": "Needs coordinated command queues, grant enforcement and cross-node session delivery.",
+    "constraint": "verified integration required"
+  },
+  "v3_tests::device_proof_and_invitations_are_single_use_and_bound": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "catalog, library and media",
+    "gap": "Needs device possession proof, invitation scope and atomic single-use redemption.",
+    "constraint": "verified integration required"
+  },
+  "v3_tests::errors_use_the_envelope_and_capabilities_stay_additive": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "catalog, library and media",
+    "gap": "Error envelopes, versioned catalog and request IDs run. Remote control, RTC and mutual TLS capabilities stay unadvertised.",
+    "constraint": "verified integration required",
+    "partial": true
+  },
+  "v3_tests::expiry_sweep_expires_accepted_receipts_and_keeps_running_ones_in_flight": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "catalog, library and media",
+    "gap": "Real PostgreSQL sweep and receipt state assertions run. No live relay hub or session dispatch.",
+    "constraint": "verified integration required",
+    "partial": true
+  },
+  "v3_tests::ice_discovery_uses_only_operator_configuration_and_requires_authentication": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "catalog, library and media",
+    "gap": "Requires authenticated peer configuration and operator-managed ICE policy. Relay URL parser alone is insufficient.",
+    "constraint": "verified integration required"
+  },
+  "v3_tests::login_code_is_relayed_to_a_connected_device_and_redeemed_once": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "catalog, library and media",
+    "gap": "Requires connected device relay with accountable one-time login code delivery and redemption.",
+    "constraint": "verified integration required"
+  },
+  "v3_tests::overlay_review_flow_publishes_scripted_overlay_over_http": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "catalog, library and media",
+    "gap": "Missing scripted overlay source policy, independent review workflow, notifications and publication.",
+    "constraint": "verified integration required"
+  },
+  "v3_tests::overlays_list_history_delete_pins_quotas_and_stay_out_of_the_v2_library": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "catalog, library and media",
+    "gap": "Missing overlay histories, deletion and pin checks, bounded pagination and overlay quotas.",
+    "constraint": "implementation gap"
+  },
+  "v3_tests::peer_tests::controller_can_renew_an_expired_relay_lease_but_not_restore_a_revoked_grant": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "catalog, library and media",
+    "gap": "Requires peer lease renewal guarded by active confirmed grant revision and immediate revocation.",
+    "constraint": "verified integration required"
+  },
+  "v3_tests::peer_tests::native_host_confirms_the_exact_owner_approved_grant_without_a_relay_socket": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "catalog, library and media",
+    "gap": "Needs verified native host device proof and confirmation of exact approved owner grant.",
+    "constraint": "verified integration required"
+  },
+  "v3_tests::peer_tests::native_relay_tests::opaque_relay_crosses_backend_nodes_with_bounded_fenced_queues": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "catalog, library and media",
+    "gap": "Needs cross-node opaque relay coordination, bounded queues and session fencing.",
+    "constraint": "verified integration required"
+  },
+  "v3_tests::peer_tests::native_relay_tests::opaque_relay_pins_device_session_revision_order_and_live_socket_generations": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "catalog, library and media",
+    "gap": "Needs active socket generations pinned to grants, device revisions and ordering.",
+    "constraint": "verified integration required"
+  },
+  "v3_tests::peer_tests::nickname_search_and_targeted_invites_hide_emails_and_reject_another_account": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "catalog, library and media",
+    "gap": "Requires privacy-preserving nickname directory and recipient-bound invitations.",
+    "constraint": "verified integration required"
+  },
+  "v3_tests::peer_tests::peer_directory_requires_both_keys_cas_and_a_fresh_single_use_challenge": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "catalog, library and media",
+    "gap": "Needs dual-key peer proof, scoped CAS and single-use challenges.",
+    "constraint": "verified integration required"
+  },
+  "v3_tests::peer_tests::peer_discovery_tracks_confirmed_grants_revocation_and_expiry": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "catalog, library and media",
+    "gap": "Requires peer directory synchronized to current verified grants, expiry and revocation.",
+    "constraint": "verified integration required"
+  },
+  "v3_tests::peer_tests::private_relay_moves_encrypted_peer_frames_and_disconnects_revoked_devices": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "catalog, library and media",
+    "gap": "Needs mutually authenticated private peer transport and live revocation propagation.",
+    "constraint": "verified integration required"
+  },
+  "v3_tests::peer_tests::relay_configuration_only_accepts_bounded_operator_https_origins": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "catalog, library and media",
+    "scope": "Offline reference configuration parser. Does not enable a hosted runtime or network client."
+  },
+  "v3_tests::peer_tests::rtc_signaling_tests::signed_webrtc_negotiations_cross_backend_nodes_with_the_same_permission_checks": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "catalog, library and media",
+    "gap": "Requires validated signed RTC negotiations across coordinated nodes and permission checks.",
+    "constraint": "verified integration required"
+  },
+  "v3_tests::peer_tests::rtc_signaling_tests::signed_webrtc_signaling_routes_only_current_scoped_and_ordered_negotiations": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "catalog, library and media",
+    "gap": "Requires signed RTC messages, scoped sequencing and current negotiation state.",
+    "constraint": "verified integration required"
+  },
+  "v3_tests::relay_routes_commands_through_confirmed_grants_and_closes_on_revocation": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "catalog, library and media",
+    "gap": "Requires verified host grants, command routing and disconnect on revocation.",
+    "constraint": "verified integration required"
+  },
+  "v3_tests::socket_refuses_untrusted_origins_and_integrations_publish_no_provider": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "catalog, library and media",
+    "gap": "Verified HTTP Origin rejection and unsupported provider response. No actual WebSocket upgrade handshake.",
+    "constraint": "verified integration required",
+    "partial": true
+  },
+  "v3_tests::webhook_integration_verifies_signatures_deduplicates_and_refuses_without_a_key": {
+    "target": "cloud-api/unittests src/main.rs",
+    "workstream": "catalog, library and media",
+    "scope": "PostgreSQL owner cookie HTTP, dedicated test key. Key removal via application reload. No AUTH_SECRET fallback."
+  },
+  "real_backend_epoch_contract": {
+    "target": "cloud-client/tests/real_backend_epoch.rs",
+    "workstream": "client and durable synchronization",
+    "gap": "Real SDK child requires its original native authentication and application parent harness.",
+    "constraint": "verified integration required"
+  },
+  "tests::account_export_response_limit_allows_large_bounded_payloads": {
+    "target": "cloud-client/unittests src/lib.rs",
+    "workstream": "client and durable synchronization",
+    "scope": "Client contract on synthetic values or loopback replies. No server-side account export or native credential transport claim."
+  },
+  "tests::deletion_blocker_pages_reject_invalid_roles_and_cursors": {
+    "target": "cloud-client/unittests src/lib.rs",
+    "workstream": "client and durable synchronization",
+    "scope": "Client contract on synthetic values or loopback replies. No server-side account export or native credential transport claim."
+  },
+  "tests::refuses_redirects_before_forwarding_bearer": {
+    "target": "cloud-client/unittests src/lib.rs",
+    "workstream": "client and durable synchronization",
+    "gap": "Native bearer client unavailable. Cookie request redirect refusal does not demonstrate the original bearer behavior.",
+    "constraint": "verified integration required"
+  },
+  "workspace::tests::added_methods_fail_closed_before_dispatch_and_require_real_no_content_success": {
+    "target": "cloud-client/unittests src/lib.rs",
+    "workstream": "client and durable synchronization",
+    "scope": "Client contract on synthetic values or loopback replies. No server-side account export or native credential transport claim."
+  },
+  "workspace::tests::catalog_uses_manifest_ids_and_v2_sync_supports_legacy_plugins": {
+    "target": "cloud-client/unittests src/lib.rs",
+    "workstream": "client and durable synchronization",
+    "scope": "Client contract on synthetic values or loopback replies. No server-side account export or native credential transport claim."
+  },
+  "workspace::tests::document_pages_and_reads_reject_malformed_metadata_identity_and_source": {
+    "target": "cloud-client/unittests src/lib.rs",
+    "workstream": "client and durable synchronization",
+    "scope": "Client contract on synthetic values or loopback replies. No server-side account export or native credential transport claim."
+  },
+  "workspace::tests::invalid_portable_input_never_dispatches_or_selects_an_external_origin": {
+    "target": "cloud-client/unittests src/lib.rs",
+    "workstream": "client and durable synchronization",
+    "scope": "Client contract on synthetic values or loopback replies. No server-side account export or native credential transport claim."
+  },
+  "workspace::tests::library_body_digest_links_private_public_and_exported_source": {
+    "target": "cloud-client/unittests src/lib.rs",
+    "workstream": "client and durable synchronization",
+    "gap": "Requires lossless serde body hashing across private, export and public documents including u64 and integer versus float representation.",
+    "constraint": "implementation gap"
+  },
+  "workspace::tests::library_documents_accept_fork_provenance_only_on_private_metadata": {
+    "target": "cloud-client/unittests src/lib.rs",
+    "workstream": "client and durable synchronization",
+    "scope": "Client contract on synthetic values or loopback replies. No server-side account export or native credential transport claim."
+  },
+  "workspace::tests::native_and_anonymous_v2_requests_refuse_redirects_and_surface_server_outcomes": {
+    "target": "cloud-client/unittests src/lib.rs",
+    "workstream": "client and durable synchronization",
+    "gap": "Requires native and anonymous redirect transport tests and native server error mapping.",
+    "constraint": "verified integration required"
+  },
+  "workspace::tests::private_document_filters_versions_and_conditional_delete_follow_actual_routes": {
+    "target": "cloud-client/unittests src/lib.rs",
+    "workstream": "client and durable synchronization",
+    "gap": "Actual conditional DELETE and version/search paths verified over cookie HTTP. Native header assertion unavailable.",
+    "constraint": "verified integration required",
+    "partial": true
+  },
+  "workspace::tests::private_library_mutations_use_native_session_and_strong_revision_headers": {
+    "target": "cloud-client/unittests src/lib.rs",
+    "workstream": "client and durable synchronization",
+    "gap": "Create/update/submit/withdraw/delete wire paths and conditions verified with cookies. Native authorization unavailable.",
+    "constraint": "verified integration required",
+    "partial": true
+  },
+  "workspace::tests::v2_account_export_rejects_other_account_and_invalid_workspace": {
+    "target": "cloud-client/unittests src/lib.rs",
+    "workstream": "client and durable synchronization",
+    "scope": "Client contract on synthetic values or loopback replies. No server-side account export or native credential transport claim."
+  },
+  "workspace::tests::v2_response_limit_checks_declared_and_streamed_bytes": {
+    "target": "cloud-client/unittests src/lib.rs",
+    "workstream": "client and durable synchronization",
+    "scope": "Client contract on synthetic values or loopback replies. No server-side account export or native credential transport claim."
+  },
+  "workspace::tests::workspace_snapshot_and_changes_validate_complete_identity_and_cursor_links": {
+    "target": "cloud-client/unittests src/lib.rs",
+    "workstream": "client and durable synchronization",
+    "scope": "Client contract on synthetic values or loopback replies. No server-side account export or native credential transport claim."
+  },
+  "workspace::tests::workspace_write_acknowledgement_accepts_jsonb_decimal_normalization_without_rounding": {
+    "target": "cloud-client/unittests src/lib.rs",
+    "workstream": "client and durable synchronization",
+    "gap": "Requires exact decimal token transport in workspace writes, acknowledgement and rejection of rounded responses.",
+    "constraint": "implementation gap"
+  },
+  "workspace::tests::write_epoch::epoch_barrier_and_fenced_writes_preserve_identity_and_decimal_contract": {
+    "target": "cloud-client/unittests src/lib.rs",
+    "workstream": "client and durable synchronization",
+    "gap": "Identity checks, epoch wire contract, barriers and headers run with cookies. Native authorization header missing.",
+    "constraint": "verified integration required",
+    "partial": true
+  },
+  "workspace::tests::write_epoch::epoch_responses_reject_malformed_or_ambiguous_wire_values": {
+    "target": "cloud-client/unittests src/lib.rs",
+    "workstream": "client and durable synchronization",
+    "scope": "Client contract on synthetic values or loopback replies. No server-side account export or native credential transport claim."
+  },
+  "workspace_state::tests::jsonb_normalized_ack_feed_rebuild_and_resolution_preserve_exact_decimal_values": {
+    "target": "cloud-client/unittests src/lib.rs",
+    "workstream": "client and durable synchronization",
+    "gap": "Exact comparison is standalone. Pending values, acknowledgment, feed and snapshot still need lossless durable encoding.",
+    "constraint": "implementation gap"
+  },
+  "workspace_state::tests::legacy_unconfirmed_cannot_acquire_an_epoch_retroactively": {
+    "target": "cloud-client/unittests src/lib.rs",
+    "workstream": "client and durable synchronization",
+    "gap": "Restored unconfirmed tickets reject retroactive epochs. Bun persists an explicit guarded flag and has a different state serialization.",
+    "constraint": "implementation gap",
+    "partial": true
+  },
+  "workspace_state::tests::product_decision_receipt_survives_restart_and_snapshot_rebuild_without_restage": {
+    "target": "cloud-client/unittests src/lib.rs",
+    "workstream": "client and durable synchronization",
+    "scope": "Durable state and recovery proof behavior in the Bun state format. No product dispatch."
+  },
+  "workspace_state::tests::product_fenced_request_retains_original_epoch_across_restart_rebuild_and_next": {
+    "target": "cloud-client/unittests src/lib.rs",
+    "workstream": "client and durable synchronization",
+    "scope": "Durable state and recovery proof behavior in the Bun state format. No product dispatch."
+  },
+  "workspace_state::tests::product_recovery_proof_tracks_only_the_latest_uncertain_decision": {
+    "target": "cloud-client/unittests src/lib.rs",
+    "workstream": "client and durable synchronization",
+    "scope": "Durable state and recovery proof behavior in the Bun state format. No product dispatch."
+  },
+  "portable::tests::jsonb_numeric_equivalence_preserves_exact_decimal_wire_values": {
+    "target": "cloud-contracts/unittests src/lib.rs",
+    "workstream": "application API and persistence",
+    "scope": "Raw JSON decimal comparison only. No service-wide normalization."
+  },
+  "sqlite_backups::tests::sqlite_backup_restores_and_exports_atomically": {
+    "target": "cloud-persistence/unittests src/lib.rs",
+    "workstream": "storage and recovery",
+    "scope": "Raw SQLite restore preview in an isolated in-memory store. Not an HTTP import or a publication path."
+  },
+  "sqlite_driver::tests::connect_options_redact_remote_auth_tokens_in_debug_output": {
+    "target": "cloud-persistence/unittests src/lib.rs",
+    "workstream": "storage and recovery",
+    "scope": "Offline reference configuration parser. Does not enable a hosted runtime or network client."
+  },
+  "sqlite_integrations::tests::sqlite_integrations_deduplicate_redact_and_retain_events": {
+    "target": "cloud-persistence/unittests src/lib.rs",
+    "workstream": "application API and persistence",
+    "scope": "SQLite repository with opaque synthetic sealed bytes."
+  },
+  "sqlite_local::tests::remote_sqld_runs_migrations_transactions_and_constraint_classification": {
+    "target": "cloud-persistence/unittests src/lib.rs",
+    "workstream": "storage and recovery",
+    "scope": "Temporary loopback sqld 0.24.32 over HTTP. No hosted adapter."
+  },
+  "sqlite_local::tests::sqlite_publication_pipeline_repositories_enforce_the_release_state_machine": {
+    "target": "cloud-persistence/unittests src/lib.rs",
+    "workstream": "storage and recovery",
+    "gap": "Missing transactional SQLite upload, verification and release transitions with publisher authority checks.",
+    "constraint": "verified integration required"
+  },
+  "tests::inspection_capability_is_bound_to_object_version_and_attachment": {
+    "target": "cloud-storage/unittests src/lib.rs",
+    "workstream": "storage and recovery",
+    "scope": "AWS SDK and loopback versioning fixture only. No cloud or live object claim."
+  },
+  "tests::local_capabilities_bind_key_size_digest_expiry_and_scope": {
+    "target": "cloud-storage/unittests src/lib.rs",
+    "workstream": "storage and recovery",
+    "scope": "Private local volume and scoped MAC library. No HTTP capability issuer."
+  },
+  "tests::presigned_upload_binds_required_headers": {
+    "target": "cloud-storage/unittests src/lib.rs",
+    "workstream": "storage and recovery",
+    "scope": "AWS SDK and loopback versioning fixture only. No cloud or live object claim."
+  },
+  "tests::validates_quarantine_paths_and_endpoints": {
+    "target": "cloud-storage/unittests src/lib.rs",
+    "workstream": "storage and recovery",
+    "scope": "AWS SDK and loopback versioning fixture only. No cloud or live object claim."
+  },
+  "a_port_held_by_another_server_is_neither_reused_nor_touched": {
+    "target": "devtools-core/tests/acceptance.rs",
+    "workstream": "developer tools and process management",
+    "gap": "Verified installed release and busy port refusal with no PID or cluster. No managed successful pgrust startup path.",
+    "constraint": "verified integration required",
+    "partial": true
+  },
+  "installing_twice_needs_force_and_a_failed_upgrade_keeps_the_working_install": {
+    "target": "devtools-core/tests/acceptance.rs",
+    "workstream": "developer tools and process management",
+    "scope": "Local installer with synthetic executable fixtures, no positive SQL engine claim."
+  },
+  "modifying_the_backend_never_changes_the_installed_binary_or_its_hash": {
+    "target": "devtools-core/tests/acceptance.rs",
+    "workstream": "developer tools and process management",
+    "scope": "Local installer with synthetic executable fixtures, no positive SQL engine claim."
+  },
+  "reset_refuses_without_yes_and_never_touches_the_dev_database": {
+    "target": "devtools-core/tests/acceptance.rs",
+    "workstream": "developer tools and process management",
+    "gap": "CLI enforces confirmation, target isolation and stopped server refusal. Actual reset requires verified managed database ownership.",
+    "constraint": "verified integration required",
+    "partial": true
+  },
+  "db_up_never_invokes_cargo": {
+    "target": "devtools-core/tests/no_cargo.rs",
+    "workstream": "developer tools and process management",
+    "gap": "No managed pgrust initialization, timeout and child shutdown path. Missing installation refusal alone is insufficient.",
+    "constraint": "verified integration required"
+  },
+  "binary::tests::a_failed_install_keeps_the_previous_one": {
+    "target": "devtools-core/unittests src/lib.rs",
+    "workstream": "developer tools and process management",
+    "scope": "Local installer with synthetic executable fixtures, no positive SQL engine claim."
+  },
+  "binary::tests::a_release_without_share_is_refused": {
+    "target": "devtools-core/unittests src/lib.rs",
+    "workstream": "developer tools and process management",
+    "scope": "Local installer with synthetic executable fixtures, no positive SQL engine claim."
+  },
+  "binary::tests::features_are_detected_from_the_source_manifest": {
+    "target": "devtools-core/unittests src/lib.rs",
+    "workstream": "developer tools and process management",
+    "scope": "Local installer with synthetic executable fixtures, no positive SQL engine claim."
+  },
+  "binary::tests::install_verify_and_detect_tampering": {
+    "target": "devtools-core/unittests src/lib.rs",
+    "workstream": "developer tools and process management",
+    "scope": "Local installer with synthetic executable fixtures, no positive SQL engine claim."
+  },
+  "binary::tests::missing_binary_gives_the_install_instruction_and_never_builds": {
+    "target": "devtools-core/unittests src/lib.rs",
+    "workstream": "developer tools and process management",
+    "scope": "Local installer with synthetic executable fixtures, no positive SQL engine claim."
+  },
+  "database::tests::reset_needs_yes_and_never_names_the_dev_database": {
+    "target": "devtools-core/unittests src/lib.rs",
+    "workstream": "developer tools and process management",
+    "scope": "Command planning, diagnostics or reference output parsing only. Does not execute the Rust backend."
+  },
+  "dev::tests::backend_env_never_carries_build_variables_and_respects_the_callers": {
+    "target": "devtools-core/unittests src/lib.rs",
+    "workstream": "developer tools and process management",
+    "scope": "Command planning, diagnostics or reference output parsing only. Does not execute the Rust backend."
+  },
+  "probe::tests::identifiers_are_quoted": {
+    "target": "devtools-core/unittests src/lib.rs",
+    "workstream": "developer tools and process management",
+    "scope": "Command planning, diagnostics or reference output parsing only. Does not execute the Rust backend."
+  },
+  "process::tests::cargo_commands_never_touch_the_users_build_environment": {
+    "target": "devtools-core/unittests src/lib.rs",
+    "workstream": "developer tools and process management",
+    "scope": "Command planning, diagnostics or reference output parsing only. Does not execute the Rust backend."
+  },
+  "process::tests::only_a_listening_port_is_reported_busy": {
+    "target": "devtools-core/unittests src/lib.rs",
+    "workstream": "developer tools and process management"
+  },
+  "tests::unit::database_tests_run_serially_unless_parallel_is_enabled": {
+    "target": "devtools-core/unittests src/lib.rs",
+    "workstream": "developer tools and process management",
+    "scope": "Command planning, diagnostics or reference output parsing only. Does not execute the Rust backend."
+  },
+  "tests::unit::marked_database_tests_are_discovered_by_name": {
+    "target": "devtools-core/unittests src/lib.rs",
+    "workstream": "developer tools and process management",
+    "scope": "Command planning, diagnostics or reference output parsing only. Does not execute the Rust backend."
+  },
+  "tests::unit::output_is_folded_across_suites": {
+    "target": "devtools-core/unittests src/lib.rs",
+    "workstream": "developer tools and process management",
+    "scope": "Command planning, diagnostics or reference output parsing only. Does not execute the Rust backend."
+  }
+}
