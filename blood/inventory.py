@@ -152,7 +152,7 @@ ports.update({
     'cloud-persistence/src/sqlite_workspace':'journal repository operations on local fixtures. Partial value shapes.',
     'cloud-persistence/src/sqlite_legacy_sync':'journal repository queries and mutations. No network interface.',
     'cloud-persistence/src/sqlite_assets':'drafts asset BLOB operations and reference check. No asset HTTP.',
-    'cloud-persistence/src/sqlite_library':'drafts history, owner filters, draft mutations. No publishing or real digest.',
+    'cloud-persistence/src/sqlite_library':'drafts history, owner filters, digest, version lookup and local export. No publishing.',
     'cloud-persistence/src/sqlite_overlays':'drafts revise, prune and pin checks. No review workflow.',
     'cloud-persistence/src/sqlite_catalog':'mirror_page pinned releases. No artifact verification.',
     'cloud-persistence/src/sqlite_catalog_pages':'mirror_page summaries and version filter subset.',

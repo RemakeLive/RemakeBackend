@@ -207,7 +207,7 @@ crates/cloud-persistence/src/sqlite_catalog_v3.rs,partial,mirror_page and docume
 crates/cloud-persistence/src/sqlite_driver.rs,partial,sql.sqlite in-memory transactions and error mapping. No SQLx pool or remote driver.,tests
 crates/cloud-persistence/src/sqlite_integrations.rs,blocked,"Requires database schema, driver and transactional repository semantics.",tests
 crates/cloud-persistence/src/sqlite_legacy_sync.rs,partial,journal repository queries and mutations. No network interface.,tests
-crates/cloud-persistence/src/sqlite_library.rs,partial,"drafts history, owner filters, draft mutations. No publishing or real digest.",tests
+crates/cloud-persistence/src/sqlite_library.rs,partial,"drafts history, owner filters, digest, version lookup and local export. No publishing.",tests
 crates/cloud-persistence/src/sqlite_local.rs,partial,"database.bootstrap and file URL startup. Empty DDL only, no historical upgrades.",tests
 crates/cloud-persistence/src/sqlite_moderation.rs,blocked,"Requires existing identity, trust or privileged operations.",
 crates/cloud-persistence/src/sqlite_notifications.rs,blocked,"Requires database schema, driver and transactional repository semantics.",tests

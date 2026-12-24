@@ -50,17 +50,17 @@ reviewed = {
  'developer':'Local process, config, discovery, build-environment and file lifecycle assertions',
  'replica':'Workspace selection and settings events, frozen generation, atomic comparison, review and cursor checks',
 
- 'selection':'Export snapshot validation, duplicate and cursor errors, collection and unknown-field rejection',
+ 'selection':'LegacyState mutation and conflict resolution or snapshot validation with original selection values',
  'wire':'Header arrays, limits, query grammar, names and decoded objects',
  'business':'Pin validation, generated IDs, JSON DTOs, error fields and revision arithmetic',
  'catalog':'Page defaults and bounds, kinds and localization',
- 'http':'Cursor payloads, duplicates and query decoding',
+ 'http':'Cursor payloads, metadata paths including 503 errors, duplicates and query decoding',
  'media':'Header bytes, parsed dimensions, type and rejection class',
  'portable':'Display sanitization, labels, widget field failures, variable and decimal fixtures',
  'client':'Plan limits, consumer deserialization, page shape and token limits',
  'database':'SQLite memory commit and unique error, active generation and file pointer',
  'documents':'SQLite published revision, owner filter and identity assertions',
- 'drafts':'SQLite version history, revisions, pin checks, BLOB storage and deletion',
+ 'drafts':'SQLite document lookups, version history, export, pin checks, BLOB storage and deletion',
  'mirror':'Registry schema, generation, target, ID, version and release metadata',
  'journal':'Versioned SQLite mutations, readbacks, revisions, feed, retention and contract validity',
  'validation':'Versioned library and selection fixtures, record validity, size and key grammar',
@@ -68,14 +68,7 @@ reviewed = {
 partial = {
  'serves_ui_without_capturing_unknown_api_routes':'Actual static file status dispatch in memory only. Admin origin middleware and server mount omitted.',
  'db_up_never_invokes_cargo':'Bounded initdb and postgres trial, process timeout and cleanup. PATH shim only in children. No full database manager or managed_pid API.',
-
- 'debug_never_prints_the_password':'Explicit diagnostic formatting only. No Rust Debug trait counterpart',
- 'install_verify_and_detect_tampering':'Detects changed executable, but typed absence lacks original error text',
-
  'variables_refuse_secrets_wrong_types_bad_names_and_oversize_values':'No trusted credential scanning for arbitrary portable documents',
- 'metadata_paths_use_canonical_dot_shard_and_preserve_safe_paths':'Missing path is represented as None. Exact 503 mapping absent',
- 'sqlite_catalog_pages_summaries_and_versions_are_generation_scoped':'Absent generation maps to None. Distinct typed NotFound error missing',
- 'sqlite_library_create_update_versions_and_delete':'Offline export via history, caller digest, no canonical digest generation',
 }
 related = {
  'catalog_lists_published_documents_with_cursors_bound_to_their_query':('documents.json','Owner-only authenticated final assertion absent'),
@@ -116,10 +109,14 @@ process={}
 for stem in ('reader','store'):
     file='blood/'+stem+'_contract.py'
     logs=[stem+'-'+profile+'.log' for profile in profiles]
+    dev_log,release_log=[(out/log).read_text() for log in logs]
+    assert dev_log==release_log, 'Wait for both process profiles to finish'
+    assert len(dev_log.splitlines())=={'reader':15,'store':24}[stem]
     for lineno,line in enumerate((root/file).read_text().splitlines(),1):
         m=re.match(r'def (\w+)\(',line)
         if m and all(re.search(r'^PASS '+m[1]+r'(?: \d+ requests)?$',(out/log).read_text(),re.M) for log in logs):
             process[m[1]]=(sites(file,lineno,m[1]),logs)
+assert len(process)==39
 records=[]
 for t in read('tests.csv'):
     c,case=t['crate'],t['test']
@@ -156,8 +153,8 @@ for t in read('tests.csv'):
         r['native']=sites('blood/'+t['blood_case'],t['blood_line'],name)
         r['evidence']=[k+'.json#/choices/'+str(v['remake.'+name]) for k,v in profiles.items()]
         assert t['rust']=='ok'
-        if (group=='selection' and not name.startswith('sync_export_')) or name in partial:
-            r.update(result='partial',reason=partial.get(name,'Value-model replay only. No full SDK state or export round trip'))
+        if name in partial:
+            r.update(result='partial',reason=partial[name])
         else:
             assert group in reviewed
             r.update(result='equivalent-pass',reason='',mapping=reviewed[group])

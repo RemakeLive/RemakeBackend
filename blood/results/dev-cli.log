@@ -1,4 +1,4 @@
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s
 
 running 8 tests
 test a_failing_test_gives_a_non_zero_exit_and_names_the_failure ... ok
@@ -10,4 +10,4 @@ test passing_tests_exit_zero_with_real_counts ... ok
 test report_is_versioned_json_and_does_not_invent_results ... ok
 test setup_creates_the_config_and_the_gitignore_entry_once ... ok
 
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.80s

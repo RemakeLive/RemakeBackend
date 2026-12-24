@@ -10,7 +10,7 @@ SDK DTOs,partial,planResponse retryAfter libraryRecord and clientPage,release.js
 Offline selections,partial,selections,dev.json,No account partitioned session or device synchronization
 Legacy and workspace,partial,sync,sync.log,No owner HTTP API or complete portable document validation
 Assets,partial,inspect and SQLite asset repository,release.json,No protected download upload or general reference scanner
-Draft revisions,partial,draft,extended.log,No canonical digest moderation or publication
+Draft revisions,partial,draft,extended.log,Sorted JSON digest on local template and profile inputs only. No moderation or publication
 Overlay structure,partial,widget,extended.log,No external widget compiler invocation
 Publisher filters,partial,namespace releaseQuery publisherQuery and overview,dev.json,No access decisions or publisher operations
 Authentication and sessions,blocked,none,absent.csv,No audited Better Auth adapter or corresponding middleware

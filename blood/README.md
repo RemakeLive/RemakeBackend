@@ -68,7 +68,7 @@ Run in a **new disposable directory** each time. Never open an existing applicat
 
 * `./remake inspect` reads raw bytes from stdin and reports PNG, JPEG or WebP header dimensions. It does not validate entire images.
 * `sync` accepts a JSON [Edit](journal.blood). Operations include head, put, get, delete, list, snapshot, changes and advance. Set legacy to true for v1. See [restart and rollback checks](sync_contract.py).
-* `draft` accepts a [DraftEdit](drafts.blood) for create, update, history, prune or delete. Caller-supplied hashes are opaque synthetic data. No publication, rendering, signing or trusted content validation occurs. See [process examples](extended_contract.py).
+* `draft` accepts a [DraftEdit](drafts.blood) for create, update, history, prune or delete. For template and profile edits without a digest, the native repository derives slug, title and digest from the document. The version and export operations retrieve a specific revision or all local template and profile revisions. The raw fixture path retains caller-supplied hashes as opaque data. No publication, rendering, signing or trusted content validation occurs. See [process examples](extended_contract.py).
 * `mirror` accepts a [MirrorQuery](mirror.blood) for local display inspection of release rows. Supplying sample populates separate display tables. An empty registry returns null. [The repository tests](mirror_tests.blood) create an isolated nonempty mirror.
 * Other bare JSON operations include pageQuery, publisherQuery, namespace, releaseQuery, commandId, libraryPaths, overview, planResponse, retryAfter and widget. The widget operation refuses all uncompiled templates.
 

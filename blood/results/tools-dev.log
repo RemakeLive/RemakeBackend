@@ -6,3 +6,4 @@ PASS dev db describe
 PASS fixture-shape
 PASS fixture-shape
 PASS config-plan
+PASS SQLite library revision, digest, stale write, export and deletion
