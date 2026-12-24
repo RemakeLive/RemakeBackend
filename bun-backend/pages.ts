@@ -75,11 +75,12 @@ export class Pages {
       >(
         "SELECT " +
           columns +
+          ",a.severity,a.message,a.url" +
           extra +
           joinSql +
           " WHERE g.generation=cast(?1 as integer) AND (?2 IS NULL OR g.target=?2 OR g.target='any') AND g.plugin_id IN (" +
           ids.map(() => "?").join(",") +
-          ") LIMIT 10001",
+          ") ORDER BY g.plugin_id,g.version,g.target LIMIT 10001",
       )
       .all(gen, t, ...ids);
     if (rows.length > 10000) throw new HttpError(503);

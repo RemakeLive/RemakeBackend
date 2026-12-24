@@ -183,6 +183,16 @@ if (process.env.BUN_PG_FIXTURE) {
     expect(last).toBe(429);
   }, 15000);
   test("PostgreSQL owner notifications and plan", async () => {
+    expect(
+      await (await fetch(origin + "/api/v2/catalog/plugins")).json(),
+    ).toEqual({ generation: null, items: [], nextCursor: null });
+    expect(
+      (
+        await fetch(
+          origin + "/api/v2/catalog/plugins/acme.plugin?generation=12",
+        )
+      ).status,
+    ).toBe(404);
     const { legacyFlow } = await import("./legacy-flow");
     await legacyFlow(
       origin,

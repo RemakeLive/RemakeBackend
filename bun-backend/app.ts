@@ -1,3 +1,4 @@
+import { plugins } from "./plugin-catalog";
 import { pagination } from "./pages";
 import { legacy } from "./legacy";
 import { Pool } from "pg";
@@ -294,6 +295,7 @@ export async function create(
     }
     return c.json({ username });
   });
+  plugins(app, db);
   legacy(app, db, session);
   assets(app, db, session);
   backups(app, db, session);

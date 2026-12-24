@@ -1,3 +1,4 @@
+import { pluginCatalog } from "./plugin-catalog";
 import { test, expect, afterEach } from "bun:test";
 import { Database } from "bun:sqlite";
 import { readFileSync } from "node:fs";
@@ -64,22 +65,18 @@ test("metadata_paths_use_canonical_dot_shard_and_preserve_safe_paths", () => {
 });
 test("sqlite_catalog_page_is_pinned_to_requested_generation", () => {
   const { repo } = seed();
-  const page = repo.summaries({ generation: "1", q: "example" });
-  expect(page.items.map((i) => i.id)).toEqual(["example.plugin"]);
-  expect(
-    repo.releases(
-      "1",
-      page.items.map((i) => i.id),
-      null,
-    ),
-  ).toHaveLength(1);
-  expect(() => repo.summaries({ generation: "99" })).toThrow("notFound");
+  const page = pluginCatalog(repo.db, { generation: "1", q: "example" }) as any;
+  expect(page.items.map((i: any) => i.id)).toEqual(["example.plugin"]);
+  expect(page.items[0].versions).toHaveLength(1);
+  expect(() => pluginCatalog(repo.db, { generation: "99" })).toThrow(
+    "notFound",
+  );
 });
 test("sqlite_catalog_pages_summaries_and_versions_are_generation_scoped", () => {
   const { repo } = seed();
   const page = repo.summaries({ q: "example", target: "linux" });
   expect(page.generation).toBe("1");
-  expect(page.items.map((i) => i.id)).toEqual(["example.plugin"]);
+  expect(page.items.map((i: any) => i.id)).toEqual(["example.plugin"]);
   expect(repo.releases("1", ["example.plugin"], "linux")).toHaveLength(1);
   const versions = repo.versions("example.plugin", {});
   expect(versions.items).toHaveLength(1);
@@ -277,6 +274,12 @@ test("bounded HTTP catalog follows live status, ASCII order, target and response
     const { add, release } = seed(db),
       id = "example.plugin";
     const second = add(id, "1.0.10", "linux");
+    const classic = new PublicCatalog(server.url.origin);
+    expect((await classic.plugins({ generation: 1 })).items[0].id).toBe(id);
+    expect(
+      (await classic.plugin(id, { target: "linux" })).plugin
+        .latestStableVersion,
+    ).toBe("1.0.10");
     add(id, "1.0.2", "linux");
     expect((await client.versions(id, {})).items.map((r) => r.version)).toEqual(
       ["1.0.0", "1.0.10", "1.0.2"],
@@ -316,5 +319,192 @@ test("bounded HTTP catalog follows live status, ASCII order, target and response
     await expect(client.versions(id, {})).rejects.toThrow("413");
   } finally {
     await server.stop(true);
+  }
+});
+import { PublicCatalog } from "./client";
+import semver from "semver";
+import { digest } from "./wire";
+import { canonical } from "./portable";
+const example = (version = "1.0.0") => ({
+  id: "acme.plugin",
+  latestStableVersion: version,
+  metadataPath:
+    "/api/v1/registry/generations/17/files/index/ac/me/acme.plugin.json",
+  versions: [
+    {
+      version,
+      target: "any",
+      sha256: "a".repeat(64),
+      size: 100,
+      yanked: false,
+      keyRevoked: false,
+      publisherApproved: true,
+      advisory: null,
+    },
+  ],
+});
+const uid = (n: number) =>
+  "00000000-0000-0000-0000-" + n.toString(16).padStart(12, "0");
+const doc = (n: number) => ({
+  id: uid(n),
+  kind: "template",
+  slug: "gift-rule",
+  revision: 1,
+  title: "Gift rule",
+  sha256: "a".repeat(64),
+  status: "published",
+});
+test("catalog_accepts_release_semver_up_to_backend_128_byte_limit", async () => {
+  for (const n of [64, 128, 129]) {
+    const version = "1.0.0+" + "a".repeat(n - 6);
+    expect(version.length).toBe(n);
+    expect(semver.valid(version)).not.toBeNull();
+    const entry = example(version);
+    const f = fixture([
+      { generation: 17, items: [entry], nextCursor: null },
+      { generation: 17, plugin: entry },
+    ]);
+    try {
+      const c = new PublicCatalog(f.client.origin);
+      for (const result of [
+        await c.plugins({ q: "", generation: 17 }).catch(() => null),
+        await c.plugin(entry.id, { generation: 17 }).catch(() => null),
+      ])
+        expect(!!result).toBe(n <= 128);
+      expect(f.requests).toHaveLength(2);
+    } finally {
+      await f.close();
+    }
+  }
+});
+test("filtered_catalog_rejects_generation_cursor_target_and_trust_path_drift", async () => {
+  const page = { generation: 17, items: [example()], nextCursor: null };
+  const bad = example();
+  bad.versions[0].target = "aarch64-apple-darwin";
+  const f = fixture([
+    { ...page, generation: 16 },
+    { ...page, items: [example(), example()] },
+    { ...page, items: [], nextCursor: "acme.plugin" },
+    {
+      ...page,
+      items: [
+        { ...example(), metadataPath: "https://other.example/root.json" },
+      ],
+    },
+    { ...page, items: [bad] },
+    { ...page, items: [{ ...example(), latestStableVersion: "2.0.0" }] },
+    { ...page, items: [], rootKeys: [] },
+    { items: [{ ...doc(4), status: "draft" }], nextCursor: null },
+  ]);
+  try {
+    const c = new PublicCatalog(f.client.origin);
+    for (let i = 0; i < 7; i++)
+      await expect(
+        c.plugins({
+          q: "",
+          generation: 17,
+          target: "x86_64-unknown-linux-gnu",
+        }),
+      ).rejects.toThrow();
+    await expect(c.documents()).rejects.toThrow();
+    expect(f.requests).toHaveLength(8);
+  } finally {
+    await f.close();
+  }
+});
+test("filtered_public_catalog_uses_target_query_and_monotonic_pagination", async () => {
+  const f = fixture([
+    { generation: 17, items: [example()], nextCursor: null },
+    { generation: 17, plugin: example() },
+    {
+      items: Array.from({ length: 50 }, (_, i) => doc(i + 21)),
+      nextCursor: uid(70),
+    },
+    { items: [], nextCursor: null },
+  ]);
+  try {
+    const c = new PublicCatalog(f.client.origin),
+      target = "x86_64-unknown-linux-gnu",
+      q = "gift & chat";
+    await c.plugins({ q, generation: 17, target });
+    await c.plugin("acme.plugin", { generation: 17, target });
+    for (const n of [20, 70])
+      await c.documents({ kind: "template", q, after: uid(n) });
+    const urls = f.requests.map((r) => new URL(r.url));
+    for (const i of [0, 1]) {
+      expect(urls[i].pathname).toBe(
+        "/api/v2/catalog/plugins" + (i ? "/acme.plugin" : ""),
+      );
+      expect(urls[i].searchParams.get("target")).toBe(target);
+    }
+    for (const i of [2, 3])
+      expect(Object.fromEntries(urls[i].searchParams)).toEqual({
+        q,
+        kind: "template",
+        after: uid(i === 2 ? 20 : 70),
+      });
+    expect(f.requests.every((r) => !r.headers.has("authorization"))).toBe(true);
+  } finally {
+    await f.close();
+  }
+});
+test("catalog_is_anonymous_and_pins_all_paths_to_one_origin", async () => {
+  const document = {
+    templateVersion: 1,
+    id: "gift-rule",
+    title: "Gift rule",
+    actions: [
+      {
+        name: "Log",
+        typeId: "core.log",
+        enabled: false,
+        config: { message: "Hello" },
+      },
+    ],
+    event: {
+      name: "Chat",
+      enabled: false,
+      trigger: "tiktok.chat",
+      filters: [],
+      cooldownMs: 0,
+      cooldownScope: "global",
+      runMode: "all",
+    },
+  };
+  const f = fixture([
+    { untrustedUrl: "https://other.example" },
+    { generation: 17, items: [], nextCursor: null },
+    { generation: 17, plugin: example() },
+    { items: [], nextCursor: null },
+    { ...doc(1), revision: 2, document, sha256: digest(canonical(document)) },
+  ]);
+  try {
+    const c = new PublicCatalog(f.client.origin);
+    await c.capabilities();
+    await c.plugins({ q: "rose & gift", after: "acme.plugin", generation: 17 });
+    await c.plugin("acme.plugin", { generation: 17 });
+    await c.documents({ kind: "template", after: uid(1) });
+    await c.document(uid(1), 2);
+    const urls = f.requests.map((r) => new URL(r.url));
+    expect(urls[0].pathname).toBe("/api/v2/capabilities");
+    expect(Object.fromEntries(urls[1].searchParams)).toEqual({
+      q: "rose & gift",
+      after: "acme.plugin",
+      generation: "17",
+    });
+    expect(urls.slice(2).map((u) => u.pathname + u.search)).toEqual([
+      "/api/v2/catalog/plugins/acme.plugin?generation=17",
+      "/api/v2/catalog/documents?kind=template&after=" + uid(1),
+      "/api/v2/catalog/documents/" + uid(1) + "/versions/2",
+    ]);
+    for (const r of f.requests) {
+      expect(r.method).toBe("GET");
+      expect(r.body).toBeNull();
+      expect(r.headers.has("authorization") || r.headers.has("cookie")).toBe(
+        false,
+      );
+    }
+  } finally {
+    await f.close();
   }
 });

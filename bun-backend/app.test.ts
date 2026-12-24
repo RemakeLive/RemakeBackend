@@ -681,3 +681,72 @@ test("sync_conflicts_tombstones_and_user_isolation", async () => {
   expect(a.status).toBe(200);
   expect(b.status).toBe(200);
 });
+test("workspace_quotas_and_untrusted_inputs_are_enforced_by_the_api", async () => {
+  const f = await assetFixture(),
+    a = await f.signup(0);
+  const raw = await create(f.local, origin, secret);
+  const path = "/api/v2/sync/collections/";
+  const put = (key: string, body: unknown) =>
+    raw.request(origin + path + key, {
+      method: "PUT",
+      headers: {
+        origin,
+        cookie: a.cookie,
+        "content-type": "application/json",
+        "if-none-match": "*",
+      },
+      body: JSON.stringify(body),
+    });
+  for (const settings of [
+    { password: "do-not-store" },
+    { headers: { Authorization: "Bearer secret" } },
+    { registryUrl: "https://other.test" },
+  ]) {
+    expect(
+      (
+        await put("plugin-settings/acme.plugin", {
+          schemaVersion: 1,
+          pluginId: "acme.plugin",
+          settings,
+        })
+      ).status,
+    ).toBe(400);
+  }
+  f.local.run(
+    "INSERT INTO cloud_workspace_cursors(user_id,cursor) VALUES(?,1)",
+    [a.id],
+  );
+  f.local.run(
+    "WITH RECURSIVE seq(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM seq WHERE n<1000) INSERT INTO cloud_workspace_records(user_id,collection,key,revision,value,deleted) SELECT ?,'plugin-settings','acme.plugin'||n,1,json_object('schemaVersion',1,'pluginId','acme.plugin'||n,'settings',json('{}')),0 FROM seq",
+    [a.id],
+  );
+  expect((await put("preferences/desktop", { schemaVersion: 1 })).status).toBe(
+    507,
+  );
+  expect(
+    (
+      await raw.request(origin + path + "plugin-settings/acme.plugin1", {
+        method: "DELETE",
+        headers: { origin, cookie: a.cookie, "if-match": '"1"' },
+      })
+    ).status,
+  ).toBe(200);
+  expect(
+    (await f.send("/api/v2/capabilities", "GET", "")).headers.get(
+      "cache-control",
+    ),
+  ).toBe("no-store");
+  expect(
+    (
+      await f.send(
+        "/api/v2/catalog/plugins?registry=https://other.test",
+        "GET",
+        "",
+      )
+    ).status,
+  ).toBe(400);
+  expect((await f.send("/api/v2/library/documents", "GET", "")).status).toBe(
+    401,
+  );
+  f.local.close();
+});

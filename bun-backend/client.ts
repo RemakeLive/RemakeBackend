@@ -286,3 +286,171 @@ export class CatalogClient {
     return page;
   }
 }
+import semver from "semver";
+import { digest } from "./wire";
+import { canonical, valid } from "./portable";
+const pluginEntry = summaryItem.extend({
+  versions: z
+    .array(versionItem.extend({ size: z.int().positive() }))
+    .min(1)
+    .max(10000),
+});
+const meta = z.strictObject({
+  id: z.guid(),
+  kind: z.enum(["template", "profile"]),
+  slug: z.string(),
+  revision: z.int().positive(),
+  title: z.string(),
+  sha256: z.string().regex(/^[0-9a-f]{64}$/),
+  status: z.literal("published"),
+});
+const pluginParams = z.strictObject({
+  q: z
+    .string()
+    .refine((q) => Buffer.byteLength(q) <= 100)
+    .optional(),
+  target: target.optional(),
+  after: plugin.optional(),
+  generation: z.int().positive().optional(),
+});
+type Classic = z.infer<typeof pluginParams>;
+function checkedPlugin(
+  row: z.infer<typeof pluginEntry>,
+  gen: number,
+  t?: string,
+) {
+  if (row.metadataPath !== metadataPath(String(gen), row.id))
+    throw Error("Protocol");
+  const seen = new Set();
+  let latest: string | null = null;
+  for (const r of row.versions) {
+    const key = r.version + "\0" + r.target;
+    if (seen.has(key) || (t && r.target !== t && r.target !== "any"))
+      throw Error("Protocol");
+    seen.add(key);
+    if (
+      !r.yanked &&
+      r.publisherApproved &&
+      !r.keyRevoked &&
+      !semver.prerelease(r.version) &&
+      (!latest || semver.compareBuild(r.version, latest) > 0)
+    )
+      latest = r.version;
+  }
+  if (latest !== row.latestStableVersion) throw Error("Protocol");
+}
+export class PublicCatalog {
+  constructor(readonly origin: string) {
+    loopback(origin);
+  }
+  private async read(path: string, params: object = {}) {
+    const search = new URLSearchParams();
+    for (const [key, v] of Object.entries(params))
+      if (v !== undefined) search.set(key, String(v));
+    return request(
+      this.origin,
+      "/api/v2/" + path + (search.size ? "?" + search : ""),
+      {},
+    );
+  }
+  async capabilities() {
+    return z
+      .record(z.string(), z.unknown())
+      .parse(await this.read("capabilities"));
+  }
+  async plugins(params: Classic = {}) {
+    const page = z
+      .strictObject({
+        generation: z.int().positive().nullable(),
+        items: z.array(pluginEntry).max(50),
+        nextCursor: plugin.nullable(),
+      })
+      .parse(await this.read("catalog/plugins", pluginParams.parse(params)));
+    if (
+      (params.generation && page.generation !== params.generation) ||
+      (!page.generation && page.items.length) ||
+      (page.nextCursor !== null &&
+        (page.items.length !== 50 || page.nextCursor !== page.items.at(-1)?.id))
+    )
+      throw Error("Protocol");
+    let last = params.after ?? "";
+    for (const item of page.items) {
+      if (item.id <= last) throw Error("Protocol");
+      checkedPlugin(item, page.generation!, params.target);
+      last = item.id;
+    }
+    return page;
+  }
+  async plugin(
+    id: string,
+    params: Pick<Classic, "generation" | "target"> = {},
+  ) {
+    const result = z
+      .strictObject({ generation: z.int().positive(), plugin: pluginEntry })
+      .parse(
+        await this.read(
+          "catalog/plugins/" + plugin.parse(id),
+          pluginParams.parse(params),
+        ),
+      );
+    if (
+      (params.generation && result.generation !== params.generation) ||
+      result.plugin.id !== id
+    )
+      throw Error("Protocol");
+    checkedPlugin(result.plugin, result.generation, params.target);
+    return result;
+  }
+  async documents(
+    params: { kind?: "template" | "profile"; q?: string; after?: string } = {},
+  ) {
+    const filters = z
+      .strictObject({
+        kind: meta.shape.kind.optional(),
+        q: z.string().max(100).optional(),
+        after: z.guid().optional(),
+      })
+      .parse(params);
+    const page = z
+      .strictObject({
+        items: z.array(meta).max(50),
+        nextCursor: z.guid().nullable(),
+      })
+      .parse(await this.read("catalog/documents", filters));
+    let last = params.after ?? "";
+    for (const item of page.items) {
+      if (item.id <= last || (params.kind && item.kind !== params.kind))
+        throw Error("Protocol");
+      last = item.id;
+    }
+    if (
+      page.nextCursor !== null &&
+      (page.items.length !== 50 || page.nextCursor !== last)
+    )
+      throw Error("Protocol");
+    return page;
+  }
+  async document(id: string, revision?: number) {
+    const path =
+      "catalog/documents/" +
+      z.guid().parse(id) +
+      (revision === undefined
+        ? ""
+        : "/versions/" + z.int().positive().parse(revision));
+    const doc = meta
+      .extend({ document: z.json() })
+      .parse(await this.read(path));
+    if (
+      id !== doc.id ||
+      (revision && doc.revision !== revision) ||
+      !valid(
+        doc.kind === "template" ? "rule-templates" : "profiles",
+        doc.slug,
+        doc.document,
+      ) ||
+      digest(canonical(doc.document)) !== doc.sha256
+    )
+      throw Error("Protocol");
+    return doc;
+  }
+}
