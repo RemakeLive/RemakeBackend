@@ -1,49 +1,70 @@
 bun test v1.5.0 (9749a871a)
 
+admin-read.test.ts:
+(pass) admin_page_limits_accept_only_bounded_values [0.42ms]
+(pass) publisher_status_filter_rejects_unknown_values [0.04ms]
+(pass) overview_response_uses_stable_camel_case_keys [0.04ms]
+(pass) audit_event_projection_contains_no_secret_bearing_keys [0.05ms]
+(pass) SQLite admin read access follows current roles and returns only redacted fields [221.64ms]
+(pass) admin_read_apis_authorize_paginate_and_redact [383.39ms]
+
 epochs.test.ts:
-(pass) workspace_barrier_fences_a_delayed_http_write_and_is_account_scoped [154.57ms]
-(pass) workspace_required_epoch_blocks_delayed_legacy_and_is_irreversible [173.74ms]
-(pass) workspace_barrier_waits_for_write_already_in_transaction [82.91ms]
-(pass) workspace_required_epoch_waits_for_legacy_write_already_in_transaction [77.16ms]
-(pass) sync_reads_refuse_corrupt_records_without_disclosing_their_contents [184.20ms]
+(pass) workspace_barrier_fences_a_delayed_http_write_and_is_account_scoped [135.79ms]
+(pass) workspace_required_epoch_blocks_delayed_legacy_and_is_irreversible [166.69ms]
+(pass) workspace_barrier_waits_for_write_already_in_transaction [88.14ms]
+(pass) workspace_required_epoch_waits_for_legacy_write_already_in_transaction [71.85ms]
+(pass) sync_reads_refuse_corrupt_records_without_disclosing_their_contents [177.03ms]
 
 integration.test.ts:
-(pass) migrate, serve, isolate two users, fence writes, restart and sign in [835.61ms]
+(pass) migrate, serve, isolate two users, fence writes, restart and sign in [752.40ms]
 
 offline.test.ts:
-(pass) immutable_content_is_bounded_verified_and_never_overwritten [6.24ms]
-(pass) concurrent_different_uploads_cannot_replace_each_other [2.75ms]
-(pass) backup_lock_excludes_open_stores_and_other_backups [1.26ms]
-(pass) remote_libsql_is_rejected_instead_of_being_treated_as_postgres [0.14ms]
-(pass) backup_verifier_rejects_corrupt_or_extra_objects [2.27ms]
-(pass) sqlite_backup_verify_restore_round_trip_uses_database_bytes [370.09ms]
+(pass) immutable_content_is_bounded_verified_and_never_overwritten [4.78ms]
+(pass) concurrent_different_uploads_cannot_replace_each_other [2.15ms]
+(pass) backup_lock_excludes_open_stores_and_other_backups [1.06ms]
+(pass) remote_libsql_is_rejected_instead_of_being_treated_as_postgres [0.10ms]
+(pass) backup_verifier_rejects_corrupt_or_extra_objects [1.89ms]
+(pass) sqlite_backup_verify_restore_round_trip_uses_database_bytes [361.86ms]
+
+pg-app.test.ts:
+(pass) advisory_validation_mirrors_registry_writer_rules [0.46ms]
+(pass) ascii_punctuation_key_and_plugin_pages_use_locale_independent_exclusive_cursors [159.42ms]
+(pass) fork_respects_library_quotas_and_the_write_rate_limit [306.70ms]
+(pass) forking_a_public_document_copies_it_privately_with_metadata_provenance [222.73ms]
+(pass) PostgreSQL draft history restores by id and rolls back preview and foreign collisions [128.05ms]
 
 postgres.test.ts:
-(pass) railway_configuration_is_rejected_before_connecting [105.61ms]
-(pass) migrate_mode_applies_schema_and_exits_without_listening [297.24ms]
-(pass) server_mode_listens_and_reports_ready_after_migrations [303.70ms]
-(pass) workspace_selection_accepts_legacy_ids_and_release_version_boundaries [130.67ms]
-(pass) variables_share_the_record_quota_and_the_write_rate_limit [337.89ms]
-(pass) PostgreSQL owner notifications and plan [310.11ms]
-(pass) readiness_refuses_missing_or_incompatible_schema [57.81ms]
-(pass) migration_upgrade_preserves_data_through_revocation_tables [519.04ms]
-(pass) PostgreSQL snapshot restores workspace, legacy records and immutable asset ids [153.38ms]
-(pass) sync_feeds_refuse_missing_retained_changes_without_advancing_cursor [138.85ms]
+(pass) railway_configuration_is_rejected_before_connecting [114.91ms]
+(pass) migrate_mode_applies_schema_and_exits_without_listening [290.42ms]
+(pass) server_mode_listens_and_reports_ready_after_migrations [346.89ms]
+(pass) workspace_selection_accepts_legacy_ids_and_release_version_boundaries [109.24ms]
+(pass) variables_share_the_record_quota_and_the_write_rate_limit [344.89ms]
+(pass) PostgreSQL owner notifications and plan [235.13ms]
+(pass) readiness_refuses_missing_or_incompatible_schema [51.92ms]
+(pass) migration_upgrade_preserves_data_through_revocation_tables [428.68ms]
+(pass) PostgreSQL snapshot restores workspace, legacy records and immutable asset ids [204.54ms]
+(pass) sync_feeds_refuse_missing_retained_changes_without_advancing_cursor [69.07ms]
+
+recovery.test.ts:
+(pass) postgres_tools_receive_decoded_credentials_without_command_line_secrets [0.26ms]
+(pass) populated_pre_v2_upgrade_and_real_archive_restore_preserve_all_domains [895.99ms]
+(pass) fixture_urls_reject_overrides_and_nonlocal_or_ambiguous_targets [0.39ms]
+(pass) fixture_urls_accept_literal_loopback_test_databases_without_connecting [0.06ms]
 
 selections.test.ts:
-(pass) rate_limit_retry_delay_is_bounded_and_unambiguous [0.14ms]
-(pass) offline_edits_require_explicit_resolution [0.93ms]
-(pass) bare_plugin_ids_stage_like_dotted_ones [0.07ms]
-(pass) remote_identical_to_a_pending_edit_resolves_without_conflict [0.44ms]
+(pass) rate_limit_retry_delay_is_bounded_and_unambiguous [0.12ms]
+(pass) offline_edits_require_explicit_resolution [0.47ms]
+(pass) bare_plugin_ids_stage_like_dotted_ones [0.05ms]
+(pass) remote_identical_to_a_pending_edit_resolves_without_conflict [0.46ms]
 (pass) remote_identical_tombstone_resolves_a_pending_delete [0.03ms]
-(pass) differing_remote_still_requires_explicit_resolution [0.10ms]
-(pass) sync_export_rejects_inconsistent_or_unrecognized_records [0.49ms]
-(pass) account_export_is_account_bound_bounded_and_secret_free [2.16ms]
-(pass) pull_count_includes_final_and_empty_pages_and_preserves_legacy_api [5.31ms]
-(pass) push_conflict_that_the_feed_resolves_identically_succeeds_automatically [87.23ms]
-(pass) push_conflict_with_a_different_remote_stays_manual [70.60ms]
+(pass) differing_remote_still_requires_explicit_resolution [0.19ms]
+(pass) sync_export_rejects_inconsistent_or_unrecognized_records [0.29ms]
+(pass) account_export_is_account_bound_bounded_and_secret_free [1.54ms]
+(pass) pull_count_includes_final_and_empty_pages_and_preserves_legacy_api [6.75ms]
+(pass) push_conflict_that_the_feed_resolves_identically_succeeds_automatically [72.98ms]
+(pass) push_conflict_with_a_different_remote_stays_manual [68.93ms]
 
- 33 pass
+ 48 pass
  0 fail
- 341 expect() calls
-Ran 33 tests across 5 files. [4.81s]
+ 785 expect() calls
+Ran 48 tests across 8 files. [7.03s]

@@ -1,0 +1,36 @@
+{
+  "application API and persistence": {
+    "unported": 18,
+    "partial": 3
+  },
+  "catalog, library and media": {
+    "unported": 26,
+    "partial": 1
+  },
+  "client and durable synchronization": {
+    "unported": 24,
+    "partial": 2
+  },
+  "configuration and service lifecycle": {
+    "unported": 10
+  },
+  "developer tools and process management": {
+    "unported": 18
+  },
+  "identity, scoped authorization and account lifecycle": {
+    "unported": 72,
+    "partial": 3,
+    "blocked": 1
+  },
+  "publication, trust and moderation": {
+    "unported": 67,
+    "blocked": 2
+  },
+  "remote transport and session lifecycle": {
+    "unported": 17
+  },
+  "storage and recovery": {
+    "partial": 1,
+    "unported": 8
+  }
+}

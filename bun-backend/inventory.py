@@ -143,7 +143,11 @@ for file in Path(".").glob("*.test.ts"):
 assert len(tests) == len(passed)
 flow = next(k for k in tests if k.startswith("migrate,"))
 partial = {
-    "sqlite_backup_verify_restore_round_trip_uses_database_bytes": "SQLite CLI restores the referenced bytes and verifies Bun readiness and the upload record. No Rust migration ledger count.",
+    "admin_read_apis_authorize_paginate_and_redact": "SQL-seeded queue and role grants. Missing publisher creation and approval lifecycle.",
+    "forking_a_public_document_copies_it_privately_with_metadata_provenance": "Private copies and review exercised. Missing account export.",
+    "populated_pre_v2_upgrade_and_real_archive_restore_preserve_all_domains": "Staged migrations and real archive with synthetic auth and object data. Missing complete Rust identity, review, trust history and lock assertions.",
+    "workspace_head_and_key_pages_are_strict_and_keep_collection_identity": "Cookie transport. Missing explicit native session header assertions.",
+    "workspace_conditional_crud_keeps_v2_cursors_and_wire_preconditions": "Cookie transport. Missing explicit native session header assertions.",
     "sync_conflicts_tombstones_and_user_isolation": "Both drivers exercise cookie sync, tombstones and conflicts in legacy-flow.ts. Missing account export and native assertions.",
     "sqlite_mode_serves_local_sync_and_remote_authentication_boundary": "Local authenticated sync only, no remote control",
     "library_independent_publication_immutable_versions_withdrawal_and_cleanup": "Two users, approval and withdrawal, incomplete cleanup assertions",
@@ -190,6 +194,22 @@ for case in cases:
     else:
         area = Path(case["reference"][0].split(":")[0]).stem
         case.update(gap=f"{area} lacks a verified Bun equivalent for {key}", area=area)
+    if key in tests and key.startswith(
+        ("admin_read_", "forking_a_", "fork_respects_library_")
+    ):
+        file, lo, hi = (
+            ("admin-read.test.ts", 74, 178)
+            if key.startswith("admin")
+            else ("pg-app.test.ts", 340, 351)
+        )
+        case.update(
+            sharedFixture=f"{file}:{lo}-{hi}",
+            sharedAssertions=[
+                i
+                for i, l in enumerate(Path(file).read_text().splitlines(), 1)
+                if lo <= i <= hi and "expect(" in l
+            ],
+        )
     if key == "sync_conflicts_tombstones_and_user_isolation":
         case.update(
             sharedFixture="legacy-flow.ts",
@@ -203,13 +223,24 @@ for case in cases:
         )
     if (
         key in tests
-        and tests[key]["fixture"].startswith(("postgres.test", "epochs.test"))
-        and not key.startswith("railway")
+        and tests[key]["fixture"].startswith(
+            ("postgres.test", "epochs.test", "pg-app.test")
+        )
+        and not key.startswith(("railway", "advisory_validation"))
+        or key.startswith(("admin_read_apis_", "populated_pre_v2_"))
     ):
         case["driver"] = "PostgreSQL 17.12"
 assert set(tests) - mapped == {
-    "sqlite_backup_verify_restore_round_trip_uses_database_bytes",
     flow,
+    "admin_read_apis_authorize_paginate_and_redact",
+    "forking_a_public_document_copies_it_privately_with_metadata_provenance",
+    "populated_pre_v2_upgrade_and_real_archive_restore_preserve_all_domains",
+    "workspace_head_and_key_pages_are_strict_and_keep_collection_identity",
+    "workspace_conditional_crud_keeps_v2_cursors_and_wire_preconditions",
+    "SQLite reference history converges across restarts with missing role, release identity and RTC timestamp",
+    "SQLite migration refuses data loss, ledger gaps and incomplete service readiness",
+    "SQLite admin read access follows current roles and returns only redacted fields",
+    "PostgreSQL draft history restores by id and rolls back preview and foreign collisions",
     "PostgreSQL owner notifications and plan",
     "PostgreSQL snapshot restores workspace, legacy records and immutable asset ids",
     "bounded HTTP catalog follows live status, ASCII order, target and response budget",
@@ -312,13 +343,77 @@ for case in cases:
                 i + 1 for i in range(start, stop) if "expect(" in lines[i]
             ],
         )
-    if key.startswith(("push_conflict_", "pull_count_")):
+    if key.startswith(
+        (
+            "push_conflict_",
+            "pull_count_",
+            "held_real_absence",
+            "ascii_punctuation_",
+            "workspace_responses_",
+            "variables_are_discovered_",
+            "workspace_head_and_key_",
+            "workspace_conditional_crud_",
+        )
+    ):
         case["transport"] = (
-            "Cookie v1 loopback counterpart. Native bearer transport excluded."
+            "Cookie loopback counterpart. Native bearer transport excluded."
         )
     if case["status"] == "unported":
         family = case["name"].split("::")[0]
         case["area"] = case["target"].split("/")[0] + "/" + family
+    if case["status"] != "passed":
+        area = case["target"].split("/")[0] + "/" + case["name"].split("::")[0]
+        stream = next(
+            (
+                label
+                for regex, label in [
+                    ("devtools", "developer tools and process management"),
+                    ("remote|relay|rtc", "remote transport and session lifecycle"),
+                    (
+                        "auth|login|step_up|sync_credentials|desktop|account|temporary_log",
+                        "identity, scoped authorization and account lifecycle",
+                    ),
+                    (
+                        "publisher|package|registry|signer|snapshot|verifier|moderation|scanner|release|overlay",
+                        "publication, trust and moderation",
+                    ),
+                    ("cloud-client", "client and durable synchronization"),
+                    (
+                        "storage|backup|recovery|driver|sqlite_local",
+                        "storage and recovery",
+                    ),
+                    ("v3|library|assets", "catalog, library and media"),
+                    ("config", "configuration and service lifecycle"),
+                ]
+                if re.search(regex, area)
+            ),
+            "application API and persistence",
+        )
+        case.update(
+            workstream=stream,
+            constraint=(
+                "excluded fixture"
+                if case["status"] == "blocked"
+                else "implementation gap"
+            ),
+        )
+save(
+    "outstanding",
+    {
+        w: dict(Counter(c["status"] for c in cases if c.get("workstream") == w))
+        for w in sorted({c["workstream"] for c in cases if "workstream" in c})
+    },
+)
+assert len(cases) == 470
+log = (e / "bun.txt").read_text().splitlines()
+for case in cases:
+    assert case["referenceAssertions"], case["name"]
+    if case["status"] in ("passed", "partial"):
+        assert case["assertions"] or case.get("sharedAssertions"), case["name"]
+        file, line = case["evidence"].rsplit(":", 1)
+        assert Path(file) == e / "bun.txt" and "(pass)" in log[int(line) - 1]
+    if case["status"] != "passed":
+        assert case["gap"] and case["workstream"]
 save("parity", cases)
 save(
     "remaining",
@@ -350,6 +445,9 @@ for r in routes:
         r.update(status="registered", evidence="evidence/hono.json")
         if r["path"].startswith(
             (
+                "/api/v1/admin/overview",
+                "/api/v1/admin/publishers",
+                "/api/v1/admin/audit",
                 "/api/v1/sync/",
                 "/api/v2/",
                 "/api/v3/",

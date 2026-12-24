@@ -1,0 +1,94 @@
+     Running unittests src/lib.rs (/workspace/history-build/debug/build/cloud-persistence/b0b1737b8ce17774/out/cloud_persistence-b0b1737b8ce17774)
+running 46 tests
+test sqlite_auth_users::tests::sqlite_auth_user_projection_round_trips_better_auth_shape ... ok
+test sqlite_assets::tests::sqlite_assets_upload_read_rename_and_guarded_delete ... ok
+test sqlite_backups::tests::sqlite_stored_backup_metadata_round_trips ... ok
+test sqlite_backups::tests::sqlite_backup_restores_and_exports_atomically ... ok
+test sqlite_catalog::tests::sqlite_catalog_page_is_pinned_to_requested_generation ... ok
+test sqlite_catalog_v3::tests::sqlite_catalog_v3_document_pages_filter_owner_and_publication ... ok
+test sqlite_catalog_pages::tests::sqlite_catalog_pages_summaries_and_versions_are_generation_scoped ... ok
+test sqlite_driver::tests::connect_options_redact_remote_auth_tokens_in_debug_output ... ok
+test sqlite_driver::tests::memory_pool_reuses_shared_database_and_commits_transactions ... ok
+test sqlite_driver::tests::sqlite_constraint_errors_keep_sqlx_database_classification ... ok
+test sqlite_catalog_v3::tests::sqlite_catalog_v3_plugins_filter_page_and_decode_metadata ... ok
+test sqlite_integrations::tests::sqlite_integrations_deduplicate_redact_and_retain_events ... ok
+test sqlite_legacy_sync::tests::sqlite_legacy_sync_enforces_revision_preconditions ... ok
+test sqlite_account::tests::sqlite_account_refuses_to_remove_last_admin ... ok
+test sqlite_legacy_sync::tests::sqlite_legacy_sync_mutates_lists_and_feeds_atomically ... ok
+test sqlite_account::tests::sqlite_account_exports_blockers_and_deletes_sync_atomically ... ok
+test sqlite_local::tests::remote_sqld_runs_migrations_transactions_and_constraint_classification ... ignored, requires a loopback sqld URL in CLOUD_TEST_SQLD_URL
+test sqlite_legacy_sync::tests::sqlite_legacy_sync_rejects_v1_overwrite_of_v2_library ... ok
+test sqlite_library::tests::sqlite_library_create_update_versions_and_delete ... ok
+test sqlite_library::tests::sqlite_library_publication_requires_independent_reviewer_and_hides_provenance ... ok
+test sqlite_notifications::tests::create_list_read_and_reviewer_fanout ... ok
+test sqlite_overlays::tests::overlay_review_flow_submit_queue_decide_publish_withdraw ... ok
+test sqlite_overlays::tests::sqlite_overlays_create_revise_read_and_delete ... ok
+test sqlite_overlays::tests::sqlite_overlays_prune_keeps_newest_and_protects_current ... ok
+test sqlite_overlays::tests::sqlite_overlays_refuse_stale_revision_and_package_pinned_delete ... ok
+test sqlite_packages::tests::sqlite_package_plugin_evaluation_uses_active_generation_and_trust_state ... ok
+test sqlite_packages::tests::sqlite_packages_create_read_evaluate_and_delete ... ok
+test sqlite_plans::tests::sqlite_plans_usage_and_admin_assignment ... ok
+test sqlite_publisher_keys::tests::sqlite_publisher_keys_require_valid_proof_and_single_use_grant ... ok
+test sqlite_publishers::tests::sqlite_publisher_transfer_is_atomic_and_audited ... ok
+test sqlite_publishers::tests::sqlite_publishers_create_list_members_and_guard_owner ... ok
+test sqlite_registry::tests::sqlite_registry_mirror_lists_current_generation_and_file_pointer ... ok
+test sqlite_local::tests::sqlite_publication_pipeline_repositories_enforce_the_release_state_machine ... ok
+test sqlite_local::tests::sqlite_local_runner_is_idempotent_and_exposes_repositories ... ok
+test sqlite_remote_hosts::tests::sqlite_remote_hosts_devices_and_revision_lifecycle ... ok
+test sqlite_signer_keys::tests::create_list_find_and_revoke_roundtrip ... ok
+test sqlite_remote_relay::tests::sqlite_relay_ticket_authentication_and_command_receipts ... ok
+test sqlite_step_up::tests::sqlite_oauth_state_is_single_use_and_session_bound ... ok
+test sqlite_step_up::tests::sqlite_step_up_grant_validates_and_consumes_once ... ok
+test sqlite_temporary_log_approval::tests::sqlite_temporary_publisher_approval_is_single_use_and_audited ... ok
+test sqlite_workspace::tests::sqlite_workspace_epochs_preconditions_and_noops_match_contracts ... ok
+test sqlite_workspace::tests::sqlite_workspace_mutates_feeds_and_snapshots_atomically ... ok
+test sqlite_workspace::tests::sqlite_workspace_retention_refuses_missing_suffix ... ok
+test sqlite_remote_access::tests::sqlite_remote_access_invitation_request_grant_lifecycle ... ok
+test sqlite_snapshot_publish::tests::sqlite_registry_generation_lifecycle_is_unique_and_listed ... ok
+test sqlite_local::tests::sqlite_local_connects_file_urls ... ok
+test result: ok. 45 passed; 0 failed; 1 ignored; 0 measured; 1 filtered out; finished in 0.26s
+     Running unittests src/lib.rs (/workspace/history-build/debug/build/cloud-client/990f44f590f0c3e0/out/cloud_client-990f44f590f0c3e0)
+running 19 tests
+test workspace_state::tests::delete_without_base_requires_verified_absence_or_explicit_conflict_resolution ... ok
+test workspace_state::tests::held_absence_proof_cannot_clear_a_newer_equal_delete_generation ... ok
+test workspace_state::tests::expired_cursor_blocks_dispatch_and_application_until_explicit_complete_snapshot_rebuild ... ok
+test workspace_state::tests::all_five_collections_use_composite_keys_and_refuse_invalid_portable_data_atomically ... ok
+test workspace_state::tests::legacy_unconfirmed_cannot_acquire_an_epoch_retroactively ... ok
+test workspace_state::tests::lost_reply_equal_body_remains_unconfirmed_until_fresh_explicit_review ... ok
+test workspace_state::tests::prepared_request_is_frozen_and_own_ack_retains_newer_local_edit_without_skipping_cursor ... ok
+test workspace_state::tests::product_decision_receipt_survives_restart_and_snapshot_rebuild_without_restage ... ok
+test workspace_state::tests::jsonb_normalized_ack_feed_rebuild_and_resolution_preserve_exact_decimal_values ... ok
+test workspace_state::tests::product_guarded_state_keeps_identical_remote_edits_explicit ... ok
+test workspace_state::tests::queued_edit_against_a_different_remote_stays_a_manual_conflict ... ok
+test workspace_state::tests::queued_edit_that_the_remote_already_holds_resolves_without_conflict ... ok
+test workspace_state::tests::product_recovery_proof_tracks_only_the_latest_uncertain_decision ... ok
+test workspace_state::tests::resolution_is_bound_to_account_current_remote_and_latest_local_generation ... ok
+test workspace_state::tests::product_fenced_request_retains_original_epoch_across_restart_rebuild_and_next ... ok
+test workspace_state::tests::snapshot_review_cannot_rewind_cursor_point_reads_retained_ids_or_immutable_body ... ok
+test workspace_state::tests::source_pages_are_atomic_and_cannot_clear_unknown_or_rewind_ahead_ack ... ok
+test workspace_state::tests::v1_cutover_preserves_source_files_and_pending_choices_without_copying_base_or_cursor ... ok
+test workspace_state::tests::entry_and_value_capacity_failures_leave_every_prior_edit_intact ... ok
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 65 filtered out; finished in 0.79s
+     Running unittests src/lib.rs (/workspace/history-build/debug/build/cloud-client/990f44f590f0c3e0/out/cloud_client-990f44f590f0c3e0)
+running 12 tests
+test workspace_store::tests::guard_cannot_hide_failed_or_repeated_publication ... ok
+test workspace_store::tests::durable_unknown_and_frozen_base_survive_restart_and_v1_file_is_untouched ... ok
+test workspace_store::tests::fenced_product_request_and_newer_edit_survive_restart_with_exact_epoch ... ok
+test workspace_store::tests::concurrent_generation_cas_has_one_winner_and_retains_the_other_staged_copy ... ok
+test workspace_store::tests::guarded_publication_rejection_preserves_previous_generation ... ok
+test workspace_store::tests::origin_account_partitions_preserve_all_pending_and_reject_foreign_state ... ok
+test workspace_store::tests::product_workspace_upgrade_preserves_pending_and_rejects_downgrade ... ok
+test workspace_store::tests::state_namespace_and_files_refuse_nonprivate_paths_and_symlinks ... ok
+test workspace_store::tests::operation_lock_serializes_network_work_but_not_state_staging_and_is_identity_scoped ... ok
+running 1 test
+test workspace_store::tests::workspace_locks_contend_across_processes ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 83 filtered out; finished in 0.00s
+test workspace_store::tests::workspace_locks_contend_across_processes ... ok
+test workspace_store::tests::held_real_absence_response_cannot_clear_a_newer_durable_delete_after_reload ... ok
+test workspace_store::tests::invalid_unknown_format_deep_or_oversized_files_fail_without_replacement ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 72 filtered out; finished in 0.04s
+     Running unittests src/lib.rs (/workspace/history-build/debug/build/devtools-core/4e2896d0fbe0a930/out/devtools_core-4e2896d0fbe0a930)
+running 2 tests
+test env::tests::cargo_config_keys_that_affect_fingerprints_are_found ... ok
+test env::tests::scripts_that_export_build_variables_are_reported_but_not_changed ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.00s

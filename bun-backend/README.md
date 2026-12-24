@@ -22,9 +22,12 @@ Use the same origin on every write. The integration test shows registration, coo
 The generated module is checked in. For regeneration follow the [official quickstart](https://github.com/cleverlang/cleverlang/blob/main/docs/book/01-quickstart.md), inspect the installer, use CLEVER_VERSION=0.4.2 and verify the archive against its SHA-256 sidecar. With the official shims on PATH run the following.
 
 ```bash
+# Configure BUN_PG_FIXTURE as below and put matching PostgreSQL tools on PATH.
+export BUN_PG_DRILL=1
 bash verify.sh >evidence/proof.txt 2>&1
 bun test >evidence/bun.txt 2>&1
 bun routes.ts >evidence/hono.json
+bun routes.ts pg >evidence/hono-pg.json
 python3 inventory.py
 ```
 
@@ -36,9 +39,11 @@ For the matched benchmark use `COLD=1 python3 bench/run.py` or omit COLD with po
 
 For the PostgreSQL process use BUN_TEST_DATABASE_URL instead of BUN_DATA_DIR. Provide a new database on 127.0.0.1 with an explicit port, a dedicated username and password and a lowercase database name starting with bun_test_. Query parameters are refused. This path is for local tests only. The process applies the repository migrations plus separate Better Auth tables. Use the same startup commands shown above. No remote connection, production TLS configuration or migration of Rust user identities is supported.
 
-For the full test matrix, supply BUN_PG_FIXTURE through your local fixture environment with the same URL restrictions and a dedicated disposable role able to create databases. The two PostgreSQL test files create and drop their own randomly named databases. Without this variable 14 tests are omitted. Set it before regenerating evidence/bun.txt. Also run `bun routes.ts pg >evidence/hono-pg.json` before inventory.py.
+For the full test matrix, supply BUN_PG_FIXTURE through your local fixture environment with the same URL restrictions and a dedicated disposable role able to create databases. The fixture tests create and drop randomly named databases. Without PostgreSQL, 20 tests from the full run are omitted. Enable the additional archive test with BUN_PG_DRILL=1 and matching pg_dump and pg_restore on PATH. It restores only its own archive to a new local database. Use both variables when regenerating the matrix. The drill was tested on PostgreSQL 17.12.
 
-`bun dev.ts --json test --unit` runs the Bun suite and writes a local result. `bun dev.ts --json report` reads the result. See dev.ts for setup, doctor, db status and clean scope. The CLI does not install a database or replace the Rust toolchain. Use client.ts for workspace and anonymous catalog reads and selections.ts for cookie-based legacy edits. These clients accept loopback origins only.
+For historical SQLite verification, run `python3 capture-history.py` with the locked Rust dependencies cached and BENCH_ROOT set to a writable scratch directory. It instruments a temporary reference copy. Use `bun compare-history.ts /path/to/fresh-reference.db` with a disposable Rust-generated fixture. This comparison does not migrate accounts.
+
+`bun dev.ts --json test --unit` runs the Bun suite and writes a local result. `bun dev.ts --json report` reads the result. Use `bun dev.ts env` for build diagnostics and `bun dev.ts db health` with BUN_PG_FIXTURE for a local SQL and pgrust identity check. Ordinary PostgreSQL fails that identity check. See dev.ts for changes, setup, doctor, db status and clean scope. The CLI does not install a database or replace the Rust toolchain. Use client.ts for workspace and anonymous catalog reads and selections.ts for cookie-based legacy edits. These clients accept loopback origins only.
 
 ## Offline SQLite drill
 

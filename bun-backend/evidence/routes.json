@@ -163,7 +163,9 @@
     "bun": [
       "GET /api/v3/catalog/items"
     ],
-    "postgres": [],
+    "postgres": [
+      "GET /api/v3/catalog/items"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -174,7 +176,9 @@
     "bun": [
       "GET /api/v3/catalog/items/:kind/:id"
     ],
-    "postgres": [],
+    "postgres": [
+      "GET /api/v3/catalog/items/:kind/:id"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -185,7 +189,9 @@
     "bun": [
       "POST /api/v3/catalog/items/resolve"
     ],
-    "postgres": [],
+    "postgres": [
+      "POST /api/v3/catalog/items/resolve"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -196,7 +202,9 @@
     "bun": [
       "GET /api/v3/library/items"
     ],
-    "postgres": [],
+    "postgres": [
+      "GET /api/v3/library/items"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -207,7 +215,9 @@
     "bun": [
       "GET /api/v3/library/items/:id"
     ],
-    "postgres": [],
+    "postgres": [
+      "GET /api/v3/library/items/:id"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -257,7 +267,9 @@
     "bun": [
       "GET /api/v2/catalog/pagination-capabilities"
     ],
-    "postgres": [],
+    "postgres": [
+      "GET /api/v2/catalog/pagination-capabilities"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -268,7 +280,9 @@
     "bun": [
       "GET /api/v2/catalog/plugin-summaries"
     ],
-    "postgres": [],
+    "postgres": [
+      "GET /api/v2/catalog/plugin-summaries"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -279,7 +293,9 @@
     "bun": [
       "GET /api/v2/catalog/plugins/:id/version-pages"
     ],
-    "postgres": [],
+    "postgres": [
+      "GET /api/v2/catalog/plugins/:id/version-pages"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -290,7 +306,9 @@
     "bun": [
       "GET /api/v2/catalog/documents"
     ],
-    "postgres": [],
+    "postgres": [
+      "GET /api/v2/catalog/documents"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -301,7 +319,9 @@
     "bun": [
       "GET /api/v2/catalog/documents/:id"
     ],
-    "postgres": [],
+    "postgres": [
+      "GET /api/v2/catalog/documents/:id"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -312,7 +332,9 @@
     "bun": [
       "GET /api/v2/catalog/documents/:id/versions/:rev"
     ],
-    "postgres": [],
+    "postgres": [
+      "GET /api/v2/catalog/documents/:id/versions/:rev"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -323,7 +345,9 @@
     "bun": [
       "POST /api/v2/catalog/documents/:id/fork"
     ],
-    "postgres": [],
+    "postgres": [
+      "POST /api/v2/catalog/documents/:id/fork"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -334,7 +358,9 @@
     "bun": [
       "GET /api/v2/library/documents"
     ],
-    "postgres": [],
+    "postgres": [
+      "GET /api/v2/library/documents"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -345,7 +371,9 @@
     "bun": [
       "POST /api/v2/library/documents"
     ],
-    "postgres": [],
+    "postgres": [
+      "POST /api/v2/library/documents"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -356,7 +384,9 @@
     "bun": [
       "GET /api/v2/library/documents/:id"
     ],
-    "postgres": [],
+    "postgres": [
+      "GET /api/v2/library/documents/:id"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -367,7 +397,9 @@
     "bun": [
       "PUT /api/v2/library/documents/:id"
     ],
-    "postgres": [],
+    "postgres": [
+      "PUT /api/v2/library/documents/:id"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -378,7 +410,9 @@
     "bun": [
       "DELETE /api/v2/library/documents/:id"
     ],
-    "postgres": [],
+    "postgres": [
+      "DELETE /api/v2/library/documents/:id"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -389,7 +423,9 @@
     "bun": [
       "GET /api/v2/library/documents/:id/versions"
     ],
-    "postgres": [],
+    "postgres": [
+      "GET /api/v2/library/documents/:id/versions"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -400,7 +436,9 @@
     "bun": [
       "GET /api/v2/library/documents/:id/versions/:rev"
     ],
-    "postgres": [],
+    "postgres": [
+      "GET /api/v2/library/documents/:id/versions/:rev"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -411,7 +449,9 @@
     "bun": [
       "POST /api/v2/library/documents/:id/versions/:rev/submit"
     ],
-    "postgres": [],
+    "postgres": [
+      "POST /api/v2/library/documents/:id/versions/:rev/submit"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -422,7 +462,9 @@
     "bun": [
       "POST /api/v2/library/documents/:id/versions/:rev/withdraw"
     ],
-    "postgres": [],
+    "postgres": [
+      "POST /api/v2/library/documents/:id/versions/:rev/withdraw"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -433,7 +475,9 @@
     "bun": [
       "GET /api/v2/moderation/documents"
     ],
-    "postgres": [],
+    "postgres": [
+      "GET /api/v2/moderation/documents"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -444,7 +488,9 @@
     "bun": [
       "POST /api/v2/moderation/documents/:id/versions/:rev/decision"
     ],
-    "postgres": [],
+    "postgres": [
+      "POST /api/v2/moderation/documents/:id/versions/:rev/decision"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -455,7 +501,9 @@
     "bun": [
       "POST /api/v2/moderation/documents/:id/versions/:rev/withdraw"
     ],
-    "postgres": [],
+    "postgres": [
+      "POST /api/v2/moderation/documents/:id/versions/:rev/withdraw"
+    ],
     "evidence": "evidence/hono.json"
   },
   {
@@ -949,9 +997,14 @@
     "method": "GET",
     "path": "/api/v1/admin/overview",
     "source": "../crates/cloud-api/src/main.rs:1584",
-    "status": "unported",
-    "bun": [],
-    "postgres": []
+    "status": "partial",
+    "bun": [
+      "GET /api/v1/admin/overview"
+    ],
+    "postgres": [
+      "GET /api/v1/admin/overview"
+    ],
+    "evidence": "evidence/hono.json"
   },
   {
     "method": "POST",
@@ -970,17 +1023,27 @@
     "method": "GET",
     "path": "/api/v1/admin/publishers",
     "source": "../crates/cloud-api/src/main.rs:1594",
-    "status": "unported",
-    "bun": [],
-    "postgres": []
+    "status": "partial",
+    "bun": [
+      "GET /api/v1/admin/publishers"
+    ],
+    "postgres": [
+      "GET /api/v1/admin/publishers"
+    ],
+    "evidence": "evidence/hono.json"
   },
   {
     "method": "GET",
     "path": "/api/v1/admin/audit",
     "source": "../crates/cloud-api/src/main.rs:1598",
-    "status": "unported",
-    "bun": [],
-    "postgres": []
+    "status": "partial",
+    "bun": [
+      "GET /api/v1/admin/audit"
+    ],
+    "postgres": [
+      "GET /api/v1/admin/audit"
+    ],
+    "evidence": "evidence/hono.json"
   },
   {
     "method": "GET",

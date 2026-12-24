@@ -12,7 +12,7 @@
       73,
       74
     ],
-    "evidence": "evidence/bun.txt:158",
+    "evidence": "evidence/bun.txt:205",
     "rustEvidence": "evidence/rust.txt:637",
     "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
@@ -40,7 +40,7 @@
       36,
       37
     ],
-    "evidence": "evidence/bun.txt:157",
+    "evidence": "evidence/bun.txt:204",
     "rustEvidence": "evidence/rust.txt:262",
     "referenceAssertions": [
       115,
@@ -61,7 +61,7 @@
     "assertions": [
       96
     ],
-    "evidence": "evidence/bun.txt:159",
+    "evidence": "evidence/bun.txt:206",
     "rustEvidence": "evidence/rust.txt:638",
     "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
@@ -80,13 +80,15 @@
     "reference": [
       "../crates/cloud-api/src/admin.rs:410"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "admin-read.test.ts:7-12",
+    "assertions": [
+      8,
+      9,
+      11
+    ],
+    "evidence": "evidence/bun.txt:4",
     "rustEvidence": "evidence/rust.txt:3",
-    "gap": "admin lacks a verified Bun equivalent for admin_page_limits_accept_only_bounded_values",
-    "area": "cloud-api/admin",
     "referenceAssertions": [
       411,
       412,
@@ -103,13 +105,14 @@
     "reference": [
       "../crates/cloud-api/src/admin.rs:474"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "admin-read.test.ts:53-73",
+    "assertions": [
+      61,
+      72
+    ],
+    "evidence": "evidence/bun.txt:7",
     "rustEvidence": "evidence/rust.txt:14",
-    "gap": "admin lacks a verified Bun equivalent for audit_event_projection_contains_no_secret_bearing_keys",
-    "area": "cloud-api/admin",
     "referenceAssertions": [
       495,
       522
@@ -121,13 +124,13 @@
     "reference": [
       "../crates/cloud-api/src/admin.rs:432"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "admin-read.test.ts:19-41",
+    "assertions": [
+      20
+    ],
+    "evidence": "evidence/bun.txt:6",
     "rustEvidence": "evidence/rust.txt:5",
-    "gap": "admin lacks a verified Bun equivalent for overview_response_uses_stable_camel_case_keys",
-    "area": "cloud-api/admin",
     "referenceAssertions": [
       454
     ]
@@ -138,13 +141,14 @@
     "reference": [
       "../crates/cloud-api/src/admin.rs:421"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "admin-read.test.ts:13-18",
+    "assertions": [
+      15,
+      17
+    ],
+    "evidence": "evidence/bun.txt:5",
     "rustEvidence": "evidence/rust.txt:4",
-    "gap": "admin lacks a verified Bun equivalent for publisher_status_filter_rejects_unknown_values",
-    "area": "cloud-api/admin",
     "referenceAssertions": [
       422,
       423,
@@ -166,7 +170,7 @@
     "assertions": [
       84
     ],
-    "evidence": "evidence/bun.txt:8",
+    "evidence": "evidence/bun.txt:16",
     "rustEvidence": "evidence/rust.txt:6",
     "referenceAssertions": [
       75
@@ -183,7 +187,7 @@
     "assertions": [
       77
     ],
-    "evidence": "evidence/bun.txt:7",
+    "evidence": "evidence/bun.txt:15",
     "rustEvidence": "evidence/rust.txt:15",
     "referenceAssertions": [
       97
@@ -202,7 +206,7 @@
       124,
       125
     ],
-    "evidence": "evidence/bun.txt:191",
+    "evidence": "evidence/bun.txt:244",
     "rustEvidence": "evidence/rust.txt:8",
     "referenceAssertions": [
       272,
@@ -224,7 +228,7 @@
       124,
       125
     ],
-    "evidence": "evidence/bun.txt:192",
+    "evidence": "evidence/bun.txt:245",
     "rustEvidence": "evidence/rust.txt:7",
     "referenceAssertions": [
       281,
@@ -247,7 +251,7 @@
       97,
       98
     ],
-    "evidence": "evidence/bun.txt:9",
+    "evidence": "evidence/bun.txt:17",
     "rustEvidence": "evidence/rust.txt:9",
     "referenceAssertions": [
       291
@@ -267,7 +271,7 @@
       8,
       20
     ],
-    "evidence": "evidence/bun.txt:31",
+    "evidence": "evidence/bun.txt:39",
     "rustEvidence": "evidence/rust.txt:13",
     "referenceAssertions": [
       249,
@@ -292,7 +296,9 @@
     "referenceAssertions": [
       273,
       274
-    ]
+    ],
+    "workstream": "catalog, library and media",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -325,7 +331,9 @@
       8518,
       8526,
       8527
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -333,13 +341,35 @@
     "reference": [
       "../crates/cloud-api/src/auth_tests.rs:686"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "partial",
+    "fixture": "admin-read.test.ts:188-211",
+    "assertions": [
+      199
+    ],
+    "evidence": "evidence/bun.txt:9",
     "rustEvidence": "evidence/rust.txt:516",
-    "gap": "auth_tests lacks a verified Bun equivalent for admin_read_apis_authorize_paginate_and_redact",
-    "area": "cloud-api/auth_tests",
+    "gap": "SQL-seeded queue and role grants. Missing publisher creation and approval lifecycle.",
+    "sharedFixture": "admin-read.test.ts:74-178",
+    "sharedAssertions": [
+      88,
+      103,
+      104,
+      130,
+      133,
+      134,
+      136,
+      151,
+      155,
+      156,
+      157,
+      158,
+      166,
+      170,
+      171,
+      174,
+      177
+    ],
+    "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
       735,
       746,
@@ -375,7 +405,9 @@
       997,
       1009,
       1015
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -393,7 +425,9 @@
     "referenceAssertions": [
       8624,
       8625
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -407,7 +441,7 @@
       67,
       68
     ],
-    "evidence": "evidence/bun.txt:6",
+    "evidence": "evidence/bun.txt:14",
     "rustEvidence": "evidence/rust.txt:83",
     "referenceAssertions": [
       8616,
@@ -432,7 +466,9 @@
       182,
       186,
       190
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -450,7 +486,9 @@
     "referenceAssertions": [
       48,
       55
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -482,7 +520,9 @@
       2429,
       2438,
       2455
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -503,7 +543,9 @@
       2504,
       2511,
       2516
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -523,7 +565,9 @@
       102,
       117,
       132
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -539,7 +583,9 @@
     "gap": "External live service excluded",
     "referenceAssertions": [
       316
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "excluded fixture"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -584,7 +630,9 @@
       6423,
       6424,
       6431
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -607,7 +655,9 @@
       8701,
       8710,
       8712
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -632,7 +682,9 @@
       8857,
       8858,
       8862
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -651,7 +703,7 @@
       451,
       459
     ],
-    "evidence": "evidence/bun.txt:164",
+    "evidence": "evidence/bun.txt:211",
     "rustEvidence": "evidence/rust.txt:523",
     "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
@@ -733,7 +785,9 @@
       6997,
       6999,
       7003
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -761,7 +815,9 @@
       5128,
       5130,
       5138
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -811,7 +867,9 @@
       5017,
       5028,
       5032
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -831,7 +889,9 @@
       655,
       663,
       672
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -857,7 +917,9 @@
       1083,
       1095,
       1105
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -877,7 +939,9 @@
       1597,
       1599,
       1601
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -915,7 +979,9 @@
       3288,
       3294,
       3306
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -951,7 +1017,9 @@
       8121,
       8129,
       8130
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1058,7 +1126,9 @@
       7986,
       7992,
       8002
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1080,7 +1150,9 @@
       3942,
       3947,
       3974
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1135,7 +1207,9 @@
       1387,
       1391,
       1397
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1178,7 +1252,9 @@
       5813,
       5827,
       5848
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1202,7 +1278,9 @@
       1492,
       1499,
       1500
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1258,7 +1336,9 @@
       4477,
       4485,
       4486
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1277,7 +1357,9 @@
       21,
       22,
       25
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1299,7 +1381,7 @@
       302,
       303
     ],
-    "evidence": "evidence/bun.txt:163",
+    "evidence": "evidence/bun.txt:210",
     "rustEvidence": "evidence/rust.txt:536",
     "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
@@ -1352,7 +1434,9 @@
       6024,
       6033,
       6047
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1413,7 +1497,9 @@
       3866,
       3879,
       3880
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1437,7 +1523,9 @@
       2727,
       2730,
       2739
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1460,7 +1548,9 @@
       3429,
       3430,
       3452
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1485,7 +1575,9 @@
       272,
       277,
       294
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1508,7 +1600,9 @@
       582,
       591,
       600
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1522,7 +1616,7 @@
       681,
       682
     ],
-    "evidence": "evidence/bun.txt:27",
+    "evidence": "evidence/bun.txt:35",
     "rustEvidence": "evidence/rust.txt:545",
     "gap": "Both drivers exercise cookie sync, tombstones and conflicts in legacy-flow.ts. Missing account export and native assertions.",
     "sharedFixture": "legacy-flow.ts",
@@ -1606,7 +1700,9 @@
       2170,
       2194,
       2195
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1632,7 +1728,9 @@
       4835,
       4841,
       4847
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1660,7 +1758,9 @@
       4129,
       4136,
       4139
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1681,7 +1781,9 @@
       2879,
       2884,
       2885
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1712,7 +1814,9 @@
       5319,
       5320,
       5328
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1739,7 +1843,9 @@
       4633,
       4645,
       4655
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1760,7 +1866,7 @@
       344,
       345
     ],
-    "evidence": "evidence/bun.txt:17",
+    "evidence": "evidence/bun.txt:25",
     "rustEvidence": "evidence/rust.txt:549",
     "gap": "Set, normalize, uniqueness, availability and valid login only",
     "referenceAssertions": [
@@ -1777,7 +1883,9 @@
       8301,
       8303,
       8314
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1792,7 +1900,7 @@
       48,
       49
     ],
-    "evidence": "evidence/bun.txt:143",
+    "evidence": "evidence/bun.txt:183",
     "rustEvidence": "evidence/rust.txt:54",
     "referenceAssertions": [
       317,
@@ -1816,7 +1924,7 @@
       61,
       64
     ],
-    "evidence": "evidence/bun.txt:144",
+    "evidence": "evidence/bun.txt:184",
     "rustEvidence": "evidence/rust.txt:55",
     "referenceAssertions": [
       331,
@@ -1836,7 +1944,7 @@
       97,
       102
     ],
-    "evidence": "evidence/bun.txt:188",
+    "evidence": "evidence/bun.txt:241",
     "rustEvidence": "evidence/rust.txt:56",
     "referenceAssertions": [
       640,
@@ -1857,7 +1965,7 @@
       112,
       113
     ],
-    "evidence": "evidence/bun.txt:190",
+    "evidence": "evidence/bun.txt:243",
     "rustEvidence": "evidence/rust.txt:57",
     "referenceAssertions": [
       686,
@@ -1878,7 +1986,7 @@
       78,
       79
     ],
-    "evidence": "evidence/bun.txt:186",
+    "evidence": "evidence/bun.txt:239",
     "rustEvidence": "evidence/rust.txt:58",
     "referenceAssertions": [
       660,
@@ -1901,7 +2009,7 @@
       107,
       108
     ],
-    "evidence": "evidence/bun.txt:189",
+    "evidence": "evidence/bun.txt:242",
     "rustEvidence": "evidence/rust.txt:59",
     "referenceAssertions": [
       668,
@@ -1923,7 +2031,7 @@
       84,
       85
     ],
-    "evidence": "evidence/bun.txt:187",
+    "evidence": "evidence/bun.txt:240",
     "rustEvidence": "evidence/rust.txt:60",
     "referenceAssertions": [
       650,
@@ -1954,7 +2062,9 @@
       169,
       170,
       212
-    ]
+    ],
+    "workstream": "application API and persistence",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1962,13 +2072,54 @@
     "reference": [
       "../crates/cloud-api/src/cloud_v2_tests.rs:2017"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "pg-app.test.ts:72-297",
+    "assertions": [
+      84,
+      85,
+      95,
+      125,
+      126,
+      127,
+      128,
+      129,
+      130,
+      195,
+      196,
+      197,
+      198,
+      199,
+      200,
+      201,
+      202,
+      206,
+      208,
+      219,
+      220,
+      221,
+      222,
+      226,
+      228,
+      231,
+      232,
+      246,
+      247,
+      248,
+      260,
+      266,
+      267,
+      268,
+      269,
+      288,
+      289,
+      290,
+      292,
+      293,
+      296
+    ],
+    "evidence": "evidence/bun.txt:198",
     "rustEvidence": "evidence/rust.txt:551",
-    "gap": "cloud_v2_tests lacks a verified Bun equivalent for ascii_punctuation_key_and_plugin_pages_use_locale_independent_exclusive_cursors",
-    "area": "cloud-api/cloud_v2_tests",
+    "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
       2026,
       2027,
@@ -2012,7 +2163,8 @@
       2324,
       2325,
       2328
-    ]
+    ],
+    "transport": "Cookie loopback counterpart. Native bearer transport excluded."
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2020,13 +2172,22 @@
     "reference": [
       "../crates/cloud-api/src/cloud_v2_tests.rs:3139"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "pg-app.test.ts:352-399",
+    "assertions": [
+      374,
+      379,
+      393,
+      396
+    ],
+    "evidence": "evidence/bun.txt:199",
     "rustEvidence": "evidence/rust.txt:553",
-    "gap": "cloud_v2_tests lacks a verified Bun equivalent for fork_respects_library_quotas_and_the_write_rate_limit",
-    "area": "cloud-api/cloud_v2_tests",
+    "sharedFixture": "pg-app.test.ts:340-351",
+    "sharedAssertions": [
+      342,
+      343
+    ],
+    "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
       3160,
       3171,
@@ -2040,13 +2201,66 @@
     "reference": [
       "../crates/cloud-api/src/cloud_v2_tests.rs:2843"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "partial",
+    "fixture": "pg-app.test.ts:400-551",
+    "assertions": [
+      412,
+      415,
+      416,
+      419,
+      420,
+      428,
+      432,
+      435,
+      440,
+      444,
+      445,
+      448,
+      451,
+      452,
+      459,
+      460,
+      462,
+      463,
+      464,
+      467,
+      468,
+      477,
+      483,
+      484,
+      485,
+      488,
+      491,
+      492,
+      495,
+      498,
+      499,
+      500,
+      502,
+      503,
+      505,
+      509,
+      510,
+      511,
+      515,
+      516,
+      517,
+      525,
+      526,
+      530,
+      531,
+      543,
+      548
+    ],
+    "evidence": "evidence/bun.txt:200",
     "rustEvidence": "evidence/rust.txt:552",
-    "gap": "cloud_v2_tests lacks a verified Bun equivalent for forking_a_public_document_copies_it_privately_with_metadata_provenance",
-    "area": "cloud-api/cloud_v2_tests",
+    "gap": "Private copies and review exercised. Missing account export.",
+    "sharedFixture": "pg-app.test.ts:340-351",
+    "sharedAssertions": [
+      342,
+      343
+    ],
+    "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
       2883,
       2893,
@@ -2089,7 +2303,9 @@
       3118,
       3125,
       3130
-    ]
+    ],
+    "workstream": "application API and persistence",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2130,7 +2346,9 @@
       1673,
       1675,
       1688
-    ]
+    ],
+    "workstream": "application API and persistence",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2175,7 +2393,9 @@
       1991,
       1992,
       2012
-    ]
+    ],
+    "workstream": "application API and persistence",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2203,7 +2423,7 @@
       171,
       178
     ],
-    "evidence": "evidence/bun.txt:101",
+    "evidence": "evidence/bun.txt:141",
     "rustEvidence": "evidence/rust.txt:556",
     "gap": "Two users, approval and withdrawal, incomplete cleanup assertions",
     "referenceAssertions": [
@@ -2227,7 +2447,9 @@
       1409,
       1415,
       1422
-    ]
+    ],
+    "workstream": "application API and persistence",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2246,7 +2468,7 @@
       593,
       594
     ],
-    "evidence": "evidence/bun.txt:24",
+    "evidence": "evidence/bun.txt:32",
     "rustEvidence": "evidence/rust.txt:558",
     "referenceAssertions": [
       3212,
@@ -2276,7 +2498,7 @@
       477,
       478
     ],
-    "evidence": "evidence/bun.txt:20",
+    "evidence": "evidence/bun.txt:28",
     "rustEvidence": "evidence/rust.txt:557",
     "referenceAssertions": [
       3246,
@@ -2305,7 +2527,7 @@
       592,
       593
     ],
-    "evidence": "evidence/bun.txt:166",
+    "evidence": "evidence/bun.txt:213",
     "rustEvidence": "evidence/rust.txt:559",
     "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
@@ -2339,7 +2561,7 @@
       354,
       355
     ],
-    "evidence": "evidence/bun.txt:98",
+    "evidence": "evidence/bun.txt:133",
     "rustEvidence": "evidence/rust.txt:561",
     "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
@@ -2375,7 +2597,7 @@
       625,
       626
     ],
-    "evidence": "evidence/bun.txt:25",
+    "evidence": "evidence/bun.txt:33",
     "rustEvidence": "evidence/rust.txt:560",
     "referenceAssertions": [
       3294,
@@ -2412,7 +2634,9 @@
       1043,
       1044,
       1045
-    ]
+    ],
+    "workstream": "application API and persistence",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2459,7 +2683,9 @@
       2728,
       2732,
       2782
-    ]
+    ],
+    "workstream": "application API and persistence",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2474,7 +2700,7 @@
       173,
       183
     ],
-    "evidence": "evidence/bun.txt:161",
+    "evidence": "evidence/bun.txt:208",
     "rustEvidence": "evidence/rust.txt:565",
     "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
@@ -2507,7 +2733,7 @@
       136,
       137
     ],
-    "evidence": "evidence/bun.txt:94",
+    "evidence": "evidence/bun.txt:129",
     "rustEvidence": "evidence/rust.txt:564",
     "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
@@ -2538,7 +2764,7 @@
     "assertions": [
       254
     ],
-    "evidence": "evidence/bun.txt:96",
+    "evidence": "evidence/bun.txt:131",
     "rustEvidence": "evidence/rust.txt:566",
     "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
@@ -2575,7 +2801,7 @@
       739,
       748
     ],
-    "evidence": "evidence/bun.txt:28",
+    "evidence": "evidence/bun.txt:36",
     "rustEvidence": "evidence/rust.txt:568",
     "referenceAssertions": [
       1436,
@@ -2612,7 +2838,7 @@
       203,
       204
     ],
-    "evidence": "evidence/bun.txt:95",
+    "evidence": "evidence/bun.txt:130",
     "rustEvidence": "evidence/rust.txt:567",
     "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
@@ -2645,7 +2871,7 @@
     "assertions": [
       257
     ],
-    "evidence": "evidence/bun.txt:97",
+    "evidence": "evidence/bun.txt:132",
     "rustEvidence": "evidence/rust.txt:569",
     "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
@@ -2680,7 +2906,7 @@
       142,
       149
     ],
-    "evidence": "evidence/bun.txt:160",
+    "evidence": "evidence/bun.txt:207",
     "rustEvidence": "evidence/rust.txt:570",
     "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
@@ -2736,7 +2962,9 @@
       1232,
       1233,
       1237
-    ]
+    ],
+    "workstream": "application API and persistence",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2753,7 +2981,9 @@
     "area": "cloud-api/config",
     "referenceAssertions": [
       617
-    ]
+    ],
+    "workstream": "configuration and service lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2773,7 +3003,9 @@
       607,
       608,
       609
-    ]
+    ],
+    "workstream": "configuration and service lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2795,7 +3027,9 @@
       448,
       449,
       454
-    ]
+    ],
+    "workstream": "configuration and service lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2816,7 +3050,9 @@
       574,
       576,
       577
-    ]
+    ],
+    "workstream": "configuration and service lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2836,7 +3072,9 @@
       588,
       589,
       590
-    ]
+    ],
+    "workstream": "configuration and service lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2857,7 +3095,9 @@
       471,
       478,
       479
-    ]
+    ],
+    "workstream": "configuration and service lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2886,7 +3126,9 @@
       554,
       555,
       562
-    ]
+    ],
+    "workstream": "configuration and service lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2908,7 +3150,9 @@
       424,
       428,
       429
-    ]
+    ],
+    "workstream": "configuration and service lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2928,7 +3172,9 @@
       360,
       365,
       370
-    ]
+    ],
+    "workstream": "configuration and service lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2961,7 +3207,9 @@
       406,
       407,
       408
-    ]
+    ],
+    "workstream": "configuration and service lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2981,7 +3229,9 @@
       292,
       293,
       294
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3004,7 +3254,9 @@
       321,
       328,
       331
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3024,7 +3276,9 @@
       282,
       284,
       285
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3044,7 +3298,9 @@
       384,
       388,
       391
-    ]
+    ],
+    "workstream": "application API and persistence",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3062,7 +3318,9 @@
     "referenceAssertions": [
       397,
       398
-    ]
+    ],
+    "workstream": "application API and persistence",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3089,7 +3347,9 @@
       399,
       407,
       409
-    ]
+    ],
+    "workstream": "catalog, library and media",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3104,7 +3364,7 @@
       97,
       100
     ],
-    "evidence": "evidence/bun.txt:139",
+    "evidence": "evidence/bun.txt:179",
     "rustEvidence": "evidence/rust.txt:99",
     "referenceAssertions": [
       692,
@@ -3118,13 +3378,17 @@
     "reference": [
       "../crates/cloud-api/src/local_backup.rs:811"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "recovery.test.ts:17-36",
+    "assertions": [
+      21,
+      22,
+      29,
+      31,
+      32
+    ],
+    "evidence": "evidence/bun.txt:216",
     "rustEvidence": "evidence/rust.txt:100",
-    "gap": "local_backup lacks a verified Bun equivalent for postgres_tools_receive_decoded_credentials_without_command_line_secrets",
-    "area": "cloud-api/local_backup",
     "referenceAssertions": [
       818,
       831,
@@ -3150,7 +3414,7 @@
       75,
       76
     ],
-    "evidence": "evidence/bun.txt:138",
+    "evidence": "evidence/bun.txt:178",
     "rustEvidence": "evidence/rust.txt:101",
     "referenceAssertions": [
       664,
@@ -3164,8 +3428,8 @@
     "reference": [
       "../crates/cloud-api/src/local_backup.rs:701"
     ],
-    "status": "partial",
-    "fixture": "offline.test.ts:102-153",
+    "status": "passed",
+    "fixture": "offline.test.ts:102-156",
     "assertions": [
       110,
       128,
@@ -3178,11 +3442,11 @@
       145,
       146,
       148,
-      149
+      149,
+      152
     ],
-    "evidence": "evidence/bun.txt:140",
+    "evidence": "evidence/bun.txt:180",
     "rustEvidence": "evidence/rust.txt:184",
-    "gap": "SQLite CLI restores the referenced bytes and verifies Bun readiness and the upload record. No Rust migration ledger count.",
     "referenceAssertions": [
       722,
       759,
@@ -3209,7 +3473,9 @@
     "referenceAssertions": [
       452,
       453
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3230,7 +3496,9 @@
       436,
       437,
       438
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3249,7 +3517,9 @@
       444,
       445,
       446
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3264,7 +3534,7 @@
       27,
       28
     ],
-    "evidence": "evidence/bun.txt:129",
+    "evidence": "evidence/bun.txt:169",
     "rustEvidence": "evidence/rust.txt:106",
     "referenceAssertions": [
       190,
@@ -3283,7 +3553,7 @@
     "assertions": [
       39
     ],
-    "evidence": "evidence/bun.txt:130",
+    "evidence": "evidence/bun.txt:170",
     "rustEvidence": "evidence/rust.txt:107",
     "referenceAssertions": [
       218,
@@ -3303,7 +3573,7 @@
       43,
       45
     ],
-    "evidence": "evidence/bun.txt:131",
+    "evidence": "evidence/bun.txt:171",
     "rustEvidence": "evidence/rust.txt:108",
     "referenceAssertions": [
       230,
@@ -3323,7 +3593,7 @@
     "assertions": [
       55
     ],
-    "evidence": "evidence/bun.txt:132",
+    "evidence": "evidence/bun.txt:172",
     "rustEvidence": "evidence/rust.txt:109",
     "referenceAssertions": [
       243,
@@ -3337,13 +3607,16 @@
     "reference": [
       "../crates/cloud-api/src/moderation.rs:286"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "pg-app.test.ts:7-30",
+    "assertions": [
+      11,
+      20,
+      22,
+      29
+    ],
+    "evidence": "evidence/bun.txt:197",
     "rustEvidence": "evidence/rust.txt:110",
-    "gap": "moderation lacks a verified Bun equivalent for advisory_validation_mirrors_registry_writer_rules",
-    "area": "cloud-api/moderation",
     "referenceAssertions": [
       287,
       291,
@@ -3368,7 +3641,9 @@
     "referenceAssertions": [
       1028,
       1029
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3387,7 +3662,9 @@
       977,
       978,
       979
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3409,7 +3686,9 @@
       1005,
       1013,
       1016
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3427,7 +3706,9 @@
     "referenceAssertions": [
       986,
       989
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3445,7 +3726,9 @@
     "referenceAssertions": [
       1036,
       1039
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3464,7 +3747,9 @@
       442,
       446,
       450
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3482,7 +3767,9 @@
     "referenceAssertions": [
       418,
       425
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3501,7 +3788,9 @@
       387,
       388,
       401
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3514,7 +3803,7 @@
     "assertions": [
       61
     ],
-    "evidence": "evidence/bun.txt:184",
+    "evidence": "evidence/bun.txt:237",
     "rustEvidence": "evidence/rust.txt:119",
     "referenceAssertions": [
       127,
@@ -3538,7 +3827,7 @@
       65,
       74
     ],
-    "evidence": "evidence/bun.txt:185",
+    "evidence": "evidence/bun.txt:238",
     "rustEvidence": "evidence/rust.txt:120",
     "referenceAssertions": [
       140,
@@ -3558,7 +3847,7 @@
       31,
       33
     ],
-    "evidence": "evidence/bun.txt:183",
+    "evidence": "evidence/bun.txt:236",
     "rustEvidence": "evidence/rust.txt:121",
     "referenceAssertions": [
       112,
@@ -3577,7 +3866,7 @@
       101,
       103
     ],
-    "evidence": "evidence/bun.txt:10",
+    "evidence": "evidence/bun.txt:18",
     "rustEvidence": "evidence/rust.txt:122",
     "referenceAssertions": [
       226,
@@ -3597,13 +3886,18 @@
     "reference": [
       "../crates/cloud-api/src/plans.rs:254"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "discovery.test.ts:170-185",
+    "assertions": [
+      175,
+      176,
+      177,
+      179,
+      180,
+      181
+    ],
+    "evidence": "evidence/bun.txt:122",
     "rustEvidence": "evidence/rust.txt:123",
-    "gap": "plans lacks a verified Bun equivalent for plan_view_never_exposes_admin_fields",
-    "area": "cloud-api/plans",
     "referenceAssertions": [
       270,
       271,
@@ -3627,7 +3921,7 @@
       123,
       124
     ],
-    "evidence": "evidence/bun.txt:11",
+    "evidence": "evidence/bun.txt:19",
     "rustEvidence": "evidence/rust.txt:124",
     "referenceAssertions": [
       239,
@@ -3655,7 +3949,7 @@
       535,
       546
     ],
-    "evidence": "evidence/bun.txt:22",
+    "evidence": "evidence/bun.txt:30",
     "rustEvidence": "evidence/rust.txt:573",
     "referenceAssertions": [
       356,
@@ -3675,7 +3969,7 @@
       496,
       513
     ],
-    "evidence": "evidence/bun.txt:21",
+    "evidence": "evidence/bun.txt:29",
     "rustEvidence": "evidence/rust.txt:572",
     "referenceAssertions": [
       304,
@@ -3713,7 +4007,9 @@
       314,
       315,
       316
-    ]
+    ],
+    "workstream": "application API and persistence",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3754,7 +4050,9 @@
       223,
       233,
       239
-    ]
+    ],
+    "workstream": "application API and persistence",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3771,7 +4069,9 @@
     "area": "cloud-api/portal_tests",
     "referenceAssertions": [
       480
-    ]
+    ],
+    "workstream": "application API and persistence",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3791,7 +4091,9 @@
       391,
       396,
       400
-    ]
+    ],
+    "workstream": "application API and persistence",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3812,7 +4114,9 @@
       181,
       182,
       183
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3831,7 +4135,9 @@
       326,
       329,
       331
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3850,7 +4156,9 @@
       1414,
       1422,
       1431
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3871,7 +4179,9 @@
       1849,
       1850,
       1916
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3893,7 +4203,9 @@
       1500,
       1510,
       1511
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3913,7 +4225,9 @@
       1545,
       1581,
       1594
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3935,7 +4249,9 @@
       1779,
       1788,
       1789
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -3962,7 +4278,9 @@
       1330,
       1339,
       1340
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4000,7 +4318,9 @@
       835,
       846,
       858
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4021,7 +4341,9 @@
       1636,
       1637,
       1638
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4039,7 +4361,9 @@
     "referenceAssertions": [
       1980,
       1982
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4059,7 +4383,9 @@
       979,
       986,
       1045
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4089,7 +4415,9 @@
       1251,
       1262,
       1263
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4109,7 +4437,9 @@
       1385,
       1390,
       1391
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4135,7 +4465,9 @@
       1719,
       1723,
       1731
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4152,7 +4484,9 @@
     "referenceAssertions": [
       503,
       564
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "excluded fixture"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4177,7 +4511,9 @@
       2048,
       2052,
       2053
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4198,7 +4534,9 @@
       239,
       240,
       241
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4220,7 +4558,9 @@
       636,
       637,
       643
-    ]
+    ],
+    "workstream": "remote transport and session lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4240,7 +4580,9 @@
       56,
       73,
       75
-    ]
+    ],
+    "workstream": "remote transport and session lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4257,7 +4599,9 @@
     "area": "cloud-api/remote",
     "referenceAssertions": [
       1934
-    ]
+    ],
+    "workstream": "remote transport and session lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4276,7 +4620,9 @@
       1943,
       1950,
       1955
-    ]
+    ],
+    "workstream": "remote transport and session lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4300,7 +4646,9 @@
       33,
       36,
       39
-    ]
+    ],
+    "workstream": "remote transport and session lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4320,7 +4668,9 @@
       144,
       150,
       152
-    ]
+    ],
+    "workstream": "remote transport and session lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4340,7 +4690,9 @@
       108,
       119,
       120
-    ]
+    ],
+    "workstream": "remote transport and session lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4358,7 +4710,9 @@
     "referenceAssertions": [
       334,
       335
-    ]
+    ],
+    "workstream": "remote transport and session lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4378,7 +4732,9 @@
       389,
       390,
       391
-    ]
+    ],
+    "workstream": "remote transport and session lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4396,7 +4752,9 @@
     "referenceAssertions": [
       382,
       383
-    ]
+    ],
+    "workstream": "remote transport and session lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4415,7 +4773,9 @@
       350,
       353,
       359
-    ]
+    ],
+    "workstream": "remote transport and session lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4439,7 +4799,9 @@
       374,
       375,
       376
-    ]
+    ],
+    "workstream": "remote transport and session lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4459,7 +4821,9 @@
       399,
       400,
       401
-    ]
+    ],
+    "workstream": "remote transport and session lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4477,7 +4841,9 @@
     "referenceAssertions": [
       230,
       239
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4496,7 +4862,9 @@
       257,
       264,
       272
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4515,7 +4883,9 @@
       149,
       172,
       175
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4532,7 +4902,9 @@
     "referenceAssertions": [
       194,
       198
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "excluded fixture"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4549,7 +4921,9 @@
     "area": "cloud-api/scanner",
     "referenceAssertions": [
       291
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4557,13 +4931,14 @@
     "reference": [
       "../crates/cloud-api/src/schema_v2_recovery_tests.rs:708"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "recovery.test.ts:326-337",
+    "assertions": [
+      333,
+      334
+    ],
+    "evidence": "evidence/bun.txt:219",
     "rustEvidence": "evidence/rust.txt:167",
-    "gap": "schema_v2_recovery_tests lacks a verified Bun equivalent for fixture_urls_accept_literal_loopback_test_databases_without_connecting",
-    "area": "cloud-api/schema_v2_recovery_tests",
     "referenceAssertions": [
       715,
       718
@@ -4575,13 +4950,14 @@
     "reference": [
       "../crates/cloud-api/src/schema_v2_recovery_tests.rs:676"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "recovery.test.ts:302-324",
+    "assertions": [
+      321,
+      323
+    ],
+    "evidence": "evidence/bun.txt:218",
     "rustEvidence": "evidence/rust.txt:168",
-    "gap": "schema_v2_recovery_tests lacks a verified Bun equivalent for fixture_urls_reject_overrides_and_nonlocal_or_ambiguous_targets",
-    "area": "cloud-api/schema_v2_recovery_tests",
     "referenceAssertions": [
       695,
       703
@@ -4593,13 +4969,35 @@
     "reference": [
       "../crates/cloud-api/src/schema_v2_recovery_tests.rs:723"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "partial",
+    "fixture": "recovery.test.ts:38-299",
+    "assertions": [
+      159,
+      160,
+      164,
+      165,
+      176,
+      197,
+      199,
+      200,
+      206,
+      211,
+      226,
+      249,
+      250,
+      251,
+      255,
+      257,
+      264,
+      268,
+      277,
+      281,
+      284
+    ],
+    "evidence": "evidence/bun.txt:217",
     "rustEvidence": "evidence/rust.txt:648",
-    "gap": "schema_v2_recovery_tests lacks a verified Bun equivalent for populated_pre_v2_upgrade_and_real_archive_restore_preserve_all_domains",
-    "area": "cloud-api/schema_v2_recovery_tests",
+    "gap": "Staged migrations and real archive with synthetic auth and object data. Missing complete Rust identity, review, trust history and lock assertions.",
+    "driver": "PostgreSQL 17.12",
     "referenceAssertions": [
       458,
       463,
@@ -4627,7 +5025,9 @@
       662,
       667
     ],
-    "referenceHelper": "../crates/cloud-api/src/schema_v2_recovery_tests.rs:405-673"
+    "referenceHelper": "../crates/cloud-api/src/schema_v2_recovery_tests.rs:405-673",
+    "workstream": "storage and recovery",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4645,7 +5045,7 @@
       54,
       55
     ],
-    "evidence": "evidence/bun.txt:4",
+    "evidence": "evidence/bun.txt:12",
     "rustEvidence": "evidence/rust.txt:170",
     "referenceAssertions": [
       62,
@@ -4667,7 +5067,7 @@
       60,
       61
     ],
-    "evidence": "evidence/bun.txt:5",
+    "evidence": "evidence/bun.txt:13",
     "rustEvidence": "evidence/rust.txt:171",
     "referenceAssertions": [
       72
@@ -4691,7 +5091,9 @@
       867,
       868,
       869
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4711,7 +5113,9 @@
       879,
       880,
       881
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4733,7 +5137,9 @@
       858,
       859,
       860
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4751,7 +5157,9 @@
     "referenceAssertions": [
       465,
       478
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4768,7 +5176,9 @@
     "area": "cloud-api/snapshot_trust",
     "referenceAssertions": [
       155
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4786,7 +5196,9 @@
     "referenceAssertions": [
       164,
       166
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4803,7 +5215,9 @@
     "area": "cloud-api/snapshot_trust",
     "referenceAssertions": [
       192
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4821,7 +5235,9 @@
     "referenceAssertions": [
       175,
       182
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4839,7 +5255,9 @@
     "referenceAssertions": [
       141,
       143
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4859,7 +5277,9 @@
       653,
       654,
       661
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4879,7 +5299,9 @@
       631,
       632,
       635
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4900,7 +5322,7 @@
       202,
       205
     ],
-    "evidence": "evidence/bun.txt:14",
+    "evidence": "evidence/bun.txt:22",
     "rustEvidence": "evidence/rust.txt:185",
     "referenceAssertions": [
       111,
@@ -4931,7 +5353,7 @@
       90,
       91
     ],
-    "evidence": "evidence/bun.txt:101",
+    "evidence": "evidence/bun.txt:141",
     "rustEvidence": "evidence/rust.txt:186",
     "gap": "Local authenticated sync only, no remote control",
     "referenceAssertions": [
@@ -4943,7 +5365,9 @@
       190,
       205,
       217
-    ]
+    ],
+    "workstream": "application API and persistence",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -4981,7 +5405,9 @@
       1202,
       1210,
       1219
-    ]
+    ],
+    "workstream": "application API and persistence",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -5031,7 +5457,9 @@
       967,
       972,
       973
-    ]
+    ],
+    "workstream": "application API and persistence",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -5090,7 +5518,9 @@
       1642,
       1662,
       1666
-    ]
+    ],
+    "workstream": "application API and persistence",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -5134,7 +5564,9 @@
       682,
       683,
       699
-    ]
+    ],
+    "workstream": "application API and persistence",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -5157,7 +5589,9 @@
       1581,
       1582,
       1583
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -5176,7 +5610,9 @@
       1617,
       1618,
       1619
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -5200,7 +5636,9 @@
       1459,
       1476,
       1477
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -5236,7 +5674,9 @@
       1742,
       1743,
       1744
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -5265,7 +5705,9 @@
       1382,
       1403,
       1409
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -5283,7 +5725,9 @@
     "referenceAssertions": [
       936,
       937
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -5305,7 +5749,9 @@
       829,
       849,
       859
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -5326,7 +5772,9 @@
       889,
       892,
       897
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -5347,7 +5795,9 @@
       1801,
       1835,
       1844
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -5370,7 +5820,9 @@
       1118,
       1148,
       1149
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -5394,7 +5846,9 @@
       1027,
       1036,
       1037
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -5412,7 +5866,9 @@
     "referenceAssertions": [
       2032,
       2041
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -5431,7 +5887,9 @@
       1172,
       1183,
       1184
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -5454,7 +5912,9 @@
       1964,
       1989,
       1999
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -5472,7 +5932,9 @@
     "referenceAssertions": [
       1208,
       1217
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -5507,7 +5969,9 @@
       742,
       743,
       756
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -5520,7 +5984,7 @@
     "assertions": [
       138
     ],
-    "evidence": "evidence/bun.txt:113",
+    "evidence": "evidence/bun.txt:153",
     "rustEvidence": "evidence/rust.txt:205",
     "referenceAssertions": [
       672,
@@ -5541,7 +6005,7 @@
     "assertions": [
       64
     ],
-    "evidence": "evidence/bun.txt:105",
+    "evidence": "evidence/bun.txt:145",
     "rustEvidence": "evidence/rust.txt:206",
     "referenceAssertions": [
       496,
@@ -5560,7 +6024,7 @@
     "assertions": [
       67
     ],
-    "evidence": "evidence/bun.txt:106",
+    "evidence": "evidence/bun.txt:146",
     "rustEvidence": "evidence/rust.txt:207",
     "referenceAssertions": [
       511
@@ -5579,7 +6043,7 @@
       108,
       109
     ],
-    "evidence": "evidence/bun.txt:110",
+    "evidence": "evidence/bun.txt:150",
     "rustEvidence": "evidence/rust.txt:208",
     "referenceAssertions": [
       559,
@@ -5607,7 +6071,7 @@
     "assertions": [
       90
     ],
-    "evidence": "evidence/bun.txt:109",
+    "evidence": "evidence/bun.txt:149",
     "rustEvidence": "evidence/rust.txt:209",
     "referenceAssertions": [
       549
@@ -5625,7 +6089,7 @@
       77,
       78
     ],
-    "evidence": "evidence/bun.txt:108",
+    "evidence": "evidence/bun.txt:148",
     "rustEvidence": "evidence/rust.txt:210",
     "referenceAssertions": [
       530,
@@ -5643,7 +6107,7 @@
     "assertions": [
       74
     ],
-    "evidence": "evidence/bun.txt:107",
+    "evidence": "evidence/bun.txt:147",
     "rustEvidence": "evidence/rust.txt:211",
     "referenceAssertions": [
       523
@@ -5661,7 +6125,7 @@
       114,
       115
     ],
-    "evidence": "evidence/bun.txt:111",
+    "evidence": "evidence/bun.txt:151",
     "rustEvidence": "evidence/rust.txt:212",
     "referenceAssertions": [
       613,
@@ -5683,7 +6147,7 @@
       58,
       59
     ],
-    "evidence": "evidence/bun.txt:104",
+    "evidence": "evidence/bun.txt:144",
     "rustEvidence": "evidence/rust.txt:213",
     "referenceAssertions": [
       479,
@@ -5710,7 +6174,7 @@
       151,
       152
     ],
-    "evidence": "evidence/bun.txt:114",
+    "evidence": "evidence/bun.txt:154",
     "rustEvidence": "evidence/rust.txt:214",
     "referenceAssertions": [
       429,
@@ -5737,7 +6201,7 @@
       134,
       135
     ],
-    "evidence": "evidence/bun.txt:112",
+    "evidence": "evidence/bun.txt:152",
     "rustEvidence": "evidence/rust.txt:215",
     "referenceAssertions": [
       631,
@@ -5763,7 +6227,9 @@
     "referenceAssertions": [
       587,
       598
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -5782,7 +6248,9 @@
       625,
       626,
       627
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -5805,7 +6273,9 @@
       510,
       511,
       512
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -5825,7 +6295,9 @@
       567,
       568,
       570
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -5843,7 +6315,9 @@
     "referenceAssertions": [
       613,
       615
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -5862,7 +6336,9 @@
       543,
       545,
       546
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -5881,7 +6357,9 @@
       518,
       519,
       520
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -5898,7 +6376,9 @@
     "area": "cloud-api/sync_credentials",
     "referenceAssertions": [
       532
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -5918,7 +6398,9 @@
       174,
       175,
       179
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -5941,7 +6423,7 @@
       208,
       209
     ],
-    "evidence": "evidence/bun.txt:101",
+    "evidence": "evidence/bun.txt:141",
     "rustEvidence": "evidence/rust.txt:609",
     "gap": "HTTP label and owner-bound pages, overlay reference tested separately at repository level",
     "referenceAssertions": [
@@ -5990,7 +6472,9 @@
       1917,
       1919,
       1920
-    ]
+    ],
+    "workstream": "catalog, library and media",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6011,7 +6495,7 @@
       448,
       449
     ],
-    "evidence": "evidence/bun.txt:19",
+    "evidence": "evidence/bun.txt:27",
     "rustEvidence": "evidence/rust.txt:608",
     "referenceAssertions": [
       1935,
@@ -6064,7 +6548,9 @@
       1329,
       1330,
       1331
-    ]
+    ],
+    "workstream": "catalog, library and media",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6095,7 +6581,9 @@
       2488,
       2492,
       2504
-    ]
+    ],
+    "workstream": "catalog, library and media",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6123,7 +6611,7 @@
       277,
       284
     ],
-    "evidence": "evidence/bun.txt:15",
+    "evidence": "evidence/bun.txt:23",
     "rustEvidence": "evidence/rust.txt:612",
     "referenceAssertions": [
       423,
@@ -6165,7 +6653,9 @@
       1471,
       1482,
       1483
-    ]
+    ],
+    "workstream": "catalog, library and media",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6180,7 +6670,7 @@
       404,
       407
     ],
-    "evidence": "evidence/bun.txt:18",
+    "evidence": "evidence/bun.txt:26",
     "rustEvidence": "evidence/rust.txt:613",
     "referenceAssertions": [
       2531,
@@ -6220,7 +6710,9 @@
       675,
       677,
       691
-    ]
+    ],
+    "workstream": "catalog, library and media",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6253,7 +6745,9 @@
       371,
       372,
       373
-    ]
+    ],
+    "workstream": "catalog, library and media",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6271,7 +6765,9 @@
     "referenceAssertions": [
       1077,
       1078
-    ]
+    ],
+    "workstream": "catalog, library and media",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6291,7 +6787,9 @@
       2562,
       2563,
       2569
-    ]
+    ],
+    "workstream": "catalog, library and media",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6320,7 +6818,9 @@
       2718,
       2720,
       2735
-    ]
+    ],
+    "workstream": "catalog, library and media",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6371,7 +6871,9 @@
       2925,
       2934,
       2943
-    ]
+    ],
+    "workstream": "catalog, library and media",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6444,7 +6946,9 @@
       2425,
       2427,
       2438
-    ]
+    ],
+    "workstream": "catalog, library and media",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6469,7 +6973,9 @@
       334,
       336,
       342
-    ]
+    ],
+    "workstream": "catalog, library and media",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6492,7 +6998,9 @@
       407,
       408,
       433
-    ]
+    ],
+    "workstream": "catalog, library and media",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6542,7 +7050,9 @@
       265,
       306
     ],
-    "referenceHelper": "../crates/cloud-api/src/remote/native_relay_tests.rs:43-313"
+    "referenceHelper": "../crates/cloud-api/src/remote/native_relay_tests.rs:43-313",
+    "workstream": "catalog, library and media",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6592,7 +7102,9 @@
       265,
       306
     ],
-    "referenceHelper": "../crates/cloud-api/src/remote/native_relay_tests.rs:43-313"
+    "referenceHelper": "../crates/cloud-api/src/remote/native_relay_tests.rs:43-313",
+    "workstream": "catalog, library and media",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6620,7 +7132,9 @@
       560,
       568,
       573
-    ]
+    ],
+    "workstream": "catalog, library and media",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6651,7 +7165,9 @@
       119,
       123,
       128
-    ]
+    ],
+    "workstream": "catalog, library and media",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6700,7 +7216,9 @@
       253,
       258,
       265
-    ]
+    ],
+    "workstream": "catalog, library and media",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6723,7 +7241,9 @@
       477,
       482,
       489
-    ]
+    ],
+    "workstream": "catalog, library and media",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6742,7 +7262,9 @@
       271,
       272,
       285
-    ]
+    ],
+    "workstream": "catalog, library and media",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6782,7 +7304,9 @@
       307,
       315
     ],
-    "referenceHelper": "../crates/cloud-api/src/remote/rtc_signaling_tests.rs:37-319"
+    "referenceHelper": "../crates/cloud-api/src/remote/rtc_signaling_tests.rs:37-319",
+    "workstream": "catalog, library and media",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6822,7 +7346,9 @@
       307,
       315
     ],
-    "referenceHelper": "../crates/cloud-api/src/remote/rtc_signaling_tests.rs:37-319"
+    "referenceHelper": "../crates/cloud-api/src/remote/rtc_signaling_tests.rs:37-319",
+    "workstream": "catalog, library and media",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6867,7 +7393,9 @@
       936,
       960,
       961
-    ]
+    ],
+    "workstream": "catalog, library and media",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6888,7 +7416,9 @@
       990,
       999,
       1000
-    ]
+    ],
+    "workstream": "catalog, library and media",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6923,7 +7453,9 @@
       1624,
       1637,
       1638
-    ]
+    ],
+    "workstream": "catalog, library and media",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -6939,7 +7471,7 @@
       215,
       216
     ],
-    "evidence": "evidence/bun.txt:203",
+    "evidence": "evidence/bun.txt:256",
     "rustEvidence": "evidence/rust.txt:253",
     "referenceAssertions": [
       396,
@@ -6962,7 +7494,7 @@
       223,
       224
     ],
-    "evidence": "evidence/bun.txt:204",
+    "evidence": "evidence/bun.txt:257",
     "rustEvidence": "evidence/rust.txt:254",
     "referenceAssertions": [
       412,
@@ -7013,7 +7545,9 @@
       100,
       101,
       102
-    ]
+    ],
+    "workstream": "client and durable synchronization",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -7021,13 +7555,15 @@
     "reference": [
       "../crates/cloud-client/src/account.rs:126"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "discovery.test.ts:130-169",
+    "assertions": [
+      157,
+      158,
+      163
+    ],
+    "evidence": "evidence/bun.txt:121",
     "rustEvidence": "evidence/rust.txt:268",
-    "gap": "account lacks a verified Bun equivalent for plan_response_decodes_limits_and_usage",
-    "area": "cloud-client/account",
     "referenceAssertions": [
       137,
       138,
@@ -7050,7 +7586,7 @@
     "assertions": [
       39
     ],
-    "evidence": "evidence/bun.txt:59",
+    "evidence": "evidence/bun.txt:77",
     "rustEvidence": "evidence/rust.txt:265",
     "referenceAssertions": [
       222,
@@ -7071,7 +7607,7 @@
     "assertions": [
       68
     ],
-    "evidence": "evidence/bun.txt:62",
+    "evidence": "evidence/bun.txt:80",
     "rustEvidence": "evidence/rust.txt:267",
     "referenceAssertions": [
       266
@@ -7088,7 +7624,7 @@
     "assertions": [
       78
     ],
-    "evidence": "evidence/bun.txt:64",
+    "evidence": "evidence/bun.txt:82",
     "rustEvidence": "evidence/rust.txt:266",
     "referenceAssertions": [
       291
@@ -7105,7 +7641,7 @@
     "assertions": [
       73
     ],
-    "evidence": "evidence/bun.txt:63",
+    "evidence": "evidence/bun.txt:81",
     "rustEvidence": "evidence/rust.txt:269",
     "referenceAssertions": [
       279
@@ -7122,7 +7658,7 @@
     "assertions": [
       62
     ],
-    "evidence": "evidence/bun.txt:61",
+    "evidence": "evidence/bun.txt:79",
     "rustEvidence": "evidence/rust.txt:270",
     "referenceAssertions": [
       253
@@ -7140,7 +7676,7 @@
       54,
       59
     ],
-    "evidence": "evidence/bun.txt:60",
+    "evidence": "evidence/bun.txt:78",
     "rustEvidence": "evidence/rust.txt:271",
     "referenceAssertions": [
       236,
@@ -7162,7 +7698,7 @@
       126,
       131
     ],
-    "evidence": "evidence/bun.txt:36",
+    "evidence": "evidence/bun.txt:44",
     "rustEvidence": "evidence/rust.txt:278",
     "referenceAssertions": [
       317,
@@ -7182,7 +7718,7 @@
       136,
       140
     ],
-    "evidence": "evidence/bun.txt:37",
+    "evidence": "evidence/bun.txt:45",
     "rustEvidence": "evidence/rust.txt:273",
     "referenceAssertions": [
       333,
@@ -7208,7 +7744,7 @@
       108,
       111
     ],
-    "evidence": "evidence/bun.txt:35",
+    "evidence": "evidence/bun.txt:43",
     "rustEvidence": "evidence/rust.txt:279",
     "referenceAssertions": [
       233,
@@ -7244,7 +7780,7 @@
       123,
       130
     ],
-    "evidence": "evidence/bun.txt:176",
+    "evidence": "evidence/bun.txt:229",
     "rustEvidence": "evidence/rust.txt:272",
     "referenceAssertions": [
       197,
@@ -7269,7 +7805,9 @@
     "referenceAssertions": [
       77,
       79
-    ]
+    ],
+    "workstream": "client and durable synchronization",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -7283,7 +7821,7 @@
       51,
       53
     ],
-    "evidence": "evidence/bun.txt:171",
+    "evidence": "evidence/bun.txt:224",
     "rustEvidence": "evidence/rust.txt:274",
     "referenceAssertions": [
       252,
@@ -7309,7 +7847,9 @@
       127,
       130,
       132
-    ]
+    ],
+    "workstream": "client and durable synchronization",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -7323,7 +7863,7 @@
       73,
       78
     ],
-    "evidence": "evidence/bun.txt:174",
+    "evidence": "evidence/bun.txt:227",
     "rustEvidence": "evidence/rust.txt:276",
     "referenceAssertions": [
       333,
@@ -7344,7 +7884,7 @@
       44,
       46
     ],
-    "evidence": "evidence/bun.txt:170",
+    "evidence": "evidence/bun.txt:223",
     "rustEvidence": "evidence/rust.txt:277",
     "referenceAssertions": [
       219,
@@ -7370,7 +7910,7 @@
       163,
       164
     ],
-    "evidence": "evidence/bun.txt:177",
+    "evidence": "evidence/bun.txt:230",
     "rustEvidence": "evidence/rust.txt:282",
     "referenceAssertions": [
       35,
@@ -7380,7 +7920,7 @@
       49,
       50
     ],
-    "transport": "Cookie v1 loopback counterpart. Native bearer transport excluded."
+    "transport": "Cookie loopback counterpart. Native bearer transport excluded."
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -7396,7 +7936,7 @@
       220,
       221
     ],
-    "evidence": "evidence/bun.txt:178",
+    "evidence": "evidence/bun.txt:231",
     "rustEvidence": "evidence/rust.txt:288",
     "referenceAssertions": [
       378,
@@ -7409,7 +7949,7 @@
       198,
       202
     ],
-    "transport": "Cookie v1 loopback counterpart. Native bearer transport excluded."
+    "transport": "Cookie loopback counterpart. Native bearer transport excluded."
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -7423,7 +7963,7 @@
       225,
       226
     ],
-    "evidence": "evidence/bun.txt:179",
+    "evidence": "evidence/bun.txt:232",
     "rustEvidence": "evidence/rust.txt:280",
     "referenceAssertions": [
       397,
@@ -7435,7 +7975,7 @@
       198,
       202
     ],
-    "transport": "Cookie v1 loopback counterpart. Native bearer transport excluded."
+    "transport": "Cookie loopback counterpart. Native bearer transport excluded."
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -7451,7 +7991,7 @@
       33,
       36
     ],
-    "evidence": "evidence/bun.txt:169",
+    "evidence": "evidence/bun.txt:222",
     "rustEvidence": "evidence/rust.txt:281",
     "referenceAssertions": [
       138,
@@ -7477,7 +8017,9 @@
     "referenceAssertions": [
       98,
       103
-    ]
+    ],
+    "workstream": "client and durable synchronization",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -7491,7 +8033,7 @@
       59,
       60
     ],
-    "evidence": "evidence/bun.txt:172",
+    "evidence": "evidence/bun.txt:225",
     "rustEvidence": "evidence/rust.txt:283",
     "referenceAssertions": [
       302,
@@ -7509,7 +8051,7 @@
     "assertions": [
       66
     ],
-    "evidence": "evidence/bun.txt:173",
+    "evidence": "evidence/bun.txt:226",
     "rustEvidence": "evidence/rust.txt:284",
     "referenceAssertions": [
       314
@@ -7526,7 +8068,7 @@
     "assertions": [
       93
     ],
-    "evidence": "evidence/bun.txt:175",
+    "evidence": "evidence/bun.txt:228",
     "rustEvidence": "evidence/rust.txt:285",
     "referenceAssertions": [
       163,
@@ -7550,7 +8092,7 @@
       15,
       18
     ],
-    "evidence": "evidence/bun.txt:57",
+    "evidence": "evidence/bun.txt:75",
     "rustEvidence": "evidence/rust.txt:286",
     "referenceAssertions": [
       72,
@@ -7574,7 +8116,7 @@
       26,
       27
     ],
-    "evidence": "evidence/bun.txt:58",
+    "evidence": "evidence/bun.txt:76",
     "rustEvidence": "evidence/rust.txt:287",
     "referenceAssertions": [
       84,
@@ -7605,7 +8147,9 @@
       1125,
       1130,
       1144
-    ]
+    ],
+    "workstream": "client and durable synchronization",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -7626,7 +8170,7 @@
       202,
       207
     ],
-    "evidence": "evidence/bun.txt:148",
+    "evidence": "evidence/bun.txt:188",
     "rustEvidence": "evidence/rust.txt:289",
     "referenceAssertions": [
       1275,
@@ -7653,7 +8197,7 @@
       252,
       253
     ],
-    "evidence": "evidence/bun.txt:149",
+    "evidence": "evidence/bun.txt:189",
     "rustEvidence": "evidence/rust.txt:294",
     "referenceAssertions": [
       1345,
@@ -7675,7 +8219,7 @@
       373,
       374
     ],
-    "evidence": "evidence/bun.txt:151",
+    "evidence": "evidence/bun.txt:191",
     "rustEvidence": "evidence/rust.txt:293",
     "referenceAssertions": [
       1026,
@@ -7703,7 +8247,7 @@
       502,
       503
     ],
-    "evidence": "evidence/bun.txt:154",
+    "evidence": "evidence/bun.txt:194",
     "rustEvidence": "evidence/rust.txt:292",
     "referenceAssertions": [
       498,
@@ -7744,7 +8288,9 @@
       1000,
       1004,
       1011
-    ]
+    ],
+    "workstream": "client and durable synchronization",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -7763,7 +8309,9 @@
       888,
       914,
       926
-    ]
+    ],
+    "workstream": "client and durable synchronization",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -7778,7 +8326,7 @@
       409,
       410
     ],
-    "evidence": "evidence/bun.txt:152",
+    "evidence": "evidence/bun.txt:192",
     "rustEvidence": "evidence/rust.txt:298",
     "referenceAssertions": [
       1068,
@@ -7799,7 +8347,7 @@
       441,
       446
     ],
-    "evidence": "evidence/bun.txt:153",
+    "evidence": "evidence/bun.txt:193",
     "rustEvidence": "evidence/rust.txt:296",
     "referenceAssertions": [
       738,
@@ -7830,7 +8378,9 @@
       457,
       463,
       470
-    ]
+    ],
+    "workstream": "client and durable synchronization",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -7856,7 +8406,9 @@
       1198,
       1202,
       1208
-    ]
+    ],
+    "workstream": "client and durable synchronization",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -7876,7 +8428,9 @@
       1470,
       1475,
       1481
-    ]
+    ],
+    "workstream": "client and durable synchronization",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -7900,7 +8454,9 @@
       562,
       568,
       573
-    ]
+    ],
+    "workstream": "client and durable synchronization",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -7922,7 +8478,9 @@
       870,
       874,
       875
-    ]
+    ],
+    "workstream": "client and durable synchronization",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -7953,7 +8511,9 @@
       688,
       692,
       693
-    ]
+    ],
+    "workstream": "client and durable synchronization",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -7972,7 +8532,9 @@
       611,
       619,
       620
-    ]
+    ],
+    "workstream": "client and durable synchronization",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -7990,7 +8552,9 @@
     "referenceAssertions": [
       585,
       596
-    ]
+    ],
+    "workstream": "client and durable synchronization",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -7998,13 +8562,19 @@
     "reference": [
       "../crates/cloud-client/src/workspace/tests.rs:1374"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "discovery.test.ts:307-338",
+    "assertions": [
+      312,
+      313,
+      320,
+      322,
+      323,
+      334,
+      337
+    ],
+    "evidence": "evidence/bun.txt:126",
     "rustEvidence": "evidence/rust.txt:306",
-    "gap": "tests lacks a verified Bun equivalent for variables_are_discovered_as_an_optional_collection_and_staged_through_the_normal_path",
-    "area": "cloud-client/workspace",
     "referenceAssertions": [
       1385,
       1392,
@@ -8014,7 +8584,8 @@
       1425,
       1436,
       1443
-    ]
+    ],
+    "transport": "Cookie loopback counterpart. Native bearer transport excluded."
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8022,13 +8593,21 @@
     "reference": [
       "../crates/cloud-client/src/workspace/tests.rs:157"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "discovery.test.ts:69-93",
+    "assertions": [
+      78,
+      83,
+      84,
+      85,
+      87,
+      88,
+      89,
+      90,
+      91
+    ],
+    "evidence": "evidence/bun.txt:119",
     "rustEvidence": "evidence/rust.txt:307",
-    "gap": "tests lacks a verified Bun equivalent for workspace_capability_discovery_is_anonymous_and_checks_contract",
-    "area": "cloud-client/workspace",
     "referenceAssertions": [
       178,
       179,
@@ -8047,13 +8626,34 @@
     "reference": [
       "../crates/cloud-client/src/workspace/tests.rs:252"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "partial",
+    "fixture": "discovery.test.ts:221-256",
+    "assertions": [
+      233,
+      234,
+      235,
+      236,
+      237,
+      238,
+      240,
+      242,
+      243,
+      244,
+      245,
+      246,
+      247,
+      248,
+      249,
+      250,
+      251,
+      252,
+      253,
+      254,
+      255
+    ],
+    "evidence": "evidence/bun.txt:124",
     "rustEvidence": "evidence/rust.txt:309",
-    "gap": "tests lacks a verified Bun equivalent for workspace_conditional_crud_keeps_v2_cursors_and_wire_preconditions",
-    "area": "cloud-client/workspace",
+    "gap": "Cookie transport. Missing explicit native session header assertions.",
     "referenceAssertions": [
       265,
       273,
@@ -8076,7 +8676,10 @@
       323,
       324,
       325
-    ]
+    ],
+    "transport": "Cookie loopback counterpart. Native bearer transport excluded.",
+    "workstream": "client and durable synchronization",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8084,13 +8687,21 @@
     "reference": [
       "../crates/cloud-client/src/workspace/tests.rs:763"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "partial",
+    "fixture": "discovery.test.ts:257-306",
+    "assertions": [
+      281,
+      282,
+      283,
+      284,
+      286,
+      292,
+      300,
+      301
+    ],
+    "evidence": "evidence/bun.txt:125",
     "rustEvidence": "evidence/rust.txt:311",
-    "gap": "tests lacks a verified Bun equivalent for workspace_head_and_key_pages_are_strict_and_keep_collection_identity",
-    "area": "cloud-client/workspace",
+    "gap": "Cookie transport. Missing explicit native session header assertions.",
     "referenceAssertions": [
       774,
       775,
@@ -8102,7 +8713,10 @@
       807,
       820,
       830
-    ]
+    ],
+    "transport": "Cookie loopback counterpart. Native bearer transport excluded.",
+    "workstream": "client and durable synchronization",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8110,20 +8724,25 @@
     "reference": [
       "../crates/cloud-client/src/workspace/tests.rs:329"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "discovery.test.ts:198-220",
+    "assertions": [
+      210,
+      211,
+      214,
+      218,
+      219
+    ],
+    "evidence": "evidence/bun.txt:123",
     "rustEvidence": "evidence/rust.txt:314",
-    "gap": "tests lacks a verified Bun equivalent for workspace_responses_reject_wrong_identity_body_and_regressing_revisions",
-    "area": "cloud-client/workspace",
     "referenceAssertions": [
       347,
       353,
       357,
       369,
       377
-    ]
+    ],
+    "transport": "Cookie loopback counterpart. Native bearer transport excluded."
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8142,7 +8761,9 @@
       399,
       413,
       423
-    ]
+    ],
+    "workstream": "client and durable synchronization",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8162,7 +8783,9 @@
       1227,
       1229,
       1239
-    ]
+    ],
+    "workstream": "client and durable synchronization",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8213,7 +8836,9 @@
       128,
       132,
       133
-    ]
+    ],
+    "workstream": "client and durable synchronization",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8221,13 +8846,18 @@
     "reference": [
       "../crates/cloud-client/src/workspace/tests/write_epoch.rs:168"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "discovery.test.ts:94-129",
+    "assertions": [
+      114,
+      115,
+      119,
+      124,
+      126,
+      127
+    ],
+    "evidence": "evidence/bun.txt:120",
     "rustEvidence": "evidence/rust.txt:317",
-    "gap": "write_epoch lacks a verified Bun equivalent for epoch_capability_is_optional_and_validates_fixed_contract",
-    "area": "cloud-client/workspace",
     "referenceAssertions": [
       193,
       201,
@@ -8256,7 +8886,9 @@
       151,
       156,
       160
-    ]
+    ],
+    "workstream": "client and durable synchronization",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8272,7 +8904,7 @@
       378,
       385
     ],
-    "evidence": "evidence/bun.txt:49",
+    "evidence": "evidence/bun.txt:57",
     "rustEvidence": "evidence/rust.txt:315",
     "referenceAssertions": [
       204,
@@ -8287,13 +8919,17 @@
     "reference": [
       "../crates/cloud-client/src/workspace_state/tests.rs:342"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "client.test.ts:491-512",
+    "assertions": [
+      495,
+      497,
+      499,
+      503,
+      511
+    ],
+    "evidence": "evidence/bun.txt:63",
     "rustEvidence": "evidence/rust.txt:316",
-    "gap": "tests lacks a verified Bun equivalent for delete_without_base_requires_verified_absence_or_explicit_conflict_resolution",
-    "area": "cloud-client/workspace_state",
     "referenceAssertions": [
       346,
       352,
@@ -8309,13 +8945,16 @@
     "reference": [
       "../crates/cloud-client/src/workspace_state/tests.rs:611"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "client.test.ts:705-750",
+    "assertions": [
+      735,
+      736,
+      742,
+      749
+    ],
+    "evidence": "evidence/bun.txt:72",
     "rustEvidence": "evidence/rust.txt:350",
-    "gap": "tests lacks a verified Bun equivalent for entry_and_value_capacity_failures_leave_every_prior_edit_intact",
-    "area": "cloud-client/workspace_state",
     "referenceAssertions": [
       632,
       636,
@@ -8329,13 +8968,22 @@
     "reference": [
       "../crates/cloud-client/src/workspace_state/tests.rs:447"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "client.test.ts:595-615",
+    "assertions": [
+      602,
+      603,
+      605,
+      606,
+      608,
+      609,
+      610,
+      611,
+      612,
+      614
+    ],
+    "evidence": "evidence/bun.txt:67",
     "rustEvidence": "evidence/rust.txt:318",
-    "gap": "tests lacks a verified Bun equivalent for expired_cursor_blocks_dispatch_and_application_until_explicit_complete_snapshot_rebuild",
-    "area": "cloud-client/workspace_state",
     "referenceAssertions": [
       460,
       461,
@@ -8354,13 +9002,17 @@
     "reference": [
       "../crates/cloud-client/src/workspace_state/tests.rs:387"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "client.test.ts:513-526",
+    "assertions": [
+      518,
+      521,
+      522,
+      523,
+      525
+    ],
+    "evidence": "evidence/bun.txt:64",
     "rustEvidence": "evidence/rust.txt:319",
-    "gap": "tests lacks a verified Bun equivalent for held_absence_proof_cannot_clear_a_newer_equal_delete_generation",
-    "area": "cloud-client/workspace_state",
     "referenceAssertions": [
       393,
       396,
@@ -8391,7 +9043,9 @@
       725,
       738,
       747
-    ]
+    ],
+    "workstream": "client and durable synchronization",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8413,7 +9067,9 @@
       158,
       161,
       162
-    ]
+    ],
+    "workstream": "client and durable synchronization",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8421,13 +9077,20 @@
     "reference": [
       "../crates/cloud-client/src/workspace_state/tests.rs:270"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "client.test.ts:659-680",
+    "assertions": [
+      665,
+      666,
+      668,
+      671,
+      674,
+      676,
+      677,
+      679
+    ],
+    "evidence": "evidence/bun.txt:70",
     "rustEvidence": "evidence/rust.txt:322",
-    "gap": "tests lacks a verified Bun equivalent for lost_reply_equal_body_remains_unconfirmed_until_fresh_explicit_review",
-    "area": "cloud-client/workspace_state",
     "referenceAssertions": [
       286,
       290,
@@ -8461,7 +9124,7 @@
       430,
       431
     ],
-    "evidence": "evidence/bun.txt:53",
+    "evidence": "evidence/bun.txt:61",
     "rustEvidence": "evidence/rust.txt:323",
     "referenceAssertions": [
       233,
@@ -8506,7 +9169,9 @@
       799,
       804,
       808
-    ]
+    ],
+    "workstream": "client and durable synchronization",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8537,7 +9202,9 @@
       118,
       132,
       133
-    ]
+    ],
+    "workstream": "client and durable synchronization",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8550,7 +9217,7 @@
     "assertions": [
       405
     ],
-    "evidence": "evidence/bun.txt:52",
+    "evidence": "evidence/bun.txt:60",
     "rustEvidence": "evidence/rust.txt:326",
     "referenceAssertions": [
       889
@@ -8577,7 +9244,9 @@
       829,
       832,
       839
-    ]
+    ],
+    "workstream": "client and durable synchronization",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8590,7 +9259,7 @@
     "assertions": [
       398
     ],
-    "evidence": "evidence/bun.txt:51",
+    "evidence": "evidence/bun.txt:59",
     "rustEvidence": "evidence/rust.txt:328",
     "referenceAssertions": [
       871
@@ -8608,7 +9277,7 @@
       391,
       392
     ],
-    "evidence": "evidence/bun.txt:50",
+    "evidence": "evidence/bun.txt:58",
     "rustEvidence": "evidence/rust.txt:329",
     "referenceAssertions": [
       853,
@@ -8621,13 +9290,16 @@
     "reference": [
       "../crates/cloud-client/src/workspace_state/tests.rs:528"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "client.test.ts:637-658",
+    "assertions": [
+      643,
+      652,
+      655,
+      657
+    ],
+    "evidence": "evidence/bun.txt:69",
     "rustEvidence": "evidence/rust.txt:331",
-    "gap": "tests lacks a verified Bun equivalent for resolution_is_bound_to_account_current_remote_and_latest_local_generation",
-    "area": "cloud-client/workspace_state",
     "referenceAssertions": [
       542,
       546,
@@ -8641,13 +9313,15 @@
     "reference": [
       "../crates/cloud-client/src/workspace_state/tests.rs:492"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "client.test.ts:616-636",
+    "assertions": [
+      629,
+      632,
+      635
+    ],
+    "evidence": "evidence/bun.txt:68",
     "rustEvidence": "evidence/rust.txt:332",
-    "gap": "tests lacks a verified Bun equivalent for snapshot_review_cannot_rewind_cursor_point_reads_retained_ids_or_immutable_body",
-    "area": "cloud-client/workspace_state",
     "referenceAssertions": [
       508,
       516,
@@ -8660,13 +9334,16 @@
     "reference": [
       "../crates/cloud-client/src/workspace_state/tests.rs:409"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "client.test.ts:569-594",
+    "assertions": [
+      583,
+      585,
+      592,
+      593
+    ],
+    "evidence": "evidence/bun.txt:66",
     "rustEvidence": "evidence/rust.txt:334",
-    "gap": "tests lacks a verified Bun equivalent for source_pages_are_atomic_and_cannot_clear_unknown_or_rewind_ahead_ack",
-    "area": "cloud-client/workspace_state",
     "referenceAssertions": [
       428,
       433,
@@ -8680,13 +9357,20 @@
     "reference": [
       "../crates/cloud-client/src/workspace_state/tests.rs:556"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "client.test.ts:681-704",
+    "assertions": [
+      689,
+      690,
+      691,
+      695,
+      696,
+      699,
+      700,
+      701
+    ],
+    "evidence": "evidence/bun.txt:71",
     "rustEvidence": "evidence/rust.txt:333",
-    "gap": "tests lacks a verified Bun equivalent for v1_cutover_preserves_source_files_and_pending_choices_without_copying_base_or_cursor",
-    "area": "cloud-client/workspace_state",
     "referenceAssertions": [
       585,
       586,
@@ -8711,7 +9395,7 @@
       167,
       170
     ],
-    "evidence": "evidence/bun.txt:39",
+    "evidence": "evidence/bun.txt:47",
     "rustEvidence": "evidence/rust.txt:336",
     "referenceAssertions": [
       148,
@@ -8740,7 +9424,7 @@
       291,
       292
     ],
-    "evidence": "evidence/bun.txt:46",
+    "evidence": "evidence/bun.txt:54",
     "rustEvidence": "evidence/rust.txt:335",
     "referenceAssertions": [
       69,
@@ -8770,7 +9454,7 @@
       347,
       348
     ],
-    "evidence": "evidence/bun.txt:48",
+    "evidence": "evidence/bun.txt:56",
     "rustEvidence": "evidence/rust.txt:337",
     "referenceAssertions": [
       242,
@@ -8800,7 +9484,7 @@
       269,
       272
     ],
-    "evidence": "evidence/bun.txt:45",
+    "evidence": "evidence/bun.txt:53",
     "rustEvidence": "evidence/rust.txt:338",
     "referenceAssertions": [
       490,
@@ -8829,7 +9513,7 @@
       252,
       253
     ],
-    "evidence": "evidence/bun.txt:44",
+    "evidence": "evidence/bun.txt:52",
     "rustEvidence": "evidence/rust.txt:339",
     "referenceAssertions": [
       452,
@@ -8849,13 +9533,20 @@
     "reference": [
       "../crates/cloud-client/src/workspace_store/tests.rs:382"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "client.test.ts:527-568",
+    "assertions": [
+      549,
+      551,
+      553,
+      556,
+      557,
+      560,
+      561,
+      563
+    ],
+    "evidence": "evidence/bun.txt:65",
     "rustEvidence": "evidence/rust.txt:342",
-    "gap": "tests lacks a verified Bun equivalent for held_real_absence_response_cannot_clear_a_newer_durable_delete_after_reload",
-    "area": "cloud-client/workspace_store",
     "referenceAssertions": [
       390,
       427,
@@ -8863,7 +9554,8 @@
       434,
       438,
       439
-    ]
+    ],
+    "transport": "Cookie loopback counterpart. Native bearer transport excluded."
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -8879,7 +9571,7 @@
       211,
       214
     ],
-    "evidence": "evidence/bun.txt:42",
+    "evidence": "evidence/bun.txt:50",
     "rustEvidence": "evidence/rust.txt:349",
     "referenceAssertions": [
       338,
@@ -8901,7 +9593,7 @@
       183,
       186
     ],
-    "evidence": "evidence/bun.txt:40",
+    "evidence": "evidence/bun.txt:48",
     "rustEvidence": "evidence/rust.txt:341",
     "referenceAssertions": [
       266,
@@ -8927,7 +9619,7 @@
       159,
       161
     ],
-    "evidence": "evidence/bun.txt:38",
+    "evidence": "evidence/bun.txt:46",
     "rustEvidence": "evidence/rust.txt:343",
     "referenceAssertions": [
       101,
@@ -8957,7 +9649,7 @@
       310,
       311
     ],
-    "evidence": "evidence/bun.txt:47",
+    "evidence": "evidence/bun.txt:55",
     "rustEvidence": "evidence/rust.txt:344",
     "referenceAssertions": [
       181,
@@ -8984,7 +9676,7 @@
       228,
       229
     ],
-    "evidence": "evidence/bun.txt:43",
+    "evidence": "evidence/bun.txt:51",
     "rustEvidence": "evidence/rust.txt:345",
     "referenceAssertions": [
       360,
@@ -9005,7 +9697,7 @@
       196,
       197
     ],
-    "evidence": "evidence/bun.txt:41",
+    "evidence": "evidence/bun.txt:49",
     "rustEvidence": "evidence/rust.txt:348",
     "referenceAssertions": [
       283,
@@ -9029,7 +9721,7 @@
       40,
       42
     ],
-    "evidence": "evidence/bun.txt:196",
+    "evidence": "evidence/bun.txt:249",
     "rustEvidence": "evidence/rust.txt:363",
     "referenceAssertions": [
       506,
@@ -9048,7 +9740,7 @@
     "assertions": [
       51
     ],
-    "evidence": "evidence/bun.txt:197",
+    "evidence": "evidence/bun.txt:250",
     "rustEvidence": "evidence/rust.txt:358",
     "referenceAssertions": [
       541
@@ -9069,7 +9761,7 @@
       64,
       71
     ],
-    "evidence": "evidence/bun.txt:198",
+    "evidence": "evidence/bun.txt:251",
     "rustEvidence": "evidence/rust.txt:357",
     "referenceAssertions": [
       546,
@@ -9097,7 +9789,9 @@
       721,
       722,
       733
-    ]
+    ],
+    "workstream": "application API and persistence",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-contracts/unittests src/lib.rs",
@@ -9114,7 +9808,7 @@
       119,
       127
     ],
-    "evidence": "evidence/bun.txt:200",
+    "evidence": "evidence/bun.txt:253",
     "rustEvidence": "evidence/rust.txt:360",
     "referenceAssertions": [
       600,
@@ -9138,7 +9832,7 @@
       150,
       155
     ],
-    "evidence": "evidence/bun.txt:201",
+    "evidence": "evidence/bun.txt:254",
     "rustEvidence": "evidence/rust.txt:359",
     "referenceAssertions": [
       632,
@@ -9164,7 +9858,7 @@
       197,
       207
     ],
-    "evidence": "evidence/bun.txt:202",
+    "evidence": "evidence/bun.txt:255",
     "rustEvidence": "evidence/rust.txt:364",
     "referenceAssertions": [
       646,
@@ -9212,7 +9906,7 @@
       95,
       96
     ],
-    "evidence": "evidence/bun.txt:199",
+    "evidence": "evidence/bun.txt:252",
     "rustEvidence": "evidence/rust.txt:361",
     "referenceAssertions": [
       567,
@@ -9239,7 +9933,7 @@
       96,
       98
     ],
-    "evidence": "evidence/bun.txt:65",
+    "evidence": "evidence/bun.txt:83",
     "rustEvidence": "evidence/rust.txt:362",
     "referenceAssertions": [
       103,
@@ -9268,7 +9962,9 @@
       130,
       135,
       136
-    ]
+    ],
+    "workstream": "remote transport and session lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -9287,7 +9983,9 @@
       775,
       779,
       783
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -9309,7 +10007,9 @@
       655,
       657,
       661
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -9326,7 +10026,9 @@
     "area": "cloud-persistence/sqlite_account",
     "referenceAssertions": [
       674
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -9343,7 +10045,7 @@
       39,
       47
     ],
-    "evidence": "evidence/bun.txt:32",
+    "evidence": "evidence/bun.txt:40",
     "rustEvidence": "evidence/rust.txt:373",
     "referenceAssertions": [
       333,
@@ -9358,13 +10060,16 @@
     "reference": [
       "../crates/cloud-persistence/src/sqlite_auth_users.rs:81"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "history.test.ts:14-29",
+    "assertions": [
+      21,
+      23,
+      24,
+      25
+    ],
+    "evidence": "evidence/bun.txt:136",
     "rustEvidence": "evidence/rust.txt:374",
-    "gap": "sqlite_auth_users lacks a verified Bun equivalent for sqlite_auth_user_projection_round_trips_better_auth_shape",
-    "area": "cloud-persistence/sqlite_auth_users",
     "referenceAssertions": [
       92,
       99,
@@ -9391,7 +10096,9 @@
       483,
       484,
       491
-    ]
+    ],
+    "workstream": "storage and recovery",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -9408,7 +10115,7 @@
       298,
       300
     ],
-    "evidence": "evidence/bun.txt:16",
+    "evidence": "evidence/bun.txt:24",
     "rustEvidence": "evidence/rust.txt:375",
     "referenceAssertions": [
       516,
@@ -9431,7 +10138,7 @@
       70,
       71
     ],
-    "evidence": "evidence/bun.txt:145",
+    "evidence": "evidence/bun.txt:185",
     "rustEvidence": "evidence/rust.txt:377",
     "referenceAssertions": [
       199,
@@ -9455,7 +10162,7 @@
       83,
       84
     ],
-    "evidence": "evidence/bun.txt:146",
+    "evidence": "evidence/bun.txt:186",
     "rustEvidence": "evidence/rust.txt:378",
     "referenceAssertions": [
       278,
@@ -9473,15 +10180,15 @@
       "../crates/cloud-persistence/src/sqlite_catalog_v3.rs:329"
     ],
     "status": "passed",
-    "fixture": "library.test.ts:72-84",
+    "fixture": "library.test.ts:72-99",
     "assertions": [
-      78,
-      79,
-      80,
-      81,
-      82
+      91,
+      92,
+      93,
+      94,
+      95
     ],
-    "evidence": "evidence/bun.txt:126",
+    "evidence": "evidence/bun.txt:166",
     "rustEvidence": "evidence/rust.txt:379",
     "referenceAssertions": [
       348,
@@ -9506,7 +10213,7 @@
       96,
       97
     ],
-    "evidence": "evidence/bun.txt:147",
+    "evidence": "evidence/bun.txt:187",
     "rustEvidence": "evidence/rust.txt:381",
     "referenceAssertions": [
       311,
@@ -9533,7 +10240,9 @@
     "referenceAssertions": [
       1319,
       1320
-    ]
+    ],
+    "workstream": "storage and recovery",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -9546,7 +10255,7 @@
     "assertions": [
       242
     ],
-    "evidence": "evidence/bun.txt:120",
+    "evidence": "evidence/bun.txt:160",
     "rustEvidence": "evidence/rust.txt:382",
     "referenceAssertions": [
       1310
@@ -9563,7 +10272,7 @@
     "assertions": [
       257
     ],
-    "evidence": "evidence/bun.txt:121",
+    "evidence": "evidence/bun.txt:161",
     "rustEvidence": "evidence/rust.txt:383",
     "referenceAssertions": [
       1347
@@ -9590,7 +10299,9 @@
       219,
       220,
       224
-    ]
+    ],
+    "workstream": "application API and persistence",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -9605,7 +10316,7 @@
       205,
       206
     ],
-    "evidence": "evidence/bun.txt:117",
+    "evidence": "evidence/bun.txt:157",
     "rustEvidence": "evidence/rust.txt:385",
     "referenceAssertions": [
       442,
@@ -9630,7 +10341,7 @@
       170,
       171
     ],
-    "evidence": "evidence/bun.txt:115",
+    "evidence": "evidence/bun.txt:155",
     "rustEvidence": "evidence/rust.txt:386",
     "referenceAssertions": [
       346,
@@ -9654,7 +10365,7 @@
       197,
       198
     ],
-    "evidence": "evidence/bun.txt:116",
+    "evidence": "evidence/bun.txt:156",
     "rustEvidence": "evidence/rust.txt:387",
     "referenceAssertions": [
       408,
@@ -9680,7 +10391,7 @@
       42,
       44
     ],
-    "evidence": "evidence/bun.txt:124",
+    "evidence": "evidence/bun.txt:164",
     "rustEvidence": "evidence/rust.txt:390",
     "referenceAssertions": [
       811,
@@ -9714,7 +10425,7 @@
       67,
       68
     ],
-    "evidence": "evidence/bun.txt:125",
+    "evidence": "evidence/bun.txt:165",
     "rustEvidence": "evidence/rust.txt:392",
     "referenceAssertions": [
       866,
@@ -9744,7 +10455,9 @@
     "referenceAssertions": [
       403,
       427
-    ]
+    ],
+    "workstream": "storage and recovery",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -9757,7 +10470,7 @@
     "assertions": [
       230
     ],
-    "evidence": "evidence/bun.txt:119",
+    "evidence": "evidence/bun.txt:159",
     "rustEvidence": "evidence/rust.txt:418",
     "referenceAssertions": [
       385
@@ -9777,7 +10490,7 @@
       217,
       218
     ],
-    "evidence": "evidence/bun.txt:118",
+    "evidence": "evidence/bun.txt:158",
     "rustEvidence": "evidence/rust.txt:406",
     "referenceAssertions": [
       373,
@@ -9808,7 +10521,9 @@
       590,
       591,
       595
-    ]
+    ],
+    "workstream": "storage and recovery",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -9825,7 +10540,7 @@
       162,
       163
     ],
-    "evidence": "evidence/bun.txt:13",
+    "evidence": "evidence/bun.txt:21",
     "rustEvidence": "evidence/rust.txt:393",
     "referenceAssertions": [
       233,
@@ -9861,7 +10576,9 @@
       894,
       899,
       903
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -9882,7 +10599,9 @@
       757,
       765,
       767
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -9901,7 +10620,9 @@
       948,
       951,
       952
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -9919,7 +10640,9 @@
     "referenceAssertions": [
       791,
       822
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -9938,7 +10661,9 @@
       381,
       421,
       430
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -9958,7 +10683,9 @@
       358,
       364,
       371
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -9975,7 +10702,7 @@
       141,
       142
     ],
-    "evidence": "evidence/bun.txt:12",
+    "evidence": "evidence/bun.txt:20",
     "rustEvidence": "evidence/rust.txt:400",
     "referenceAssertions": [
       179,
@@ -10005,7 +10732,9 @@
       516,
       526,
       530
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -10025,7 +10754,9 @@
       722,
       725,
       734
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -10046,7 +10777,9 @@
       687,
       688,
       696
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -10065,7 +10798,9 @@
       171,
       172,
       180
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -10093,7 +10828,9 @@
       667,
       671,
       672
-    ]
+    ],
+    "workstream": "remote transport and session lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -10119,7 +10856,9 @@
       512,
       513,
       514
-    ]
+    ],
+    "workstream": "remote transport and session lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -10142,7 +10881,9 @@
       478,
       489,
       506
-    ]
+    ],
+    "workstream": "remote transport and session lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -10166,7 +10907,9 @@
       188,
       189,
       192
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -10188,7 +10931,9 @@
       686,
       687,
       702
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -10207,7 +10952,9 @@
       449,
       454,
       459
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -10224,7 +10971,9 @@
     "area": "cloud-persistence/sqlite_step_up",
     "referenceAssertions": [
       427
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -10244,7 +10993,9 @@
       281,
       292,
       297
-    ]
+    ],
+    "workstream": "identity, scoped authorization and account lifecycle",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -10261,7 +11012,7 @@
       259,
       260
     ],
-    "evidence": "evidence/bun.txt:206",
+    "evidence": "evidence/bun.txt:259",
     "rustEvidence": "evidence/rust.txt:413",
     "referenceAssertions": [
       491,
@@ -10288,7 +11039,7 @@
       250,
       251
     ],
-    "evidence": "evidence/bun.txt:205",
+    "evidence": "evidence/bun.txt:258",
     "rustEvidence": "evidence/rust.txt:414",
     "referenceAssertions": [
       472,
@@ -10313,7 +11064,7 @@
       275,
       276
     ],
-    "evidence": "evidence/bun.txt:207",
+    "evidence": "evidence/bun.txt:260",
     "rustEvidence": "evidence/rust.txt:417",
     "referenceAssertions": [
       552,
@@ -10350,7 +11101,9 @@
       1247,
       1255,
       1263
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-snapshot/unittests src/lib.rs",
@@ -10368,7 +11121,9 @@
     "referenceAssertions": [
       873,
       887
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-snapshot/unittests src/lib.rs",
@@ -10397,7 +11152,9 @@
       1002,
       1012,
       1020
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-snapshot/unittests src/lib.rs",
@@ -10414,7 +11171,9 @@
     "area": "cloud-snapshot/tests",
     "referenceAssertions": [
       1046
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-snapshot/unittests src/lib.rs",
@@ -10431,7 +11190,9 @@
     "area": "cloud-snapshot/tests",
     "referenceAssertions": [
       1034
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-snapshot/unittests src/lib.rs",
@@ -10449,7 +11210,9 @@
     "referenceAssertions": [
       793,
       794
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-storage/unittests src/lib.rs",
@@ -10466,7 +11229,7 @@
       67,
       69
     ],
-    "evidence": "evidence/bun.txt:137",
+    "evidence": "evidence/bun.txt:177",
     "rustEvidence": "evidence/rust.txt:429",
     "referenceAssertions": [
       427,
@@ -10488,7 +11251,7 @@
       51,
       52
     ],
-    "evidence": "evidence/bun.txt:136",
+    "evidence": "evidence/bun.txt:176",
     "rustEvidence": "evidence/rust.txt:430",
     "referenceAssertions": [
       412
@@ -10513,7 +11276,7 @@
       37,
       38
     ],
-    "evidence": "evidence/bun.txt:135",
+    "evidence": "evidence/bun.txt:175",
     "rustEvidence": "evidence/rust.txt:432",
     "referenceAssertions": [
       359,
@@ -10550,7 +11313,9 @@
       935,
       936,
       940
-    ]
+    ],
+    "workstream": "storage and recovery",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-storage/unittests src/lib.rs",
@@ -10575,7 +11340,9 @@
       777,
       778,
       786
-    ]
+    ],
+    "workstream": "storage and recovery",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-storage/unittests src/lib.rs",
@@ -10598,7 +11365,9 @@
       869,
       872,
       875
-    ]
+    ],
+    "workstream": "storage and recovery",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-storage/unittests src/lib.rs",
@@ -10622,7 +11391,9 @@
       809,
       815,
       821
-    ]
+    ],
+    "workstream": "storage and recovery",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-verifier/unittests src/lib.rs",
@@ -10639,7 +11410,9 @@
     "area": "cloud-verifier/presentation",
     "referenceAssertions": [
       147
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-verifier/unittests src/lib.rs",
@@ -10657,7 +11430,9 @@
     "referenceAssertions": [
       173,
       174
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-verifier/unittests src/lib.rs",
@@ -10674,7 +11449,9 @@
     "area": "cloud-verifier/presentation",
     "referenceAssertions": [
       159
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-verifier/unittests src/lib.rs",
@@ -10694,7 +11471,9 @@
       126,
       130,
       131
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-verifier/unittests src/lib.rs",
@@ -10719,7 +11498,9 @@
       260,
       261,
       263
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-verifier/unittests src/lib.rs",
@@ -10737,7 +11518,9 @@
     "referenceAssertions": [
       424,
       439
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-verifier/unittests src/lib.rs",
@@ -10755,7 +11538,9 @@
     "referenceAssertions": [
       297,
       300
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "cloud-verifier/unittests src/lib.rs",
@@ -10781,7 +11566,9 @@
       397,
       403,
       409
-    ]
+    ],
+    "workstream": "publication, trust and moderation",
+    "constraint": "implementation gap"
   },
   {
     "target": "devtools-core/tests/acceptance.rs",
@@ -10801,7 +11588,9 @@
       18,
       19,
       21
-    ]
+    ],
+    "workstream": "developer tools and process management",
+    "constraint": "implementation gap"
   },
   {
     "target": "devtools-core/tests/acceptance.rs",
@@ -10820,7 +11609,9 @@
       66,
       81,
       82
-    ]
+    ],
+    "workstream": "developer tools and process management",
+    "constraint": "implementation gap"
   },
   {
     "target": "devtools-core/tests/acceptance.rs",
@@ -10838,7 +11629,9 @@
     "referenceAssertions": [
       49,
       50
-    ]
+    ],
+    "workstream": "developer tools and process management",
+    "constraint": "implementation gap"
   },
   {
     "target": "devtools-core/tests/acceptance.rs",
@@ -10856,7 +11649,9 @@
     "referenceAssertions": [
       90,
       97
-    ]
+    ],
+    "workstream": "developer tools and process management",
+    "constraint": "implementation gap"
   },
   {
     "target": "devtools-core/tests/acceptance.rs",
@@ -10870,7 +11665,7 @@
       123,
       124
     ],
-    "evidence": "evidence/bun.txt:74",
+    "evidence": "evidence/bun.txt:92",
     "rustEvidence": "evidence/rust.txt:500",
     "referenceAssertions": [
       30
@@ -10896,7 +11691,9 @@
       47,
       48,
       53
-    ]
+    ],
+    "workstream": "developer tools and process management",
+    "constraint": "implementation gap"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -10915,7 +11712,9 @@
       446,
       447,
       453
-    ]
+    ],
+    "workstream": "developer tools and process management",
+    "constraint": "implementation gap"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -10932,7 +11731,9 @@
     "area": "devtools-core/binary",
     "referenceAssertions": [
       464
-    ]
+    ],
+    "workstream": "developer tools and process management",
+    "constraint": "implementation gap"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -10950,7 +11751,9 @@
     "referenceAssertions": [
       477,
       482
-    ]
+    ],
+    "workstream": "developer tools and process management",
+    "constraint": "implementation gap"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -10972,7 +11775,9 @@
       417,
       420,
       426
-    ]
+    ],
+    "workstream": "developer tools and process management",
+    "constraint": "implementation gap"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -10990,7 +11795,9 @@
     "referenceAssertions": [
       399,
       400
-    ]
+    ],
+    "workstream": "developer tools and process management",
+    "constraint": "implementation gap"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -10998,13 +11805,14 @@
     "reference": [
       "../crates/devtools-core/src/build.rs:136"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "dev.test.ts:290-294",
+    "assertions": [
+      292,
+      293
+    ],
+    "evidence": "evidence/bun.txt:112",
     "rustEvidence": "evidence/rust.txt:463",
-    "gap": "build lacks a verified Bun equivalent for the_backend_set_never_contains_the_tools_or_the_old_launcher",
-    "area": "devtools-core/build",
     "referenceAssertions": [
       137,
       139
@@ -11023,7 +11831,7 @@
       156,
       157
     ],
-    "evidence": "evidence/bun.txt:77",
+    "evidence": "evidence/bun.txt:95",
     "rustEvidence": "evidence/rust.txt:469",
     "referenceAssertions": [
       82,
@@ -11046,7 +11854,7 @@
       161,
       162
     ],
-    "evidence": "evidence/bun.txt:78",
+    "evidence": "evidence/bun.txt:96",
     "rustEvidence": "evidence/rust.txt:464",
     "referenceAssertions": [
       472,
@@ -11066,7 +11874,7 @@
     "assertions": [
       178
     ],
-    "evidence": "evidence/bun.txt:81",
+    "evidence": "evidence/bun.txt:99",
     "rustEvidence": "evidence/rust.txt:465",
     "referenceAssertions": [
       437
@@ -11085,7 +11893,7 @@
       184,
       187
     ],
-    "evidence": "evidence/bun.txt:82",
+    "evidence": "evidence/bun.txt:100",
     "rustEvidence": "evidence/rust.txt:466",
     "referenceAssertions": [
       447,
@@ -11105,7 +11913,7 @@
       174,
       175
     ],
-    "evidence": "evidence/bun.txt:80",
+    "evidence": "evidence/bun.txt:98",
     "rustEvidence": "evidence/rust.txt:467",
     "referenceAssertions": [
       429,
@@ -11125,7 +11933,7 @@
     "assertions": [
       196
     ],
-    "evidence": "evidence/bun.txt:84",
+    "evidence": "evidence/bun.txt:102",
     "rustEvidence": "evidence/rust.txt:468",
     "referenceAssertions": [
       465
@@ -11142,7 +11950,7 @@
     "assertions": [
       165
     ],
-    "evidence": "evidence/bun.txt:79",
+    "evidence": "evidence/bun.txt:97",
     "rustEvidence": "evidence/rust.txt:473",
     "referenceAssertions": [
       489,
@@ -11161,7 +11969,7 @@
     "assertions": [
       199
     ],
-    "evidence": "evidence/bun.txt:85",
+    "evidence": "evidence/bun.txt:103",
     "rustEvidence": "evidence/rust.txt:470",
     "referenceAssertions": [
       661
@@ -11185,7 +11993,9 @@
       636,
       643,
       649
-    ]
+    ],
+    "workstream": "developer tools and process management",
+    "constraint": "implementation gap"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -11205,7 +12015,9 @@
       357,
       362,
       363
-    ]
+    ],
+    "workstream": "developer tools and process management",
+    "constraint": "implementation gap"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -11213,13 +12025,13 @@
     "reference": [
       "../crates/devtools-core/src/dev.rs:309"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "dev.test.ts:295-317",
+    "assertions": [
+      313
+    ],
+    "evidence": "evidence/bun.txt:113",
     "rustEvidence": "evidence/rust.txt:474",
-    "gap": "dev lacks a verified Bun equivalent for only_backend_changes_restart_the_backend",
-    "area": "devtools-core/dev",
     "referenceAssertions": [
       311,
       315,
@@ -11241,13 +12053,14 @@
     "reference": [
       "../crates/devtools-core/src/env.rs:223"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "dev.test.ts:278-289",
+    "assertions": [
+      285,
+      286
+    ],
+    "evidence": "evidence/bun.txt:111",
     "rustEvidence": "evidence/rust.txt:476",
-    "gap": "env lacks a verified Bun equivalent for cargo_config_keys_that_affect_fingerprints_are_found",
-    "area": "devtools-core/env",
     "referenceAssertions": [
       232,
       233
@@ -11259,13 +12072,15 @@
     "reference": [
       "../crates/devtools-core/src/env.rs:201"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "dev.test.ts:264-277",
+    "assertions": [
+      270,
+      275,
+      276
+    ],
+    "evidence": "evidence/bun.txt:110",
     "rustEvidence": "evidence/rust.txt:475",
-    "gap": "env lacks a verified Bun equivalent for scripts_that_export_build_variables_are_reported_but_not_changed",
-    "area": "devtools-core/env",
     "referenceAssertions": [
       213,
       214,
@@ -11279,13 +12094,15 @@
     "reference": [
       "../crates/devtools-core/src/health.rs:111"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "dev.test.ts:329-351",
+    "assertions": [
+      336,
+      345,
+      350
+    ],
+    "evidence": "evidence/bun.txt:116",
     "rustEvidence": "evidence/rust.txt:479",
-    "gap": "health lacks a verified Bun equivalent for a_closed_port_is_unhealthy_without_a_sql_attempt",
-    "area": "devtools-core/health",
     "referenceAssertions": [
       123,
       124
@@ -11297,13 +12114,14 @@
     "reference": [
       "../crates/devtools-core/src/health.rs:102"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "dev.test.ts:323-328",
+    "assertions": [
+      324,
+      327
+    ],
+    "evidence": "evidence/bun.txt:115",
     "rustEvidence": "evidence/rust.txt:477",
-    "gap": "health lacks a verified Bun equivalent for identity_requires_pgrust_in_version",
-    "area": "devtools-core/health",
     "referenceAssertions": [
       103,
       107
@@ -11325,7 +12143,9 @@
     "referenceAssertions": [
       846,
       847
-    ]
+    ],
+    "workstream": "developer tools and process management",
+    "constraint": "implementation gap"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -11339,7 +12159,7 @@
       190,
       191
     ],
-    "evidence": "evidence/bun.txt:83",
+    "evidence": "evidence/bun.txt:101",
     "rustEvidence": "evidence/rust.txt:482",
     "referenceAssertions": [
       852,
@@ -11363,7 +12183,9 @@
       209,
       212,
       215
-    ]
+    ],
+    "workstream": "developer tools and process management",
+    "constraint": "implementation gap"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -11381,7 +12203,9 @@
     "referenceAssertions": [
       228,
       230
-    ]
+    ],
+    "workstream": "developer tools and process management",
+    "constraint": "implementation gap"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -11389,13 +12213,15 @@
     "reference": [
       "../crates/devtools-core/src/process.rs:234"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null,
+    "status": "passed",
+    "fixture": "dev.test.ts:318-322",
+    "assertions": [
+      319,
+      320,
+      321
+    ],
+    "evidence": "evidence/bun.txt:114",
     "rustEvidence": "evidence/rust.txt:483",
-    "gap": "process lacks a verified Bun equivalent for our_own_pid_belongs_to_the_test_binary_and_not_to_something_else",
-    "area": "devtools-core/process",
     "referenceAssertions": [
       237,
       238,
@@ -11414,7 +12240,7 @@
     "assertions": [
       230
     ],
-    "evidence": "evidence/bun.txt:89",
+    "evidence": "evidence/bun.txt:107",
     "rustEvidence": "evidence/rust.txt:484",
     "referenceAssertions": [
       536,
@@ -11442,7 +12268,7 @@
       256,
       257
     ],
-    "evidence": "evidence/bun.txt:90",
+    "evidence": "evidence/bun.txt:108",
     "rustEvidence": "evidence/rust.txt:488",
     "referenceAssertions": [
       618,
@@ -11470,7 +12296,9 @@
     "referenceAssertions": [
       550,
       552
-    ]
+    ],
+    "workstream": "developer tools and process management",
+    "constraint": "implementation gap"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -11489,7 +12317,9 @@
       580,
       588,
       594
-    ]
+    ],
+    "workstream": "developer tools and process management",
+    "constraint": "implementation gap"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -11509,7 +12339,9 @@
       559,
       560,
       561
-    ]
+    ],
+    "workstream": "developer tools and process management",
+    "constraint": "implementation gap"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -11523,7 +12355,7 @@
       260,
       261
     ],
-    "evidence": "evidence/bun.txt:91",
+    "evidence": "evidence/bun.txt:109",
     "rustEvidence": "evidence/rust.txt:489",
     "referenceAssertions": [
       646,
@@ -11542,7 +12374,7 @@
       207,
       209
     ],
-    "evidence": "evidence/bun.txt:86",
+    "evidence": "evidence/bun.txt:104",
     "rustEvidence": "evidence/rust.txt:491",
     "referenceAssertions": [
       161,
@@ -11562,7 +12394,7 @@
     "assertions": [
       212
     ],
-    "evidence": "evidence/bun.txt:87",
+    "evidence": "evidence/bun.txt:105",
     "rustEvidence": "evidence/rust.txt:492",
     "referenceAssertions": [
       154,
@@ -11582,7 +12414,7 @@
       225,
       227
     ],
-    "evidence": "evidence/bun.txt:88",
+    "evidence": "evidence/bun.txt:106",
     "rustEvidence": "evidence/rust.txt:494",
     "referenceAssertions": [
       175,
@@ -11602,7 +12434,7 @@
       72,
       73
     ],
-    "evidence": "evidence/bun.txt:68",
+    "evidence": "evidence/bun.txt:86",
     "rustEvidence": "evidence/rust.txt:453",
     "referenceAssertions": [
       50,
@@ -11625,7 +12457,7 @@
     "assertions": [
       91
     ],
-    "evidence": "evidence/bun.txt:70",
+    "evidence": "evidence/bun.txt:88",
     "rustEvidence": "evidence/rust.txt:452",
     "referenceAssertions": [
       84
@@ -11645,7 +12477,7 @@
       148,
       149
     ],
-    "evidence": "evidence/bun.txt:76",
+    "evidence": "evidence/bun.txt:94",
     "rustEvidence": "evidence/rust.txt:455",
     "referenceAssertions": [
       159,
@@ -11667,7 +12499,7 @@
       112,
       113
     ],
-    "evidence": "evidence/bun.txt:72",
+    "evidence": "evidence/bun.txt:90",
     "rustEvidence": "evidence/rust.txt:450",
     "referenceAssertions": [
       111,
@@ -11687,7 +12519,7 @@
       118,
       119
     ],
-    "evidence": "evidence/bun.txt:73",
+    "evidence": "evidence/bun.txt:91",
     "rustEvidence": "evidence/rust.txt:451",
     "referenceAssertions": [
       120,
@@ -11707,7 +12539,7 @@
       87,
       88
     ],
-    "evidence": "evidence/bun.txt:69",
+    "evidence": "evidence/bun.txt:87",
     "rustEvidence": "evidence/rust.txt:454",
     "referenceAssertions": [
       67,
@@ -11730,7 +12562,7 @@
       107,
       108
     ],
-    "evidence": "evidence/bun.txt:71",
+    "evidence": "evidence/bun.txt:89",
     "rustEvidence": "evidence/rust.txt:457",
     "referenceAssertions": [
       92,
@@ -11760,7 +12592,7 @@
       132,
       133
     ],
-    "evidence": "evidence/bun.txt:75",
+    "evidence": "evidence/bun.txt:93",
     "rustEvidence": "evidence/rust.txt:456",
     "referenceAssertions": [
       136,
