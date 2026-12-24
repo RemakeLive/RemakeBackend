@@ -9,6 +9,8 @@
     "migrate": "bun server.ts migrate"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1197.0",
+    "@aws-sdk/s3-request-presigner": "^3.1197.0",
     "better-auth": "^1.7.32",
     "fast-xml-parser": "^5.12.2",
     "hono": "^5.0.5",

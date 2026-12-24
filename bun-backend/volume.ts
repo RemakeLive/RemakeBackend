@@ -87,6 +87,11 @@ export class Volume {
       throw Error("invalid content");
     return bytes;
   }
+  deleteVersion(key: string, version: string) {
+    this.download(key, version);
+    fs.unlinkSync(this.object(key));
+    sync(this.dir);
+  }
   capture(key: string, size: number) {
     const path = this.object(key);
     if (!size || regular(path, maxBytes) !== size) throw Error("invalid size");
