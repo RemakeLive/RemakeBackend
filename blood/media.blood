@@ -1,0 +1,63 @@
+namespace remake
+
+// Display dimensions only. No image decoding, upload or file admission.
+@derive(std.Json)
+struct ImageInfo { mime: str, width: u64, height: u64 }
+
+fn number_at(bytes: [u8], offset: u64, size: u64, little: bool) -> u64 {
+    if offset > bytes.len() || size > bytes.len()-offset || size > 4 { return 0 }
+    let n = 0u64
+    for j in 0..size {
+        let index = if little { size-j-1 } else { j }
+        n = n*256 + bytes[offset+index].to_u64()
+    }
+    n
+}
+
+fn dimensions(mime: str, width: u64, height: u64) -> str {
+    if width == 0 || height == 0 || width > 4096 || height > 4096 { return error("dimensionsOutOfRange") }
+    std.json.encode(ImageInfo { mime: mime.clone(), width, height })
+}
+
+fn inspect_bytes(b: [u8]) -> str {
+    let bad = error("malformedHeader")
+    if b.len() == 0 { return error("empty") }
+    if b.len() > 524288 { return error("tooLarge") }
+    if std.bytes.starts_with(b,b"\x89PNG\r\n\x1a\n") {
+        if b.len() < 24 || !std.bytes.starts_with(b[12..b.len()],b"IHDR") { return bad }
+        return dimensions("image/png",number_at(b,16,4,false),number_at(b,20,4,false))
+    }
+    if std.bytes.starts_with(b,b"\xff\xd8\xff") {
+        let i = 2u64
+        while i+4 <= b.len() {
+            if b[i] != 255 { return bad }
+            let marker = b[i+1]
+            if marker == 255 { i += 1; continue }
+            let size = number_at(b,i+2,2,false)
+            if size < 2 || marker == 218 { return bad }
+            if marker >= 192 && marker <= 207 && marker != 196 && marker != 200 && marker != 204 {
+                if i+9 > b.len() { return bad }
+                return dimensions("image/jpeg",number_at(b,i+7,2,false),number_at(b,i+5,2,false))
+            }
+            i += 2+size
+        }
+        return bad
+    }
+    if b.len() >= 12 && std.bytes.starts_with(b,b"RIFF") && std.bytes.starts_with(b[8..b.len()],b"WEBP") {
+        let chunk = b[12..b.len()]
+        if b.len() >= 30 && std.bytes.starts_with(chunk,b"VP8 ") {
+            if number_at(b,23,3,false) != 0x9d012a { return bad }
+            return dimensions("image/webp",number_at(b,26,2,true)%16384,number_at(b,28,2,true)%16384)
+        }
+        if b.len() >= 25 && std.bytes.starts_with(chunk,b"VP8L") {
+            if b[20] != 47 { return bad }
+            let packed = number_at(b,21,4,true)
+            return dimensions("image/webp",packed%16384+1,(packed/16384)%16384+1)
+        }
+        if b.len() >= 30 && std.bytes.starts_with(chunk,b"VP8X") {
+            return dimensions("image/webp",number_at(b,24,3,true)+1,number_at(b,27,3,true)+1)
+        }
+        return bad
+    }
+    error("unsupportedFormat")
+}

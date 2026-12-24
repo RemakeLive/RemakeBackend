@@ -16,6 +16,7 @@ struct Edit {
     limit: Option<i64>
     after: Option<str>
     requireEpoch: Option<bool>
+    headers: Option<Conditions>
 }
 
 @derive(sql.Row)

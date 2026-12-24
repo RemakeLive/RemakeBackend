@@ -38,6 +38,7 @@ struct Request {
 }
 
 fn dispatch(req: Request) -> str {
+    if req.op == "libraryPaths" || req.op == "pageQuery" || req.op == "publisherQuery" || req.op == "overview" { return wire_command(req) }
     if req.op == "planView" {
         let .Some(u) = req.usage else { return invalid() }
         return display_plan(req.text,u)

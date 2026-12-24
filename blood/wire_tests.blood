@@ -1,0 +1,61 @@
+namespace remake
+
+test "only_one_canonical_strong_precondition_is_accepted" {
+    for v in ["1","W/\"1\"","\"01\"","\"0\"","*","\"1\",\"2\""] {
+        assert precondition([v.clone()],[]).status == 400
+    }
+    let valid = precondition(["\"42\""],[])
+    assert valid.status == 200 && valid.number == .Some(42)
+    assert precondition(["\"42\"","\"42\""],[]).status == 400
+    assert precondition([],[]).status == 428
+    assert precondition([],["*"]).status == 200
+}
+
+test "optional_epoch_requires_one_canonical_nonnegative_i64" {
+    assert epoch_header([]).status == 200 && epoch_header([]).number is .None
+    for v in ["","00","+1","-1","1 ","1,2","9223372036854775808"] {
+        assert epoch_header([v.clone()]).status == 400
+    }
+    for v in ["0","1","9223372036854775807"] {
+        let result = epoch_header([v.clone()])
+        assert result.status == 200 && result.number == .Some(std.num.parse_u64(v)?.to_i64())
+        assert epoch_header([v.clone(),v.clone()]).status == 400
+    }
+}
+
+test "requests_accept_only_limit_and_cursor" {
+    let start = parse_page("")
+    let supplied = parse_page("limit=5&cursor=abc")
+    assert start is .Some(_) && supplied is .Some(_)
+    if start is .Some(a) { assert a.limit == .Some(50) && a.cursor is .None }
+    if supplied is .Some(b) { assert b.limit == .Some(5) && b.cursor == .Some("abc") }
+    for s in ["limit=0","limit=51","limit=x","limit=","q=a","limit=1&limit=2"] { assert parse_page(s) is .None }
+}
+
+test "admin_page_limits_accept_only_bounded_values" {
+    assert admin_limit(.None) == .Some(50)
+    assert admin_limit(.Some(1)) == .Some(1) && admin_limit(.Some(100)) == .Some(100)
+    assert admin_limit(.Some(0)) is .None && admin_limit(.Some(-5)) is .None
+    assert admin_limit(.Some(101)) is .None && admin_limit(.Some(10000)) is .None
+}
+
+test "publisher_status_filter_rejects_unknown_values" {
+    for s in ["pending","approved","suspended"] { assert publisher_filter(s) }
+    for s in ["PENDING","","pending,approved","pending' OR '1'='1"] { assert !publisher_filter(s) }
+}
+
+test "overview_response_uses_stable_camel_case_keys" {
+    let view = Overview { contractVersion: 1, publishers: PublisherCounts { pending: 1, approved: 2, suspended: 3 },
+        releases: ReleaseCounts { awaitingVerification: 0, integrityPassed: 0, antivirusPassed: 4, reviewApproved: 5, reviewRejected: 6, rejected: 0 },
+        pendingKeys: 7, auditEvents: 8 }
+    let expected = json(r#"{"contractVersion":1,"publishers":{"pending":1,"approved":2,"suspended":3},"releases":{"awaitingVerification":0,"integrityPassed":0,"antivirusPassed":4,"reviewApproved":5,"reviewRejected":6,"rejected":0},"pendingKeys":7,"auditEvents":8}"#)?
+    assert equivalent(json(std.json.encode(view))?,expected)
+}
+
+test "library_paths" {
+    let p = sync_library_paths()
+    assert p.collection == "automation-profiles" && p.key == "library"
+    assert p.head == "api/v1/native/sync/head"
+    assert p.changes == "api/v1/native/sync/changes"
+    assert p.list == "api/v1/native/sync/collections/automation-profiles"
+}

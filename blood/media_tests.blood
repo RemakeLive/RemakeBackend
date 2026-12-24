@@ -1,0 +1,27 @@
+namespace remake
+
+test "accepts_png_jpeg_and_webp_with_header_dimensions" {
+    assert inspect_bytes(b"\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR\x00\x00\x00\x40\x00\x00\x00\x20\x08\x06\x00\x00\x00\x00\x00\x00\x00") == r#"{"mime":"image/png","width":64,"height":32}"#
+    assert inspect_bytes(b"\xff\xd8\xff\xe0\x00\x10\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\xff\xc0\x00\x11\x08\x00\xb4\x01\x40\x03\x01\x22\x00\x02\x11\x01\x03\x11\x01") == r#"{"mime":"image/jpeg","width":320,"height":180}"#
+    assert inspect_bytes(b"RIFF\x1a\x00\x00\x00WEBPVP8 \x0e\x00\x00\x00\x10\x02\x00\x9d\x01\x2a\x80\x00\x60\x00") == r#"{"mime":"image/webp","width":128,"height":96}"#
+}
+
+test "detects_format_from_bytes_not_from_claims_and_refuses_svg" {
+    assert inspect_bytes(b"<svg xmlns=\"http://www.w3.org/2000/svg\"></svg>") == error("unsupportedFormat")
+    assert inspect_bytes(b"GIF89a........") == error("unsupportedFormat")
+}
+
+test "enforces_size_and_dimension_bounds" {
+    assert inspect_bytes(b"") == error("empty")
+    let zeros = std.text.repeat("\u{0}",524289)
+    let bytes: [u8] = zeros
+    assert inspect_bytes(bytes) == error("tooLarge")
+    assert inspect_bytes(b"\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR\x00\x00\x00\x00\x00\x00\x00\x0a") == error("dimensionsOutOfRange")
+    assert inspect_bytes(b"\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR\x00\x00\x10\x01\x00\x00\x00\x0a") == error("dimensionsOutOfRange")
+}
+
+test "truncated_or_inconsistent_headers_are_malformed" {
+    assert inspect_bytes(b"\x89PNG\r\n\x1a\n\x00\x00\x00\x0dXXXX\x00\x00\x00\x0a\x00\x00\x00\x0a") == error("malformedHeader")
+    assert inspect_bytes(b"\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR\x00\x00\x00\x0a") == error("malformedHeader")
+    assert inspect_bytes(b"RIFF\x1a\x00\x00\x00WEBPVP8 \x0e\x00\x00\x00\x10\x02\x00\x00\x01\x2a\x0a\x00\x0a\x00") == error("malformedHeader")
+}

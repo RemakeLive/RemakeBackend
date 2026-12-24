@@ -1,0 +1,88 @@
+namespace remake
+
+// Parse header values after transport decoding. Keep duplicates visible to callers.
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct Conditions { ifMatch: Vec<str>, ifNoneMatch: Vec<str>, writeEpoch: Vec<str> }
+@derive(std.Json)
+struct ParsedHeader { status: u16, number: Option<i64> }
+
+fn header_number(raw: str, allow_zero: bool) -> ParsedHeader {
+    let bad = ParsedHeader { status: 400, number: .None }
+    let n = std.num.parse_u64(raw) catch { _ => return bad }
+    if n > 9223372036854775807u64 || (!allow_zero && n == 0) || raw != "$n" { return bad }
+    ParsedHeader { status: 200, number: .Some(n.to_i64()) }
+}
+
+fn precondition(positive: Vec<str>, negative: Vec<str>) -> ParsedHeader {
+    if positive.len() == 0 && negative.len() == 0 { return ParsedHeader { status: 428, number: .None } }
+    if positive.len() == 0 && negative.len() == 1 && negative[0] == "*" {
+        return ParsedHeader { status: 200, number: .None }
+    }
+    let bad = ParsedHeader { status: 400, number: .None }
+    if positive.len() != 1 || negative.len() != 0 { return bad }
+    let bytes: [u8] = positive[0]
+    if bytes.len() < 3 || bytes[0] != 34 || bytes[bytes.len()-1] != 34 { return bad }
+    header_number(std.text.from_utf8_slice(bytes[1..bytes.len()-1]) ?? "",false)
+}
+
+fn epoch_header(values: Vec<str>) -> ParsedHeader {
+    if values.len() == 0 { return ParsedHeader { status: 200, number: .None } }
+    if values.len() != 1 { return ParsedHeader { status: 400, number: .None } }
+    header_number(values[0],true)
+}
+
+fn parse_page(raw: str) -> Option<Filters> {
+    let .Some(f) = parse_filters(raw,["limit","cursor"]) else { return .None }
+    if (f.limit ?? 50u64) > 50 { return .None }
+    f.limit = .Some(f.limit ?? 50u64)
+    .Some(f)
+}
+
+// Data transfer types only. Never connected to account or administrative storage.
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct PublisherCounts { pending: u64, approved: u64, suspended: u64 }
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct ReleaseCounts { awaitingVerification: u64, integrityPassed: u64, antivirusPassed: u64, reviewApproved: u64, reviewRejected: u64, rejected: u64 }
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct Overview { contractVersion: u64, publishers: PublisherCounts, releases: ReleaseCounts, pendingKeys: u64, auditEvents: u64 }
+
+fn admin_limit(n: Option<i64>) -> Option<i64> {
+    let value = n ?? 50i64
+    if value < 1 || value > 100 { return .None }
+    .Some(value)
+}
+
+fn publisher_filter(status: str) -> bool {
+    status == "pending" || status == "approved" || status == "suspended"
+}
+
+@derive(std.Json)
+struct LibraryPaths { collection: str, key: str, head: str, changes: str, list: str, record: str }
+
+fn sync_library_paths() -> LibraryPaths {
+    let prefix = "api/v1/native/sync"
+    let name = "automation-profiles"
+    let list = "$prefix/collections/$name"
+    LibraryPaths { collection: name, key: "library", head: "$prefix/head", changes: "$prefix/changes", list: list.clone(), record: "$list/library" }
+}
+
+fn wire_command(req: Request) -> str {
+    if req.op == "libraryPaths" { return std.json.encode(sync_library_paths()) }
+    if req.op == "pageQuery" { return std.json.encode(parse_page(req.text ?? "")) }
+    if req.op == "publisherQuery" {
+        if req.text is .Some(t) { if !publisher_filter(t) { return invalid() } }
+        let n = req.limit ?? 50u64
+        if n > 100 { return invalid() }
+        let .Some(size) = admin_limit(.Some(n.to_i64())) else { return invalid() }
+        return std.json.encode(size)
+    }
+    let .Some(v) = req.values else { return invalid() }
+    if v.len() != 1 { return invalid() }
+    let view = std.json.decode<Overview>(std.json.encode(v[0])) catch { _ => return invalid() }
+    if view.contractVersion != 1 { return invalid() }
+    std.json.encode(view)
+}

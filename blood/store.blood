@@ -85,6 +85,11 @@ pub fn main() -> u8 {
         try {
             let args = std.os.args()
             if args.len() > 1 { return 2u8 }
+            if args.len() == 1 && args[0] == "inspect" {
+                let bytes = std.sys.Stdio.read_all_bytes(524289)?
+                std.sys.Stdio.write_out(inspect_bytes(bytes.view_of()))?
+                return 0u8
+            }
             let command = if args.len() == 1 { args[0].clone() } else {
                 let input = std.sys.Stdio.read_all_bytes(1048576)?
                 trimmed(std.bytes.to_str(input.view_of()) ?? "")
@@ -99,6 +104,18 @@ pub fn main() -> u8 {
                 if std.text.starts_with(command,"sync ") {
                     let raw: [u8] = command
                     let edit = std.json.decode<Edit>(std.text.from_utf8_slice(raw[5..raw.len()]) ?? "") catch { _ => return 2u8 }
+                    if edit.headers is .Some(headers) {
+                        if edit.expected is .Some(_) || edit.epoch is .Some(_) { return 2u8 }
+                        let pre = precondition(headers.ifMatch,headers.ifNoneMatch)
+                        let epoch = epoch_header(headers.writeEpoch)
+                        if pre.status != 200 || epoch.status != 200 {
+                            let status = if pre.status != 200 { pre.status } else { epoch.status }
+                            std.sys.Stdio.write_out(std.json.encode(ParsedHeader { status, number: .None }))?
+                            return 0u8
+                        }
+                        edit.expected = pre.number
+                        edit.epoch = epoch.number
+                    }
                     let answer = journal("lab",edit,Budget { records: 1000, bytes: 8388608, changes: 10000, change_bytes: 16777216 })?
                     std.sys.Stdio.write_out(answer)?
                     return 0u8
