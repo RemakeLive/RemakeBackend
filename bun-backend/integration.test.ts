@@ -240,6 +240,31 @@ test("migrate, serve, isolate two users, fence writes, restart and sign in", asy
         })
       ).status,
     ).toBe(200);
+    const { client } = await import("./client");
+    const { library } = await client(dir + "/sdk", origin, again);
+    const draft = { ...document, id: "sdk-template" };
+    const createdSdk = await library.create("template", draft);
+    expect((await library.read(createdSdk.id)).document).toEqual(draft);
+    expect(
+      (await library.list({ kind: "template" })).items.some(
+        (x) => x.id === createdSdk.id,
+      ),
+    ).toBe(true);
+    expect(
+      (
+        await library.update(
+          createdSdk.id,
+          "template",
+          { ...draft, title: "Edited" },
+          1,
+        )
+      ).revision,
+    ).toBe(2);
+    expect(
+      (await library.versions(createdSdk.id)).items.map((x) => x.revision),
+    ).toEqual([1, 2]);
+    await library.delete(createdSdk.id, 2);
+    await expect(library.read(createdSdk.id)).rejects.toThrow("404");
     const db = new Database(dir + "/experimental.sqlite");
     db.run("DROP TABLE cloud_notifications");
     db.close();

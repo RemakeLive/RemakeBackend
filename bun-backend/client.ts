@@ -55,7 +55,8 @@ export async function request(
   headers: Record<string, string>,
   method = "GET",
   body?: string,
-  maxBytes = 16 * 1024 * 1024,
+  maxBytes = (path.startsWith("/api/v2/") ? 32 : 16) * 1024 * 1024,
+  noContent = false,
 ) {
   loopback(origin);
   if (!path.startsWith("/api/") || new URL(origin + path).origin !== origin)
@@ -67,6 +68,11 @@ export async function request(
     redirect: "error",
     signal: AbortSignal.timeout(10000),
   });
+  if (noContent) {
+    await r.body?.cancel();
+    if (r.status !== 204) throw new ResponseError(r.status);
+    return;
+  }
   if (!r.ok || !r.body) {
     await r.body?.cancel();
     throw new ResponseError(
@@ -147,6 +153,9 @@ export async function client(root: string, origin: string, cookie: string) {
   return {
     accountId: id,
     origin,
+    library: privateLibrary(origin, headers),
+    exportV2: async () =>
+      validateExport(await request(origin, "/api/v2/me/export", headers), id),
     plan: async () =>
       planResponse.parse(await request(origin, "/api/v1/me/plan", headers)),
     head: async () =>
@@ -492,9 +501,9 @@ const pluginEntry = summaryItem.extend({
 const meta = z.strictObject({
   id: z.guid(),
   kind: z.enum(["template", "profile"]),
-  slug: z.string(),
-  revision: z.int().positive(),
-  title: z.string(),
+  slug: z.string().refine((v) => keyOk("rule-templates", v)),
+  revision: z.int().positive().max(100),
+  title: z.string().refine((v) => !!v.trim() && Buffer.byteLength(v) <= 120),
   sha256: z.string().regex(/^[0-9a-f]{64}$/),
   status: z.literal("published"),
 });
@@ -659,4 +668,247 @@ export class PublicCatalog {
       throw Error("Protocol");
     return doc;
   }
+}
+const guid = z.guid().refine((s) => s === s.toLowerCase());
+const rev = meta.shape.revision;
+const privateMeta = meta.extend({
+  id: guid,
+  status: z.enum(["draft", "pending", "published", "withdrawn", "rejected"]),
+  forkOf: z
+    .strictObject({
+      documentId: guid.refine(
+        (s) => s !== "00000000-0000-0000-0000-000000000000",
+      ),
+      revision: rev,
+    })
+    .optional(),
+});
+const view = privateMeta
+  .extend({ document: z.json() })
+  .refine(
+    (d) =>
+      valid(
+        d.kind === "template" ? "rule-templates" : "profiles",
+        d.slug,
+        d.document,
+      ) && digest(canonical(d.document)) === d.sha256,
+  );
+export function validateExport(value: unknown, account: string) {
+  const data = z
+    .looseObject({
+      schemaVersion: z.literal(2),
+      account: z.looseObject({
+        profile: z.looseObject({ id: z.literal(account) }),
+      }),
+      workspaceSync: snapshot,
+      library: z.strictObject({ items: z.array(view).max(10000) }),
+    })
+    .parse(value);
+  let last = "",
+    revision = 0;
+  for (const item of data.library.items) {
+    if (item.id < last || (item.id === last && item.revision <= revision))
+      throw Error("Protocol");
+    last = item.id;
+    revision = item.revision;
+  }
+  return data;
+}
+export function blockers(value: unknown, after?: string) {
+  const page = z
+    .strictObject({
+      cloudRoles: z.array(z.enum(["admin", "moderator"])),
+      memberships: z
+        .array(
+          z.strictObject({
+            publisherId: guid,
+            namespace: z.string().regex(/^[a-z][a-z0-9-]{0,61}[a-z0-9]$/),
+            role: z.enum(["owner", "admin", "publisher", "viewer"]),
+          }),
+        )
+        .max(100),
+      nextAfter: guid.nullable(),
+    })
+    .parse(value);
+  if (new Set(page.cloudRoles).size !== page.cloudRoles.length)
+    throw Error("Protocol");
+  let last = guid.optional().parse(after) ?? "";
+  for (const m of page.memberships) {
+    if (m.publisherId <= last) throw Error("Protocol");
+    last = m.publisherId;
+  }
+  if (
+    page.nextAfter &&
+    (page.memberships.length !== 100 || page.nextAfter !== last)
+  )
+    throw Error("Protocol");
+  return page;
+}
+function privateLibrary(origin: string, headers: Record<string, string>) {
+  const base = "/api/v2/library/documents",
+    path = (id: string) => base + "/" + guid.parse(id),
+    history = (id: string) => path(id) + "/versions";
+  const version = (id: string, n: number) => history(id) + "/" + rev.parse(n);
+  const conditional = (n: number) => ({
+    ...headers,
+    "if-match": '"' + rev.parse(n) + '"',
+  });
+  const filters = z.strictObject({
+    kind: meta.shape.kind.optional(),
+    q: z
+      .string()
+      .refine((s) => Buffer.byteLength(s) <= 100)
+      .optional(),
+    after: guid.optional(),
+  });
+  const ack = z.strictObject({
+    id: guid,
+    revision: rev,
+    status: z.literal("draft"),
+  });
+  function check(kind: "template" | "profile", document: unknown) {
+    const id = z.object({ id: z.string() }).parse(document).id;
+    if (
+      !valid(
+        meta.shape.kind.parse(kind) === "template"
+          ? "rule-templates"
+          : "profiles",
+        id,
+        document,
+      )
+    )
+      throw Error("Invalid document");
+  }
+  return {
+    async list(params: z.input<typeof filters> = {}) {
+      const query = new URLSearchParams();
+      for (const [k, v] of Object.entries(filters.parse(params)))
+        if (v !== undefined) query.set(k, v);
+      const page = z
+        .strictObject({
+          items: z.array(privateMeta).max(50),
+          nextCursor: guid.nullable(),
+        })
+        .parse(
+          await request(
+            origin,
+            base + (query.size ? "?" + query : ""),
+            headers,
+          ),
+        );
+      let last = params.after ?? "";
+      for (const item of page.items) {
+        if (item.id <= last || (params.kind && item.kind !== params.kind))
+          throw Error("Protocol");
+        last = item.id;
+      }
+      if (
+        page.nextCursor &&
+        (page.items.length !== 50 || page.nextCursor !== last)
+      )
+        throw Error("Protocol");
+      return page;
+    },
+    async read(id: string, n?: number) {
+      const data = view.parse(
+        await request(
+          origin,
+          n === undefined ? path(id) : version(id, n),
+          headers,
+        ),
+      );
+      if (data.id !== id || (n !== undefined && data.revision !== n))
+        throw Error("Protocol");
+      return data;
+    },
+    async versions(id: string, after?: number) {
+      const data = z
+        .strictObject({
+          items: z.array(privateMeta).max(50),
+          nextCursor: rev.nullable(),
+        })
+        .parse(
+          await request(
+            origin,
+            history(id) +
+              (after === undefined ? "" : "?after=" + rev.parse(after)),
+            headers,
+          ),
+        );
+      let last = after ?? 0;
+      for (const item of data.items) {
+        if (
+          item.id !== id ||
+          item.revision <= last ||
+          item.kind !== data.items[0].kind ||
+          item.slug !== data.items[0].slug
+        )
+          throw Error("Protocol");
+        last = item.revision;
+      }
+      if (
+        data.nextCursor !== null &&
+        (data.items.length !== 50 || data.nextCursor !== last)
+      )
+        throw Error("Protocol");
+      return data;
+    },
+    async create(kind: "template" | "profile", document: unknown) {
+      check(kind, document);
+      const data = ack.parse(
+        await request(
+          origin,
+          base,
+          headers,
+          "POST",
+          JSON.stringify({ kind, document }),
+        ),
+      );
+      if (data.revision !== 1) throw Error("Protocol");
+      return data;
+    },
+    async update(
+      id: string,
+      kind: "template" | "profile",
+      document: unknown,
+      n: number,
+    ) {
+      check(kind, document);
+      const data = ack.parse(
+        await request(
+          origin,
+          path(id),
+          conditional(n),
+          "PUT",
+          JSON.stringify({ document }),
+        ),
+      );
+      if (data.id !== id || data.revision !== n + 1) throw Error("Protocol");
+      return data;
+    },
+    submit: (id: string, n: number) =>
+      request(
+        origin,
+        version(id, n) + "/submit",
+        headers,
+        "POST",
+        undefined,
+        0,
+        true,
+      ),
+    withdraw: (id: string, n: number, reason: string) =>
+      request(
+        origin,
+        version(id, n) + "/withdraw",
+        headers,
+        "POST",
+        JSON.stringify({
+          reason: z.string().trim().min(1).max(500).parse(reason),
+        }),
+        0,
+        true,
+      ),
+    delete: (id: string, n: number) =>
+      request(origin, path(id), conditional(n), "DELETE", undefined, 0, true),
+  };
 }

@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { Database } from "bun:sqlite";
-import { client, PublicCatalog } from "./client";
+import { client, PublicCatalog, request, blockers } from "./client";
 import { planResponse } from "./discovery";
 import { view } from "./store";
 const cleanup: (() => void)[] = [];
@@ -335,4 +335,343 @@ test("variables_are_discovered_as_an_optional_collection_and_staged_through_the_
       session.write(collection, "apiKey", { schemaVersion: 1, ...bad }, null),
     ).rejects.toThrow();
   expect(other.requests).toHaveLength(1);
+});
+import { digest } from "./wire";
+import { canonical } from "./portable";
+const uuid = (n: number) =>
+  "00000000-0000-0000-0000-" + n.toString(16).padStart(12, "0");
+const documentBody = {
+  templateVersion: 1,
+  id: "gift-rule",
+  title: "Gift rule",
+  actions: [
+    {
+      name: "Log",
+      typeId: "core.log",
+      enabled: false,
+      config: { message: "Hello" },
+    },
+  ],
+  event: {
+    name: "Chat",
+    enabled: false,
+    trigger: "tiktok.chat",
+    filters: [],
+    cooldownMs: 0,
+    cooldownScope: "global",
+    runMode: "all",
+  },
+};
+const metadata = (id = uuid(4), revision = 1, status = "draft") => ({
+  id,
+  revision,
+  status,
+  slug: "gift-rule",
+  kind: "template",
+  title: "Gift rule",
+  sha256: "a".repeat(64),
+});
+const doc = (id = uuid(4), n = 1, status = "draft") => ({
+  ...metadata(id, n, status),
+  document: documentBody,
+  sha256: digest(canonical(documentBody)),
+});
+test("deletion_blocker_pages_reject_invalid_roles_and_cursors", () => {
+  const member = { publisherId: uuid(1), namespace: "example", role: "owner" };
+  const page = {
+    cloudRoles: ["admin"],
+    memberships: [member],
+    nextAfter: null,
+  };
+  expect<unknown>(blockers(page)).toEqual(page);
+  for (const v of [
+    { memberships: [member, member] },
+    { nextAfter: uuid(1) },
+    { cloudRoles: ["admin", "admin"] },
+  ])
+    expect(() => blockers({ ...page, ...v })).toThrow();
+  expect(() => blockers({ ...page, cloudRoles: [] }, uuid(1))).toThrow();
+});
+test("workspace_snapshot_and_changes_validate_complete_identity_and_cursor_links", async () => {
+  const row = record(3, dark);
+  for (const body of [
+    { schemaVersion: 1, cursor: 3, records: [] },
+    { schemaVersion: 2, cursor: -1, records: [] },
+    { schemaVersion: 2, cursor: 2, records: [row] },
+    { schemaVersion: 2, cursor: 3, records: [row, row] },
+    {
+      schemaVersion: 2,
+      cursor: 3,
+      records: [],
+      origin: "https://other.example",
+    },
+  ]) {
+    const api = await fixture(me, body).session();
+    await expect(api.snapshot()).rejects.toThrow();
+  }
+  for (const body of [
+    { changes: [row], cursor: 2, has_more: false },
+    { changes: [row, row], cursor: 3, has_more: false },
+    { changes: [], cursor: 3, has_more: false },
+    { changes: [], cursor: 2, has_more: true },
+    { changes: [], cursor: 2, hasMore: false },
+  ]) {
+    const api = await fixture(me, body).session();
+    await expect(api.feed(2)).rejects.toThrow();
+  }
+  const api = await fixture(me, {
+    changes: [],
+    cursor: 3,
+    has_more: false,
+  }).session();
+  expect((await api.feed(3)).cursor).toBe(3);
+});
+test("v2_account_export_rejects_other_account_and_invalid_workspace", async () => {
+  const good = {
+    schemaVersion: 2,
+    account: { profile: me },
+    workspaceSync: { schemaVersion: 2, cursor: 0, records: [] },
+    library: { items: [] },
+  };
+  for (const v of [
+    { schemaVersion: 1 },
+    { account: { profile: { id: "account-b" } } },
+    { workspaceSync: { ...good.workspaceSync, records: [record(1, null)] } },
+  ]) {
+    const api = await fixture(me, { ...good, ...v }).session();
+    await expect(api.exportV2()).rejects.toThrow();
+  }
+  const f = fixture(me, good);
+  expect<unknown>(await (await f.session()).exportV2()).toEqual(good);
+  expect(f.requests[1].path).toBe("/api/v2/me/export");
+});
+test("account_export_response_limit_allows_large_bounded_payloads", async () => {
+  const body = { payload: "x".repeat(1024 * 1024) };
+  const api = await fixture(me, body, body).session();
+  expect(
+    (await request(api.origin, "/api/v1/me/export", {})).payload.length,
+  ).toBe(1024 * 1024);
+  await expect(
+    request(api.origin, "/api/v1/me/export", {}, "GET", undefined, 1024 * 1024),
+  ).rejects.toThrow("Oversized");
+});
+test("v2_response_limit_checks_declared_and_streamed_bytes", async () => {
+  const { createServer } = await import("node:http");
+  const { once } = await import("node:events");
+  let count = 0;
+  const server = createServer((req, res) => {
+    count++;
+    if (count === 1) return res.end(JSON.stringify(me));
+    if (count === 2) {
+      res.writeHead(200, { "Content-Length": String(32 * 1024 * 1024 + 1) });
+      res.write("{}");
+      return;
+    }
+    res.writeHead(200, { "Transfer-Encoding": "chunked" });
+    res.write('{"source":"');
+    res.end("x".repeat(4096) + '"}');
+  });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const addr = server.address();
+  if (!addr || typeof addr === "string") throw Error("Missing listener");
+  const dir = mkdtempSync(join(tmpdir(), "response-"));
+  cleanup.push(() => {
+    server.closeAllConnections();
+    server.close();
+    rmSync(dir, { recursive: true });
+  });
+  const api = await client(
+    dir,
+    "http://127.0.0.1:" + addr.port,
+    "local=fixture",
+  );
+  await expect(api.snapshot()).rejects.toThrow("Oversized");
+  await expect(
+    request(api.origin, "/api/v2/sync/export", {}, "GET", undefined, 1024),
+  ).rejects.toThrow("Oversized");
+});
+test("document_pages_and_reads_reject_malformed_metadata_identity_and_source", async () => {
+  const id = uuid(4),
+    item = metadata(id),
+    page = { items: [], nextCursor: null };
+  for (const body of [
+    { ...page, items: [item, item] },
+    { ...page, nextCursor: id },
+    { items: [] },
+    { ...page, authority: true },
+  ]) {
+    const api = await fixture(me, body).session();
+    await expect(api.library.list({ kind: "template" })).rejects.toThrow();
+  }
+  const d = doc(id, 2),
+    bad = structuredClone(d);
+  Object.assign(bad.document.actions[0].config, {
+    token: "literal-private-token",
+  });
+  for (const body of [
+    doc(uuid(5), 2),
+    { ...d, document: { ...documentBody, id: "another-rule" } },
+    { ...d, trusted: true },
+    bad,
+    { ...d, sha256: "not-a-digest" },
+    doc(id, 1),
+  ]) {
+    const api = await fixture(me, body).session();
+    await expect(api.library.read(id, 2)).rejects.toThrow();
+  }
+  const row = metadata(id, 2);
+  for (const body of [
+    { ...page, items: [row, row] },
+    { ...page, items: [metadata(uuid(5), 2)] },
+    { ...page, nextCursor: 2 },
+  ]) {
+    const api = await fixture(me, body).session();
+    await expect(api.library.versions(id, 1)).rejects.toThrow();
+  }
+});
+test("library_documents_accept_fork_provenance_only_on_private_metadata", async () => {
+  const id = uuid(77),
+    forkOf = { documentId: uuid(78), revision: 2 },
+    forked = { ...doc(id), forkOf };
+  const f = fixture(
+    me,
+    forked,
+    { items: [{ ...metadata(id), forkOf }], nextCursor: null },
+    { ...forked, forkOf: { ...forkOf, parentId: "x" } },
+    { ...forked, forkOf: { ...forkOf, revision: 0 } },
+    doc(id),
+    { ...doc(id, 1, "published"), forkOf },
+  );
+  const { library } = await f.session();
+  expect<unknown>(await library.read(id)).toEqual(forked);
+  expect((await library.list()).items[0].forkOf).toEqual(forkOf);
+  for (let i = 0; i < 2; i++) await expect(library.read(id)).rejects.toThrow();
+  expect<unknown>(await library.read(id)).toEqual(doc(id));
+  await expect(f.catalog.document(id)).rejects.toThrow();
+});
+test("invalid_portable_input_never_dispatches_or_selects_an_external_origin", async () => {
+  const f = fixture(me),
+    api = await f.session();
+  for (const [collection, key, value] of [
+    ["other", k, dark],
+    [c, "../desktop", dark],
+    [c, k, { ...dark, registryUrl: "https://other.example" }],
+    [
+      "plugin-settings",
+      "acme.plugin",
+      {
+        schemaVersion: 1,
+        pluginId: "acme.plugin",
+        settings: { token: "literal-secret" },
+      },
+    ],
+  ] as const)
+    await expect(api.write(collection, key, value, null)).rejects.toThrow(
+      "Invalid edit",
+    );
+  await expect(api.feed(-1)).rejects.toThrow();
+  await expect(api.write(c, k, null, 0)).rejects.toThrow();
+  await expect(api.write(c, k, dark, 0)).rejects.toThrow();
+  expect(f.requests).toHaveLength(1);
+  for (const origin of [
+    "http://example.test",
+    "https://cloud.example/path",
+    "https://user:password@cloud.example",
+    "https://cloud.example/?next=https://other.example",
+  ])
+    expect(() => new PublicCatalog(origin)).toThrow();
+});
+test("added_methods_fail_closed_before_dispatch_and_require_real_no_content_success", async () => {
+  const f = fixture(me, { ok: true }, { ok: true }, { ok: true }),
+    api = await f.session(),
+    lib = api.library,
+    id = uuid(4);
+  await expect(api.list("unknown")).rejects.toThrow();
+  await expect(api.list("preferences", "../desktop")).rejects.toThrow();
+  await expect(lib.list({ kind: "unknown" as "template" })).rejects.toThrow();
+  await expect(lib.list({ q: "x".repeat(101) })).rejects.toThrow();
+  await expect(lib.versions(id, -1)).rejects.toThrow();
+  await expect(lib.read(id, 0)).rejects.toThrow();
+  expect(() => lib.delete(id, 0)).toThrow();
+  await expect(f.catalog.plugins({ after: "../native" })).rejects.toThrow();
+  expect(f.requests).toHaveLength(1);
+  for (const run of [
+    () => lib.delete(id, 1),
+    () => lib.submit(id, 1),
+    () => lib.withdraw(id, 1, "Reviewed reason"),
+  ])
+    await expect(run()).rejects.toThrow("HTTP 200");
+  expect(f.requests).toHaveLength(4);
+});
+const noContent = () => new Response(null, { status: 204 });
+test("private_document_filters_versions_and_conditional_delete_follow_actual_routes", async () => {
+  const id = uuid(4),
+    published = metadata(id, 2, "published"),
+    draft = metadata(id, 3);
+  const f = fixture(
+    me,
+    { items: [draft], nextCursor: null },
+    { items: [published, draft], nextCursor: null },
+    doc(id, 2, "published"),
+    noContent(),
+  );
+  const { library, origin } = await f.session();
+  await library.list({ kind: "template", q: "gift & chat", after: uuid(3) });
+  await library.versions(id, 1);
+  await library.read(id, 2);
+  await library.delete(id, 3);
+  const url = new URL(f.requests[1].path, origin);
+  expect(url.pathname).toBe("/api/v2/library/documents");
+  expect(url.searchParams.get("q")).toBe("gift & chat");
+  expect(f.requests[2].path).toBe(
+    url.pathname + "/" + id + "/versions?after=1",
+  );
+  expect(f.requests[3].path).toBe(url.pathname + "/" + id + "/versions/2");
+  expect(f.requests[4].headers.get("if-match")).toBe('"3"');
+  expect(f.requests[4].method).toBe("DELETE");
+});
+test("private_library_mutations_use_native_session_and_strong_revision_headers", async () => {
+  const id = uuid(3),
+    created = { id, revision: 1, status: "draft" as const },
+    base = "/api/v2/library/documents",
+    path = base + "/" + id;
+  const f = fixture(
+    me,
+    created,
+    { items: [], nextCursor: null },
+    doc(id),
+    { ...created, revision: 2 },
+    noContent(),
+    noContent(),
+    noContent(),
+  );
+  const { library } = await f.session();
+  expect(await library.create("template", documentBody)).toEqual(created);
+  await library.list({ after: id });
+  await library.read(id);
+  await library.update(id, "template", documentBody, 1);
+  await library.submit(id, 1);
+  await library.withdraw(id, 1, "Replace outdated guidance");
+  await library.delete(id, 2);
+  const r = f.requests;
+  expect(r.slice(1).map((x) => [x.method, x.path])).toEqual([
+    ["POST", base],
+    ["GET", base + "?after=" + id],
+    ["GET", path],
+    ["PUT", path],
+    ["POST", path + "/versions/1/submit"],
+    ["POST", path + "/versions/1/withdraw"],
+    ["DELETE", path],
+  ]);
+  expect(JSON.parse(r[1].body)).toEqual({
+    kind: "template",
+    document: documentBody,
+  });
+  expect(r[4].headers.get("if-match")).toBe('"1"');
+  expect(JSON.parse(r[6].body)).toEqual({
+    reason: "Replace outdated guidance",
+  });
+  expect(r[7].headers.get("if-match")).toBe('"2"');
+  expect(r.every((x) => x.headers.has("cookie"))).toBe(true);
 });
