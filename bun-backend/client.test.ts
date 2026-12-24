@@ -472,3 +472,279 @@ test("loopback client persists, pushes, reads anonymous catalog and pulls a dele
     db.close();
   }
 });
+import {
+  observe,
+  completeAbsent,
+  resolveReview,
+  installSnapshot,
+  markConflict,
+  importLegacy,
+} from "./client-state";
+import { Selections } from "./selections";
+const review = (remote: ReturnType<typeof row> | null) => ({
+  origin,
+  accountId,
+  collection: c,
+  key: k,
+  remote,
+});
+test("delete_without_base_requires_verified_absence_or_explicit_conflict_resolution", () => {
+  const s = state(),
+    g = stage(s, c, k, null),
+    absence = review(null);
+  expect(() => prepare(s, c, k)).toThrow();
+  observe(s, absence);
+  expect(s.entries[0].pending?.generation).toBe(g);
+  completeAbsent(s, absence, g);
+  expect(s.entries).toHaveLength(0);
+  const next = stage(s, c, k, null),
+    present = review(row(1, false));
+  observe(s, present);
+  expect(s.entries[0].pending?.status).toBe("conflict");
+  resolveReview(s, present, 1, next, true);
+  acknowledge(s, prepare(s, c, k), {
+    ...row(2, false),
+    deleted: true,
+    value: null,
+  });
+  stage(s, c, k, value());
+  expect(prepare(s, c, k).base?.revision).toBe(2);
+});
+test("held_absence_proof_cannot_clear_a_newer_equal_delete_generation", () => {
+  const s = state(),
+    captured = stage(s, c, k, null),
+    proof = review(null),
+    later = stage(s, c, k, null);
+  expect(later).toBeGreaterThan(captured);
+  const before = structuredClone(s);
+  observe(s, proof);
+  expect(s).toEqual(before);
+  expect(() => completeAbsent(s, proof, captured)).toThrow("StaleReview");
+  expect(s).toEqual(before);
+  completeAbsent(s, review(null), later);
+  expect(s.entries).toHaveLength(0);
+});
+test("held_real_absence_response_cannot_clear_a_newer_durable_delete_after_reload", async () => {
+  const seen = Promise.withResolvers<void>(),
+    release = Promise.withResolvers<void>();
+  const server = Bun.serve({
+    hostname: "127.0.0.1",
+    port: 0,
+    async fetch(req) {
+      if (new URL(req.url).pathname === "/api/v1/me")
+        return Response.json({ id: accountId });
+      seen.resolve();
+      await release.promise;
+      return new Response(null, { status: 404 });
+    },
+  });
+  try {
+    const a = await client(temp(), server.url.origin, "fixture=local");
+    a.stage(c, k, null);
+    const captured = a.store.load()!.state.generation,
+      reading = a.review(c, k);
+    await seen.promise;
+    a.stage(c, k, null);
+    const latest = a.store.load()!;
+    expect(latest.state.generation).toBeGreaterThan(captured);
+    release.resolve();
+    await expect(reading).rejects.toThrow("StaleReview");
+    const reloaded = a.store.load()!;
+    expect(reloaded).toEqual(latest);
+    const proof = { ...review(null), origin: server.url.origin };
+    observe(reloaded.state, proof);
+    expect(reloaded.state).toEqual(latest.state);
+    expect(() => completeAbsent(reloaded.state, proof, captured)).toThrow(
+      "StaleReview",
+    );
+    expect(reloaded.state).toEqual(latest.state);
+    expect(a.store.load()).toEqual(latest);
+    await a.review(c, k);
+    expect(a.store.load()!.state.entries).toHaveLength(0);
+  } finally {
+    release.resolve();
+    await server.stop(true);
+  }
+});
+test("source_pages_are_atomic_and_cannot_clear_unknown_or_rewind_ahead_ack", () => {
+  const s = state();
+  stage(s, c, k, value());
+  acknowledge(s, prepare(s, c, k), row(5, true));
+  const other = (revision: number, key: string) => ({
+    ...row(revision, false),
+    key,
+    value: { ...value(false), pluginId: key },
+  });
+  apply(s, {
+    cursor: 2,
+    has_more: false,
+    changes: [other(1, "test.other"), row(2, false)],
+  });
+  expect(s.entries[0].remote?.revision).toBe(5);
+  const before = structuredClone(s);
+  expect(() =>
+    apply(s, {
+      cursor: 5,
+      has_more: false,
+      changes: [other(3, "test.new"), row(5, false)],
+    }),
+  ).toThrow();
+  expect(s).toEqual(before);
+  expect(s.cursor).toBe(2);
+});
+test("expired_cursor_blocks_dispatch_and_application_until_explicit_complete_snapshot_rebuild", () => {
+  const s = state();
+  apply(s, page(1, false));
+  stage(s, c, k, value());
+  const ticket = prepare(s, c, k);
+  stage(s, c, k, null);
+  s.needsRebuild = true;
+  expect(readyRemote(s)).toEqual([]);
+  expect(() => prepare(s, c, k)).toThrow("NeedsRebuild");
+  const before = structuredClone(s);
+  expect(() => apply(s, page(2, true))).toThrow();
+  expect(s).toEqual(before);
+  installSnapshot(s, { schemaVersion: 2, cursor: 2, records: [row(2, true)] });
+  expect(s.needsRebuild).toBe(false);
+  expect(s.cursor).toBe(2);
+  expect(readyRemote(s)).toEqual([]);
+  expect(s.entries[0].pending?.status).toBe("unconfirmed");
+  expect(s.entries[0].next?.value).toBeNull();
+  markConflict(s, ticket);
+  expect(stateSchema.parse(s)).toEqual(s);
+});
+test("snapshot_review_cannot_rewind_cursor_point_reads_retained_ids_or_immutable_body", () => {
+  const s = state();
+  apply(s, page(2, true));
+  observe(s, review(row(5, true)));
+  s.needsRebuild = true;
+  const before = structuredClone(s);
+  for (const [cursor, records] of [
+    [1, []],
+    [4, [row(4, true)]],
+    [5, []],
+    [6, [row(4, true)]],
+    [6, [row(5, false)]],
+  ]) {
+    expect(() =>
+      installSnapshot(s, { schemaVersion: 2, cursor, records }),
+    ).toThrow("StaleReview");
+    expect(s).toEqual(before);
+  }
+  installSnapshot(s, { schemaVersion: 2, cursor: 6, records: [row(6, false)] });
+  expect(s.cursor).toBe(6);
+});
+test("resolution_is_bound_to_account_current_remote_and_latest_local_generation", () => {
+  const s = state(),
+    old = stage(s, c, k, value());
+  prepare(s, c, k);
+  const latest = stage(s, c, k, null),
+    before = structuredClone(s);
+  expect(() =>
+    resolveReview(
+      s,
+      { ...review(null), accountId: "other" },
+      null,
+      latest,
+      true,
+    ),
+  ).toThrow("WrongIdentity");
+  expect(() => resolveReview(s, review(null), null, old, true)).toThrow(
+    "StaleReview",
+  );
+  expect(s).toEqual(before);
+  resolveReview(s, review(null), null, latest, false);
+  expect(s.entries).toHaveLength(0);
+});
+test("lost_reply_equal_body_remains_unconfirmed_until_fresh_explicit_review", () => {
+  const s = state(),
+    g = stage(s, c, k, value()),
+    ticket = prepare(s, c, k);
+  apply(s, page(1, true));
+  observe(s, review(row(1, true)));
+  expect(s.entries[0].pending?.status).toBe("unconfirmed");
+  expect(() => prepare(s, c, k)).toThrow();
+  const before = structuredClone(s);
+  expect(() => resolveReview(s, review(row(2, false)), 1, g, true)).toThrow(
+    "StaleReview",
+  );
+  expect(() => resolveReview(s, review(row(1, true)), 1, g + 1, true)).toThrow(
+    "StaleReview",
+  );
+  expect(s).toEqual(before);
+  resolveReview(s, review(row(1, true)), 1, g, true);
+  expect(s.entries[0].pending?.base?.revision).toBe(1);
+  expect(() => acknowledge(s, ticket, row(1, true))).toThrow();
+  acknowledge(s, prepare(s, c, k), row(1, true));
+  expect(s.entries[0].pending).toBeUndefined();
+});
+test("v1_cutover_preserves_source_files_and_pending_choices_without_copying_base_or_cursor", () => {
+  const legacy = new Selections(origin, accountId);
+  legacy.cursor = 99;
+  legacy.stage(k, value());
+  legacy.entries.get(k)!.pending!.base = 77;
+  const source = JSON.stringify([...legacy.entries]),
+    s = state();
+  stage(s, c, k, value(false));
+  expect(importLegacy(s, legacy)).toBe(1);
+  expect(s.cursor).toBe(0);
+  expect(s.entries[0].pending).toMatchObject({
+    base: null,
+    status: "conflict",
+  });
+  expect(s.entries[0].next?.value).toEqual(value(false));
+  expect(JSON.stringify([...legacy.entries])).toBe(source);
+  s.bootstrapComplete = true;
+  const before = structuredClone(s);
+  expect(() => importLegacy(s, legacy)).toThrow();
+  expect(s).toEqual(before);
+  expect(() => importLegacy(state(), { ...legacy, account: "other" })).toThrow(
+    "WrongIdentity",
+  );
+});
+test("entry_and_value_capacity_failures_leave_every_prior_edit_intact", () => {
+  function fill(
+    n: number,
+    collection: string,
+    settings?: Record<string, string>,
+  ) {
+    const s = state();
+    s.generation = n;
+    for (let i = 0; i < n; i++) {
+      const key = "test.p" + String(i).padStart(settings ? 2 : 4, "0");
+      s.entries.push({
+        key,
+        collection,
+        remote: null,
+        pending: {
+          key,
+          collection,
+          value: settings
+            ? { schemaVersion: 1, pluginId: key, settings }
+            : null,
+          generation: i + 1,
+          base: null,
+          status: "queued",
+        },
+      });
+    }
+    return stateSchema.parse(s);
+  }
+  const s = fill(1000, c),
+    before = structuredClone(s);
+  expect(() => stage(s, c, "test.too-many", null)).toThrow();
+  expect(s).toEqual(before);
+  const settings = Object.fromEntries(
+    Array.from({ length: 30 }, (_, i) => ["field" + i, "x".repeat(8192)]),
+  );
+  const large = fill(34, "plugin-settings", settings),
+    copy = structuredClone(large);
+  expect(() =>
+    stage(large, "plugin-settings", "test.overflow", {
+      schemaVersion: 1,
+      pluginId: "test.overflow",
+      settings,
+    }),
+  ).toThrow();
+  expect(large).toEqual(copy);
+});

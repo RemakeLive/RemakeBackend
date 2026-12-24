@@ -6,7 +6,17 @@ import {
   changes,
   record,
 } from "./contracts";
-import { acknowledge, apply, initial, prepare, stage } from "./client-state";
+import {
+  installSnapshot,
+  completeAbsent,
+  observe,
+  resolveReview,
+  acknowledge,
+  apply,
+  initial,
+  prepare,
+  stage,
+} from "./client-state";
 import { ClientStore } from "./client-store";
 function loopback(origin: string) {
   const url = new URL(origin);
@@ -113,8 +123,64 @@ export async function client(root: string, origin: string, cookie: string) {
       release();
     }
   }
+  async function point(collection: string, key: string) {
+    if (!keyOk(collection, key)) throw Error("Invalid key");
+    const path =
+      base +
+      "collections/" +
+      encodeURIComponent(collection) +
+      "/" +
+      encodeURIComponent(key);
+    let remote = null;
+    try {
+      remote = record.parse(await request(origin, path, headers));
+    } catch (e) {
+      if (!(e instanceof ResponseError) || e.status !== 404) throw e;
+    }
+    if (remote && (remote.key !== key || remote.collection !== collection))
+      throw Error("WrongIdentity");
+    return { collection, key, origin, accountId: id, remote };
+  }
   return {
     store,
+    rebuild: () =>
+      operation(async () => {
+        const { state, generation } = current();
+        installSnapshot(state, await request(origin, base + "export", headers));
+        return store.save(generation, state);
+      }),
+    review: (collection: string, key: string) =>
+      operation(async () => {
+        const before = current().state.entries.find(
+          (e) => e.collection === collection && e.key === key,
+        );
+        const intent = (before?.next ?? before?.pending)?.generation;
+        const proof = await point(collection, key);
+        const { state, generation } = current();
+        observe(state, proof);
+        if (
+          !proof.remote &&
+          intent !== undefined &&
+          before?.pending?.value === null &&
+          before.pending.status === "queued"
+        )
+          completeAbsent(state, proof, intent);
+        store.save(generation, state);
+        return { remote: proof.remote, generation: intent };
+      }),
+    resolve: (
+      collection: string,
+      key: string,
+      revision: number | null,
+      intent: number,
+      keep: boolean,
+    ) =>
+      operation(async () => {
+        const proof = await point(collection, key);
+        const { state, generation } = current();
+        resolveReview(state, proof, revision, intent, keep);
+        return store.save(generation, state);
+      }),
     snapshot: async () =>
       snapshot.parse(await request(origin, base + "export", headers)),
     stage(c: string, k: string, value: unknown) {
@@ -126,7 +192,20 @@ export async function client(root: string, origin: string, cookie: string) {
       operation(async () => {
         const cursor = current().state.cursor;
         const page = changes(cursor).parse(
-          await request(origin, base + "changes?cursor=" + cursor, headers),
+          await request(
+            origin,
+            base + "changes?cursor=" + cursor,
+            headers,
+          ).catch((err) => {
+            if (err instanceof ResponseError && err.status === 410) {
+              const { state, generation } = current();
+              if (state.cursor === cursor) {
+                state.needsRebuild = true;
+                store.save(generation, state);
+              }
+            }
+            throw err;
+          }),
         );
         const { state, generation } = current();
         if (state.cursor !== cursor) throw Error("ConcurrentChange");
@@ -315,7 +394,7 @@ export class CatalogClient {
 }
 import semver from "semver";
 import { digest } from "./wire";
-import { canonical, valid } from "./portable";
+import { keyOk, canonical, valid } from "./portable";
 const pluginEntry = summaryItem.extend({
   versions: z
     .array(versionItem.extend({ size: z.int().positive() }))
