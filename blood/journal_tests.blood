@@ -118,3 +118,23 @@ test "snapshots_and_changes_refuse_duplicates_and_invalid_revisions" {
     page.cursor = 2
     assert !feed_valid(0,page)
 }
+
+test "sqlite_local_runner_is_idempotent_and_exposes_repositories" {
+    provide { std.sys.Clock.Live, sql.sqlite.Memory } {
+        bootstrap()?
+        bootstrap()?
+        for raw in [FIRST,DARK] {
+            let request = std.json.decode<Edit>(raw)?
+            request.op = "head"
+            assert journal("missing",request,budget())? == "0"
+        }
+        check_mutation(FIRST,true)?
+        check_mutation(DARK,false)?
+        bootstrap()?
+        for raw in [FIRST,DARK] {
+            let request = std.json.decode<Edit>(raw)?
+            request.op = "head"
+            assert journal("user",request,budget())? == "1"
+        }
+    }
+}

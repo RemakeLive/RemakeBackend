@@ -61,13 +61,22 @@ fn read_preview(dir: str) -> Option<PreviewFiles> needs { std.sys.Fs } fails { s
     }
     .Some(PreviewFiles { index: std.sys.Fs.read_text("$dir/index.html")?, assets: files })
 }
-fn preview_file(files: PreviewFiles, path: str) -> http.Response {
-    let routes: Vec<str> = ["/app","/login","/logout","/403","/auth/callback"]
-    if routes.contains(path) || std.text.starts_with(path,"/app/") { return http.Response.text(200,files.index.clone()) }
-    if std.text.starts_with(path,"/assets/") {
-        let name = std.text.strip_prefix(path,"/assets/") ?? ""
-        let data = files.assets.get(name) catch { _ => return http.Response.empty(404) }
-        return http.Response.text(200,data.clone())
+
+// In-process only. Serve preloaded fixture bytes, never paths derived from a request.
+layer PreviewApp(move files: PreviewFiles): http.App {
+    fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
+        let pages = ["/app","/app/*path","/login","/logout","/403","/auth/callback"]
+        for i in 0..pages.len() { b.add(http.Method.Get,pages[i],i.to_u32())? }
+        b.add(http.Method.Get,"/assets/*name",6u32)?
     }
-    http.Response.empty(404)
+
+    fn handle(mut req: http.Request) -> http.Response {
+        if http.unmatched_response(req) is .Some(r) { return r }
+        if req.route_id() == 6 {
+            let name = req.param(0u64) ?? ""
+            let data = files.assets.get(name) catch { _ => return http.Response.empty(404) }
+            return http.Response.text(200,data.clone())
+        }
+        http.Response.text(200,files.index.clone()).with_content_type("text/html")
+    }
 }

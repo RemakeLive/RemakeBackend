@@ -7,6 +7,7 @@ namespace remake
 struct LocalIntent {
     generation: i64
     base: i64
+    @std.Json(omit_empty: true)
     writeEpoch: Option<ObservedEpoch> = .None
     baseRecord: Option<JournalRecord>
     value: Option<std.json.Value>
@@ -28,8 +29,10 @@ struct Replica {
     account: str
     cursor: i64
     generation: i64
-    guarded: bool
+    @std.Json(rename: "productGuarded", alias: "guarded", omit_empty: true)
+    guarded: Option<bool> = .None
     bootstrapped: bool
+    @std.Json(rename: "productReceipts", alias: "receipts", omit_empty: true)
     receipts: Vec<Receipt>
     expired: bool
     entries: Vec<ReplicaEntry>
@@ -55,7 +58,7 @@ struct ReplicaStep {
 }
 
 fn new_replica(origin: str, account: str) -> Replica {
-    Replica { origin: origin.clone(), account: account.clone(), cursor: 0, generation: 0, guarded: false, bootstrapped: false, receipts: [], expired: false, entries: [] }
+    Replica { origin: origin.clone(), account: account.clone(), cursor: 0, generation: 0, guarded: .None, bootstrapped: false, receipts: [], expired: false, entries: [] }
 }
 
 fn position_of(s: Replica, collection: str, key: str) -> u64 {
@@ -124,7 +127,7 @@ fn replica_observe(mut s: Replica, row: JournalRecord, snapshot: bool) -> str {
     }
     if e.pending is .Some(p) {
         if p.status == "queued" && p.base != row.revision {
-            if !snapshot && !s.guarded && e.next is .None && same_body(p.value,row.value) {
+            if !snapshot && !(s.guarded ?? false) && e.next is .None && same_body(p.value,row.value) {
                 e.pending = .None
             } else {
                 let updated = p.clone()
@@ -188,7 +191,7 @@ fn replica_mutate(mut s: Replica, step: ReplicaStep) -> str {
         return import_choices(mut s,old)
     }
     if step.op == "expire" { s.expired = true; return "" }
-    if step.op == "guard" { s.guarded = true; return "" }
+    if step.op == "guard" { s.guarded = .Some(true); return "" }
     if step.op == "page" || step.op == "rebuild" { return replica_page(mut s,step) }
     let .Some(name) = step.collection else { return "invalid" }
     let .Some(key) = step.key else { return "invalid" }
@@ -233,7 +236,7 @@ fn replica_mutate(mut s: Replica, step: ReplicaStep) -> str {
     let p = frozen.clone()
     if step.op == "prepare" || step.op == "prepare-decision" {
         if step.op == "prepare-decision" {
-            if s.guarded {
+            if (s.guarded ?? false) {
                 let .Some(epoch) = step.epoch else { return "invalid" }
                 if epoch.origin != s.origin || epoch.accountId != s.account { return "wrongIdentity" }
                 if header_number(epoch.writeEpoch,true).status != 200 { return "invalid" }
@@ -244,7 +247,7 @@ fn replica_mutate(mut s: Replica, step: ReplicaStep) -> str {
                 if receipt.collection == name && receipt.key == key && receipt.generation == p.generation && same_body(receipt.value,p.value) && step.digest == .Some(receipt.digest.clone()) && step.generation == .Some(receipt.source) { match_found = true }
             }
             if !match_found { return "staleReview" }
-        } else if s.guarded || step.epoch is .Some(_) { return "invalid" }
+        } else if (s.guarded ?? false) || step.epoch is .Some(_) { return "invalid" }
         if s.expired { return "needsRebuild" }
         if p.status != "queued" { return "conflict" }
         if p.base == 0 && p.value is .None { return "needsRead" }

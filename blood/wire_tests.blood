@@ -120,10 +120,15 @@ test "serves_ui_without_capturing_unknown_api_routes" {
         let files = read_preview(root)?
         assert files is .Some(_)
         if files is .Some(dist) {
-            assert preview_file(dist,"/app/portal").status == 200
-            assert preview_file(dist,"/assets/app.js").status == 200
-            assert preview_file(dist,"/api/v1/missing").status == 404
-            assert preview_file(dist,"/assets/missing.js").status == 404
+            provide { PreviewApp(move dist) } {
+                let ui = http.call(http.Method.Get,"/app/portal")
+                assert ui.status == 200 && std.bytes.eq(ui.body.as_bytes(),"admin")
+                let asset = http.call(http.Method.Get,"/assets/app.js")
+                assert asset.status == 200 && std.bytes.eq(asset.body.as_bytes(),"script")
+                assert http.call(http.Method.Get,"/api/v1/missing").status == 404
+                assert http.call(http.Method.Get,"/assets/missing.js").status == 404
+                assert http.call(http.Method.Get,"/auth/missing").status == 404
+            }
         }
     }
 }

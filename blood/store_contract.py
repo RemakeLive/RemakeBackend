@@ -219,6 +219,15 @@ def csp_hashes_match_admin_bootstrap(root):
     assert json.loads(result.stdout)==['s183EwDi/ZvUIL8bQcxVOuNRoXsPqlj8tuSYCYP5tgk=','xkdVNFlc5CUuULQ3WqPWX1DyExQKr2xLsmTWkVJ3Pmg=']
 
 def railway_configuration_is_rejected_before_connecting(root):
+    env = dict(RAILWAY_ENVIRONMENT_NAME='production', PORT='8080', BIND_ADDR='127.0.0.1:8080',
+               DATABASE_URL='postgres://deploy-user@127.0.0.1:1/unused', AUTH_SECRET='0123456789abcdef'*2,
+               APP_ORIGIN='http://127.0.0.1:3000', RUST_LOG='cloud_api=info')
+    for args in [[], ['migrate'], ['serve']]:
+        result = subprocess.run([exe, *args], cwd=root, env=env, input='', capture_output=True, text=True, timeout=5)
+        logs = result.stdout + result.stderr
+        assert result.returncode != 0 and 'loopback' in logs and 'PORT' in logs, logs
+        assert 'deploy-user' not in logs and env['AUTH_SECRET'] not in logs
+        assert not list(Path(root).iterdir())
     query=dict(railwayEnvironmentName='production',port='8080',bindAddr='127.0.0.1:8080',
                databaseUrl='postgres://deploy-user@127.0.0.1:1/unused')
     result=subprocess.run([exe,'config-plan'],cwd=root,input=json.dumps(query),capture_output=True,text=True)
@@ -294,13 +303,13 @@ def product_fenced_request_retains_original_epoch_across_restart_rebuild_and_nex
     ack=acknowledge(prepared)
     assert ack['epoch']==stamp
     restored=edit(root,prepared,intent(8,False))
-    assert restored['guarded'] and restored['receipts'] and restored['entries'][0]['next']
+    assert restored['productGuarded'] and restored['productReceipts'] and restored['entries'][0]['next']
     assert restored['entries'][0]['pending']['writeEpoch']==stamp
     reject_edit(root,restored,ticket(7,stamp))
     rebuilt=edit(root,restored,page(1,False)|dict(op='rebuild'))
-    assert rebuilt['guarded'] and rebuilt['entries'][0]['pending']['writeEpoch']==stamp
+    assert rebuilt['productGuarded'] and rebuilt['entries'][0]['pending']['writeEpoch']==stamp
     pending=edit(root,rebuilt,ack)['entries'][0]['pending']
-    assert pending['status']=='queued' and pending['writeEpoch'] is None
+    assert pending['status']=='queued' and pending.get('writeEpoch') is None
 
 def fenced_product_request_and_newer_edit_survive_restart_with_exact_epoch(root):
     state=edit(root,run(root)['state'],dict(op='bootstrap'),dict(op='guard'),page(1,False),intent(1,True))
@@ -317,11 +326,11 @@ def fenced_product_request_and_newer_edit_survive_restart_with_exact_epoch(root)
     assert loaded['entries'][0]['next']
     reject_edit(root,loaded,wrong)
     entry=edit(root,loaded,ack)['entries'][0]
-    assert entry['pending']['status']=='queued' and entry['pending']['writeEpoch'] is None and entry['next'] is None
+    assert entry['pending']['status']=='queued' and entry['pending'].get('writeEpoch') is None and entry['next'] is None
 
 def legacy_unconfirmed_cannot_acquire_an_epoch_retroactively(root):
     legacy=edit(root,run(root)['state'],dict(op='bootstrap'),intent(1,True),ticket(1,None))
-    assert not legacy['guarded'] and legacy['entries'][0]['pending'].get('writeEpoch') is None
+    assert 'productGuarded' not in legacy and 'writeEpoch' not in legacy['entries'][0]['pending']
     restored=edit(root,legacy,dict(op='guard'))
     reject_edit(root,restored,ticket(1,epoch(2)))
     assert restored['entries'][0]['pending'].get('writeEpoch') is None
