@@ -1,3 +1,4 @@
+import { normalize, options, restore } from "./restore";
 import { fits } from "./wire";
 import type { Database } from "bun:sqlite";
 import type { Hono, MiddlewareHandler } from "hono";
@@ -129,12 +130,12 @@ export class Backups {
         new Date().toISOString().replace("Z", "+00:00"),
       )!;
   }
-  save(name: string) {
+  save(name: string, input?: unknown) {
     return this.db
       .transaction(() => {
         const { limits, usage } = view(this.db, this.owner);
         if (usage.backups >= limits.maxBackups) throw new HttpError(413);
-        const m = this.build(),
+        const m = input == null ? this.build() : normalize(input),
           data = JSON.stringify(m),
           size = Buffer.byteLength(data);
         if (!fits(usage.backupBytes, size, limits.maxBackupBytes))
@@ -192,10 +193,12 @@ export function backups(
           .trim()
           .min(1)
           .refine((s) => [...s].length <= 120),
-        manifest: z.null().optional(),
+        manifest: z.unknown().optional(),
       })
       .parse(await c.req.json());
-    return c.json(new Backups(db, c.var.user.id).save(input.name));
+    return c.json(
+      new Backups(db, c.var.user.id).save(input.name, input.manifest),
+    );
   });
   app.get(p + "/:id", session, (c) =>
     c.json(new Backups(db, c.var.user.id).get(c.req.param("id")!)),
@@ -203,5 +206,21 @@ export function backups(
   app.delete(p + "/:id", session, (c) => {
     throttle(db, "write:" + c.var.user.id, 30);
     return c.json(new Backups(db, c.var.user.id).delete(c.req.param("id")!));
+  });
+  app.post("/api/v2/me/restore", session, async (c) => {
+    const user = c.var.user.id;
+    throttle(db, "write:" + user, 30);
+    const body = options
+      .extend({ manifest: z.json() })
+      .parse(await c.req.json());
+    return c.json(restore(db, user, body.manifest, body));
+  });
+  app.post(p + "/:id/restore", session, async (c) => {
+    const user = c.var.user.id;
+    throttle(db, "write:" + user, 30);
+    const body = options.parse(await c.req.json());
+    return c.json(
+      restore(db, user, new Backups(db, user).get(c.req.param("id")!), body),
+    );
   });
 }

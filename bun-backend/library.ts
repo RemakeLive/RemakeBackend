@@ -24,7 +24,7 @@ type Row = {
 const select = `SELECT d.id,d.owner_user_id owner,d.kind,d.slug,d.fork_of_document source,d.fork_of_revision sourceRev,v.revision,v.title,v.document,v.status,v.sha256
 FROM cloud_library_documents d JOIN cloud_library_versions v ON v.document_id=d.id WHERE d.kind IN ('template','profile') AND `;
 const guid = (id: string) => z.guid().parse(id).toLowerCase();
-function checked(kind: Kind, doc: unknown) {
+export function checked(kind: Kind, doc: unknown) {
   const obj = z.record(z.string(), z.unknown()).parse(doc);
   const slug = z.string().parse(obj.id);
   if (!valid(kind === "template" ? "rule-templates" : "profiles", slug, obj))

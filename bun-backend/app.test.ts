@@ -573,3 +573,90 @@ test("local public surface and disabled integrations", async () => {
   ).toBe(501);
   expect((await request("/api/auth/get-session")).status).toBe(200);
 });
+test("me_backup_and_restore_dry_run_report_a_versioned_summary", async () => {
+  const f = await assetFixture(),
+    { cookie } = await f.signup(0);
+  expect((await f.send("/api/v2/me/backup", "GET", "")).status).toBe(401);
+  const r = await f.send("/api/v2/me/backup", "GET", cookie);
+  expect(r.status).toBe(200);
+  const manifest = (await r.json()) as any;
+  expect(manifest.schemaVersion).toBe(1);
+  const res = await f.send(
+    "/api/v2/me/restore",
+    "POST",
+    cookie,
+    JSON.stringify({ manifest, mode: "replace", dryRun: true }),
+  );
+  expect(res.status).toBe(200);
+  const s = (await res.json()) as any;
+  expect(s.applied).toBe(false);
+  expect(s.dryRun).toBe(true);
+  expect(typeof s.workspaceSync).toBe("number");
+  f.local.close();
+});
+test("uploaded_manifest_is_stored_validated_and_stripped", async () => {
+  const f = await assetFixture(),
+    { cookie, id } = await f.signup(0);
+  const path = "/api/v2/me/backups";
+  const manifest = (await (
+    await f.send("/api/v2/me/backup", "GET", cookie)
+  ).json()) as any;
+  manifest.unexpected = "dropped";
+  const store = (manifest: unknown) =>
+    f.send(
+      path,
+      "POST",
+      cookie,
+      JSON.stringify({ name: "From my PC", manifest }),
+    );
+  const r = await store(manifest);
+  expect(r.status).toBe(200);
+  const saved = ((await r.json()) as any).id;
+  expect(typeof saved).toBe("string");
+  const fetched = (await (
+    await f.send(path + "/" + saved, "GET", cookie)
+  ).json()) as any;
+  expect(fetched.schemaVersion).toBe(1);
+  expect(fetched.unexpected).toBeUndefined();
+  for (const bad of [
+    { schemaVersion: 2 },
+    { schemaVersion: 1, legacySync: { records: [] } },
+  ])
+    expect((await store(bad)).status).toBe(400);
+  expect(view(f.local, id).usage.backups).toBe(1);
+  f.local.close();
+});
+test("SQLite restore rolls back previews, corrupt assets and foreign collisions", async () => {
+  const f = await assetFixture(),
+    a = await f.signup(0),
+    b = await f.signup(0);
+  const w = new Workspace(f.local, a.id);
+  w.mutate("preferences", "desktop", { schemaVersion: 1 }, null, null);
+  expect((await f.upload(a.cookie, 16)).status).toBe(201);
+  const repo = new Backups(f.local, a.id);
+  const saved = repo.save("before");
+  const manifest = repo.get(saved.id);
+  const apply = (cookie: string) =>
+    f.send("/api/v2/me/restore", "POST", cookie, JSON.stringify({ manifest }));
+  expect((await apply(b.cookie)).status).toBe(409);
+  expect(new Workspace(f.local, b.id).state().cursor).toBe(0);
+  f.local.run("DELETE FROM cloud_assets WHERE owner_user_id=?", [a.id]);
+  w.mutate("preferences", "desktop", null, 1n, null);
+  manifest.assets.items[0].contentBase64 = "AAAA";
+  expect((await apply(a.cookie)).status).toBe(400);
+  const run = (dryRun: boolean) =>
+    f.send(
+      "/api/v2/me/backups/" + saved.id + "/restore",
+      "POST",
+      a.cookie,
+      JSON.stringify({ dryRun }),
+    );
+  expect((await run(true)).status).toBe(200);
+  expect(w.get("preferences", "desktop")?.deleted).toBe(true);
+  expect(view(f.local, a.id).usage.assets).toBe(0);
+  expect((await run(false)).status).toBe(200);
+  expect(w.get("preferences", "desktop")?.deleted).toBe(false);
+  expect(repo.build().assets.items).toEqual(repo.get(saved.id).assets.items);
+  f.local.close();
+});
+import { Workspace } from "./workspace";
