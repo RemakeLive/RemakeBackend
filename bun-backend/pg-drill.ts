@@ -63,20 +63,49 @@ async function run(
   });
   if ((await proc.exited) !== 0) throw Error(tool + " failed");
 }
+// Validate fixture spelling without opening a connection. Execution additionally
+// requires the dedicated Bun URL policy in connect() and the service marker.
+export function fixtureUrl(raw: string, bun = false) {
+  const url = new URL(raw);
+  const db = decodeURIComponent(url.pathname.slice(1));
+  if (
+    !["postgres:", "postgresql:"].includes(url.protocol) ||
+    !["127.0.0.1", "[::1]"].includes(url.hostname) ||
+    url.hash ||
+    !(bun ? db.startsWith("bun_test_") : /^(cloud_test|test_)/.test(db)) ||
+    Buffer.byteLength(db) > 63 ||
+    /[\/\p{Cc}]/u.test(db)
+  )
+    throw Error("Invalid fixture");
+  for (const [key, value] of url.searchParams) {
+    if (
+      url.searchParams.getAll(key).length !== 1 ||
+      !["application_name", "sslmode"].includes(key) ||
+      (key === "sslmode" &&
+        !["disable", "require", "verify-ca", "verify-full"].includes(value))
+    )
+      throw Error("Invalid fixture options");
+  }
+  return url;
+}
 export async function drill(
   source: string,
   objects: string,
   directory: string,
 ) {
   privateDir(directory);
-  const db = connect(source);
-  const url = new URL(source),
+  const url = fixtureUrl(source, true),
+    db = connect(source),
     name = "bun_test_recovery_" + randomUUID().replaceAll("-", "");
   url.pathname = "/" + name;
   const dest = connect(url.href);
   let created = false;
   try {
-    if (!(await pgReady(db))) throw Error("Unrecognized source");
+    if (
+      !(await pgReady(db)) ||
+      !(await db.query("SELECT 1 FROM bun_dev_database WHERE id")).rowCount
+    )
+      throw Error("Unrecognized source");
     const root = mkdtempSync(join(directory, "archive-")),
       dump = join(root, "database.dump"),
       files = join(root, "objects");

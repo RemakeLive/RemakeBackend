@@ -101,8 +101,11 @@ export async function migratePg(
     await auth();
     await lock.query(`CREATE TABLE IF NOT EXISTS _sqlx_migrations(version bigint PRIMARY KEY,description text NOT NULL,installed_on timestamptz NOT NULL DEFAULT now(),success boolean NOT NULL,checksum bytea NOT NULL,execution_time bigint NOT NULL);
  CREATE TABLE IF NOT EXISTS bun_throttle(scope text PRIMARY KEY,started timestamptz NOT NULL,hits int NOT NULL)`);
+    const count = await applied(lock);
+    if (count && Number(migrations[count - 1].version) > through)
+      throw Error("Downgrade refused");
     for (const m of migrations
-      .slice(await applied(lock))
+      .slice(count)
       .filter((m) => Number(m.version) <= through))
       await transaction(db, async (c) => {
         const start = process.hrtime.bigint();
