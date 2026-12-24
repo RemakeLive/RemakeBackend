@@ -748,3 +748,134 @@ test("entry_and_value_capacity_failures_leave_every_prior_edit_intact", () => {
   ).toThrow();
   expect(large).toEqual(copy);
 });
+import {
+  stageDecision,
+  queuedProof,
+  recoveryProof,
+  prepareDecision,
+  verifyRecovery,
+} from "./client-state";
+const aHash = "a".repeat(64),
+  bHash = "b".repeat(64);
+test("product_decision_receipt_survives_restart_and_snapshot_rebuild_without_restage", () => {
+  const root = temp(),
+    s = state(),
+    key = "acme.plugin",
+    edit = { ...value(), pluginId: key };
+  s.bootstrapComplete = true;
+  const first = stageDecision(s, c, key, edit, 7, aHash);
+  expect(first.staged).toBe(true);
+  open(root).save(null, s);
+  const restored = open(root).load()!.state;
+  const repeat = () => {
+    const before = structuredClone(restored);
+    expect(stageDecision(restored, c, key, edit, 7, aHash)).toEqual({
+      generation: first.generation,
+      staged: false,
+    });
+    expect(restored).toEqual(before);
+  };
+  repeat();
+  const before = structuredClone(restored);
+  expect(() => stageDecision(restored, c, key, edit, 6, aHash)).toThrow();
+  expect(() => stageDecision(restored, c, key, edit, 7, bHash)).toThrow();
+  expect(() => stageDecision(restored, c, key, null, 7, aHash)).toThrow();
+  expect(restored).toEqual(before);
+  restored.needsRebuild = true;
+  installSnapshot(restored, { schemaVersion: 2, cursor: 0, records: [] });
+  repeat();
+  acknowledge(restored, prepare(restored, c, key), {
+    ...row(1, true),
+    key,
+    value: edit,
+  });
+  expect(restored.entries.some((e) => e.pending)).toBe(false);
+  repeat();
+  expect(stageDecision(restored, c, key, edit, 8, bHash).staged).toBe(true);
+});
+test("product_recovery_proof_tracks_only_the_latest_uncertain_decision", () => {
+  const s = state(),
+    key = "acme.plugin",
+    first = { ...value(), pluginId: key },
+    later = { ...first, enabled: false };
+  s.bootstrapComplete = true;
+  stageDecision(s, c, key, first, 7, aHash);
+  expect(recoveryProof(s, c, key)).toBeUndefined();
+  prepare(s, c, key);
+  const original = recoveryProof(s, c, key)!;
+  expect(original.sourceGeneration).toBe(7);
+  stageDecision(s, c, key, later, 8, bHash);
+  expect(() => verifyRecovery(s, original)).toThrow();
+  const latest = recoveryProof(s, c, key)!;
+  expect(latest.sourceGeneration).toBe(8);
+  expect(latest.value).toEqual(later);
+  const reloaded = stateSchema.parse(JSON.parse(JSON.stringify(s)));
+  expect(recoveryProof(reloaded, c, key)).toEqual(latest);
+  stage(s, c, key, first);
+  expect(recoveryProof(s, c, key)).toBeUndefined();
+});
+test("product_fenced_request_retains_original_epoch_across_restart_rebuild_and_next", () => {
+  const s = state();
+  apply(s, page(1, false));
+  s.bootstrapComplete = s.guarded = true;
+  stageDecision(s, c, k, value(), 7, aHash);
+  const proof = queuedProof(s, c, k)!,
+    before = structuredClone(s);
+  expect(() => prepareDecision(s, proof)).toThrow();
+  expect(() => prepare(s, c, k)).toThrow();
+  expect(s).toEqual(before);
+  const fence = {
+    origin,
+    accountId,
+    writeEpoch: "9223372036854775807",
+    epochRequired: true,
+  };
+  expect(() =>
+    prepareDecision(s, proof, {
+      ...fence,
+      accountId: "other",
+      writeEpoch: "9",
+    }),
+  ).toThrow("WrongIdentity");
+  expect(s).toEqual(before);
+  const t = prepareDecision(s, proof, fence);
+  expect(t.epoch).toEqual(fence);
+  stageDecision(s, c, k, value(false), 8, bHash);
+  const root = temp();
+  open(root).save(null, s);
+  const r = open(root).load()!.state;
+  expect(r.guarded).toBe(true);
+  expect(r.entries[0].receipt).toBeDefined();
+  expect(r.entries[0].pending?.epoch).toEqual(fence);
+  expect(r.entries[0].next).toBeDefined();
+  expect(() => prepareDecision(r, proof, fence)).toThrow();
+  installSnapshot(r, { schemaVersion: 2, cursor: 1, records: [row(1, false)] });
+  expect(r.guarded).toBe(true);
+  expect(r.entries[0].pending?.epoch).toEqual(fence);
+  acknowledge(r, t, row(2, true));
+  expect(r.entries[0].pending?.status).toBe("queued");
+  expect(r.entries[0].pending?.epoch).toBeUndefined();
+});
+test("legacy_unconfirmed_cannot_acquire_an_epoch_retroactively", () => {
+  const s = state();
+  s.bootstrapComplete = true;
+  stageDecision(s, c, k, value(), 1, aHash);
+  const proof = queuedProof(s, c, k)!;
+  prepareDecision(s, proof);
+  const encoded = JSON.parse(JSON.stringify(s));
+  expect(encoded.entries[0].pending.epoch).toBeUndefined();
+  const restored = stateSchema.parse(encoded);
+  expect(restored.guarded).toBe(false);
+  restored.guarded = true;
+  const before = structuredClone(restored);
+  expect(() =>
+    prepareDecision(restored, proof, {
+      origin,
+      accountId,
+      writeEpoch: "2",
+      epochRequired: true,
+    }),
+  ).toThrow();
+  expect(restored).toEqual(before);
+  expect(restored.entries[0].pending?.epoch).toBeUndefined();
+});

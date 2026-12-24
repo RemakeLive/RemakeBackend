@@ -57,6 +57,7 @@ export async function request(
   body?: string,
   maxBytes = (path.startsWith("/api/v2/") ? 32 : 16) * 1024 * 1024,
   noContent = false,
+  expectedStatus?: number,
 ) {
   loopback(origin);
   if (!path.startsWith("/api/") || new URL(origin + path).origin !== origin)
@@ -73,7 +74,11 @@ export async function request(
     if (r.status !== 204) throw new ResponseError(r.status);
     return;
   }
-  if (!r.ok || !r.body) {
+  if (
+    !r.ok ||
+    !r.body ||
+    (expectedStatus !== undefined && r.status !== expectedStatus)
+  ) {
     await r.body?.cancel();
     throw new ResponseError(
       r.status,
@@ -113,6 +118,24 @@ export async function* catalog(
   }
   throw Error("Page limit");
 }
+const decimalEpoch = z
+  .string()
+  .regex(/^(0|[1-9]\d{0,18})$/)
+  .refine((s) => BigInt(s) <= 9223372036854775807n);
+type WriteEpoch = {
+  origin: string;
+  accountId: string;
+  writeEpoch: string;
+  epochRequired?: boolean;
+};
+export function isAfter(a: WriteEpoch, b: WriteEpoch) {
+  if (a.origin !== b.origin || a.accountId !== b.accountId)
+    throw Error("WrongIdentity");
+  return (
+    BigInt(decimalEpoch.parse(a.writeEpoch)) >
+    BigInt(decimalEpoch.parse(b.writeEpoch))
+  );
+}
 export async function client(root: string, origin: string, cookie: string) {
   const headers = { origin, cookie, "content-type": "application/json" };
   const { id } = z
@@ -150,10 +173,36 @@ export async function client(root: string, origin: string, cookie: string) {
       throw Error("WrongIdentity");
     return { collection, key, origin, accountId: id, remote };
   }
+  async function epochRequest(
+    route: "write-epoch" | "write-barrier" | "require-write-epoch",
+  ) {
+    const body = await request(
+      origin,
+      base + route,
+      headers,
+      route === "write-epoch" ? "GET" : "POST",
+      undefined,
+      4096,
+      false,
+      200,
+    );
+    const value = z
+      .strictObject({
+        writeEpoch: decimalEpoch,
+        epochRequired: z.boolean().optional(),
+      })
+      .parse(body);
+    if (route === "require-write-epoch" && value.epochRequired !== true)
+      throw Error("Protocol");
+    return { origin, accountId: id, ...value };
+  }
   return {
     accountId: id,
     origin,
     library: privateLibrary(origin, headers),
+    epoch: () => epochRequest("write-epoch"),
+    barrier: () => epochRequest("write-barrier"),
+    requireEpoch: () => epochRequest("require-write-epoch"),
     exportV2: async () =>
       validateExport(await request(origin, "/api/v2/me/export", headers), id),
     plan: async () =>
@@ -194,8 +243,16 @@ export async function client(root: string, origin: string, cookie: string) {
       k: string,
       value: unknown,
       revision: number | null,
-      epoch?: string,
+      fence?: string | WriteEpoch,
     ) => {
+      if (
+        fence !== undefined &&
+        typeof fence !== "string" &&
+        (fence.origin !== origin || fence.accountId !== id)
+      )
+        throw Error("WrongIdentity");
+      const epoch = typeof fence === "string" ? fence : fence?.writeEpoch;
+      if (fence !== undefined) decimalEpoch.parse(epoch);
       if (
         !keyOk(c, k) ||
         (value === null ? !revision : !valid(c, k, value)) ||

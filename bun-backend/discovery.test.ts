@@ -675,3 +675,151 @@ test("private_library_mutations_use_native_session_and_strong_revision_headers",
   expect(r[7].headers.get("if-match")).toBe('"2"');
   expect(r.every((x) => x.headers.has("cookie"))).toBe(true);
 });
+import { isAfter } from "./client";
+import { keyOk } from "./portable";
+test("epoch_responses_reject_malformed_or_ambiguous_wire_values", async () => {
+  const f = fixture(
+    me,
+    { writeEpoch: 0 },
+    { writeEpoch: "-1" },
+    { writeEpoch: "00" },
+    { writeEpoch: "9223372036854775808" },
+    { writeEpoch: "0", other: true },
+    { writeEpoch: "0", epochRequired: "false" },
+    new Response(null, { status: 201 }),
+    new Response(null, { status: 503 }),
+    { writeEpoch: "0" },
+  );
+  const api = await f.session();
+  for (let i = 0; i < 7; i++) await expect(api.epoch()).rejects.toThrow();
+  await expect(api.barrier()).rejects.toThrow("HTTP 503");
+  expect((await api.epoch()).writeEpoch).toBe("0");
+});
+test("epoch_barrier_and_fenced_writes_preserve_identity_and_decimal_contract", async () => {
+  const max = "9223372036854775807";
+  const f = fixture(
+    me,
+    { writeEpoch: max, epochRequired: true },
+    { writeEpoch: "12" },
+    record(1, dark),
+    record(2, null),
+    new Response(null, { status: 412 }),
+    { writeEpoch: "13", epochRequired: true },
+    { writeEpoch: "13", epochRequired: false },
+  );
+  const api = await f.session(),
+    epoch = await api.epoch();
+  expect(epoch).toEqual({
+    writeEpoch: max,
+    epochRequired: true,
+    origin: api.origin,
+    accountId: me.id,
+  });
+  const restored = JSON.parse(JSON.stringify(epoch));
+  expect(restored).toEqual(epoch);
+  const barrier = await api.barrier();
+  expect(barrier.writeEpoch).toBe("12");
+  expect(barrier.epochRequired).toBeUndefined();
+  expect(isAfter(restored, barrier)).toBe(true);
+  expect(isAfter(barrier, restored)).toBe(false);
+  expect(isAfter(barrier, barrier)).toBe(false);
+  expect((await api.write(c, k, dark, null, restored)).revision).toBe(1);
+  expect((await api.write(c, k, null, 1, barrier)).revision).toBe(2);
+  await expect(api.write(c, k, null, 2, barrier)).rejects.toThrow("HTTP 412");
+  const enforced = await api.requireEpoch();
+  expect(enforced.epochRequired).toBe(true);
+  expect(isAfter(enforced, barrier)).toBe(true);
+  await expect(api.requireEpoch()).rejects.toThrow("Protocol");
+  const other = { ...epoch, accountId: "account-b" },
+    foreign = { ...epoch, origin: "https://other.example" };
+  expect(() => isAfter(barrier, other)).toThrow("WrongIdentity");
+  await expect(api.write(c, k, dark, null, other)).rejects.toThrow(
+    "WrongIdentity",
+  );
+  await expect(api.write(c, k, null, 1, foreign)).rejects.toThrow(
+    "WrongIdentity",
+  );
+  const r = f.requests;
+  expect(r).toHaveLength(8);
+  expect(r[1]).toMatchObject({
+    method: "GET",
+    path: "/api/v2/sync/write-epoch",
+  });
+  expect(r[2]).toMatchObject({
+    method: "POST",
+    path: "/api/v2/sync/write-barrier",
+  });
+  expect(r[3].method).toBe("PUT");
+  expect(r[3].headers.get("x-workspace-write-epoch")).toBe(max);
+  expect(r[3].headers.get("if-none-match")).toBe("*");
+  expect(r[4].method).toBe("DELETE");
+  expect(r[4].headers.get("x-workspace-write-epoch")).toBe("12");
+  expect(r[4].headers.get("if-match")).toBe('"1"');
+  expect(r[6]).toMatchObject({
+    method: "POST",
+    path: "/api/v2/sync/require-write-epoch",
+  });
+});
+test("catalog_uses_manifest_ids_and_v2_sync_supports_legacy_plugins", async () => {
+  const generation = 17,
+    base = "/api/v1/registry/generations/17/files/index/";
+  const entry = (id: string, path: string) => ({
+    id,
+    latestStableVersion: "1.0.0",
+    metadataPath: base + path,
+    versions: [
+      {
+        version: "1.0.0",
+        target: "any",
+        sha256: "a".repeat(64),
+        size: 100,
+        yanked: false,
+        keyRevoked: false,
+        publisherApproved: true,
+        advisory: null,
+      },
+    ],
+  });
+  const page = (...items: unknown[]) => ({
+    items,
+    generation,
+    nextCursor: null,
+  });
+  for (const id of [
+    "foo",
+    "hotkeys",
+    "textintel",
+    "a..b",
+    "ab..c",
+    "a" + "b".repeat(127),
+  ]) {
+    const shard = id.padEnd(4, "_").slice(2, 4);
+    const plugin = entry(
+      id,
+      (shard === ".." ? "" : id.slice(0, 2) + "/" + shard + "/") + id + ".json",
+    );
+    const f = fixture(page(plugin), { generation, plugin }, page());
+    expect((await f.catalog.plugins({ generation })).items[0].id).toBe(id);
+    expect((await f.catalog.plugin(id, { generation })).plugin.id).toBe(id);
+    expect(
+      (await f.catalog.plugins({ generation, after: id })).items,
+    ).toHaveLength(0);
+    expect(f.requests).toHaveLength(3);
+  }
+  expect(keyOk("plugin-selections", "hotkeys")).toBe(true);
+  expect(keyOk("plugin-selections", "a..b")).toBe(true);
+  await expect(
+    fixture(page(entry("ab..c", "ab/../ab..c.json"))).catalog.plugins({
+      generation,
+    }),
+  ).rejects.toThrow();
+  for (const id of ["1foo", "A.foo", "a", "a" + "b".repeat(128)]) {
+    const f = fixture(page(entry(id, "ac/me/acme.plugin.json")));
+    await expect(f.catalog.plugin(id, { generation })).rejects.toThrow();
+    await expect(
+      f.catalog.plugins({ after: id, generation }),
+    ).rejects.toThrow();
+    expect(f.requests).toHaveLength(0);
+    await expect(f.catalog.plugins({ generation })).rejects.toThrow();
+  }
+});

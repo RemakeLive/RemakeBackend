@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { isDeepStrictEqual as same } from "node:util";
 import { record, changes, snapshot } from "./contracts";
-import { keyOk, valid } from "./portable";
+import { digest } from "./wire";
+import { keyOk, valid, canonical } from "./portable";
 const positive = z.int().positive();
 const epoch = z.strictObject({
   origin: z.string(),
@@ -34,6 +35,12 @@ const entry = z.strictObject({
   remote: record.nullable(),
   pending: ticket.optional(),
   next: edit.optional(),
+  receipt: decision
+    .extend({
+      generation: positive,
+      editDigest: z.string().regex(/^[a-f0-9]{64}$/),
+    })
+    .optional(),
 });
 export const stateSchema = z
   .strictObject({
@@ -62,6 +69,18 @@ export const stateSchema = z
       if (!keyOk(c, k) || seen.has(id)) return false;
       seen.add(id);
       if (!e.remote && !p) return false;
+      if (e.receipt) {
+        const latest = n ?? p;
+        if (e.receipt.generation > s.generation) return false;
+        if (
+          latest?.decision &&
+          (latest.generation !== e.receipt.generation ||
+            latest.decision.sourceGeneration !== e.receipt.sourceGeneration ||
+            latest.decision.decisionDigest !== e.receipt.decisionDigest ||
+            digest(canonical(latest.value)) !== e.receipt.editDigest)
+        )
+          return false;
+      }
       for (const [index, v] of [
         e.remote?.value,
         p?.value,
@@ -149,6 +168,15 @@ export function stage(
       (e.next?.decision ?? e.pending?.decision)?.sourceGeneration!
   )
     throw Error("Stale decision");
+  if (d) {
+    if (e.receipt && d.sourceGeneration <= e.receipt.sourceGeneration)
+      throw Error("Stale decision");
+    e.receipt = {
+      ...d,
+      generation: next.generation,
+      editDigest: digest(canonical(next.value)),
+    };
+  }
   copy.generation++;
   if (e.pending?.status === "unconfirmed" || e.next) e.next = next;
   else
@@ -406,4 +434,70 @@ export function importLegacy(
   }
   Object.assign(s, stateSchema.parse(copy));
   return count;
+}
+
+export function stageDecision(
+  s: State,
+  c: string,
+  k: string,
+  value: unknown,
+  sourceGeneration: number,
+  decisionDigest: string,
+) {
+  const d = decision.parse({ sourceGeneration, decisionDigest });
+  const receipt = s.entries.find(
+    (e) => e.collection === c && e.key === k,
+  )?.receipt;
+  if (receipt && sourceGeneration <= receipt.sourceGeneration) {
+    if (
+      sourceGeneration !== receipt.sourceGeneration ||
+      decisionDigest !== receipt.decisionDigest ||
+      digest(canonical(value)) !== receipt.editDigest
+    )
+      throw Error("Stale decision");
+    return { generation: receipt.generation, staged: false };
+  }
+  return { generation: stage(s, c, k, value, d), staged: true };
+}
+function decisionProof(
+  s: State,
+  c: string,
+  k: string,
+  status: "queued" | "unconfirmed",
+) {
+  const e = s.entries.find((e) => e.collection === c && e.key === k);
+  if (!e?.receipt || e.pending?.status !== status) return;
+  const edit = e.next ?? e.pending;
+  if (
+    !edit.decision ||
+    edit.generation !== e.receipt.generation ||
+    digest(canonical(edit.value)) !== e.receipt.editDigest
+  )
+    return;
+  return structuredClone({
+    origin: s.origin,
+    accountId: s.accountId,
+    collection: c,
+    key: k,
+    ...e.receipt,
+    value: edit.value,
+  });
+}
+export const recoveryProof = (s: State, c: string, k: string) =>
+  decisionProof(s, c, k, "unconfirmed");
+export const queuedProof = (s: State, c: string, k: string) =>
+  decisionProof(s, c, k, "queued");
+type Proof = NonNullable<ReturnType<typeof decisionProof>>;
+export function verifyRecovery(s: State, p: Proof) {
+  if (!same(p, recoveryProof(s, p.collection, p.key)))
+    throw Error("Stale decision");
+}
+export function prepareDecision(
+  s: State,
+  p: Proof,
+  fence?: z.infer<typeof epoch>,
+) {
+  if (!same(p, queuedProof(s, p.collection, p.key)))
+    throw Error("Stale decision");
+  return prepare(s, p.collection, p.key, fence);
 }
