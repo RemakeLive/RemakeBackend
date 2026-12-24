@@ -1,0 +1,149 @@
+namespace remake
+
+// One anonymous GET against a local HTTP fixture. No arbitrary URL or headers.
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct ReadQuery {
+    port: u64
+    resource: str
+    generation: Option<u64>
+    id: Option<str>
+    q: Option<str>
+    after: Option<str>
+    target: Option<str>
+    kind: Option<str>
+}
+
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct PublicVersion {
+    version: str
+    target: str
+    sha256: str
+    size: i64
+    yanked: bool
+    keyRevoked: bool
+    publisherApproved: bool
+    advisory: std.json.Value
+}
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct PublicPlugin { id: str, latestStableVersion: std.json.Value, metadataPath: str, versions: Vec<PublicVersion> }
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct PublicIndex { generation: std.json.Value, items: Vec<PublicPlugin>, nextCursor: std.json.Value }
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct PublicLookup { generation: u64, plugin: PublicPlugin }
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct PublicDoc { id: str, kind: str, slug: str, revision: i64, title: str, sha256: str, status: str }
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct DocIndex { items: Vec<PublicDoc>, nextCursor: std.json.Value }
+
+fn hex_shape(raw: str, n: u64) -> bool {
+    let b: [u8] = raw
+    if b.len() != n { return false }
+    for c in b { if !std.text.is_ascii_digit(c) && !(c >= 'a' && c <= 'f') { return false } }
+    true
+}
+
+fn public_uuid(raw: str) -> bool {
+    let b: [u8] = raw
+    raw.len() == 36 && b[8] == '-' && b[13] == '-' && b[18] == '-' && b[23] == '-' && hex_shape(std.text.replace(raw,"-",""),32)
+}
+
+fn slug_shape(raw: str) -> bool {
+    let b: [u8] = raw
+    if raw.len() < 2 || raw.len() > 64 || !std.text.is_ascii_alnum(b[0]) { return false }
+    for c in b { if !std.text.is_ascii_lower(c) && !std.text.is_ascii_digit(c) && c != '-' && c != '_' && c != '.' { return false } }
+    true
+}
+
+fn valid_card(p: PublicPlugin, g: u64, target: Option<str>) -> bool {
+    if p.versions.len() == 0 || metadata_path(g,p.id) != .Some(p.metadataPath.clone()) { return false }
+    let last: Option<semver.Version> = .None
+    let seen: Vec<str> = []
+    let latest: Option<str> = .None
+    for row in p.versions {
+        let .Some(v) = parse_version(row.version) else { return false }
+        if row.version.len() > 128 || !valid_target(row.target) || !hex_shape(row.sha256,64) || row.size < 1 { return false }
+        if target is .Some(t) { if row.target != t && row.target != "any" { return false } }
+        let pair = "${row.version}/${row.target}"
+        if seen.contains(pair) { return false }
+        seen.push(move pair)
+        if last is .Some(old) { if old.cmp(v) is .Less { return false } }
+        // Do not accept advisory URLs until the full URL validator is available.
+        if !row.advisory.is_null() { return false }
+        if latest is .None && !v.is_prerelease() && !row.yanked && !row.keyRevoked && row.publisherApproved {
+            latest = .Some(row.version.clone())
+        }
+        last = .Some(move v)
+    }
+    std.json.encode(latest) == std.json.encode(p.latestStableVersion)
+}
+
+fn valid_public_response(raw: str, r: ReadQuery) -> bool {
+    let prior = r.after.clone() ?? ""
+    if r.resource == "documents" {
+        let page = std.json.decode<DocIndex>(raw) catch { _ => return false }
+        if page.items.len() > 50 { return false }
+        for d in page.items {
+            if !public_uuid(d.id) || d.id <= prior || !slug_shape(d.slug) || d.status != "published" || !hex_shape(d.sha256,64) { return false }
+            if d.revision < 1 || d.revision > 100 || d.title.len() > 120 || trimmed(d.title) == "" { return false }
+            if d.kind != "template" && d.kind != "profile" { return false }
+            if r.kind is .Some(k) { if d.kind != k { return false } }
+            prior = d.id.clone()
+        }
+        return page.nextCursor.is_null() || (page.items.len() == 50 && page.nextCursor.as_str() == .Some(prior.clone()))
+    }
+    if r.id is .Some(id) {
+        let detail = std.json.decode<PublicLookup>(raw) catch { _ => return false }
+        return detail.generation > 0 && (r.generation ?? detail.generation) == detail.generation && detail.plugin.id == id && valid_card(detail.plugin,detail.generation,r.target)
+    }
+    let page = std.json.decode<PublicIndex>(raw) catch { _ => return false }
+    if page.generation.is_null() { return r.generation is .None && page.items.len() == 0 && page.nextCursor.is_null() }
+    let .Some(g) = page.generation.as_u64() else { return false }
+    if g == 0 || g > 9223372036854775807u64 || (r.generation ?? g) != g || page.items.len() > 50 { return false }
+    for p in page.items {
+        if p.id <= prior || !valid_card(p,g,r.target) { return false }
+        prior = p.id.clone()
+    }
+    page.nextCursor.is_null() || (page.items.len() == 50 && page.nextCursor.as_str() == .Some(prior.clone()))
+}
+
+fn component(raw: str) -> str {
+    let out = ""
+    let b: [u8] = raw
+    std.enc.push_percent_bytes(mut out,b,.Component)
+    out
+}
+
+fn fetch_public(r: ReadQuery) -> str needs { http.Client } {
+    if r.port < 1024 || r.port > 65535 || (r.resource != "plugins" && r.resource != "documents") { return invalid() }
+    let url = "http://127.0.0.1:${r.port}/api/v2/catalog/${r.resource}"
+    if r.id is .Some(id) {
+        if r.resource != "plugins" || !plugin_key(id) { return invalid() }
+        url.push("/$id")
+    }
+    let sep = "?"
+    if r.generation is .Some(g) {
+        if g == 0 || g > 9223372036854775807u64 { return invalid() }
+        url.push("?generation=$g")
+        sep = "&"
+    }
+    for (key,value) in [("q",r.q.clone()),("after",r.after.clone()),("target",r.target.clone()),("kind",r.kind.clone())] {
+        if value is .Some(v) {
+            if v.len() > 256 || (key == "target" && !valid_target(v)) { return invalid() }
+            url.push("$sep$key=${component(v)}")
+            sep = "&"
+        }
+    }
+    let req = http.ClientRequest.get(url).with_timeout(http.ClientTimeout { total_ms: 3000 }).with_max_response_bytes(1048576)
+    let response = http.Client.execute(req) catch { _ => return error("transport") }
+    if response.status != 200 { return error("http") }
+    let raw = std.bytes.to_str(response.body.view_of()) ?? ""
+    if !valid_public_response(raw,r) { return error("protocol") }
+    raw
+}

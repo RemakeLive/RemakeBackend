@@ -32,7 +32,7 @@ fn references(owner: str, id: str, kind: str) -> bool needs { sql.Db } fails { s
         let field = if kind == "package" { "id" } else { "assetId" }
         if doc.get_view(group) is .Some(list) {
             let .List(items) = list else { return true }
-            for i in 0..items.len() { if field_text(items[i],field) == id { return true } }
+            for i in 0..items.len() { if uuid_key(field_text(items[i],field)) == uuid_key(id) { return true } }
         }
     }
     false
@@ -126,4 +126,16 @@ fn asset_read(owner: str, id: str) -> Option<AssetData> needs { sql.Db } fails {
 fn asset_rename(owner: str, id: str, label: Option<str>) -> Option<AssetData> needs { sql.Db } fails { sql.Error } {
     let _ = sql"UPDATE cloud_assets SET label=$label WHERE owner_user_id=$owner AND id=$id".exec()?
     asset_read(owner,id)?
+}
+
+// Only source-controlled column names may appear in SQL expressions.
+fn sql_uuid_key(expression: str) -> str {
+    let bytes: [u8] = expression
+    for b in bytes { if !std.text.is_ascii_alnum(b) && b != '_' && b != '.' { return "" } }
+    "replace(replace(replace(replace(lower($expression),'urn:uuid:',''),'{',''),'}',''),'-','')"
+}
+
+fn uuid_key(text: str) -> str {
+    let lower = std.text.ascii_lower_str(text)
+    std.text.replace(std.text.replace(std.text.replace(std.text.replace(lower,"urn:uuid:",""),"{",""),"}",""),"-","")
 }

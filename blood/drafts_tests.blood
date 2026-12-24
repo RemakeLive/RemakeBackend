@@ -128,3 +128,15 @@ test "sqlite_overlays_prune_keeps_newest_and_protects_current" {
         assert rows.len() == 2 && rows[0].revision == 4 && rows[1].revision == 3 && rows[0].current == 4
     }
 }
+
+test "uuid_key_expression_strips_every_accepted_spelling" {
+    let expr = sql_uuid_key("x")
+    for term in ["'urn:uuid:'","'{'","'}'","lower(x)"] { assert std.text.contains(expr,term) }
+    assert std.text.starts_with(expr,"replace(")
+    provide { std.sys.Clock.Live, sql.sqlite.Memory } {
+        for value in ["urn:uuid:47EB0000-0000-4000-8000-000000000001","{47eb0000-0000-4000-8000-000000000001}","47eb0000000040008000000000000001"] {
+            assert sql.scalar<str>("SELECT $expr FROM (SELECT ? AS x)",[sql.text(value)])? == uuid_key(value)
+            assert uuid_key(value) == "47eb0000000040008000000000000001"
+        }
+    }
+}

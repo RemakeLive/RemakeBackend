@@ -1,0 +1,62 @@
+{
+  "schema": "CREATE TABLE sample(id INTEGER PRIMARY KEY, tags TEXT NOT NULL);\nINSERT INTO sample VALUES(1,'[\"chat\"]'),(2,'[\"other\"]');",
+  "sqlite": "3.53.1",
+  "blood": "blood 0.0.22 (#22a8a91f, store vintage #97d9c993)",
+  "parameter": "chat",
+  "rows": [
+    {
+      "case": "scalar",
+      "sql": "SELECT count(*) FROM sample WHERE instr(tags,?)>0",
+      "sqlite": 1,
+      "blood": "1"
+    },
+    {
+      "case": "literal_each",
+      "sql": "SELECT count(*) FROM json_each('[\"chat\"]') WHERE value='chat'",
+      "sqlite": 1,
+      "blood": "1"
+    },
+    {
+      "case": "bound_each",
+      "sql": "SELECT count(*) FROM json_each('[\"chat\"]') WHERE value=?",
+      "sqlite": 1,
+      "blood": "1"
+    },
+    {
+      "case": "correlated_scalar",
+      "sql": "SELECT count(*) FROM sample s WHERE EXISTS (SELECT 1 FROM sample x WHERE x.id=s.id AND instr(x.tags,?)>0)",
+      "sqlite": 1,
+      "blood": "1"
+    },
+    {
+      "case": "constant_subquery",
+      "sql": "SELECT count(*) FROM sample s WHERE EXISTS (SELECT 1 FROM json_each('[\"chat\"]') c WHERE c.value=?)",
+      "sqlite": 2,
+      "blood": "2"
+    },
+    {
+      "case": "correlated_literal",
+      "sql": "SELECT count(*) FROM sample s WHERE EXISTS (SELECT 1 FROM json_each(s.tags) c WHERE c.value='chat')",
+      "sqlite": 1,
+      "blood": "Usage"
+    },
+    {
+      "case": "correlated_param",
+      "sql": "SELECT count(*) FROM sample s WHERE EXISTS (SELECT 1 FROM json_each(s.tags) c WHERE instr(c.value,lower(?))>0)",
+      "sqlite": 1,
+      "blood": "Usage"
+    },
+    {
+      "case": "join_each",
+      "sql": "SELECT count(*) FROM sample s JOIN json_each(s.tags) c WHERE c.value=?",
+      "sqlite": 1,
+      "blood": "1"
+    },
+    {
+      "case": "extract",
+      "sql": "SELECT count(*) FROM sample WHERE json_extract(tags,'$[0]')=?",
+      "sqlite": 1,
+      "blood": "1"
+    }
+  ]
+}
