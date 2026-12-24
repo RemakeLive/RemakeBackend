@@ -2,7 +2,7 @@ import { Database } from "bun:sqlite";
 import history from "./sqlite-history.json";
 
 // The fresh trace does not emit ALTERs that only run against older column layouts.
-function statements(step: number) {
+export function statements(step: number) {
   const sql = history.steps[step - 1].sql;
   if (step === 13 || step === 17) return history.steps[step - 2].sql;
   if (step === 19)

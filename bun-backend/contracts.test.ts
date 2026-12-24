@@ -97,3 +97,30 @@ test("snapshots_and_changes_refuse_duplicates_and_invalid_revisions", () => {
   page.cursor = 2;
   expect(changes(0).safeParse(page).success).toBe(false);
 });
+import { equivalentJson } from "./decimal-wire";
+test("jsonb_numeric_equivalence_preserves_exact_decimal_wire_values", () => {
+  for (const [a, b] of [
+    ["1e18", "1000000000000000000"],
+    ["1.0000000000000001e18", "1000000000000000100"],
+    ["1.0", "1"],
+    ["-0.0", "0"],
+    ["1e-6", "0.000001"],
+    [
+      '{"data":[1e18,-0.0,{"n":1.0}],"text":"ñ"}',
+      '{"text":"ñ","data":[1000000000000000000,0,{"n":1}]}',
+    ],
+  ]) {
+    expect(equivalentJson(a, b)).toBe(true);
+    expect(equivalentJson(b, a)).toBe(true);
+  }
+  for (const [a, b] of [
+    ["18446744073709551615", "18446744073709551614"],
+    ["18446744073709551615", "1.8446744073709552e19"],
+    ["1.0000000000000001e18", "1000000000000000128"],
+    ["1e18", "1000000000000000001"],
+    ["[1,2]", "[2,1]"],
+    ['{"n":1}', '{"n":"1"}'],
+    ['{"n":1}', '{"n":1,"extra":null}'],
+  ])
+    expect(equivalentJson(a, b)).toBe(false);
+});

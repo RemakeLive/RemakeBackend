@@ -10,6 +10,7 @@ subprocess.run(["python3", "lane-inventory.py"], check=True)
 def cli(args, enabled=True, status=0):
     env = os.environ.copy()
     env.update(
+        BUN_SQLD_FIXTURE=os.environ["BUN_SQLD_FIXTURE"] if enabled else "",
         BUN_PG_DRILL="1" if enabled else "",
         BUN_PG_FIXTURE=os.environ["BUN_PG_FIXTURE"] if enabled else "",
     )
@@ -41,7 +42,7 @@ def check(run):
 
 e = Path("evidence")
 blocked = []
-for k in ["postgres", "recovery"]:
+for k in ["postgres", "recovery", "sqld"]:
     r = cli(["test", "--" + k], False, 1)[0]["runs"][0]
     assert r["status"] == "not_run" and r["passed"] == 0 and r["missing"] == ids[k]
     blocked.append(r)

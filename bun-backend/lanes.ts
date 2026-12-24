@@ -12,6 +12,8 @@ export function runLane(root: string, kind: Lane, timeout: number) {
   const pg = kind === "postgres" || kind === "recovery";
   const env = {
     ...process.env,
+    BUN_SQLD_FIXTURE:
+      kind === "sqld" ? (process.env.BUN_SQLD_FIXTURE ?? "") : "",
     BUN_PG_DRILL: kind === "recovery" ? "1" : "",
     BUN_PG_FIXTURE: pg ? (process.env.BUN_PG_FIXTURE ?? "") : "",
   };
@@ -31,6 +33,11 @@ export function runLane(root: string, kind: Lane, timeout: number) {
       failures: [],
     };
   }
+  if (
+    kind === "sqld" &&
+    (!tracked || !env.BUN_SQLD_FIXTURE || !existsSync(env.BUN_SQLD_FIXTURE))
+  )
+    return unavailable("Verified local sqld fixture required");
   if (pg) {
     if (!tracked || !env.BUN_PG_FIXTURE)
       return unavailable("Dedicated BUN_PG_FIXTURE required");

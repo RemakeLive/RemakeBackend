@@ -331,7 +331,7 @@ async function run() {
         (requested !== "all" && !lanes.includes(requested))
       )
         throw Error(
-          "Expected --unit, --local, --postgres, --recovery or --all",
+          "Expected --unit, --local, --postgres, --recovery, --sqld or --all",
         );
       const runs = (requested === "all" ? lanes : [requested]).map((kind) => {
         const run = runLane(root, kind, settings.tests.timeout_seconds * 1000);

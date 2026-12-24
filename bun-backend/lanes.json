@@ -21,6 +21,7 @@
     "contracts.test.ts::library_record_rejects_other_schema_version",
     "contracts.test.ts::library_record_rejects_invalid_origin",
     "contracts.test.ts::snapshots_and_changes_refuse_duplicates_and_invalid_revisions",
+    "contracts.test.ts::jsonb_numeric_equivalence_preserves_exact_decimal_wire_values",
     "media.test.ts::accepts_png_jpeg_and_webp_with_header_dimensions",
     "media.test.ts::detects_format_from_bytes_not_from_claims_and_refuses_svg",
     "media.test.ts::enforces_size_and_dimension_bounds",
@@ -282,5 +283,8 @@
   ],
   "recovery": [
     "recovery.test.ts::populated_pre_v2_upgrade_and_real_archive_restore_preserve_all_domains"
+  ],
+  "sqld": [
+    "sqld.test.ts::remote_sqld_runs_migrations_transactions_and_constraint_classification"
   ]
 }

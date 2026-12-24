@@ -3,7 +3,7 @@
 import json, re, sys
 from pathlib import Path
 
-lanes = {name: [] for name in ("unit", "local", "postgres", "recovery")}
+lanes = {name: [] for name in ("unit", "local", "postgres", "recovery", "sqld")}
 for path in sorted(Path(".").glob("*.test.ts")):
     for line in path.read_text().splitlines():
         m = re.match(r'^( *)test\("([^"]+)"', line)
@@ -21,10 +21,15 @@ for path in sorted(Path(".").glob("*.test.ts")):
                 "pg-app",
                 "admin-read",
                 "epochs",
+                "sqld",
                 "integrations",
                 "recovery",
             ), line
-            lane = "recovery" if path.name == "recovery.test.ts" else "postgres"
+            lane = (
+                "sqld"
+                if path.name == "sqld.test.ts"
+                else "recovery" if path.name == "recovery.test.ts" else "postgres"
+            )
         lanes[lane].append(path.name + "::" + m[2])
 ids = sum(lanes.values(), [])
 assert len(ids) == len(set(ids))

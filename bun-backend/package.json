@@ -11,7 +11,9 @@
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1197.0",
     "@aws-sdk/s3-request-presigner": "^3.1197.0",
+    "@libsql/client": "^0.18.0",
     "better-auth": "^1.7.32",
+    "decimal.js": "^10.6.0",
     "fast-xml-parser": "^5.12.2",
     "hono": "^5.0.5",
     "pg": "^8.23.1",
