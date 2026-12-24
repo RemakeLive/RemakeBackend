@@ -59,3 +59,23 @@ test "library_paths" {
     assert p.changes == "api/v1/native/sync/changes"
     assert p.list == "api/v1/native/sync/collections/automation-profiles"
 }
+
+test "namespace_rules_are_strict_ascii" {
+    for name in ["ab","a1","example-plugin"] { assert publisher_namespace(name) }
+    for name in ["a","-ab","ab-","Ab","a_b","a.b","áa","a/b",""] { assert !publisher_namespace(name) }
+    assert !publisher_namespace(std.text.repeat("a",64))
+}
+
+test "command_ids_are_bounded_and_restricted" {
+    assert command_id("cmd-000001")
+    assert !command_id("short") && !command_id("has space in it")
+    assert !command_id(std.text.repeat("a",129))
+}
+
+test "release_page_limits_accept_only_bounded_values" {
+    assert ask(r#"{"op":"releaseQuery"}"#) == "50"
+    assert ask(r#"{"op":"releaseQuery","limit":1}"#) == "1"
+    assert ask(r#"{"op":"releaseQuery","limit":100}"#) == "100"
+    assert ask(r#"{"op":"releaseQuery","limit":0}"#) == invalid()
+    assert ask(r#"{"op":"releaseQuery","limit":101}"#) == invalid()
+}

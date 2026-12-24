@@ -86,3 +86,21 @@ fn wire_command(req: Request) -> str {
     if view.contractVersion != 1 { return invalid() }
     std.json.encode(view)
 }
+
+fn publisher_namespace(value: str) -> bool {
+    let bytes: [u8] = value
+    if bytes.len() < 2 || bytes.len() > 63 || !std.text.is_ascii_lower(bytes[0]) || bytes[bytes.len()-1] == '-' { return false }
+    for b in bytes {
+        if !std.text.is_ascii_lower(b) && !std.text.is_ascii_digit(b) && b != '-' { return false }
+    }
+    true
+}
+
+fn command_id(value: str) -> bool {
+    if value.len() < 8 || value.len() > 128 { return false }
+    let bytes: [u8] = value
+    for b in bytes {
+        if !std.text.is_ascii_alnum(b) && b != '-' && b != '_' && b != '.' && b != ':' { return false }
+    }
+    true
+}

@@ -51,3 +51,22 @@ test "plan_view_never_exposes_admin_fields" {
     let view = std.json.decode<AccountPlan>(raw)?
     assert view.plan == "free" && view.limits.maxRecords == 1000 && view.usage.records == 0
 }
+
+test "plan_response_decodes_limits_and_usage" {
+    let result = plan_response(r#"{"plan":"free","limits":{"maxRecords":1000,"maxBytes":8388608,"maxChanges":10000,"maxChangeBytes":16777216,"maxAssets":200,"maxAssetsBytes":33554432,"maxOverlays":50,"maxRevisionsPerOverlay":100,"maxOverlayBytes":16777216,"maxBackups":3,"maxBackupBytes":16777216},"usage":{"records":3,"recordBytes":120,"assets":1,"assetBytes":5,"overlays":0,"overlayBytes":0,"backups":2,"backupBytes":4096}}"#)
+    assert result is .Some(_)
+    if result is .Some(v) {
+        assert v.plan == "free" && v.limits.maxAssetsBytes == 33554432
+        assert v.usage.records == 3 && v.usage.assetBytes == 5
+        assert v.limits.maxBackups == 3 && v.limits.maxBackupBytes == 16777216
+        assert v.usage.backups == 2 && v.usage.backupBytes == 4096
+    }
+}
+
+test "rate_limit_retry_delay_is_bounded_and_unambiguous" {
+    assert retry_delay([]) is .None
+    assert retry_delay(["60"]) == .Some(60)
+    assert retry_delay(["86401"]) is .None
+    assert retry_delay(["0"]) is .None
+    assert retry_delay(["0","60"]) is .None
+}

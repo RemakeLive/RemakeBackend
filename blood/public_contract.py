@@ -7,7 +7,7 @@ import json, os, secrets, socket, sqlite3, subprocess, sys, time
 IDS=[f'47eb0000-0000-4000-8000-{i:012}' for i in range(1,5)]
 
 
-def run(binary,rust):
+def run(binary,rust,samples=None):
     with TemporaryDirectory() as tmp:
         root=Path(tmp)
         db=root/('original.db' if rust else 'remake-lab.sqlite')
@@ -30,6 +30,7 @@ def run(binary,rust):
                     VALUES(?,'owner',?,?,1,?,?)""",(uid,'profile' if idx==2 else 'template','s'+uid.replace('-',''),None if idx==3 else 1,now))
                 cn.execute("""INSERT INTO cloud_library_versions(document_id,revision,title,document,sha256,status,created_at)
                     VALUES(?,1,?,?,?,?,?)""",(uid,title,json.dumps({'title':title,'description':'About '+title}), 'a'*64,status,now))
+        started=time.perf_counter()
         p=subprocess.Popen([binary] if rust else [binary,'serve'],cwd=root,env=env,stdout=subprocess.DEVNULL)
         answers=[]
         try:
@@ -39,15 +40,22 @@ def run(binary,rust):
                     if request(port,'/health/live')[0]==200:
                         break
                 except ConnectionRefusedError:
-                    time.sleep(.01)
+                    time.sleep(.001)
+            else:
+                raise TimeoutError("liveness")
+            live=time.perf_counter()
+            workload=[]
             def get(path,status=200,body=None):
                 code,value=request(port,path,body)
+                if code==200:
+                    workload.append((path,body,value))
                 assert code==status,(path,code,value)
                 # Omit run-dependent request IDs from error comparisons.
                 answers.append((path,code,value if code==200 else value['code']))
                 return value
             search=ITEMS+'?kind=template&q=lab&limit=1'
             first=get(search)
+            first_ready=time.perf_counter()
             cursor=first['nextCursor']
             second=get(search+'&cursor='+cursor)
             assert second['nextCursor'] is None
@@ -63,6 +71,12 @@ def run(binary,rust):
             get(ITEMS+'?limit=2')
             result=get(ITEMS+'/resolve',body={'items':[dict(kind='template',id=IDS[k]) for k in [1,3,1]]})
             assert len(result['items'])==2 and result['missing'][0]['id']==IDS[3]
+            if samples is not None:
+                t=time.perf_counter()
+                for _ in range(10):
+                    for path,body,value in workload:
+                        assert request(port,path,body)==(200,value)
+                samples.extend([live-started,first_ready-started,len(workload)*10,time.perf_counter()-t])
             return answers
         finally:
             p.terminate()

@@ -90,6 +90,8 @@ ports = {
     'cloud-api/src/packages': 'business.check_bundle only. No owner lookup, pin locks, publication or installation.',
     'cloud-api/src/plans': 'client.plan_table and display_plan. Synthetic counts, no access, assignment or enforcement.',
     'cloud-api/src/sync': 'business.complete_page only. No protected feed.',
+    'cloud-client/src/account':'client.plan_response. AccountPlan data shape only.',
+    'cloud-client/src/transport':'client.retry_delay. Header decoding only, no network session.',
     'cloud-client/src/library_sync': 'business.library_record schema decoder. No session or sync client.',
     'cloud-client/src/workspace/catalog_v3': 'client.client_page and wire_token. Offline SDK response checks.',
     'cloud-api/src/assets': 'portable.asset_label only. No media, ownership, storage or HTTP.',
@@ -113,6 +115,9 @@ ports = {
 ports.update({
     'cloud-api/src/main':'store.main, bootstrap and loopback signal handling. No production services.',
     'cloud-api/src/admin':'wire.Overview and page and publisher filters. No protected reads.',
+    'cloud-api/src/publishers':'wire.publisher_namespace syntax only. No enrollment or ownership.',
+    'cloud-api/src/publisher_releases':'releaseQuery limits only. No release workflow.',
+    'cloud-api/src/remote/mod':'wire.command_id grammar only. No control channel.',
     'cloud-api/src/paging':'wire.parse_page. No authenticated cursor lookups.',
     'cloud-api/src/media':'media.inspect_bytes. Local inspection only.',
     'cloud-api/src/workspace':'wire.precondition and epoch_header. No protected endpoints.',
@@ -239,6 +244,11 @@ for source in sorted((root/'crates/cloud-api/src').rglob('*.rs')):
                 if path.endswith('/plugin-summaries'):
                     reason='Matching sample body. Only lab generations, no registry files'
             routes.append([str(source.relative_to(root)),code.count('\n',0,m.start())+1,verb,path,status,reason])
+# Dependency registration at better-auth-rs a2bfb5d, axum_integration.rs
+# auth_routes, with better-auth-core options.rs default base_path.
+main='crates/cloud-api/src/main.rs'
+merged=(root/main).read_text()
+routes.append([main,merged.count('\n',0,merged.index('auth_routes(auth).layer'))+1,'ANY','/api/auth/{*path}','absent','Better Auth a2bfb5d wildcard. Plugin dispatch unavailable'])
 assert endpoints <= {(r[2],r[3]) for r in routes}
 with (results/'routes.csv').open('w') as f:
     w=csv.writer(f,lineterminator='\n')

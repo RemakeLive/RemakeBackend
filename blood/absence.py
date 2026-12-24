@@ -14,7 +14,7 @@ with tempfile.TemporaryDirectory() as tmp:
             for row in csv.DictReader(routes):
                 if row['blood']!='absent':
                     continue
-                method=row['method'] if row['method']!='SERVICE' else 'GET'
+                method=row['method'] if row['method'] not in ('SERVICE','ANY') else 'GET'
                 path=re.sub(r'\{[^}]*\}','sample',row['route'])
                 conn=HTTPConnection('127.0.0.1', port, timeout=3)
                 try:

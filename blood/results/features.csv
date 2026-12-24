@@ -1,0 +1,20 @@
+feature,scope,interface,evidence,remaining
+Native startup,partial,migrate sample serve inspect,lifecycle.log,No production configuration or service supervision
+SQLite bootstrap,partial,bootstrap,lifecycle.log,Final empty schema only without production migration stamps or history
+Liveness,matched,GET /health/live,wire.json,No worker state assertion
+Readiness,fail-closed,GET /health/ready,lifecycle.log,No trusted migration history or Better Auth readiness
+Public document catalog,partial,GET and POST /api/v3/catalog/items family,documents.json,No authenticated library or scripted documents
+Registry mirror,partial,mirror and mirror_page,dev.json,Display fields only without trust or publication
+Fixture catalog,partial,sample import and v2 and v3 routes,integration.log,No actual release installation or registry serving
+SDK DTOs,partial,planResponse retryAfter libraryRecord and clientPage,release.json,No session network or durable SDK state
+Offline selections,partial,selections,dev.json,No account partitioned session or device synchronization
+Legacy and workspace,partial,sync,sync.log,No owner HTTP API or complete portable document validation
+Assets,partial,inspect and SQLite asset repository,release.json,No protected download upload or general reference scanner
+Draft revisions,partial,draft,extended.log,No canonical digest moderation or publication
+Overlay structure,partial,widget,extended.log,No external widget compiler invocation
+Publisher filters,partial,namespace releaseQuery publisherQuery and overview,dev.json,No access decisions or publisher operations
+Authentication and sessions,blocked,none,absent.csv,No audited Better Auth adapter or corresponding middleware
+Storage and verification,blocked,none,modules.csv,No verified artifact pipeline or isolation guarantees
+PostgreSQL and remote libSQL,blocked,none,modules.csv,Unaudited remote authentication and TLS paths excluded
+Relay and remote devices,blocked,none,absent.csv,No authenticated socket lifecycle or scoped device controls
+Operational tools,unported,none,other-tests.csv,No supervisor admin UI devtools or deployment replacement

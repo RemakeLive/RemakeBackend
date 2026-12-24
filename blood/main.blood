@@ -38,6 +38,20 @@ struct Request {
 }
 
 fn dispatch(req: Request) -> str {
+    if req.op == "planResponse" { return std.json.encode(plan_response(req.text ?? "")) }
+    if req.op == "retryAfter" {
+        let .Some(rows) = req.values else { return invalid() }
+        let headers = std.json.decode<Vec<str>>(std.json.encode(rows)) catch { _ => return invalid() }
+        return std.json.encode(retry_delay(headers))
+    }
+    if req.op == "namespace" { return std.json.encode(publisher_namespace(req.text ?? "")) }
+    if req.op == "commandId" { return std.json.encode(command_id(req.text ?? "")) }
+    if req.op == "releaseQuery" {
+        let n = req.limit ?? 50u64
+        if n > 100 { return invalid() }
+        let .Some(count) = admin_limit(.Some(n.to_i64())) else { return invalid() }
+        return std.json.encode(count)
+    }
     if req.op == "widget" {
         let .Some(v) = req.values else { return invalid() }
         if v.len() != 1 { return invalid() }

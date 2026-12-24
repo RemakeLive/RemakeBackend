@@ -94,3 +94,15 @@ fn display_plan(name: Option<str>, usage: Usage) -> str {
 @derive(std.Json)
 @std.Json(deny_unknown_fields)
 struct AccountPlan { plan: str, limits: Limits, usage: Usage }
+
+fn retry_delay(values: Vec<str>) -> Option<u64> {
+    if values.len() != 1 { return .None }
+    let seconds = std.num.parse_u64(values[0]) catch { _ => return .None }
+    if seconds < 1 || seconds > 86400 { return .None }
+    .Some(seconds)
+}
+
+fn plan_response(raw: str) -> Option<AccountPlan> {
+    let view = std.json.decode<AccountPlan>(raw) catch { _ => return .None }
+    .Some(move view)
+}

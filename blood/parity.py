@@ -34,13 +34,18 @@ def sites(path, first, name):
         h=match[1]
         if h!=name and re.search(r'\b'+h+r'\(',body):
             helpers[h]='\n'.join(lines).count('\n',0,match.start(1))+1
-    return dict(path=path,first=i+1,last=end+1,
+    delegated={}
+    for h,n in helpers.items():
+        if h=='check_mutation':
+            delegated[h]=sites(path,n,h)['assertions']
+    return dict(delegated_assertions=delegated,path=path,first=i+1,last=end+1,
         assertions=at(r'\b(?:assert\w*|debug_assert\w*|expect|panic|ensure|bail)\b|\.assert[A-Z]'),
         fixture_sites=at(r'\b(?:let|const|provide|fixture|repo|setup|pool|seed|insert|create|json!|beforeEach)\b|INSERT INTO'),
         local_helpers=helpers)
 
 # Explicitly reviewed groups. Automatic suffix matches outside this list never pass.
 reviewed = {
+ 'selection':'Export snapshot validation, duplicate and cursor errors, collection and unknown-field rejection',
  'wire':'Header arrays, limits, query grammar, names and decoded objects',
  'business':'Pin validation, generated IDs, JSON DTOs, error fields and revision arithmetic',
  'catalog':'Page defaults and bounds, kinds and localization',
@@ -83,6 +88,9 @@ for t in read('tests.csv'):
     path,first=t['rust_source'].rsplit(':',1)
     origin=sites(path,first,name)
     environment=env.get(case,'Cargo default offline suite')
+    if c=='cloud-client' and 'TcpListener' in '\n'.join((root/path).read_text().splitlines()[origin['first']-1:origin['last']]):
+        environment='SDK tests with local TCP fixture'
+    if c in ['devtools','devtools-core']: environment='Rust developer tooling and disposable process or filesystem fixtures'
     if 'sqlite_' in case: environment=env.get(case,'disposable SQLite')
     if 'overlays::' in case and name.startswith(('accepts','refuses_bad')): environment+=' with pinned tiktools-toolchain'
     rid=' / '.join([c,t['target'],case])
@@ -93,7 +101,7 @@ for t in read('tests.csv'):
         r['native']=sites('blood/'+t['blood_case'],t['blood_line'],name)
         r['evidence']=[k+'.json#/choices/'+str(v['remake.'+name]) for k,v in profiles.items()]
         assert t['rust']=='ok'
-        if group=='selection' or name in partial:
+        if (group=='selection' and not name.startswith('sync_export_')) or name in partial:
             r.update(result='partial',reason=partial.get(name,'Value-model replay only. No full SDK state or export round trip'))
         else:
             assert group in reviewed
@@ -101,11 +109,24 @@ for t in read('tests.csv'):
     elif name in related:
         log,reason=related[name]
         r.update(result='partial',reason=reason,evidence=[log])
-    elif case in env or re.search(r'auth|signature|signer|credential|token|step_up|keychain|oauth|relay|secret|permission|trust|revocation|verification|signed|peer|session|access_control',case) or c in ['cloud-verifier','cloud-snapshot','cloud-peer-relay'] or name in ['accepts_a_widget_backup','accepts_a_scripted_backup_and_labels_it']:
+    elif c in ('devtools','devtools-core'):
+        r['reason']='Reference build and process orchestrator outside the standalone server'
+    elif c=='cloud-storage':
+        r.update(result='blocked',reason='Storage capability binding, integrity and cross-process locking unavailable')
+    elif c=='cloud-persistence' and re.search('account|approval|backup|publisher|notification|remote|review|publication|integrations|admin|snapshot|package|signer|auth_|step_up',case):
+        r.update(result='blocked',reason='Requires protected repository lifecycle, trusted identity, storage or publication. See '+path)
+    elif case in env or re.search(r'^(?:auth_tests|security_headers|scanner|snapshot_worker|snapshot_export|step_up_tests|login_code|remote|desktop|moderation|local_backup|sqlite_mode_tests)::|auth|signature|signer|credential|token|step_up|keychain|oauth|relay|secret|permission|trust|revocation|verification|signed|peer|session|access_control',case) or c in ['cloud-verifier','cloud-snapshot','cloud-peer-relay'] or name in ['accepts_a_widget_backup','accepts_a_scripted_backup_and_labels_it']:
         r['result']='blocked'
+        if case.startswith(('remote::','desktop::','login_code::','sqlite_mode_tests::')): r['reason']='Authenticated transport, peer or desktop handoff lifecycle unavailable'
+        if case.startswith(('scanner::','snapshot_worker::','snapshot_export::','local_backup::','moderation::')): r['reason']='No verified storage, scanner, publication or recovery workflow'
+        if case.startswith('security_headers::'): r['reason']='Original security middleware, HTTPS origin and TLS boundary unavailable'
         if case in env: r['reason']=env[case]+'. '+r['reason']
         if 'overlays::' in case: r['reason']='Pinned widget compiler protocol, subprocess deadlines and diagnostics absent'
-        if 'auth_tests::' in case: r['reason']='No Better Auth or authenticated application harness. '+r['reason']
+        if 'auth_tests::' in case and 'Blocked. Requires verified' not in r['reason']: r['reason']='No Better Auth or authenticated application harness. '+r['reason']
+    if r['result']=='unported' and r['reason'].startswith('Blocked.'):
+        r['result']='blocked'
+    if r['result']=='blocked' and r['reason'].startswith('Unported'):
+        r['reason']='Protected identity, service lifecycle or access control missing in '+path
     records.append(r)
 assert len(records)==470
 for t in read('other-tests.csv'):

@@ -197,3 +197,4 @@ GET,/api/v3/signer/live,404
 GET,/api/v3/signer/api-keys,404
 POST,/api/v3/signer/api-keys,404
 DELETE,/api/v3/signer/api-keys/sample,404
+GET,/api/auth/sample,404

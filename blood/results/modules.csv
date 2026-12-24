@@ -50,8 +50,8 @@ crates/cloud-api/src/portal_tests.rs,unchanged,Original harness retained. See te
 crates/cloud-api/src/publication.rs,blocked,"Requires trusted storage, publication or database lifecycle.",
 crates/cloud-api/src/publication_worker.rs,blocked,"Requires trusted storage, publication or database lifecycle.",
 crates/cloud-api/src/publisher_keys.rs,blocked,"Requires existing identity, trust or privileged operations.",
-crates/cloud-api/src/publisher_releases.rs,blocked,"Requires existing identity, trust or privileged operations.",tests
-crates/cloud-api/src/publishers.rs,blocked,"Requires existing identity, trust or privileged operations.",tests
+crates/cloud-api/src/publisher_releases.rs,partial,releaseQuery limits only. No release workflow.,tests
+crates/cloud-api/src/publishers.rs,partial,wire.publisher_namespace syntax only. No enrollment or ownership.,tests
 crates/cloud-api/src/readiness.rs,unchanged,"Original runtime, contract or service behavior outside the synthetic operations.",
 crates/cloud-api/src/recovery.rs,blocked,"Requires existing identity, trust or privileged operations.",
 crates/cloud-api/src/registry_tests.rs,unchanged,Original harness retained. See tests.csv for adapted cases.,
@@ -60,7 +60,7 @@ crates/cloud-api/src/remote/access.rs,blocked,"Requires existing identity, trust
 crates/cloud-api/src/remote/cluster.rs,blocked,Requires real-time transport and authenticated peer lifecycle.,
 crates/cloud-api/src/remote/hosts.rs,blocked,Requires real-time transport and authenticated peer lifecycle.,
 crates/cloud-api/src/remote/ice.rs,blocked,Requires real-time transport and authenticated peer lifecycle.,tests
-crates/cloud-api/src/remote/mod.rs,blocked,Requires real-time transport and authenticated peer lifecycle.,tests
+crates/cloud-api/src/remote/mod.rs,partial,wire.command_id grammar only. No control channel.,tests
 crates/cloud-api/src/remote/native_peer_acceptance.rs,blocked,Requires real-time transport and authenticated peer lifecycle.,
 crates/cloud-api/src/remote/native_relay_tests.rs,unchanged,Original harness retained. See tests.csv for adapted cases.,
 crates/cloud-api/src/remote/peer_authorizations.rs,blocked,"Requires existing identity, trust or privileged operations.",
@@ -106,7 +106,7 @@ crates/cloud-api/web/dist/index.html,unchanged,Original repository support file 
 crates/cloud-api/web/dist/login.css,unchanged,Original repository support file or build configuration.,
 crates/cloud-api/web/dist/login.js,unchanged,Original repository support file or build configuration.,
 crates/cloud-client/Cargo.toml,unchanged,Original repository support file or build configuration.,
-crates/cloud-client/src/account.rs,blocked,"Requires existing identity, trust or privileged operations.",plan_tests
+crates/cloud-client/src/account.rs,partial,client.plan_response. AccountPlan data shape only.,plan_tests
 crates/cloud-client/src/backup.rs,unchanged,"Original SDK, local storage or network lifecycle outside offline replay.",
 crates/cloud-client/src/exports.rs,partial,selections.valid_snapshot only. No account export.,
 crates/cloud-client/src/keychain.rs,blocked,"Requires existing identity, trust or privileged operations.",tests
@@ -118,7 +118,7 @@ crates/cloud-client/src/selection_state.rs,partial,"selections.apply_change, rec
 crates/cloud-client/src/selection_sync.rs,unchanged,"Original SDK, local storage or network lifecycle outside offline replay.",
 crates/cloud-client/src/store.rs,unchanged,"Original SDK, local storage or network lifecycle outside offline replay.",tests
 crates/cloud-client/src/tests.rs,unchanged,Original harness retained. See tests.csv for adapted cases.,
-crates/cloud-client/src/transport.rs,unchanged,"Original SDK, local storage or network lifecycle outside offline replay.",
+crates/cloud-client/src/transport.rs,partial,"client.retry_delay. Header decoding only, no network session.",
 crates/cloud-client/src/workspace.rs,unchanged,"Original SDK, local storage or network lifecycle outside offline replay.",
 crates/cloud-client/src/workspace/bounded_catalog.rs,unchanged,"Original SDK, local storage or network lifecycle outside offline replay.",
 crates/cloud-client/src/workspace/capabilities.rs,unchanged,"Original SDK, local storage or network lifecycle outside offline replay.",

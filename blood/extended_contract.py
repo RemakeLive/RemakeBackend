@@ -20,6 +20,10 @@ with tempfile.TemporaryDirectory() as root:
     assert request(op="publisherQuery",text='approved',limit=100)==100
     assert request(op="pageQuery",text='limit=5&cursor=abc')['cursor']=='abc'
     assert request(op="libraryPaths")['key']=='library'
+    assert request(op="retryAfter",values=["60"])==60
+    assert request(op="namespace",text="example-plugin") is True
+    assert request(op="commandId",text="cmd-000001") is True
+    assert request(op="releaseQuery",limit=100)==100
     assert request(op="widget",values=[dict(title='Test',behavior=dict(type='chat-list',limit=5),template='<template></template>')])==dict(error='compilerUnavailable')
     print("PASS raw image bytes, publisher and page query, library paths and uncompiled widget")
     hdr=dict(ifMatch=[],ifNoneMatch=['*'],writeEpoch=['0'])

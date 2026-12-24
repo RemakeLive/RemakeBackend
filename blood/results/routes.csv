@@ -213,3 +213,4 @@ crates/cloud-api/src/signer.rs,63,GET,/api/v3/signer/live,absent,Original API an
 crates/cloud-api/src/signer.rs,64,GET,/api/v3/signer/api-keys,absent,Original API and its backing services absent
 crates/cloud-api/src/signer.rs,64,POST,/api/v3/signer/api-keys,absent,Original API and its backing services absent
 crates/cloud-api/src/signer.rs,68,DELETE,/api/v3/signer/api-keys/{id},absent,Original API and its backing services absent
+crates/cloud-api/src/main.rs,1890,ANY,/api/auth/{*path},absent,Better Auth a2bfb5d wildcard. Plugin dispatch unavailable

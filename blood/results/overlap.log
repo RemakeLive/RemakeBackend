@@ -1,0 +1,21 @@
+ok: check
+101 0 0 0
+ok: built remake.main -> /tmp/dev101
+PASS raw image bytes, publisher and page query, library paths and uncompiled widget
+PASS create-only, invalid condition, canonical revision and epoch on persistent writes
+PASS draft create, update, conflict, history, delete, integrity and absent registry
+101 0 0 0
+ok: built remake.main -> remake
+PASS 10 matched public document responses including draft isolation
+Traceback (most recent call last):
+  File "/workspace/RemakeBackend/blood/integration.py", line 103, in <module>
+    run(Path(sys.argv[1]).resolve(),Path(tmp))
+  File "/workspace/RemakeBackend/blood/integration.py", line 18, in run
+    with running(binary,root) as (port,*_):
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/workspace/RemakeBackend/blood/contract.py", line 95, in running
+    s.bind(('127.0.0.1',port))
+OSError: [Errno 98] Address already in use

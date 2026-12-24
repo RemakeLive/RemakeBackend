@@ -67,6 +67,14 @@ test "differing_remote_still_requires_explicit_resolution" {
 test "sync_export_rejects_inconsistent_or_unrecognized_records" {
     let s = std.json.decode<Snapshot>(r#"{"schemaVersion":1,"cursor":1,"records":[{"key":"acme.plugin","collection":"plugin-selections","revision":1,"deleted":true}]}"#)?
     assert valid_snapshot(s)
+    let other = s.clone()
+    other.records[0].collection = "other"
+    assert !valid_snapshot(other)
+    let bad = try {
+        let _ = std.json.decode<Snapshot>(r#"{"schemaVersion":1,"cursor":0,"records":[],"token":"secret"}"#)?
+        false
+    } catch { _ => true }
+    assert bad
     s.cursor = 0
     assert !valid_snapshot(s)
     s.cursor = 1
