@@ -1,3 +1,5 @@
+import { Pool } from "pg";
+import { pgReady, migratePg, pgRoutes, pgBudget } from "./postgres";
 import { backups } from "./backup";
 import { catalog } from "./catalog";
 import { library } from "./library";
@@ -43,20 +45,22 @@ export function ready(db: Database) {
   }
 }
 export async function create(
-  db: Database,
+  db: Database | Pool,
   origin: string,
   secret: string,
   admin?: string,
 ) {
   if (secret.length < 32) throw Error("Need a dedicated random secret");
-  db.exec(
-    "PRAGMA foreign_keys=ON; PRAGMA busy_timeout=2000; PRAGMA journal_mode=WAL",
-  );
-  if (
-    db.query("SELECT 1 FROM sqlite_master WHERE type='table'").get() &&
-    !ready(db)
-  )
-    throw Error("Unknown or incomplete experimental database");
+  if (!(db instanceof Pool)) {
+    db.exec(
+      "PRAGMA foreign_keys=ON; PRAGMA busy_timeout=2000; PRAGMA journal_mode=WAL",
+    );
+    if (
+      db.query("SELECT 1 FROM sqlite_master WHERE type='table'").get() &&
+      !ready(db)
+    )
+      throw Error("Unknown or incomplete experimental database");
+  }
   const options = {
     database: db,
     baseURL: origin,
@@ -76,13 +80,19 @@ export async function create(
     },
     telemetry: { enabled: false },
   };
-  const migrations = await getMigrations(options);
-  await migrations.runMigrations();
-  db.transaction(() => {
-    db.exec(schema);
-    db.exec("CREATE TABLE IF NOT EXISTS bun_schema(hash TEXT PRIMARY KEY)");
-    db.run("INSERT OR IGNORE INTO bun_schema VALUES(?)", [digest(schema)]);
-  }).immediate();
+  const authMigration = async () => {
+    const migrations = await getMigrations(options);
+    await migrations.runMigrations();
+  };
+  if (db instanceof Pool) await migratePg(db, authMigration);
+  else {
+    await authMigration();
+    db.transaction(() => {
+      db.exec(schema);
+      db.exec("CREATE TABLE IF NOT EXISTS bun_schema(hash TEXT PRIMARY KEY)");
+      db.run("INSERT OR IGNORE INTO bun_schema VALUES(?)", [digest(schema)]);
+    }).immediate();
+  }
   const auth = betterAuth(options);
   const app = new Hono<Env>();
   app.use(async (c, next) => {
@@ -119,7 +129,12 @@ export async function create(
     return c.body(null, code === "temporaryFailure" ? 500 : status[code]);
   });
   app.get("/health/live", (c) => c.body(null, 200));
-  app.get("/health/ready", (c) => c.body(null, ready(db) ? 200 : 503));
+  app.get("/health/ready", async (c) =>
+    c.body(
+      null,
+      (db instanceof Pool ? await pgReady(db) : ready(db)) ? 200 : 503,
+    ),
+  );
   app.get("/api/v1/auth/providers", (c) => c.json({ google: false }));
   app.get("/api/v3/integrations/providers", (c) =>
     c.json({ apiVersion: 3, providers: [] }),
@@ -195,7 +210,10 @@ export async function create(
     "sign-out",
   ]) {
     app.post("/api/auth/" + path, async (c) => {
-      if (path !== "sign-out") throttle(db, "auth", 10);
+      if (path !== "sign-out")
+        db instanceof Pool
+          ? await pgBudget(db, "auth", 10)
+          : throttle(db, "auth", 10);
       const response = await auth.handler(c.req.raw);
       return path === "is-username-available" && response.status === 422
         ? c.body(null, 400)
@@ -237,6 +255,11 @@ export async function create(
     }
     return c.json({ username });
   });
+  if (db instanceof Pool) {
+    sync(app, db, session);
+    pgRoutes(app, db, session);
+    return app;
+  }
   app.get("/api/v1/me", session, (c) => {
     const { id, email, name } = c.var.user;
     const roles = db

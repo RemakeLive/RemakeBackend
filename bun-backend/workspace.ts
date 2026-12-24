@@ -1,3 +1,6 @@
+import { Pool } from "pg";
+import { pgBudget } from "./postgres";
+import { PgWorkspace } from "./pg-workspace";
 import { fits } from "./wire";
 import type { Database } from "bun:sqlite";
 import type { Hono, MiddlewareHandler } from "hono";
@@ -232,7 +235,7 @@ export class Workspace {
 }
 export function sync(
   app: Hono<Env>,
-  db: Database,
+  db: Database | Pool,
   session: MiddlewareHandler<Env>,
 ) {
   const p = "/api/v2/sync";
@@ -241,39 +244,43 @@ export function sync(
       apiVersion: 2,
       instanceMode: "single",
       userConfigurableRegistries: false,
-      library: {
-        documents: "/api/v2/library/documents",
-        kinds: ["template", "profile"],
-        independentReview: true,
-        fork: {
-          path: "/api/v2/catalog/documents/{id}/fork",
-          method: "POST",
-          provenance: "metadata",
-          available: true,
-        },
-      },
-      presentationCatalog: {
-        apiVersion: 3,
-        itemsPath: "/api/v3/catalog/items",
-        resolvePath: "/api/v3/catalog/items/resolve",
-        kinds: ["template", "profile"],
-        available: true,
-      },
-      media: {
-        assetsPath: "/api/v3/assets",
-        formats: ["image/png", "image/jpeg", "image/webp"],
-        maxBytes: 524288,
-        available: true,
-        operations: ["upload", "list", "read", "rename", "delete"],
-        pageLimit: 50,
-        labelMaxChars: 120,
-        maxAssets: 200,
-        maxTotalBytes: 33554432,
-      },
-      integrations: {
-        providersPath: "/api/v3/integrations/providers",
-        providers: 0,
-      },
+      ...(db instanceof Pool
+        ? {}
+        : {
+            library: {
+              documents: "/api/v2/library/documents",
+              kinds: ["template", "profile"],
+              independentReview: true,
+              fork: {
+                path: "/api/v2/catalog/documents/{id}/fork",
+                method: "POST",
+                provenance: "metadata",
+                available: true,
+              },
+            },
+            presentationCatalog: {
+              apiVersion: 3,
+              itemsPath: "/api/v3/catalog/items",
+              resolvePath: "/api/v3/catalog/items/resolve",
+              kinds: ["template", "profile"],
+              available: true,
+            },
+            media: {
+              assetsPath: "/api/v3/assets",
+              formats: ["image/png", "image/jpeg", "image/webp"],
+              maxBytes: 524288,
+              available: true,
+              operations: ["upload", "list", "read", "rename", "delete"],
+              pageLimit: 50,
+              labelMaxChars: 120,
+              maxAssets: 200,
+              maxTotalBytes: 33554432,
+            },
+            integrations: {
+              providersPath: "/api/v3/integrations/providers",
+              providers: 0,
+            },
+          }),
       sync: {
         basePath: p,
         schemaVersion: 2,
@@ -315,53 +322,57 @@ export function sync(
         : c.req.method === "GET"
           ? "read"
           : "write";
-    throttle(
-      db,
-      mode + ":" + c.var.user.id,
-      { read: 300, write: 120, export: 10 }[mode],
-    );
+    const key = mode + ":" + c.var.user.id;
+    const max = { read: 300, write: 120, export: 10 }[mode];
+    if (db instanceof Pool) await pgBudget(db, key, max);
+    else throttle(db, key, max);
     await next();
   });
-  const repo = (user: string) => new Workspace(db, user);
-  app.get(p + "/head", (c) =>
-    c.json({ cursor: repo(c.var.user.id).state().cursor }),
+  const repo = (user: string) =>
+    db instanceof Pool ? new PgWorkspace(db, user) : new Workspace(db, user);
+  app.get(p + "/head", async (c) =>
+    c.json({ cursor: (await repo(c.var.user.id).state()).cursor }),
   );
-  app.get(p + "/write-epoch", (c) => {
-    const { writeEpoch, epochRequired } = repo(c.var.user.id).state();
+  app.get(p + "/write-epoch", async (c) => {
+    const { writeEpoch, epochRequired } = await repo(c.var.user.id).state();
     return c.json({ writeEpoch, epochRequired: !!epochRequired });
   });
-  app.post(p + "/write-barrier", (c) =>
-    c.json({ writeEpoch: repo(c.var.user.id).advance(false) }),
+  app.post(p + "/write-barrier", async (c) =>
+    c.json({ writeEpoch: await repo(c.var.user.id).advance(false) }),
   );
-  app.post(p + "/require-write-epoch", (c) =>
+  app.post(p + "/require-write-epoch", async (c) =>
     c.json({
-      writeEpoch: repo(c.var.user.id).advance(true),
+      writeEpoch: await repo(c.var.user.id).advance(true),
       epochRequired: true,
     }),
   );
-  app.get(p + "/export", (c) => c.json(repo(c.var.user.id).snapshot()));
-  app.get(p + "/changes", (c) =>
+  app.get(p + "/export", async (c) =>
+    c.json(await repo(c.var.user.id).snapshot()),
+  );
+  app.get(p + "/changes", async (c) =>
     c.json(
-      repo(c.var.user.id).changes(
+      await repo(c.var.user.id).changes(
         Number(
           integer(query(new URL(c.req.url).search, ["cursor"]).cursor ?? "0"),
         ),
       ),
     ),
   );
-  app.get(p + "/collections/:name", (c) =>
+  app.get(p + "/collections/:name", async (c) =>
     c.json(
-      repo(c.var.user.id).list(
+      await repo(c.var.user.id).list(
         c.req.param("name")!,
         query(new URL(c.req.url).search, ["after"]).after,
       ),
     ),
   );
   const record = p + "/collections/:name/:key";
-  app.get(record, (c) => {
+  app.get(record, async (c) => {
     const row =
-      repo(c.var.user.id).get(c.req.param("name")!, c.req.param("key")!) ??
-      reject("notFound");
+      (await repo(c.var.user.id).get(
+        c.req.param("name")!,
+        c.req.param("key")!,
+      )) ?? reject("notFound");
     c.header("etag", '"' + row.revision + '"');
     return c.json(row);
   });
@@ -375,7 +386,7 @@ export function sync(
       value = (await c.req.json()) ?? reject();
     }
     const h = c.req.raw.headers;
-    const r = repo(c.var.user.id).mutate(
+    const r = await repo(c.var.user.id).mutate(
       c.req.param("name")!,
       c.req.param("key")!,
       value,
