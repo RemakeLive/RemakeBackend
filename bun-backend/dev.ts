@@ -18,7 +18,7 @@ import {
 } from "node:fs";
 import { join, resolve } from "node:path";
 import { createHash } from "node:crypto";
-import { XMLParser } from "fast-xml-parser";
+import { lanes, runLane, type Lane } from "./lanes";
 import { z } from "zod";
 export const identifier = z.string().regex(/^[a-z_][a-z0-9_]{0,62}$/);
 export function config(text = "") {
@@ -267,68 +267,42 @@ async function run() {
         checks: [{ name: "pgrust-binary", level: installed ? "pass" : "fail" }],
       };
     case "test": {
-      if (sub && sub !== "--unit") throw Error("Unsupported suite");
-      const file = join(base, "state", crypto.randomUUID() + ".xml");
-      const proc = Bun.spawnSync(
-        [
-          process.execPath,
-          "test",
-          "--reporter=junit",
-          "--reporter-junit-suites=flat",
-          "--reporter-outfile=" + file,
-        ],
-        {
-          cwd: root,
-          timeout: settings.tests.timeout_seconds * 1000,
-          stdout: "pipe",
-          stderr: "pipe",
-        },
-      );
-      const missing = !existsSync(file);
-      const xml = missing ? "" : readFileSync(file, "utf8");
-      if (!missing) rmSync(file);
-      const suites = new XMLParser({
-        ignoreAttributes: false,
-        attributeNamePrefix: "@",
-        isArray: (name) => name === "testsuite" || name === "testcase",
-      }).parse(xml)?.testsuites;
-      const failed = Number(suites?.["@failures"] ?? 0),
-        passed =
-          Number(suites?.["@tests"] ?? 0) -
-          failed -
-          Number(suites?.["@skipped"] ?? 0);
-      const failures = (suites?.testsuite ?? []).flatMap((s: any) =>
-        (s.testcase ?? [])
-          .filter((t: any) => t.failure !== undefined)
-          .map((t: any) => ({ name: t["@name"] })),
-      );
-      const empty =
-        !suites &&
-        /No tests found|did not match any test files/i.test(
-          proc.stderr.toString(),
+      const args = process.argv.slice(2).filter((x) => x !== "--json");
+      const requested = (sub ?? "--unit").slice(2) as Lane | "all";
+      if (
+        args.length > 2 ||
+        (sub && !sub.startsWith("--")) ||
+        (requested !== "all" && !lanes.includes(requested))
+      )
+        throw Error(
+          "Expected --unit, --local, --postgres, --recovery or --all",
         );
-      const status = finish(
-        passed,
-        failed,
-        empty ? 0 : proc.exitCode || (!suites ? 1 : 0),
-      );
-      process.exitCode = exitCode([{ kind: "unit", status }]);
-      const runs = [{ kind: "unit", status, passed, failed, failures }];
+      const runs = (requested === "all" ? lanes : [requested]).map((kind) => {
+        const run = runLane(root, kind, settings.tests.timeout_seconds * 1000);
+        write(join(base, "state", "last_" + kind + ".json"), run);
+        return run;
+      });
+      process.exitCode = exitCode(runs);
       write(state, runs);
       return { runs };
     }
     case "report": {
-      const runs = existsSync(state)
-        ? z
-            .array(
-              z.object({
-                status: z.enum(statuses),
-                passed: z.int().nonnegative(),
-                failed: z.int().nonnegative(),
-              }),
-            )
-            .parse(JSON.parse(readFileSync(state, "utf8")))
-        : [];
+      const runs = lanes.flatMap((kind) => {
+        const path = join(base, "state", "last_" + kind + ".json");
+        return existsSync(path)
+          ? [
+              z
+                .looseObject({
+                  kind: z.literal(kind),
+                  status: z.enum(statuses),
+                  passed: z.int().nonnegative(),
+                  failed: z.int().nonnegative(),
+                  skipped: z.int().nonnegative(),
+                })
+                .parse(JSON.parse(readFileSync(path, "utf8"))),
+            ]
+          : [];
+      });
       const value = {
         schema_version: 1,
         project: "RemakeBackend",
@@ -337,7 +311,13 @@ async function run() {
         bun: Bun.version,
         rust: { rustc: "not queried" },
         tests: {
-          status: overall(runs.map((r) => r.status)),
+          runs,
+          skipped: runs.reduce((a, r) => a + r.skipped, 0),
+          status: runs.some((r) => r.status === "failed")
+            ? "failed"
+            : runs.some((r) => r.status === "not_run")
+              ? "not_run"
+              : overall(runs.map((r) => r.status)),
           passed: runs.reduce((a, r) => a + r.passed, 0),
           failed: runs.reduce((a, r) => a + r.failed, 0),
         },

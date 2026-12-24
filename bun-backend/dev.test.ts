@@ -70,7 +70,7 @@ test("a_failing_test_gives_a_non_zero_exit_and_names_the_failure", () => {
     "test",
   );
   expect(r.exit).toBe(1);
-  expect(r.out.runs[0]).toEqual({
+  expect(r.out.runs[0]).toMatchObject({
     kind: "unit",
     status: "failed",
     passed: 1,
@@ -348,4 +348,26 @@ test("a_closed_port_is_unhealthy_without_a_sql_attempt", async () => {
     identity_ok: false,
   });
   expect(result.error).toContain("nothing is listening");
+});
+test("CLI preserves fixture failures and skipped JUnit identities", () => {
+  const { cli } = workspace(
+    'test.skip("pending",()=>{});test("clean",()=>expect(process.env.BUN_PG_FIXTURE).toBe(""))',
+  );
+  const first = cli("test", "--postgres");
+  expect(first.exit).toBe(1);
+  expect(first.out.runs[0].status).toBe("not_run");
+  const second = cli("test", "--unit");
+  expect(second.exit).toBe(1);
+  expect(second.out.runs[0]).toMatchObject({
+    passed: 1,
+    skipped: 1,
+    status: "failed",
+  });
+  expect(second.out.runs[0].cases.map((c: any) => c.id).sort()).toEqual([
+    "example.test.ts::clean",
+    "example.test.ts::pending",
+  ]);
+  const report = cli("report").out.tests;
+  expect(report.status).toBe("failed");
+  expect(report.runs.map((r: any) => r.kind)).toEqual(["unit", "postgres"]);
 });
