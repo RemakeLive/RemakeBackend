@@ -185,3 +185,23 @@ overlapped compilation. Switching between direct Cargo and the CLI caused
 additional one-off recompilation starting at ring. The watcher and edit-test
 trials warm their actual command first. Live Google JWKS, staging packages,
 real ClamAV, managed pgrust, deployment and other platforms were not tested.
+
+The real CLI also passed `cargo remake test --unit` twice, 344 local and
+346 combined, with 128 skipped in each. Each command used the repository
+alias with its outer target directory isolated. The all-features cloud-client
+suite passed 86 tests. The independently locked providers and IPC bench
+passed all-targets Clippy with warnings denied. The migration-only build
+emits a Cargo manifest warning about the unused normal prebind-lite
+dependency. Cargo activates the optional dependency in both build and normal
+sections. Only codegen uses it in that mode. The combined path uses both.
+
+For provenance the measured local binaries hashed to
+`c18d837e696afa4f11beb5878ad908d1b52cfbf7744f85b35d37a548f3c4f75a`
+(migration) and
+`3b2e041a7dfba5a95f534838c87cbeaef97f3bba059e6bbc45d8da2310700ed3`
+(catalog). These are build observations, not cross-platform release pins.
+
+Workspace formatting and all-targets, all-features Clippy with
+`-D warnings` passed. Cargo separately warned about unused optional
+prebind-lite dependencies in cloud-api and devtools in the all-features
+selection, where local expansion and setup take precedence.
