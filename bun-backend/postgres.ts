@@ -277,3 +277,19 @@ export async function recordBlocked(
     return id;
   });
 }
+// Return affected receipts for a caller that owns dispatch. No relay listener is enabled.
+export async function expireAccepted(db: Pool) {
+  return transaction(db, async (tx) => {
+    await tx.query(
+      "DELETE FROM cloud_remote_relay_tunnels WHERE expires_at<=now() OR closed",
+    );
+    await tx.query(
+      "DELETE FROM cloud_remote_rtc_negotiations WHERE expires_at<=now()",
+    );
+    return (
+      await tx.query<{ command_id: string; session_id: string }>(
+        "UPDATE cloud_remote_commands SET status='expired',updated_at=now() WHERE status='accepted' AND expires_at<now() RETURNING command_id,session_id",
+      )
+    ).rows;
+  });
+}

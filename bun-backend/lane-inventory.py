@@ -21,6 +21,7 @@ for path in sorted(Path(".").glob("*.test.ts")):
                 "pg-app",
                 "admin-read",
                 "epochs",
+                "ordinary",
                 "sqld",
                 "integrations",
                 "recovery",

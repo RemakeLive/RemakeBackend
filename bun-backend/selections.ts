@@ -161,18 +161,72 @@ export async function selectionClient(origin: string, cookie: string) {
       busy = false;
     }
   }
-  async function pull(): Promise<[boolean, number]> {
-    const p = page.parse(await send("sync/changes?cursor=" + state.cursor));
-    let last = state.cursor;
+  async function pull(target = state): Promise<[boolean, number]> {
+    const p = page.parse(await send("sync/changes?cursor=" + target.cursor));
+    let last = target.cursor;
     for (const r of p.changes) {
       if (r.revision <= last || r.revision > p.cursor) throw Error("Protocol");
       last = r.revision;
     }
     if (last !== p.cursor || (!p.changes.length && p.has_more))
       throw Error("Protocol");
-    for (const r of p.changes) state.apply(r);
-    state.cursor = p.cursor;
+    for (const r of p.changes) target.apply(r);
+    target.cursor = p.cursor;
     return [p.has_more, p.changes.length];
+  }
+  async function rebuild() {
+    const head = z.strictObject({ cursor }).parse(await send("sync/head"));
+    if (head.cursor < state.cursor) throw Error("Protocol");
+    const candidate = new Selections(origin, account);
+    candidate.cursor = head.cursor;
+    let count = 0,
+      after = "";
+    for (let i = 0; ; i++) {
+      if (i >= 100) throw Error("Too many pages");
+      const listing = z
+        .strictObject({
+          records: z.array(row).max(100),
+          nextAfter: id.nullable(),
+        })
+        .parse(
+          await send(
+            "sync/collections/plugin-selections" +
+              (after ? "?after=" + encodeURIComponent(after) : ""),
+          ),
+        );
+      for (const r of listing.records) {
+        if (r.key <= after) throw Error("Protocol");
+        after = r.key;
+        candidate.apply(r);
+        count++;
+      }
+      if (listing.nextAfter === null) break;
+      if (listing.nextAfter !== after || !listing.records.length)
+        throw Error("Protocol");
+    }
+    for (const [key, old] of state.entries) {
+      if (!old.pending) continue;
+      const entry: Entry = candidate.entries.get(key) ?? {};
+      if (
+        entry.remote &&
+        isDeepStrictEqual(old.pending.edit, entry.remote.value)
+      )
+        continue;
+      entry.pending = structuredClone(old.pending);
+      if (entry.pending.base !== entry.remote?.revision)
+        entry.pending.conflict = true;
+      candidate.entries.set(key, entry);
+    }
+    for (let i = 0; i < 100; i++) {
+      const [more, n] = await pull(candidate);
+      count += n;
+      if (!more) {
+        state.cursor = candidate.cursor;
+        state.entries = candidate.entries;
+        return count;
+      }
+    }
+    throw Error("Too many pages");
   }
   async function push(key: string) {
     const e = state.entries.get(id.parse(key)),
@@ -226,6 +280,7 @@ export async function selectionClient(origin: string, cookie: string) {
       if (busy) throw Error("Busy");
       state.resolve(key, action);
     },
+    rebuild: () => exclusive(rebuild),
     pull: () => exclusive(async () => (await pull())[0]),
     pullCount: () => exclusive(pull),
     push: (key: string) => exclusive(() => push(key)),
