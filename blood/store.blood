@@ -87,6 +87,7 @@ pub fn main() -> u8 {
             if args.len() == 2 && args[0] == "replica" {
                 let op = args[1]
                 let raw = ""
+                if op == "guarded-save" { raw = guarded_input()? }
                 if op == "save" || op == "edit" || op == "legacy-save" || op == "legacy-edit" {
                     let bytes = std.sys.Stdio.read_all_bytes(MAX_REPLICA)?
                     raw = std.bytes.to_str(bytes.view_of()) ?? ""

@@ -13,6 +13,12 @@ struct DiskCopy { formatVersion: u64, generation: u64, state: Replica }
 struct LocalSave { expected: u64, state: Replica }
 
 fn disk_valid(s: Replica) -> bool {
+    for i in 0..s.receipts.len() {
+        let r = s.receipts[i]
+        if !replica_key(r.collection,r.key) || !hex_shape(r.digest,64) || r.source < 1 || r.generation < 1 || r.generation > s.generation || !s.bootstrapped { return false }
+        if r.value is .Some(body) { if !replica_body(r.collection,r.key,body) { return false } }
+        for j in 0..i { if r.collection == s.receipts[j].collection && r.key == s.receipts[j].key { return false } }
+    }
     if s.origin != "https://cloud.example" || s.account != "account" || s.generation < 0 || s.cursor < 0 || check_replica(s) != "" { return false }
     for i in 0..s.entries.len() {
         let e = s.entries[i]
@@ -26,6 +32,9 @@ fn disk_valid(s: Replica) -> bool {
         let previous = 0i64
         for intent in [e.pending.clone(),e.next.clone()] {
             if intent is .Some(p) {
+                if p.writeEpoch is .Some(w) {
+                    if !s.guarded || p.status == "queued" || w.origin != s.origin || w.accountId != s.account || header_number(w.writeEpoch,true).status != 200 { return false }
+                }
                 if p.generation <= previous || p.generation > s.generation || p.base < 0 || p.base > replica_revision(e) { return false }
                 if previous > 0 && p.status != "queued" { return false }
                 if p.status != "queued" && p.status != "unconfirmed" && p.status != "conflict" { return false }
@@ -72,7 +81,7 @@ fn store_replace(pathname: str, raw: str) needs { std.sys.Fs } fails { std.sys.I
     std.sys.Fs.sync_dir_os(std.path.OsPath.from_str(LAB_DIR))?
 }
 
-fn store_request(op: str, raw: str) -> str needs { std.sys.Fs } fails { std.sys.IoError } {
+fn store_request(op: str, raw: str) -> str needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
     if !std.sys.Fs.exists(LAB_DIR)? { std.sys.Fs.create_dir_mode(LAB_DIR,448)? }
     let dir = std.sys.Fs.stat(LAB_DIR)?
     if !(dir.kind is .Dir) || (dir.mode & 511u16) != 448u16 { return error("unsafeDirectory") }
@@ -94,7 +103,7 @@ fn store_request(op: str, raw: str) -> str needs { std.sys.Fs } fails { std.sys.
     if std.sys.Fs.exists(LAB_STATE)? && !private_regular(std.sys.Fs.stat(LAB_STATE)?) { return error("unsafeDirectory") }
     let .Some(current) = store_load()? else { return error("invalidState") }
     if op == "load" || op == "snapshot" { return std.json.encode(current) }
-    if op != "save" { return invalid() }
+    if op != "save" && op != "guarded-save" { return invalid() }
     let req = std.json.decode<LocalSave>(raw) catch { _ => return invalid() }
     if req.expected != current.generation { return error("stale") }
     if req.state.receipts.len() > 0 && !req.state.guarded { return error("invalidState") }
@@ -102,6 +111,57 @@ fn store_request(op: str, raw: str) -> str needs { std.sys.Fs } fails { std.sys.
     let version = if req.state.guarded { 3u64 } else { 2u64 }
     let data = std.json.encode(DiskCopy { generation: current.generation+1, formatVersion: version, state: req.state.clone() })
     if data.len() > MAX_REPLICA { return error("tooLarge") }
-    store_replace(LAB_STATE,data)?
+    if op == "guarded-save" {
+        if !guarded_replace(data)? { return error("invalidState") }
+    } else { store_replace(LAB_STATE,data)? }
     data
+}
+
+// Local two-phase save. An independent coordinator can cancel before the
+// rename. Hold the state lock across the entire exchange. A coordinator
+// failure after publication is an uncertain result, never a rollback.
+fn guarded_input() -> str needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let bytes = std.bytes.Bytes.new()
+    while bytes.len() < MAX_REPLICA {
+        let n = std.sys.Stdio.read_in_max(mut bytes,MAX_REPLICA-bytes.len())?
+        if n == 0 { return "" }
+        if bytes.view_of()[bytes.len()-1] == 10 {
+            return std.bytes.to_str(bytes.view_of()) ?? ""
+        }
+    }
+    ""
+}
+
+fn guarded_replace(data: str) -> bool needs { std.sys.Stdio, std.sys.Fs } fails { std.sys.IoError } {
+    let temp = "$LAB_STATE.staged"
+    let fd = std.sys.Fs.open_mode_os(std.path.OsPath.from_str(temp),.CreateNew,384)?
+    defer { std.sys.Fs.remove(temp) ?? () }
+    defer std.sys.Fs.close_quiet(move fd)
+    let bytes: [u8] = data
+    std.sys.Fs.write_all(fd,bytes)?
+    std.sys.Fs.sync(fd,.Stable)?
+    std.sys.Stdio.write_out("prepared\n")?
+    let attempted = false
+    let published = false
+    let failed = false
+    while true {
+        let input = std.bytes.Bytes.new()
+        if std.sys.Stdio.read_in_max(mut input,1)? != 1 { return false }
+        let command = input.view_of()[0]
+        if command == 'C' {
+            if !published || failed { return false }
+            std.sys.Fs.sync_dir_os(std.path.OsPath.from_str(LAB_DIR))?
+            return true
+        }
+        if command != 'P' { return false }
+        if attempted { failed = true }
+        else {
+            attempted = true
+            std.sys.Fs.rename(temp,LAB_STATE) catch { _ => { failed = true } }
+            published = !failed
+        }
+        if failed { std.sys.Stdio.write_out("failed\n")? }
+        else { std.sys.Stdio.write_out("published\n")? }
+    }
+    false
 }

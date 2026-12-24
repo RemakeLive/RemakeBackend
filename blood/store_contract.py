@@ -225,7 +225,110 @@ def railway_configuration_is_rejected_before_connecting(root):
     assert result.returncode!=0 and 'loopback' in result.stderr and 'PORT' in result.stderr
     assert 'deploy-user' not in result.stderr+result.stdout
 
-for test in [csp_hashes_match_admin_bootstrap, railway_configuration_is_rejected_before_connecting,
+def guarded(root,state,expected,guard):
+    with subprocess.Popen([exe,'replica','guarded-save'],cwd=root,stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True) as child:
+        child.stdin.write(json.dumps(dict(state=state,expected=expected))+'\n')
+        child.stdin.flush()
+        first=child.stdout.readline().strip()
+        if first!='prepared':
+            return json.loads(first)
+        def publish():
+            child.stdin.write('P')
+            child.stdin.flush()
+            return child.stdout.readline().strip()=='published'
+        allow=guard(publish)
+        out,_=child.communicate('C' if allow else 'R',timeout=5)
+        assert child.returncode==0
+        return json.loads(out)
+
+def guarded_publication_rejection_preserves_previous_generation(root):
+    original=run(root)['state']
+    save(root,original)
+    next_state=edit(root,original,put(True))
+    for permit in (False,True):
+        assert guarded(root,next_state,1,lambda publish:permit)==dict(error='invalidState')
+        assert run(root)['state']==original and run(root)['generation']==1
+    assert guarded(root,next_state,1,lambda publish:publish())['generation']==2
+    def unreachable(publish):
+        raise AssertionError('stale writer invoked')
+    assert guarded(root,original,1,unreachable)==dict(error='stale')
+    assert run(root)['state']==next_state
+
+def guard_cannot_hide_failed_or_repeated_publication(root):
+    original=run(root)['state']
+    def obstruction(publish):
+        path(root).mkdir()
+        assert not publish()
+        return True
+    assert guarded(root,original,0,obstruction)==dict(error='invalidState')
+    path(root).rmdir()
+    assert run(root)['generation']==0
+    def twice(publish):
+        assert publish()
+        assert not publish()
+        return True
+    assert guarded(root,original,0,twice)==dict(error='invalidState')
+    assert run(root)['state']==original and run(root)['generation']==1
+
+def intent(n,flag):
+    return put(flag)|dict(op='decision',generation=n,digest=('a' if flag else 'b')*64)
+def epoch(value,account='account'):
+    return dict(origin='https://cloud.example',accountId=account,writeEpoch=str(value),epochRequired=True)
+def ticket(n,stamp):
+    return dict(**key,op='prepare-decision',generation=n,digest='a'*64,epoch=stamp)
+def acknowledge(state):
+    p=state['entries'][0]['pending']
+    return dict(**key,op='ack',rows=page(2,True)['rows'],generation=p['generation'],expected=p['base'],epoch=p['writeEpoch'])
+def reject_edit(root,state,step):
+    answer=run(root,'edit',state=state,steps=[step])
+    assert answer['outcomes'][0] and answer['state']==state
+    return answer['outcomes'][0]
+
+def product_fenced_request_retains_original_epoch_across_restart_rebuild_and_next(root):
+    state=edit(root,run(root)['state'],page(1,False),dict(op='bootstrap'),dict(op='guard'),intent(7,True))
+    reject_edit(root,state,ticket(7,None))
+    reject_edit(root,state,prepare)
+    assert reject_edit(root,state,ticket(7,epoch(9,'other')))=='wrongIdentity'
+    stamp=epoch(9223372036854775807)
+    prepared=edit(root,state,ticket(7,stamp))
+    ack=acknowledge(prepared)
+    assert ack['epoch']==stamp
+    restored=edit(root,prepared,intent(8,False))
+    assert restored['guarded'] and restored['receipts'] and restored['entries'][0]['next']
+    assert restored['entries'][0]['pending']['writeEpoch']==stamp
+    reject_edit(root,restored,ticket(7,stamp))
+    rebuilt=edit(root,restored,page(1,False)|dict(op='rebuild'))
+    assert rebuilt['guarded'] and rebuilt['entries'][0]['pending']['writeEpoch']==stamp
+    pending=edit(root,rebuilt,ack)['entries'][0]['pending']
+    assert pending['status']=='queued' and pending['writeEpoch'] is None
+
+def fenced_product_request_and_newer_edit_survive_restart_with_exact_epoch(root):
+    state=edit(root,run(root)['state'],dict(op='bootstrap'),dict(op='guard'),page(1,False),intent(1,True))
+    stamp=epoch(9007199254740993)
+    wrong=acknowledge(edit(root,state,ticket(1,epoch(9007199254740994))))
+    source=edit(root,state,ticket(1,stamp))
+    ack=acknowledge(source)
+    source=edit(root,source,intent(2,False))
+    assert save(root,source)['generation']==1
+    loaded=run(root)['state']
+    assert loaded==source
+    pending=loaded['entries'][0]['pending']
+    assert pending['status']=='unconfirmed' and pending['writeEpoch']==stamp==ack['epoch']
+    assert loaded['entries'][0]['next']
+    reject_edit(root,loaded,wrong)
+    entry=edit(root,loaded,ack)['entries'][0]
+    assert entry['pending']['status']=='queued' and entry['pending']['writeEpoch'] is None and entry['next'] is None
+
+def legacy_unconfirmed_cannot_acquire_an_epoch_retroactively(root):
+    legacy=edit(root,run(root)['state'],dict(op='bootstrap'),intent(1,True),ticket(1,None))
+    assert not legacy['guarded'] and legacy['entries'][0]['pending'].get('writeEpoch') is None
+    restored=edit(root,legacy,dict(op='guard'))
+    reject_edit(root,restored,ticket(1,epoch(2)))
+    assert restored['entries'][0]['pending'].get('writeEpoch') is None
+
+for test in [legacy_unconfirmed_cannot_acquire_an_epoch_retroactively, product_fenced_request_retains_original_epoch_across_restart_rebuild_and_next,
+             fenced_product_request_and_newer_edit_survive_restart_with_exact_epoch, guarded_publication_rejection_preserves_previous_generation, guard_cannot_hide_failed_or_repeated_publication,
+             csp_hashes_match_admin_bootstrap, railway_configuration_is_rejected_before_connecting,
              state_survives_restart_and_stale_writers_cannot_overwrite, corrupt_or_future_state_is_not_overwritten,
              rejects_public_directory_and_symlinked_state, all_five_collections_use_composite_keys_and_refuse_invalid_portable_data_atomically,
              desktop_event_filters_survive_portable_validation, desktop_v1_interchange_fixture_is_accepted,

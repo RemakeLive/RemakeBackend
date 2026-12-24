@@ -7,6 +7,7 @@ namespace remake
 struct LocalIntent {
     generation: i64
     base: i64
+    writeEpoch: Option<ObservedEpoch> = .None
     baseRecord: Option<JournalRecord>
     value: Option<std.json.Value>
     status: str
@@ -37,6 +38,7 @@ struct Replica {
 @std.Json(deny_unknown_fields)
 struct ReplicaStep {
     op: str
+    epoch: Option<ObservedEpoch> = .None
     legacy: Option<LegacyState>
     digest: Option<str>
     origin: Option<str>
@@ -229,8 +231,20 @@ fn replica_mutate(mut s: Replica, step: ReplicaStep) -> str {
     }
     let .Some(frozen) = e.pending else { return "staleReview" }
     let p = frozen.clone()
-    if step.op == "prepare" {
-        if s.guarded { return "invalid" }
+    if step.op == "prepare" || step.op == "prepare-decision" {
+        if step.op == "prepare-decision" {
+            if s.guarded {
+                let .Some(epoch) = step.epoch else { return "invalid" }
+                if epoch.origin != s.origin || epoch.accountId != s.account { return "wrongIdentity" }
+                if header_number(epoch.writeEpoch,true).status != 200 { return "invalid" }
+                p.writeEpoch = .Some(epoch.clone())
+            } else if step.epoch is .Some(_) { return "invalid" }
+            let match_found = false
+            for receipt in s.receipts {
+                if receipt.collection == name && receipt.key == key && receipt.generation == p.generation && same_body(receipt.value,p.value) && step.digest == .Some(receipt.digest.clone()) && step.generation == .Some(receipt.source) { match_found = true }
+            }
+            if !match_found { return "staleReview" }
+        } else if s.guarded || step.epoch is .Some(_) { return "invalid" }
         if s.expired { return "needsRebuild" }
         if p.status != "queued" { return "conflict" }
         if p.base == 0 && p.value is .None { return "needsRead" }
@@ -251,6 +265,7 @@ fn replica_mutate(mut s: Replica, step: ReplicaStep) -> str {
         if step.keep is .None { return "invalid" }
         if (step.keep ?? false) && !(revision == 0 && desired.value is .None) {
             desired.status = "queued"
+            desired.writeEpoch = .None
             desired.base = revision
             desired.baseRecord = e.remote.clone()
             e.pending = .Some(move desired)
@@ -259,7 +274,7 @@ fn replica_mutate(mut s: Replica, step: ReplicaStep) -> str {
             if current == 0 && revision == 0 { let _ = s.entries.try_remove(i); return "" }
         }
     } else if step.op == "ack" || step.op == "conflict" {
-        if step.generation != .Some(p.generation) || p.status == "queued" || step.expected != .Some(p.base) { return "staleReview" }
+        if step.epoch != p.writeEpoch || step.generation != .Some(p.generation) || p.status == "queued" || step.expected != .Some(p.base) { return "staleReview" }
         if step.op == "conflict" {
             p.status = "conflict"
             e.pending = .Some(move p)

@@ -143,3 +143,8 @@ fn legacy_request(op: str, raw: str) -> str needs { std.sys.Fs } fails { std.sys
     store_replace(LEGACY_FILE,encoded)?
     encoded
 }
+
+// Inert metadata from the synthetic fixture. Never issued or sent by this tool.
+@derive(std.Json, Eq)
+@std.Json(deny_unknown_fields)
+struct ObservedEpoch { origin: str, accountId: str, writeEpoch: str, epochRequired: Option<bool> }
