@@ -1,0 +1,74 @@
+bun test v1.5.0 (9749a871a)
+
+app.test.ts:
+(pass) baseline_headers_are_always_present [2.32ms]
+(pass) hsts_is_emitted_only_for_https_origins [3.76ms]
+(pass) auth_providers_hides_google_when_unconfigured [0.22ms]
+(pass) serves_ui_without_capturing_unknown_api_routes [0.50ms]
+(pass) csp_hashes_match_admin_bootstrap [0.17ms]
+(pass) request_ids_are_generated_and_unique [0.14ms]
+(pass) absent_plan_is_free_with_historical_limits [0.14ms]
+(pass) plans_parse_and_are_monotonically_more_permissive [0.09ms]
+(pass) sqlite_plans_usage_and_admin_assignment [1.42ms]
+(pass) create_list_read_and_reviewer_fanout [1.46ms]
+(pass) sqlite_auth_and_repositories_share_one_file_database [75.85ms]
+(pass) catalog_lists_published_documents_with_cursors_bound_to_their_query [53.74ms]
+(pass) sqlite_stored_backup_metadata_round_trips [0.95ms]
+(pass) username_set_sign_in_and_availability [152.12ms]
+(pass) concurrent_uploads_cannot_pass_the_asset_quota_together [54.42ms]
+(pass) asset_quota_is_freed_by_delete_and_writes_are_rate_limited [147.62ms]
+(pass) named_backups_are_listed_and_counted_in_plan_usage [54.97ms]
+(pass) usage_counts_the_owners_assets_and_ignores_other_accounts [89.13ms]
+(pass) admin_plan_assignment_checks_the_role_inside_the_unit_of_work [131.71ms]
+(pass) local public surface and disabled integrations [1.49ms]
+
+assets.test.ts:
+(pass) labels_are_trimmed_bounded_and_free_of_control_characters [0.23ms]
+(pass) sqlite_assets_upload_read_rename_and_guarded_delete [1.34ms]
+
+integration.test.ts:
+(pass) migrate, serve, isolate two users, fence writes, restart and sign in [733.92ms]
+
+library.test.ts:
+(pass) sqlite_library_create_update_versions_and_delete [5.73ms]
+(pass) sqlite_library_publication_requires_independent_reviewer_and_hides_provenance [3.11ms]
+(pass) sqlite_catalog_v3_document_pages_filter_owner_and_publication [0.72ms]
+
+media.test.ts:
+(pass) accepts_png_jpeg_and_webp_with_header_dimensions [0.14ms]
+(pass) detects_format_from_bytes_not_from_claims_and_refuses_svg [0.05ms]
+(pass) enforces_size_and_dimension_bounds [0.04ms]
+(pass) truncated_or_inconsistent_headers_are_malformed [0.04ms]
+
+wire.test.ts:
+(pass) Clever generated API over reference bounds [3.06ms]
+(pass) time_and_number_cursors_round_trip_at_microsecond_precision [0.84ms]
+(pass) foreign_scope_owner_shape_and_garbage_are_refused [1.97ms]
+(pass) requests_accept_only_limit_and_cursor [0.10ms]
+(pass) limits_are_bounded [0.13ms]
+(pass) query_keys_are_closed_and_duplicates_are_refused [0.09ms]
+(pass) cursor_roundtrips_and_rejects_garbage [0.50ms]
+(pass) localized_text_prefers_english_then_stable_order [0.05ms]
+(pass) kinds_default_to_all_and_reject_unknown [0.03ms]
+(pass) envelope_uses_documented_names_and_omits_absent_retry_hint [0.02ms]
+(pass) permanent_failures_are_not_retryable_and_map_to_distinct_statuses [0.06ms]
+(pass) Clever capacity rule against exact arithmetic and JS admission guard [0.50ms]
+
+workspace.test.ts:
+(pass) desktop_event_filters_survive_portable_validation [1.68ms]
+(pass) desktop_v1_interchange_fixture_is_accepted [0.29ms]
+(pass) documents_and_portable_collections_validate [1.56ms]
+(pass) workspace_accepts_manifest_ids_and_existing_keys_without_truncating_versions [1.38ms]
+(pass) secrets_sources_and_unbounded_documents_are_refused [0.45ms]
+(pass) variables_accept_each_type_with_a_matching_value [0.51ms]
+(pass) variables_refuse_secrets_wrong_types_bad_names_and_oversize_values [0.77ms]
+(pass) only_one_canonical_strong_precondition_is_accepted [0.24ms]
+(pass) optional_epoch_requires_one_canonical_nonnegative_i64 [0.12ms]
+(pass) sqlite_workspace_mutates_feeds_and_snapshots_atomically [1.58ms]
+(pass) sqlite_workspace_epochs_preconditions_and_noops_match_contracts [0.89ms]
+(pass) sqlite_workspace_retention_refuses_missing_suffix [1.64ms]
+
+ 54 pass
+ 0 fail
+ 5133 expect() calls
+Ran 54 tests across 7 files. [1.64s]

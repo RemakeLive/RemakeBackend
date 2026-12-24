@@ -1,3 +1,5 @@
+**Experimental branch.** For the standalone local Bun service, see [Bun setup](bun-backend/README.md) and [measured coverage and limitations](bun-backend/REPORT.md). The instructions below describe the Rust reference.
+
 # TikTools Cloud
 
 TikTools cloud backend for identity, signed plugin publication, reviewed

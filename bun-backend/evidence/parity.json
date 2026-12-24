@@ -5,10 +5,14 @@
     "reference": [
       "../crates/cloud-api/tests/startup.rs:125"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "partial",
+    "fixture": "integration.test.ts:7-252",
+    "assertions": [
+      60
+    ],
+    "evidence": "evidence/bun.txt:30",
+    "rustEvidence": "evidence/rust.txt:637",
+    "gap": "SQLite one-shot exit only, no PostgreSQL schema or log checks"
   },
   {
     "target": "cloud-api/tests/startup.rs",
@@ -19,7 +23,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:262",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/tests/startup.rs",
@@ -27,10 +33,15 @@
     "reference": [
       "../crates/cloud-api/tests/startup.rs:148"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "partial",
+    "fixture": "integration.test.ts:7-252",
+    "assertions": [
+      62,
+      232
+    ],
+    "evidence": "evidence/bun.txt:30",
+    "rustEvidence": "evidence/rust.txt:638",
+    "gap": "SQLite loopback process, different config and readiness ledger"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -41,7 +52,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:3",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -52,7 +65,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:14",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -63,7 +78,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:5",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -74,7 +91,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:4",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -82,10 +101,13 @@
     "reference": [
       "../crates/cloud-api/src/admin_static.rs:58"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "app.test.ts:79-88",
+    "assertions": [
+      84
+    ],
+    "evidence": "evidence/bun.txt:8",
+    "rustEvidence": "evidence/rust.txt:6"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -93,10 +115,13 @@
     "reference": [
       "../crates/cloud-api/src/admin_static.rs:80"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "app.test.ts:70-78",
+    "assertions": [
+      77
+    ],
+    "evidence": "evidence/bun.txt:7",
+    "rustEvidence": "evidence/rust.txt:15"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -104,10 +129,15 @@
     "reference": [
       "../crates/cloud-api/src/api_error.rs:268"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "wire.test.ts:115-128",
+    "assertions": [
+      116,
+      124,
+      125
+    ],
+    "evidence": "evidence/bun.txt:53",
+    "rustEvidence": "evidence/rust.txt:8"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -115,10 +145,14 @@
     "reference": [
       "../crates/cloud-api/src/api_error.rs:280"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "wire.test.ts:122-128",
+    "assertions": [
+      124,
+      125
+    ],
+    "evidence": "evidence/bun.txt:54",
+    "rustEvidence": "evidence/rust.txt:7"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -126,10 +160,14 @@
     "reference": [
       "../crates/cloud-api/src/api_error.rs:290"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "app.test.ts:89-99",
+    "assertions": [
+      97,
+      98
+    ],
+    "evidence": "evidence/bun.txt:9",
+    "rustEvidence": "evidence/rust.txt:9"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -137,10 +175,16 @@
     "reference": [
       "../crates/cloud-api/src/assets.rs:248"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "assets.test.ts:5-21",
+    "assertions": [
+      6,
+      7,
+      8,
+      20
+    ],
+    "evidence": "evidence/bun.txt:26",
+    "rustEvidence": "evidence/rust.txt:13"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -151,7 +195,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:10",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -162,7 +208,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:518",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -173,7 +221,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:516",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -184,7 +234,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:102",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -192,10 +244,14 @@
     "reference": [
       "../crates/cloud-api/src/auth_tests.rs:8613"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "app.test.ts:65-69",
+    "assertions": [
+      67,
+      68
+    ],
+    "evidence": "evidence/bun.txt:6",
+    "rustEvidence": "evidence/rust.txt:83"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -206,7 +262,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:188",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -217,7 +275,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:16",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -228,7 +288,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:517",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -239,7 +301,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:520",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -250,7 +314,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:19",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -258,10 +324,12 @@
     "reference": [
       "../crates/cloud-api/src/auth_tests.rs:306"
     ],
-    "status": "unported",
+    "status": "blocked",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": null,
+    "gap": "External live service excluded"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -272,7 +340,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:521",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -283,7 +353,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:519",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -294,7 +366,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:522",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -305,7 +379,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:523",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -316,7 +392,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:524",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -327,7 +405,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:525",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -338,7 +418,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:526",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -349,7 +431,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:528",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -360,7 +444,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:529",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -371,7 +457,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:527",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -382,7 +470,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:530",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -393,7 +483,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:531",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -404,7 +496,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:535",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -415,7 +509,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:533",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -426,7 +522,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:532",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -437,7 +535,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:539",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -448,7 +548,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:534",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -459,7 +561,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:537",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -470,7 +574,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:39",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -478,10 +584,14 @@
     "reference": [
       "../crates/cloud-api/src/auth_tests.rs:2524"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "partial",
+    "fixture": "integration.test.ts:7-252",
+    "assertions": [
+      246
+    ],
+    "evidence": "evidence/bun.txt:30",
+    "rustEvidence": "evidence/rust.txt:536",
+    "gap": "Missing table makes live readiness fail, no PostgreSQL checksums"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -492,7 +602,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:538",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -503,7 +615,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:541",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -514,7 +628,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:540",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -525,7 +641,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:542",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -536,7 +654,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:45",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -547,7 +667,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:543",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -558,7 +680,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:545",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -569,7 +693,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:547",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -580,7 +706,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:544",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -591,7 +719,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:546",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -602,7 +732,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:548",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -613,7 +745,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:550",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -621,10 +755,22 @@
     "reference": [
       "../crates/cloud-api/src/auth_tests.rs:8141"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "partial",
+    "fixture": "app.test.ts:302-346",
+    "assertions": [
+      318,
+      319,
+      320,
+      328,
+      329,
+      331,
+      334,
+      344,
+      345
+    ],
+    "evidence": "evidence/bun.txt:17",
+    "rustEvidence": "evidence/rust.txt:549",
+    "gap": "Set, normalize, uniqueness, availability and valid login only"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -635,7 +781,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:54",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -646,7 +794,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:55",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -654,10 +804,14 @@
     "reference": [
       "../crates/cloud-api/src/catalog_v3.rs:628"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "wire.test.ts:87-103",
+    "assertions": [
+      97,
+      102
+    ],
+    "evidence": "evidence/bun.txt:50",
+    "rustEvidence": "evidence/rust.txt:56"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -665,10 +819,15 @@
     "reference": [
       "../crates/cloud-api/src/catalog_v3.rs:684"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "wire.test.ts:110-114",
+    "assertions": [
+      111,
+      112,
+      113
+    ],
+    "evidence": "evidence/bun.txt:52",
+    "rustEvidence": "evidence/rust.txt:57"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -676,10 +835,15 @@
     "reference": [
       "../crates/cloud-api/src/catalog_v3.rs:658"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "wire.test.ts:76-80",
+    "assertions": [
+      77,
+      78,
+      79
+    ],
+    "evidence": "evidence/bun.txt:48",
+    "rustEvidence": "evidence/rust.txt:58"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -687,10 +851,16 @@
     "reference": [
       "../crates/cloud-api/src/catalog_v3.rs:667"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "wire.test.ts:104-109",
+    "assertions": [
+      105,
+      106,
+      107,
+      108
+    ],
+    "evidence": "evidence/bun.txt:51",
+    "rustEvidence": "evidence/rust.txt:59"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -698,10 +868,15 @@
     "reference": [
       "../crates/cloud-api/src/catalog_v3.rs:648"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "wire.test.ts:81-86",
+    "assertions": [
+      82,
+      84,
+      85
+    ],
+    "evidence": "evidence/bun.txt:49",
+    "rustEvidence": "evidence/rust.txt:60"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -712,7 +887,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:642",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -723,7 +900,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:551",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -734,7 +913,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:553",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -745,7 +926,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:552",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -756,7 +939,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:554",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -767,7 +952,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:555",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -775,10 +962,29 @@
     "reference": [
       "../crates/cloud-api/src/cloud_v2_tests.rs:1248"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "partial",
+    "fixture": "integration.test.ts:7-252",
+    "assertions": [
+      125,
+      127,
+      131,
+      132,
+      133,
+      145,
+      146,
+      151,
+      159,
+      160,
+      164,
+      165,
+      166,
+      170,
+      171,
+      178
+    ],
+    "evidence": "evidence/bun.txt:30",
+    "rustEvidence": "evidence/rust.txt:556",
+    "gap": "Two users, approval and withdrawal, incomplete cleanup assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -786,10 +992,14 @@
     "reference": [
       "../crates/cloud-api/src/cloud_v2_tests.rs:3210"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "partial",
+    "fixture": "integration.test.ts:7-252",
+    "assertions": [
+      212
+    ],
+    "evidence": "evidence/bun.txt:30",
+    "rustEvidence": "evidence/rust.txt:558",
+    "gap": "Backup download only, no dry run or restore"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -797,10 +1007,20 @@
     "reference": [
       "../crates/cloud-api/src/cloud_v2_tests.rs:3241"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "app.test.ts:455-480",
+    "assertions": [
+      460,
+      461,
+      468,
+      470,
+      471,
+      472,
+      477,
+      478
+    ],
+    "evidence": "evidence/bun.txt:20",
+    "rustEvidence": "evidence/rust.txt:557"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -811,7 +1031,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:559",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -822,7 +1044,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:561",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -833,7 +1057,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:560",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -844,7 +1070,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:562",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -855,7 +1083,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:563",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -866,7 +1096,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:565",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -874,10 +1106,26 @@
     "reference": [
       "../crates/cloud-api/src/cloud_v2_tests.rs:223"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "partial",
+    "fixture": "integration.test.ts:7-252",
+    "assertions": [
+      70,
+      73,
+      74,
+      79,
+      80,
+      81,
+      82,
+      83,
+      84,
+      88,
+      89,
+      90,
+      91
+    ],
+    "evidence": "evidence/bun.txt:30",
+    "rustEvidence": "evidence/rust.txt:564",
+    "gap": "Two users and stale epoch, no suspended request body"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -888,7 +1136,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:566",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -899,7 +1149,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:568",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -907,10 +1159,17 @@
     "reference": [
       "../crates/cloud-api/src/cloud_v2_tests.rs:419"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "partial",
+    "fixture": "integration.test.ts:7-252",
+    "assertions": [
+      70,
+      73,
+      74,
+      79
+    ],
+    "evidence": "evidence/bun.txt:30",
+    "rustEvidence": "evidence/rust.txt:567",
+    "gap": "Missing epoch refusal after transition, no delayed stream"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -921,7 +1180,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:569",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -932,7 +1193,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:570",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -943,7 +1206,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:571",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -954,7 +1219,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:84",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -965,7 +1232,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:85",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -976,7 +1245,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:86",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -987,7 +1258,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:88",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -998,7 +1271,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:87",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1009,7 +1284,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:89",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1020,7 +1297,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:91",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1031,7 +1310,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:90",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1042,7 +1323,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:92",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1053,7 +1336,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:93",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1064,7 +1349,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:94",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1075,7 +1362,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:95",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1086,7 +1375,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:96",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1097,7 +1388,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:98",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1108,7 +1401,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:97",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1119,7 +1414,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:159",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1130,7 +1427,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:99",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1141,7 +1440,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:100",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1152,7 +1453,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:101",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1163,7 +1466,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:184",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1174,7 +1479,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:103",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1185,7 +1492,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:104",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1196,7 +1505,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:105",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1204,10 +1515,15 @@
     "reference": [
       "../crates/cloud-api/src/media.rs:189"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "media.test.ts:17-33",
+    "assertions": [
+      22,
+      27,
+      28
+    ],
+    "evidence": "evidence/bun.txt:38",
+    "rustEvidence": "evidence/rust.txt:106"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1215,10 +1531,13 @@
     "reference": [
       "../crates/cloud-api/src/media.rs:217"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "media.test.ts:34-40",
+    "assertions": [
+      39
+    ],
+    "evidence": "evidence/bun.txt:39",
+    "rustEvidence": "evidence/rust.txt:107"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1226,10 +1545,15 @@
     "reference": [
       "../crates/cloud-api/src/media.rs:229"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "media.test.ts:41-46",
+    "assertions": [
+      42,
+      43,
+      45
+    ],
+    "evidence": "evidence/bun.txt:40",
+    "rustEvidence": "evidence/rust.txt:108"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1237,10 +1561,13 @@
     "reference": [
       "../crates/cloud-api/src/media.rs:240"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "media.test.ts:47-56",
+    "assertions": [
+      55
+    ],
+    "evidence": "evidence/bun.txt:41",
+    "rustEvidence": "evidence/rust.txt:109"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1251,7 +1578,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:110",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1262,7 +1591,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:111",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1273,7 +1604,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:112",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1284,7 +1617,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:113",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1295,7 +1630,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:114",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1306,7 +1643,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:115",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1317,7 +1656,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:116",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1328,7 +1669,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:117",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1339,7 +1682,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:118",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1347,10 +1692,13 @@
     "reference": [
       "../crates/cloud-api/src/paging.rs:124"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "wire.test.ts:37-62",
+    "assertions": [
+      61
+    ],
+    "evidence": "evidence/bun.txt:46",
+    "rustEvidence": "evidence/rust.txt:119"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1358,10 +1706,15 @@
     "reference": [
       "../crates/cloud-api/src/paging.rs:139"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "wire.test.ts:63-75",
+    "assertions": [
+      64,
+      65,
+      74
+    ],
+    "evidence": "evidence/bun.txt:47",
+    "rustEvidence": "evidence/rust.txt:120"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1369,10 +1722,14 @@
     "reference": [
       "../crates/cloud-api/src/paging.rs:106"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "wire.test.ts:29-36",
+    "assertions": [
+      31,
+      33
+    ],
+    "evidence": "evidence/bun.txt:45",
+    "rustEvidence": "evidence/rust.txt:121"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1380,10 +1737,14 @@
     "reference": [
       "../crates/cloud-api/src/plans.rs:224"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "app.test.ts:100-116",
+    "assertions": [
+      101,
+      103
+    ],
+    "evidence": "evidence/bun.txt:10",
+    "rustEvidence": "evidence/rust.txt:122"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1394,7 +1755,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:123",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1402,10 +1765,16 @@
     "reference": [
       "../crates/cloud-api/src/plans.rs:238"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "app.test.ts:117-126",
+    "assertions": [
+      119,
+      121,
+      123,
+      124
+    ],
+    "evidence": "evidence/bun.txt:11",
+    "rustEvidence": "evidence/rust.txt:124"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1413,10 +1782,16 @@
     "reference": [
       "../crates/cloud-api/src/plans.rs:336"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "app.test.ts:520-548",
+    "assertions": [
+      526,
+      529,
+      535,
+      546
+    ],
+    "evidence": "evidence/bun.txt:22",
+    "rustEvidence": "evidence/rust.txt:573"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1424,10 +1799,14 @@
     "reference": [
       "../crates/cloud-api/src/plans.rs:287"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "app.test.ts:481-519",
+    "assertions": [
+      496,
+      513
+    ],
+    "evidence": "evidence/bun.txt:21",
+    "rustEvidence": "evidence/rust.txt:572"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1438,7 +1817,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:575",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1449,7 +1830,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:576",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1460,7 +1843,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:574",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1471,7 +1856,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:577",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1482,7 +1869,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:131",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1493,7 +1882,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:132",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1504,7 +1895,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:578",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1515,7 +1908,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:579",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1526,7 +1921,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:580",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1537,7 +1934,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:581",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1548,7 +1947,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:582",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1559,7 +1960,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:583",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1570,7 +1973,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:584",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1581,7 +1986,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:585",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1592,7 +1999,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:586",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1603,7 +2012,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:587",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1614,7 +2025,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:588",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1625,7 +2038,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:589",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1636,7 +2051,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:591",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1644,10 +2061,12 @@
     "reference": [
       "../crates/cloud-api/src/registry_tests.rs:485"
     ],
-    "status": "unported",
+    "status": "blocked",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": null,
+    "gap": "Needs independent staging pin and registry"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1658,7 +2077,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:593",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1669,7 +2090,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:148",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1680,7 +2103,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:149",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1691,7 +2116,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:150",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1702,7 +2129,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:151",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1713,7 +2142,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:152",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1724,7 +2155,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:153",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1735,7 +2168,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:154",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1746,7 +2181,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:155",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1757,7 +2194,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:156",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1768,7 +2207,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:157",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1779,7 +2220,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:158",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1790,7 +2233,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:166",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1801,7 +2246,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:160",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1812,7 +2259,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:161",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1823,7 +2272,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:162",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1834,7 +2285,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:163",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1845,7 +2298,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:164",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1853,10 +2308,12 @@
     "reference": [
       "../crates/cloud-api/src/scanner.rs:184"
     ],
-    "status": "unported",
+    "status": "blocked",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": null,
+    "gap": "Needs daemon and nine staging packages"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1867,7 +2324,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:183",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1878,7 +2337,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:167",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1889,7 +2350,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:168",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1900,7 +2363,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:648",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1908,10 +2373,18 @@
     "reference": [
       "../crates/cloud-api/src/security_headers.rs:60"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "app.test.ts:47-56",
+    "assertions": [
+      49,
+      51,
+      52,
+      53,
+      54,
+      55
+    ],
+    "evidence": "evidence/bun.txt:4",
+    "rustEvidence": "evidence/rust.txt:170"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1919,10 +2392,14 @@
     "reference": [
       "../crates/cloud-api/src/security_headers.rs:70"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "app.test.ts:57-64",
+    "assertions": [
+      60,
+      61
+    ],
+    "evidence": "evidence/bun.txt:5",
+    "rustEvidence": "evidence/rust.txt:171"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1933,7 +2410,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:172",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1944,7 +2423,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:173",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1955,7 +2436,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:174",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1966,7 +2449,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:175",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1977,7 +2462,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:176",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1988,7 +2475,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:177",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -1999,7 +2488,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:178",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2010,7 +2501,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:179",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2021,7 +2514,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:180",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2032,7 +2527,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:181",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2043,7 +2540,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:182",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2051,10 +2550,21 @@
     "reference": [
       "../crates/cloud-api/src/sqlite_mode_tests.rs:103"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "app.test.ts:166-206",
+    "assertions": [
+      172,
+      180,
+      181,
+      185,
+      189,
+      196,
+      199,
+      202,
+      205
+    ],
+    "evidence": "evidence/bun.txt:14",
+    "rustEvidence": "evidence/rust.txt:185"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2062,10 +2572,27 @@
     "reference": [
       "../crates/cloud-api/src/sqlite_mode_tests.rs:116"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "partial",
+    "fixture": "integration.test.ts:7-252",
+    "assertions": [
+      69,
+      70,
+      73,
+      74,
+      79,
+      80,
+      81,
+      82,
+      83,
+      84,
+      88,
+      89,
+      90,
+      91
+    ],
+    "evidence": "evidence/bun.txt:30",
+    "rustEvidence": "evidence/rust.txt:186",
+    "gap": "Local authenticated sync only, no remote control"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2076,7 +2603,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:187",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2087,7 +2616,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:216",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2098,7 +2629,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:256",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2109,7 +2642,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:257",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2120,7 +2655,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:590",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2131,7 +2668,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:592",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2142,7 +2681,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:594",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2153,7 +2694,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:596",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2164,7 +2707,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:595",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2175,7 +2720,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:597",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2186,7 +2733,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:598",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2197,7 +2746,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:599",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2208,7 +2759,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:600",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2219,7 +2772,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:602",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2230,7 +2785,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:601",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2241,7 +2798,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:603",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2252,7 +2811,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:605",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2263,7 +2824,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:606",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2274,7 +2837,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:604",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2285,7 +2850,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:607",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2296,7 +2863,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:205",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2307,7 +2876,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:206",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2318,7 +2889,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:207",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2329,7 +2902,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:208",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2340,7 +2915,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:209",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2351,7 +2928,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:210",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2362,7 +2941,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:211",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2373,7 +2954,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:212",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2384,7 +2967,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:213",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2395,7 +2980,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:214",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2406,7 +2993,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:215",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2417,7 +3006,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:218",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2428,7 +3019,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:217",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2439,7 +3032,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:219",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2450,7 +3045,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:220",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2461,7 +3058,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:221",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2472,7 +3071,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:224",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2483,7 +3084,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:222",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2494,7 +3097,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:223",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2505,7 +3110,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:255",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2513,10 +3120,24 @@
     "reference": [
       "../crates/cloud-api/src/v3_tests.rs:1666"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "partial",
+    "fixture": "integration.test.ts:7-252",
+    "assertions": [
+      188,
+      190,
+      192,
+      193,
+      194,
+      197,
+      201,
+      205,
+      207,
+      208,
+      209
+    ],
+    "evidence": "evidence/bun.txt:30",
+    "rustEvidence": "evidence/rust.txt:609",
+    "gap": "HTTP label and owner-bound pages, overlay reference tested separately at repository level"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2524,10 +3145,21 @@
     "reference": [
       "../crates/cloud-api/src/v3_tests.rs:1925"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "app.test.ts:410-454",
+    "assertions": [
+      414,
+      415,
+      423,
+      426,
+      432,
+      437,
+      441,
+      448,
+      449
+    ],
+    "evidence": "evidence/bun.txt:19",
+    "rustEvidence": "evidence/rust.txt:608"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2538,7 +3170,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:611",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2549,7 +3183,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:610",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2557,10 +3193,28 @@
     "reference": [
       "../crates/cloud-api/src/v3_tests.rs:378"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "app.test.ts:207-287",
+    "assertions": [
+      247,
+      251,
+      252,
+      254,
+      255,
+      256,
+      262,
+      263,
+      265,
+      266,
+      267,
+      270,
+      271,
+      274,
+      277,
+      284
+    ],
+    "evidence": "evidence/bun.txt:15",
+    "rustEvidence": "evidence/rust.txt:612"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2571,7 +3225,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:617",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2579,10 +3235,15 @@
     "reference": [
       "../crates/cloud-api/src/v3_tests.rs:2515"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "app.test.ts:397-409",
+    "assertions": [
+      403,
+      404,
+      407
+    ],
+    "evidence": "evidence/bun.txt:18",
+    "rustEvidence": "evidence/rust.txt:613"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2593,7 +3254,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:614",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2604,7 +3267,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:615",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2615,7 +3280,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:616",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2626,7 +3293,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:618",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2637,7 +3306,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:620",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2648,7 +3319,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:619",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2659,7 +3332,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:623",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2670,7 +3345,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:621",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2681,7 +3358,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:622",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2692,7 +3371,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:628",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2703,7 +3384,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:625",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2714,7 +3397,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:624",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2725,7 +3410,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:626",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2736,7 +3423,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:627",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2747,7 +3436,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:629",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2758,7 +3449,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:247",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2769,7 +3462,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:631",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2780,7 +3475,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:630",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2791,7 +3488,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:632",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2802,7 +3501,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:633",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2813,7 +3514,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:634",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2821,10 +3524,16 @@
     "reference": [
       "../crates/cloud-api/src/workspace.rs:392"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "workspace.test.ts:209-217",
+    "assertions": [
+      211,
+      213,
+      215,
+      216
+    ],
+    "evidence": "evidence/bun.txt:65",
+    "rustEvidence": "evidence/rust.txt:253"
   },
   {
     "target": "cloud-api/unittests src/main.rs",
@@ -2832,10 +3541,16 @@
     "reference": [
       "../crates/cloud-api/src/workspace.rs:411"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "workspace.test.ts:218-226",
+    "assertions": [
+      219,
+      221,
+      223,
+      224
+    ],
+    "evidence": "evidence/bun.txt:66",
+    "rustEvidence": "evidence/rust.txt:254"
   },
   {
     "target": "cloud-client/tests/real_backend_epoch.rs",
@@ -2846,7 +3561,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "child via evidence/rust.txt:642",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -2857,7 +3574,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:268",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -2868,7 +3587,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:265",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -2879,7 +3600,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:267",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -2890,7 +3613,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:266",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -2901,7 +3626,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:269",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -2912,7 +3639,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:270",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -2923,7 +3652,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:271",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -2934,7 +3665,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:278",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -2945,7 +3678,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:273",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -2956,7 +3691,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:279",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -2967,7 +3704,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:272",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -2978,7 +3717,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:290",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -2989,7 +3730,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:274",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3000,7 +3743,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:275",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3011,7 +3756,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:276",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3022,7 +3769,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:277",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3033,7 +3782,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:282",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3044,7 +3795,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:288",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3055,7 +3808,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:280",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3066,7 +3821,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:281",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3077,7 +3834,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:295",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3088,7 +3847,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:283",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3099,7 +3860,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:284",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3110,7 +3873,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:285",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3121,7 +3886,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:286",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3132,7 +3899,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:287",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3143,7 +3912,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:291",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3154,7 +3925,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:289",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3165,7 +3938,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:294",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3176,7 +3951,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:293",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3187,7 +3964,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:292",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3198,7 +3977,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:303",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3209,7 +3990,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:300",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3220,7 +4003,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:298",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3231,7 +4016,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:296",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3242,7 +4029,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:297",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3253,7 +4042,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:301",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3264,7 +4055,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:299",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3275,7 +4068,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:310",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3286,7 +4081,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:302",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3297,7 +4094,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:304",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3308,7 +4107,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:308",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3319,7 +4120,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:305",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3330,7 +4133,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:306",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3341,7 +4146,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:307",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3352,7 +4159,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:309",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3363,7 +4172,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:311",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3374,7 +4185,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:314",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3385,7 +4198,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:340",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3396,7 +4211,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:312",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3407,7 +4224,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:313",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3418,7 +4237,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:317",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3429,7 +4250,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:327",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3440,7 +4263,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:315",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3451,7 +4276,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:316",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3462,7 +4289,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:350",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3473,7 +4302,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:318",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3484,7 +4315,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:319",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3495,7 +4328,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:320",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3506,7 +4341,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:321",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3517,7 +4354,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:322",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3528,7 +4367,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:323",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3539,7 +4380,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:324",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3550,7 +4393,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:325",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3561,7 +4406,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:326",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3572,7 +4419,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:330",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3583,7 +4432,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:328",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3594,7 +4445,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:329",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3605,7 +4458,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:331",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3616,7 +4471,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:332",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3627,7 +4484,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:334",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3638,7 +4497,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:333",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3649,7 +4510,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:336",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3660,7 +4523,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:335",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3671,7 +4536,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:337",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3682,7 +4549,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:338",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3693,7 +4562,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:339",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3704,7 +4575,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:342",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3715,7 +4588,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:349",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3726,7 +4601,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:341",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3737,7 +4614,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:343",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3748,7 +4627,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:344",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3759,7 +4640,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:345",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-client/unittests src/lib.rs",
@@ -3770,7 +4653,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:348",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-contracts/unittests src/lib.rs",
@@ -3778,10 +4663,15 @@
     "reference": [
       "../crates/cloud-contracts/src/portable.rs:494"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "workspace.test.ts:13-43",
+    "assertions": [
+      32,
+      40,
+      42
+    ],
+    "evidence": "evidence/bun.txt:58",
+    "rustEvidence": "evidence/rust.txt:363"
   },
   {
     "target": "cloud-contracts/unittests src/lib.rs",
@@ -3789,10 +4679,13 @@
     "reference": [
       "../crates/cloud-contracts/src/portable.rs:536"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "workspace.test.ts:44-52",
+    "assertions": [
+      51
+    ],
+    "evidence": "evidence/bun.txt:59",
+    "rustEvidence": "evidence/rust.txt:358"
   },
   {
     "target": "cloud-contracts/unittests src/lib.rs",
@@ -3800,10 +4693,17 @@
     "reference": [
       "../crates/cloud-contracts/src/portable.rs:544"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "workspace.test.ts:53-78",
+    "assertions": [
+      54,
+      55,
+      56,
+      64,
+      71
+    ],
+    "evidence": "evidence/bun.txt:60",
+    "rustEvidence": "evidence/rust.txt:357"
   },
   {
     "target": "cloud-contracts/unittests src/lib.rs",
@@ -3814,7 +4714,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:356",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-contracts/unittests src/lib.rs",
@@ -3822,10 +4724,17 @@
     "reference": [
       "../crates/cloud-contracts/src/portable.rs:591"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "workspace.test.ts:105-128",
+    "assertions": [
+      114,
+      115,
+      116,
+      119,
+      127
+    ],
+    "evidence": "evidence/bun.txt:62",
+    "rustEvidence": "evidence/rust.txt:360"
   },
   {
     "target": "cloud-contracts/unittests src/lib.rs",
@@ -3833,10 +4742,16 @@
     "reference": [
       "../crates/cloud-contracts/src/portable.rs:619"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "workspace.test.ts:135-156",
+    "assertions": [
+      147,
+      148,
+      150,
+      155
+    ],
+    "evidence": "evidence/bun.txt:63",
+    "rustEvidence": "evidence/rust.txt:359"
   },
   {
     "target": "cloud-contracts/unittests src/lib.rs",
@@ -3844,10 +4759,18 @@
     "reference": [
       "../crates/cloud-contracts/src/portable.rs:643"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "workspace.test.ts:157-208",
+    "assertions": [
+      177,
+      179,
+      183,
+      196,
+      197,
+      207
+    ],
+    "evidence": "evidence/bun.txt:64",
+    "rustEvidence": "evidence/rust.txt:364"
   },
   {
     "target": "cloud-contracts/unittests src/lib.rs",
@@ -3855,10 +4778,17 @@
     "reference": [
       "../crates/cloud-contracts/src/portable.rs:565"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "workspace.test.ts:79-104",
+    "assertions": [
+      81,
+      84,
+      85,
+      95,
+      96
+    ],
+    "evidence": "evidence/bun.txt:61",
+    "rustEvidence": "evidence/rust.txt:361"
   },
   {
     "target": "cloud-contracts/unittests src/lib.rs",
@@ -3869,7 +4799,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:362",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-peer-relay/unittests src/main.rs",
@@ -3880,7 +4812,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:369",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -3891,7 +4825,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:372",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -3902,7 +4838,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:391",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -3913,7 +4851,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:388",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -3921,10 +4861,17 @@
     "reference": [
       "../crates/cloud-persistence/src/sqlite_assets.rs:299"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "assets.test.ts:22-49",
+    "assertions": [
+      35,
+      36,
+      38,
+      39,
+      47
+    ],
+    "evidence": "evidence/bun.txt:27",
+    "rustEvidence": "evidence/rust.txt:373"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -3935,7 +4882,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:374",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -3946,7 +4895,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:376",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -3954,10 +4905,17 @@
     "reference": [
       "../crates/cloud-persistence/src/sqlite_backups.rs:495"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "app.test.ts:289-301",
+    "assertions": [
+      293,
+      296,
+      297,
+      298,
+      300
+    ],
+    "evidence": "evidence/bun.txt:16",
+    "rustEvidence": "evidence/rust.txt:375"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -3968,7 +4926,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:377",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -3979,7 +4939,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:378",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -3987,10 +4949,17 @@
     "reference": [
       "../crates/cloud-persistence/src/sqlite_catalog_v3.rs:329"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "library.test.ts:72-84",
+    "assertions": [
+      78,
+      79,
+      80,
+      81,
+      82
+    ],
+    "evidence": "evidence/bun.txt:35",
+    "rustEvidence": "evidence/rust.txt:379"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -4001,7 +4970,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:381",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -4012,7 +4983,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:380",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -4023,7 +4996,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:382",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -4034,7 +5009,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:383",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -4045,7 +5022,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:384",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -4056,7 +5035,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:385",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -4067,7 +5048,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:386",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -4078,7 +5061,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:387",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -4086,10 +5071,21 @@
     "reference": [
       "../crates/cloud-persistence/src/sqlite_library.rs:804"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "library.test.ts:27-46",
+    "assertions": [
+      31,
+      32,
+      33,
+      34,
+      37,
+      40,
+      41,
+      42,
+      44
+    ],
+    "evidence": "evidence/bun.txt:33",
+    "rustEvidence": "evidence/rust.txt:390"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -4097,10 +5093,22 @@
     "reference": [
       "../crates/cloud-persistence/src/sqlite_library.rs:859"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "library.test.ts:47-70",
+    "assertions": [
+      53,
+      54,
+      55,
+      58,
+      59,
+      60,
+      62,
+      65,
+      67,
+      68
+    ],
+    "evidence": "evidence/bun.txt:34",
+    "rustEvidence": "evidence/rust.txt:392"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -4111,7 +5119,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:668",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -4122,7 +5132,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:418",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -4133,7 +5145,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:406",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -4144,7 +5158,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:405",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -4152,10 +5168,17 @@
     "reference": [
       "../crates/cloud-persistence/src/sqlite_notifications.rs:184"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "app.test.ts:144-165",
+    "assertions": [
+      157,
+      159,
+      161,
+      162,
+      163
+    ],
+    "evidence": "evidence/bun.txt:13",
+    "rustEvidence": "evidence/rust.txt:393"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -4166,7 +5189,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:394",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -4177,7 +5202,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:395",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -4188,7 +5215,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:396",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -4199,7 +5228,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:397",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -4210,7 +5241,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:398",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -4221,7 +5254,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:399",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -4229,10 +5264,17 @@
     "reference": [
       "../crates/cloud-persistence/src/sqlite_plans.rs:149"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "app.test.ts:127-143",
+    "assertions": [
+      136,
+      138,
+      140,
+      141,
+      142
+    ],
+    "evidence": "evidence/bun.txt:12",
+    "rustEvidence": "evidence/rust.txt:400"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -4243,7 +5285,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:401",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -4254,7 +5298,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:402",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -4265,7 +5311,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:403",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -4276,7 +5324,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:404",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -4287,7 +5337,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:407",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -4298,7 +5350,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:409",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -4309,7 +5363,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:415",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -4320,7 +5376,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:408",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -4331,7 +5389,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:416",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -4342,7 +5402,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:410",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -4353,7 +5415,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:411",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -4364,7 +5428,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:412",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -4372,10 +5438,17 @@
     "reference": [
       "../crates/cloud-persistence/src/sqlite_workspace.rs:489"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "workspace.test.ts:254-262",
+    "assertions": [
+      256,
+      257,
+      258,
+      259,
+      260
+    ],
+    "evidence": "evidence/bun.txt:68",
+    "rustEvidence": "evidence/rust.txt:413"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -4383,10 +5456,19 @@
     "reference": [
       "../crates/cloud-persistence/src/sqlite_workspace.rs:458"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "workspace.test.ts:243-253",
+    "assertions": [
+      245,
+      246,
+      247,
+      248,
+      249,
+      250,
+      251
+    ],
+    "evidence": "evidence/bun.txt:67",
+    "rustEvidence": "evidence/rust.txt:414"
   },
   {
     "target": "cloud-persistence/unittests src/lib.rs",
@@ -4394,10 +5476,15 @@
     "reference": [
       "../crates/cloud-persistence/src/sqlite_workspace.rs:537"
     ],
-    "status": "unported",
-    "fixture": null,
-    "assertions": null,
-    "evidence": null
+    "status": "passed",
+    "fixture": "workspace.test.ts:263-278",
+    "assertions": [
+      274,
+      275,
+      276
+    ],
+    "evidence": "evidence/bun.txt:69",
+    "rustEvidence": "evidence/rust.txt:417"
   },
   {
     "target": "cloud-snapshot/unittests src/lib.rs",
@@ -4408,7 +5495,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:426",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-snapshot/unittests src/lib.rs",
@@ -4419,7 +5508,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:423",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-snapshot/unittests src/lib.rs",
@@ -4430,7 +5521,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:424",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-snapshot/unittests src/lib.rs",
@@ -4441,7 +5534,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:421",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-snapshot/unittests src/lib.rs",
@@ -4452,7 +5547,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:422",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-snapshot/unittests src/lib.rs",
@@ -4463,7 +5560,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:425",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-storage/unittests src/lib.rs",
@@ -4474,7 +5573,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:429",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-storage/unittests src/lib.rs",
@@ -4485,7 +5586,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:430",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-storage/unittests src/lib.rs",
@@ -4496,7 +5599,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:432",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-storage/unittests src/lib.rs",
@@ -4507,7 +5612,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:434",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-storage/unittests src/lib.rs",
@@ -4518,7 +5625,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:431",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-storage/unittests src/lib.rs",
@@ -4529,7 +5638,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:435",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-storage/unittests src/lib.rs",
@@ -4540,7 +5651,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:433",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-verifier/unittests src/lib.rs",
@@ -4551,7 +5664,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:440",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-verifier/unittests src/lib.rs",
@@ -4562,7 +5677,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:441",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-verifier/unittests src/lib.rs",
@@ -4573,7 +5690,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:438",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-verifier/unittests src/lib.rs",
@@ -4584,7 +5703,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:439",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-verifier/unittests src/lib.rs",
@@ -4595,7 +5716,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:442",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-verifier/unittests src/lib.rs",
@@ -4606,7 +5729,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:445",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-verifier/unittests src/lib.rs",
@@ -4617,7 +5742,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:443",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "cloud-verifier/unittests src/lib.rs",
@@ -4628,7 +5755,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:444",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools-core/tests/acceptance.rs",
@@ -4639,7 +5768,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:499",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools-core/tests/acceptance.rs",
@@ -4650,7 +5781,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:498",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools-core/tests/acceptance.rs",
@@ -4661,7 +5794,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:497",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools-core/tests/acceptance.rs",
@@ -4672,7 +5807,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:501",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools-core/tests/acceptance.rs",
@@ -4683,7 +5820,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:500",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools-core/tests/no_cargo.rs",
@@ -4694,7 +5833,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:504",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -4705,7 +5846,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:493",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -4716,7 +5859,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:460",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -4727,7 +5872,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:462",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -4738,7 +5885,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:486",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -4749,7 +5898,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:461",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -4760,7 +5911,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:463",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -4771,7 +5924,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:469",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -4782,7 +5937,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:464",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -4793,7 +5950,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:465",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -4804,7 +5963,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:466",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -4815,7 +5976,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:467",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -4826,7 +5989,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:468",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -4837,7 +6002,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:473",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -4848,7 +6015,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:470",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -4859,7 +6028,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:471",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -4870,7 +6041,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:472",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -4881,7 +6054,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:474",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -4892,7 +6067,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:476",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -4903,7 +6080,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:475",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -4914,7 +6093,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:479",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -4925,7 +6106,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:477",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -4936,7 +6119,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:478",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -4947,7 +6132,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:482",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -4958,7 +6145,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:480",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -4969,7 +6158,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:481",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -4980,7 +6171,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:483",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -4991,7 +6184,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:484",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -5002,7 +6197,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:488",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -5013,7 +6210,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:485",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -5024,7 +6223,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:487",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -5035,7 +6236,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:490",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -5046,7 +6249,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:489",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -5057,7 +6262,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:491",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -5068,7 +6275,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:492",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools-core/unittests src/lib.rs",
@@ -5079,7 +6288,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:494",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools/tests/cli.rs",
@@ -5090,7 +6301,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:453",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools/tests/cli.rs",
@@ -5101,7 +6314,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:452",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools/tests/cli.rs",
@@ -5112,7 +6327,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:455",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools/tests/cli.rs",
@@ -5123,7 +6340,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:450",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools/tests/cli.rs",
@@ -5134,7 +6353,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:451",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools/tests/cli.rs",
@@ -5145,7 +6366,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:454",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools/tests/cli.rs",
@@ -5156,7 +6379,9 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:457",
+    "gap": "No equivalent Bun fixture and assertions"
   },
   {
     "target": "devtools/tests/cli.rs",
@@ -5167,6 +6392,8 @@
     "status": "unported",
     "fixture": null,
     "assertions": null,
-    "evidence": null
+    "evidence": null,
+    "rustEvidence": "evidence/rust.txt:456",
+    "gap": "No equivalent Bun fixture and assertions"
   }
 ]
