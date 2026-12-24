@@ -1,3 +1,6 @@
+import { Pool } from "pg";
+import { pgBudget } from "./postgres";
+import { PgLibrary } from "./pg-library";
 import type { Database } from "bun:sqlite";
 import type { Hono, MiddlewareHandler, Context } from "hono";
 import type { Env } from "./app";
@@ -6,9 +9,9 @@ import { digest, reject, query, integer } from "./wire";
 import { valid, canonical } from "./portable";
 import { HttpError, precondition } from "./workspace";
 import { throttle } from "./store";
-const kinds = z.enum(["template", "profile"]);
-type Kind = z.infer<typeof kinds>;
-type Row = {
+export const kinds = z.enum(["template", "profile"]);
+export type Kind = z.infer<typeof kinds>;
+export type Row = {
   id: string;
   owner: string;
   kind: Kind;
@@ -23,7 +26,7 @@ type Row = {
 };
 const select = `SELECT d.id,d.owner_user_id owner,d.kind,d.slug,d.fork_of_document source,d.fork_of_revision sourceRev,v.revision,v.title,v.document,v.status,v.sha256
 FROM cloud_library_documents d JOIN cloud_library_versions v ON v.document_id=d.id WHERE d.kind IN ('template','profile') AND `;
-const guid = (id: string) => z.guid().parse(id).toLowerCase();
+export const guid = (id: string) => z.guid().parse(id).toLowerCase();
 export function checked(kind: Kind, doc: unknown) {
   const obj = z.record(z.string(), z.unknown()).parse(doc);
   const slug = z.string().parse(obj.id);
@@ -39,7 +42,7 @@ export function checked(kind: Kind, doc: unknown) {
     data: canonical(doc),
   };
 }
-function project(row: Row, privateView: boolean, content = true) {
+export function project(row: Row, privateView: boolean, content = true) {
   const { owner, source, sourceRev, document, ...meta } = row;
   let doc;
   try {
@@ -320,13 +323,16 @@ const reason = z
   .refine((s) => !!s.trim() && Buffer.byteLength(s) <= 500);
 export function library(
   app: Hono<Env>,
-  db: Database,
+  db: Database | Pool,
   session: MiddlewareHandler<Env>,
 ) {
   const own = "/api/v2/library/documents",
     catalog = "/api/v2/catalog/documents",
     mod = "/api/v2/moderation/documents";
-  const repo = (c: Context<Env>) => new Library(db, c.var.user?.id ?? "");
+  const repo = (c: Context<Env>) =>
+    db instanceof Pool
+      ? new PgLibrary(db, c.var.user?.id ?? "")
+      : new Library(db, c.var.user?.id ?? "");
   const guard: MiddlewareHandler<Env> = async (c, next) => {
     const action =
       c.req.method === "GET"
@@ -334,7 +340,14 @@ export function library(
         : c.req.path.startsWith(mod)
           ? "library-review"
           : "library-write";
-    throttle(db, action + ":" + c.var.user.id, action === "read" ? 300 : 60);
+    if (db instanceof Pool)
+      await pgBudget(
+        db,
+        action + ":" + c.var.user.id,
+        action === "read" ? 300 : 60,
+      );
+    else
+      throttle(db, action + ":" + c.var.user.id, action === "read" ? 300 : 60);
     await next();
   };
   for (const root of [own, mod]) app.use(root + "/*", session, guard);
@@ -344,9 +357,9 @@ export function library(
     precondition(c.req.raw.headers) ?? reject();
   const etag = (c: Context<Env>, n: number) => c.header("etag", '"' + n + '"');
   for (const root of [own, mod, catalog]) {
-    app.get(root, (c) =>
+    app.get(root, async (c) =>
       c.json(
-        repo(c).list(
+        await repo(c).list(
           root === own ? "owner" : root === mod ? "queue" : "public",
           new URL(c.req.url).search,
         ),
@@ -354,8 +367,8 @@ export function library(
     );
     if (root === mod) continue;
     for (const suffix of ["/:id", "/:id/versions/:rev"])
-      app.get(root + suffix, (c) => {
-        const item = repo(c).get(
+      app.get(root + suffix, async (c) => {
+        const item = await repo(c).get(
           id(c),
           suffix.endsWith("rev") ? rev(c) : undefined,
           root === catalog,
@@ -368,7 +381,7 @@ export function library(
     const body = z
       .strictObject({ kind: kinds, document: z.unknown() })
       .parse(await c.req.json());
-    const item = repo(c).create(body.kind, body.document);
+    const item = await repo(c).create(body.kind, body.document);
     etag(c, 1);
     return c.json(item, 201);
   });
@@ -376,17 +389,17 @@ export function library(
     const input = z
       .strictObject({ document: z.unknown() })
       .parse(await c.req.json());
-    const result = repo(c).update(id(c), expected(c), input.document);
+    const result = await repo(c).update(id(c), expected(c), input.document);
     etag(c, result.revision);
     return c.json(result);
   });
-  app.delete(own + "/:id", (c) => {
-    repo(c).delete(id(c), expected(c));
+  app.delete(own + "/:id", async (c) => {
+    await repo(c).delete(id(c), expected(c));
     return c.body(null, 204);
   });
-  app.get(own + "/:id/versions", (c) =>
+  app.get(own + "/:id/versions", async (c) =>
     c.json(
-      repo(c).versions(
+      await repo(c).versions(
         id(c),
         Number(
           integer(query(new URL(c.req.url).search, ["after"]).after ?? "0"),
@@ -399,26 +412,26 @@ export function library(
     const input = z
       .strictObject({ revision: z.int().positive().nullish() })
       .parse(raw ? (JSON.parse(raw) ?? {}) : {});
-    const item = repo(c).fork(id(c), input.revision ?? undefined);
+    const item = await repo(c).fork(id(c), input.revision ?? undefined);
     etag(c, 1);
     return c.json(item, 201);
   });
   const path = "/:id/versions/:rev/";
-  app.post(own + path + "submit", (c) => {
-    repo(c).transition(id(c), rev(c), "submit");
+  app.post(own + path + "submit", async (c) => {
+    await repo(c).transition(id(c), rev(c), "submit");
     return c.body(null, 204);
   });
   app.post(mod + path + "decision", async (c) => {
     const body = z
       .strictObject({ reason, decision: z.enum(["approve", "reject"]) })
       .parse(await c.req.json());
-    repo(c).transition(id(c), rev(c), body.decision, body.reason);
+    await repo(c).transition(id(c), rev(c), body.decision, body.reason);
     return c.body(null, 204);
   });
   for (const root of [own, mod])
     app.post(root + path + "withdraw", async (c) => {
       const body = z.strictObject({ reason }).parse(await c.req.json());
-      repo(c).transition(
+      await repo(c).transition(
         id(c),
         rev(c),
         root === own ? "withdraw" : "moderate",

@@ -1,3 +1,5 @@
+import { draftExport, totals } from "./pg-library";
+import { canonical } from "./portable";
 import type { Pool, PoolClient } from "pg";
 import { z } from "zod";
 import { transaction, pgPlan } from "./postgres";
@@ -147,7 +149,7 @@ export class PgBackups {
       if (
         (
           await tx.query(
-            "SELECT 1 FROM cloud_library_documents WHERE owner_user_id=$1 LIMIT 1",
+            "SELECT 1 FROM cloud_library_documents WHERE owner_user_id=$1 AND kind NOT IN ('template','profile') LIMIT 1",
             [user],
           )
         ).rowCount
@@ -206,7 +208,7 @@ export class PgBackups {
           cursor,
           records: await records("cloud_workspace_records"),
         },
-        library: { items: [] },
+        library: { items: await draftExport(tx, user) },
         mediaLibrary: { documents: [] },
         assets: { items },
       });
@@ -227,7 +229,7 @@ export class PgBackups {
   }
   async save(name: string, input?: unknown) {
     const m = input == null ? await this.build() : normalize(input);
-    if (m.library.items.length) reject("unsupported");
+
     const data = JSON.stringify(m),
       size = Buffer.byteLength(data);
     return transaction(this.db, async (tx) => {
@@ -241,7 +243,7 @@ export class PgBackups {
         throw new HttpError(413);
       return (
         await tx.query(
-          "INSERT INTO cloud_backups(id,owner_user_id,name,manifest,size_bytes,workspace_records,assets) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING " +
+          "INSERT INTO cloud_backups(id,owner_user_id,name,manifest,size_bytes,workspace_records,assets,library_documents) VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING " +
             meta,
           [
             crypto.randomUUID(),
@@ -251,6 +253,7 @@ export class PgBackups {
             size,
             m.workspaceSync.records.length,
             m.assets.items.length,
+            m.library.items.length,
           ],
         )
       ).rows[0];
@@ -281,14 +284,14 @@ export class PgBackups {
   async restore(input: unknown, { mode, dryRun }: z.infer<typeof options>) {
     const { user } = this,
       m = normalize(input);
-    if (m.library.items.length) reject("unsupported");
+
     const summary = {
       mode,
       dryRun,
       applied: !dryRun,
       legacySync: m.legacySync.records.length,
       workspaceSync: m.workspaceSync.records.length,
-      library: 0,
+      library: m.library.items.length,
       mediaLibrary: 0,
       assets: m.assets.items.length,
     };
@@ -365,6 +368,46 @@ export class PgBackups {
               ],
             );
         }
+        for (const i of m.library.items) {
+          if (i.revision === 1)
+            await tx.query(
+              "INSERT INTO cloud_library_documents(id,owner_user_id,kind,slug) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING",
+              [i.id, user, i.kind, i.slug],
+            );
+          if (
+            !(
+              await tx.query(
+                "SELECT 1 FROM cloud_library_documents WHERE id=$1 AND owner_user_id=$2 AND kind=$3 AND slug=$4 FOR UPDATE",
+                [i.id, user, i.kind, i.slug],
+              )
+            ).rowCount
+          )
+            reject("conflict");
+          if (
+            (
+              await tx.query(
+                "SELECT 1 FROM cloud_library_versions WHERE document_id=$1 AND revision=$2 AND sha256=$3",
+                [i.id, i.revision, i.sha256],
+              )
+            ).rowCount
+          )
+            continue;
+          if (
+            !(
+              await tx.query(
+                "INSERT INTO cloud_library_versions(document_id,revision,title,document,sha256) VALUES($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING",
+                [i.id, i.revision, i.title, canonical(i.document), i.sha256],
+              )
+            ).rowCount
+          )
+            reject("conflict");
+          await tx.query(
+            "UPDATE cloud_library_documents SET revision=greatest(revision,$1) WHERE id=$2 AND owner_user_id=$3",
+            [i.revision, i.id, user],
+          );
+        }
+        const library = await totals(tx, user);
+        if (library.n > 100 || library.size > 8388608) reject("quotaExceeded");
         for (const a of m.assets.items) {
           const created = await tx.query(
             "INSERT INTO cloud_assets(id,owner_user_id,sha256,mime,width,height,size,content,created_at,label) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT DO NOTHING",

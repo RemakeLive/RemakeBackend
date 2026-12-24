@@ -295,4 +295,277 @@ if (process.env.BUN_PG_FIXTURE) {
     );
     expect(rows.find((r) => r.version.startsWith("1.0.9+"))?.yanked).toBe(true);
   });
+  const own = "/api/v2/library/documents",
+    pub = "/api/v2/catalog/documents",
+    mod = "/api/v2/moderation/documents";
+  const template = {
+    templateVersion: 1,
+    id: "gift-rule",
+    title: "Gift rule",
+    actions: [
+      {
+        name: "Notify",
+        typeId: "core.notify",
+        enabled: true,
+        config: { message: "Thanks {{ event.user.nickname }}" },
+      },
+    ],
+    event: { name: "Gift", trigger: "tiktok.gift" },
+  };
+  type User = Awaited<ReturnType<typeof signup>>;
+  async function call(
+    user: User | null,
+    path: string,
+    method = "GET",
+    body?: unknown,
+    version?: number,
+  ) {
+    const response = await fetch(origin + path, {
+      method,
+      headers: {
+        origin,
+        "content-type": "application/json",
+        ...(user ? { cookie: user.cookie } : {}),
+        ...(version ? { "if-match": '"' + version + '"' } : {}),
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    const text = await response.text();
+    return {
+      status: response.status,
+      headers: response.headers,
+      data: text ? JSON.parse(text) : null,
+    };
+  }
+  async function approved(a: User, r: User, id: string, revision = 1) {
+    const suffix = "/" + id + "/versions/" + revision;
+    expect((await call(a, own + suffix + "/submit", "POST")).status).toBe(204);
+    expect(
+      (
+        await call(r, mod + suffix + "/decision", "POST", {
+          decision: "approve",
+          reason: "Reviewed portable actions",
+        })
+      ).status,
+    ).toBe(204);
+  }
+  test("fork_respects_library_quotas_and_the_write_rate_limit", async () => {
+    const a = await signup("author"),
+      b = await signup("forker"),
+      c = await signup("limited");
+    const id = uuid();
+    await db.query(
+      "INSERT INTO cloud_library_documents(id,owner_user_id,kind,slug) VALUES($1,$2,'template','gift-rule')",
+      [id, a.id],
+    );
+    await db.query(
+      "INSERT INTO cloud_library_versions(document_id,revision,title,document,sha256,status) VALUES($1,1,'Gift rule',$2,$3,'published')",
+      [id, template, digest(canonical(template))],
+    );
+    await db.query(
+      "UPDATE cloud_library_documents SET published_revision=1 WHERE id=$1",
+      [id],
+    );
+    const path = pub + "/" + id + "/fork";
+    await db.query(
+      "INSERT INTO cloud_library_documents(id,owner_user_id,kind,slug) SELECT gen_random_uuid(),$1,'template','fill-'||n FROM generate_series(1,100) n",
+      [b.id],
+    );
+    expect((await call(b, path, "POST", null)).status).toBe(507);
+    await db.query(
+      "DELETE FROM cloud_library_documents WHERE owner_user_id=$1 AND slug='fill-1'",
+      [b.id],
+    );
+    expect((await call(b, path, "POST", null)).status).toBe(201);
+    await db.query(
+      "DELETE FROM cloud_library_documents WHERE owner_user_id=$1 AND slug LIKE 'fill-%'",
+      [b.id],
+    );
+    const heavy = uuid();
+    await db.query(
+      "INSERT INTO cloud_library_documents(id,owner_user_id,kind,slug) VALUES($1,$2,'template','heavy')",
+      [heavy, a.id],
+    );
+    await db.query(
+      "INSERT INTO cloud_library_versions(document_id,revision,title,document,sha256,status) VALUES($1,1,'Heavy',jsonb_build_object('pad',repeat('x',8388500)),$2,'draft')",
+      [heavy, "0".repeat(64)],
+    );
+    expect((await call(a, path, "POST", null)).status).toBe(507);
+    const missing = pub + "/" + uuid() + "/fork";
+    for (let i = 0; i < 61; i++)
+      expect((await call(c, missing, "POST", null)).status).toBe(
+        i === 60 ? 429 : 404,
+      );
+  });
+  test("forking_a_public_document_copies_it_privately_with_metadata_provenance", async () => {
+    const a = await signup("creator"),
+      b = await signup("copy"),
+      r = await signup("reviewer");
+    await db.query(
+      "INSERT INTO cloud_account_roles(user_id,role) VALUES($1,'moderator'),($2,'moderator')",
+      [r.id, a.id],
+    );
+    const result = await call(a, own, "POST", {
+      kind: "template",
+      document: template,
+    });
+    expect(result.status).toBe(201);
+    const id = result.data.id,
+      path = pub + "/" + id + "/fork";
+    expect((await call(b, path, "POST")).status).toBe(404);
+    expect(
+      (await call(a, own + "/" + id + "/versions/1/submit", "POST")).status,
+    ).toBe(204);
+    expect((await call(b, path, "POST")).status).toBe(404);
+    expect(
+      (
+        await call(a, mod + "/" + id + "/versions/1/decision", "POST", {
+          decision: "approve",
+          reason: "self",
+        })
+      ).status,
+    ).toBe(403);
+    expect((await call(r, mod)).data.items.map((v: any) => v.id)).toContain(id);
+    await approved(a, r, id);
+    expect((await call(b, pub + "/" + uuid() + "/fork", "POST")).status).toBe(
+      404,
+    );
+    expect((await call(null, path, "POST")).status).toBe(401);
+    expect((await call(b, pub + "/not-a-uuid/fork", "POST")).status).toBe(400);
+    for (const body of [
+      { revision: 0 },
+      { revision: -1 },
+      { parent: "x" },
+      { revision: "1" },
+    ])
+      expect((await call(b, path, "POST", body)).status).toBe(400);
+    expect((await call(b, path, "POST", { revision: 2 })).status).toBe(404);
+    const fork = await call(b, path, "POST", {});
+    expect(fork.status).toBe(201);
+    expect(fork.headers.get("etag")).toBe('"1"');
+    expect(fork.headers.get("cache-control")).toBe("no-store");
+    const copy = fork.data.id,
+      provenance = { documentId: id, revision: 1 };
+    expect(copy).not.toBe(id);
+    expect(fork.data).toEqual({
+      id: copy,
+      revision: 1,
+      status: "draft",
+      forkOf: provenance,
+    });
+    const read = async (u: User, d: string) =>
+      (await call(u, own + "/" + d)).data;
+    const doc = await read(b, copy);
+    expect(doc).toMatchObject({
+      forkOf: provenance,
+      document: template,
+      status: "draft",
+      slug: "gift-rule",
+    });
+    expect(valid("rule-templates", doc.slug, doc.document)).toBe(true);
+    expect((await call(b, own)).data.items[0].forkOf).toEqual(provenance);
+    expect(
+      (await call(b, own + "/" + copy + "/versions")).data.items[0].forkOf,
+    ).toEqual(provenance);
+    expect(
+      (await call(b, own + "/" + copy + "/versions/1")).data.forkOf,
+    ).toEqual(provenance);
+    expect((await read(a, id)).forkOf).toBeUndefined();
+    expect(await new PublicCatalog(origin).document(id)).not.toHaveProperty(
+      "forkOf",
+    );
+    expect((await call(b, own + "/" + id)).status).toBe(404);
+    const edit = async (u: User, d: string, title: string) =>
+      call(u, own + "/" + d, "PUT", { document: { ...template, title } }, 1);
+    expect((await edit(b, copy, "My gift rule")).status).toBe(200);
+    expect((await read(b, copy)).title).toBe("My gift rule");
+    expect((await read(a, id)).document).toEqual(template);
+    for (const u of [a, b])
+      expect((await call(u, path, "POST")).status).toBe(409);
+    expect((await edit(a, id, "Gift rule v2")).status).toBe(200);
+    await approved(a, r, id, 2);
+    expect(
+      (await call(b, own + "/" + copy, "DELETE", undefined, 2)).status,
+    ).toBe(204);
+    const latest = (await call(b, path, "POST")).data;
+    expect(latest.forkOf.revision).toBe(2);
+    expect((await read(b, latest.id)).title).toBe("Gift rule v2");
+    expect(
+      (await call(b, own + "/" + latest.id, "DELETE", undefined, 1)).status,
+    ).toBe(204);
+    const pinned = (await call(b, path, "POST", { revision: 1 })).data;
+    expect(pinned.forkOf.revision).toBe(1);
+    expect((await read(b, pinned.id)).document).toEqual(template);
+    expect(
+      (
+        await call(a, own + "/" + id + "/versions/2/withdraw", "POST", {
+          reason: "withdrawn",
+        })
+      ).status,
+    ).toBe(204);
+    for (const body of [null, { revision: 2 }])
+      expect((await call(b, path, "POST", body)).status).toBe(404);
+    expect((await call(a, own + "/" + id, "DELETE", undefined, 2)).status).toBe(
+      204,
+    );
+    const orphan = await read(b, pinned.id);
+    expect(orphan.forkOf).toBeUndefined();
+    expect(orphan.document).toEqual(template);
+    const profile = {
+      profileVersion: 1,
+      id: "gift-pack",
+      name: "Gift pack",
+      templates: [{ template }],
+    };
+    const pid = (
+      await call(a, own, "POST", { kind: "profile", document: profile })
+    ).data.id;
+    await approved(a, r, pid);
+    const forked = (await call(b, pub + "/" + pid + "/fork", "POST")).data;
+    expect(await read(b, forked.id)).toMatchObject({
+      document: profile,
+      kind: "profile",
+      forkOf: { documentId: pid },
+    });
+    expect(valid("profiles", profile.id, { ...profile, parentId: pid })).toBe(
+      false,
+    );
+  });
+  test("PostgreSQL draft history restores by id and rolls back preview and foreign collisions", async () => {
+    const a = await signup("backup"),
+      b = await signup("other");
+    const id = (
+      await call(a, own, "POST", { kind: "template", document: template })
+    ).data.id;
+    const updates = await Promise.all(
+      ["alpha", "beta"].map((title) =>
+        call(a, own + "/" + id, "PUT", { document: { ...template, title } }, 1),
+      ),
+    );
+    expect(updates.map((u) => u.status).sort()).toEqual([200, 409]);
+    const saved = await call(a, "/api/v2/me/backups", "POST", {
+      name: "Before update",
+    });
+    expect(saved.data.library).toBe(2);
+    const path = "/api/v2/me/backups/" + saved.data.id;
+    const manifest = (await call(a, path)).data;
+    expect(manifest.library.items.map((x: any) => x.revision)).toEqual([1, 2]);
+    expect(
+      (await call(b, "/api/v2/me/restore", "POST", { manifest })).status,
+    ).toBe(409);
+    expect((await call(a, own + "/" + id, "DELETE", undefined, 2)).status).toBe(
+      204,
+    );
+    expect(
+      (await call(a, path + "/restore", "POST", { dryRun: true })).data.applied,
+    ).toBe(false);
+    expect((await call(a, own + "/" + id)).status).toBe(404);
+    expect((await call(a, path + "/restore", "POST", {})).data.library).toBe(2);
+    expect((await call(a, own + "/" + id)).data.revision).toBe(2);
+    expect(
+      (await call(a, own + "/" + id + "/versions/1")).data.document,
+    ).toEqual(template);
+  });
 }
+import { canonical, valid } from "./portable";
+import { digest } from "./wire";
