@@ -1,0 +1,56 @@
+export fun notification_limit(present: Bool, limit: U64): U64 {
+  if (!present) { 50 }
+  else if (limit < 1) { 1 }
+  else if (limit > 100) { 100 }
+  else { limit }
+}
+
+export fun review_scan(limit: U64): U64 {
+  if (limit == 0) { 1 }
+  else if (limit > 62) { 500 }
+  else { limit * 8 }
+}
+
+law notification_range(present: Bool, limit: U64):
+  notification_limit(present, limit) >= 1 && notification_limit(present, limit) <= 100
+  proof by bv
+
+law scan_range(limit: U64):
+  review_scan(limit) >= 1 && review_scan(limit) <= 500
+  proof by bv
+
+law default_page(limit: U64):
+  notification_limit(false, limit) == 50
+  proof by bv
+
+law valid_page_unchanged(limit: U64):
+  limit == 0 || limit > 100 || notification_limit(true, limit) == limit
+  proof by bv
+
+law scan_saturates(limit: U64):
+  limit < 63 || review_scan(limit) == 500
+  proof by bv
+
+law scan_multiplier(limit: U64):
+  limit == 0 || limit >= 63 || review_scan(limit) == (limit << 3)
+  proof by bv
+
+law page_lower():
+  notification_limit(true, 0) == 1
+  proof by bv
+
+law page_upper(limit: U64):
+  limit <= 100 || notification_limit(true, limit) == 100
+  proof by bv
+
+law scan_lower():
+  review_scan(0) == 1
+  proof by bv
+
+export fun valid_page_size(n: U64): Bool {
+  n >= 1 && n <= 50
+}
+
+law accepted_sizes_fit_notification_page(n: U64):
+  !valid_page_size(n) || notification_limit(true, n) == n
+  proof by bv

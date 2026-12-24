@@ -1,0 +1,11 @@
+clever: --sandbox: Landlock is not available on this kernel: Function not implemented; not running without the kernel sandbox
+cat: write error: Broken pipe
+clever install: clever-install stopped (status 70); unpacking with tar instead
+  ok   clever 0.4.2 installed in /workspace/clever/toolchains/0.4.2-linux-x86_64
+  ok   clever and cleverc in /workspace/clever/bin run it (the default toolchain)
+  ok   std sha256:c7bdb6858a293dea4dbb8ee20e30bd30110873a8e0b319bfce8592a119b0d56e, one version per toolchain
+Note: `clever prove` runs Lean 4.34.0 for laws it has no cached proof of. Install it later with
+      elan toolchain install leanprover/lean4:v4.34.0   (https://lean-lang.org; clever finds it there)
+32a16cbeabc40aeaa9695a14b993db13cfa7a2c9e9888c558411fab21b19ea3c  ../../install.sh
+82b28b7fae7463f1cb8c0c39a6be0add281a404849df7d1221b2d78c9f387ec8  ../../clever-0.4.2-linux-x86_64.tar.gz
+82b28b7fae7463f1cb8c0c39a6be0add281a404849df7d1221b2d78c9f387ec8 20933063 clever-0.4.2-linux-x86_64

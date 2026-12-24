@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "target": "ESNext",
+    "module": "Preserve",
+    "types": ["bun"],
+    "skipLibCheck": true,
+    "allowJs": true,
+    "noEmit": true
+  }
+}

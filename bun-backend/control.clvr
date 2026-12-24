@@ -1,0 +1,3 @@
+law false_boundary():
+  50u64 < 50u64
+  proof by bv
