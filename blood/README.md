@@ -80,7 +80,14 @@ Run the executable by absolute path in a new private temporary directory. Use on
 * `catalog-read` reads [ReadQuery](reader.blood) JSON for one anonymous request on an unprivileged port at literal IPv4 loopback. [Examples](reader_contract.py) exercise the exact catalog and capabilities paths, response limits, cursor validation, origin pinning, and decimal strings. Use only an isolated fixture listener. Public document checks are for display diagnostics only. The code does not import content.
 * `reconcile` reads an array of [ReplicaStep](replica.blood) values. `replica load`, `edit`, `save`, `snapshot`, `operation`, `guarded-save`, `legacy-load`, `legacy-edit` and `legacy-save` work under the fixed directory `remake-replica-lab`. Generation zero represents no saved workspace. A save uses the previous generation and complete candidate state. Guarded save reads a newline-terminated request, holds a lock and awaits coordinator instructions. See [store_contract.py](store_contract.py) for frame ordering, aborts and uncertain outcomes. This is a single synthetic partition with a separate file format. Never point it at desktop client state. No credential handling or authorization occurs.
 * `dev` accepts setup, inspect, discover, changes, doctor, report, clean, test and a subset of db commands. Use a disposable trusted Cargo workspace. Test executes its build scripts and tests offline. Clean removes generated reports. The install and startup library tests use locally generated scripts in temporary directories. No interactive installer, managed database, supervisor or production backend is supplied. [dev_contract.py](dev_contract.py) builds the unchanged Rust CLI assertions with the path to a Blood invocation supplied at compile time.
-* `inline-digests` uses Linux coreutils to check script and style bytes from the original HTML. The UI preview is unmounted. A system digest comparison establishes no trust in a release or document.
+* `inline-digests` uses Linux coreutils to check script and style bytes from the original HTML. The in-process PreviewApp mounts local fixture routes for tests only. The loopback server serves no admin UI. A system digest comparison establishes no trust in a release or document.
+
+## Changes after e28aad6
+
+* The no-argument, serve and migrate entry points check Railway deployment hints before opening the lab database. They refuse deployment even when the configuration is valid. The process never uses a supplied production database URL.
+* Offline JSON operations uniqueId, discoveryCursor and readinessReason accept a text field. [CLI checks](check_tools.py) exercise all three.
+* The replica omits unset writeEpoch and productGuarded fields, serializes productReceipts when present and accepts the former lab field aliases. Other fields retain the separate lab schema.
+* [Backup operations](backups.blood) and [registry metadata](database.blood) run inside native SQLite tests with disposable fixtures. No private HTTP route, release operation or user-directed restore was added.
 
 ## Verification and scope
 
@@ -120,6 +127,8 @@ for mode in dev release; do
   python3 check_tools.py "$executable" >"results/tools-$mode.log"
 done
 python3 sql_repro.py
+# Requires the official pg, sql.pg, pool and dependency sources in the Blood package cache.
+python3 pg_probe.py
 python3 parity.py
 python3 delta.py
 python3 measure.py /tmp/remake-dev
@@ -131,4 +140,4 @@ The [dependency tree](results/dependencies.txt) and root README document the Rus
 
 The original server uses Axum, Tokio, Hyper and Tower with authenticated extractors, session and origin checks, streaming bodies, relay sockets, request limits, cancellation and shutdown. [Blood HTTP](https://github.com/anomalyco/blood/tree/v0.0.22/pkg/http) has routing and streaming facilities. Earlier native upstream tests exercised chunked input and SSE frames. They establish neither middleware parity nor transport safety. The [compiler project](https://github.com/anomalyco/blood/blob/v0.0.22/README.md) warns about ownership gaps and unaudited cryptography and TLS. Its WebSocket handshake also uses that stack. No sensitive control, access decision, TLS or signing path has been reimplemented, faked as successful or exposed.
 
-[Blood SQL](https://github.com/anomalyco/blood/tree/v0.0.22/pkg/sql) and [PostgreSQL](https://github.com/anomalyco/blood/tree/v0.0.22/pkg/pg) libraries exist. Earlier smoke tests covered in-memory CRUD and simulated transactions. PostgreSQL authentication and optional TLS also rely on unaudited components. Those tests cannot establish Better Auth adapter behavior, SQLx/SeaORM transaction boundaries, locks, the 47 migration files, SQLite/libSQL remote behavior or atomic publication and recovery. The pinned Rust SDK, plugin verification, review workers, scanners, object storage and remote peer lifecycle need independent replacements and integration tests. Other ordinary application features remain unported as identified in the inventory. These are limits of this implementation. No general language impossibility was demonstrated.
+[Blood SQL](https://github.com/anomalyco/blood/tree/v0.0.22/pkg/sql) and [PostgreSQL](https://github.com/anomalyco/blood/tree/v0.0.22/pkg/pg) libraries exist. The [isolated probe](results/pg-probe.json) verifies native codecs and the rejection of verify-full with a literal loopback IP before dialing. PostgreSQL authentication and optional TLS also rely on unaudited components. Those tests cannot establish Better Auth adapter behavior, SQLx/SeaORM transaction boundaries, locks, the 47 migration files, SQLite/libSQL remote behavior or atomic publication and recovery. The pinned Rust SDK, plugin verification, review workers, scanners, object storage and remote peer lifecycle need independent replacements and integration tests. Other ordinary application features remain unported as identified in the inventory. These are limits of this implementation. No general language impossibility was demonstrated.
