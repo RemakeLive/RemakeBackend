@@ -31,31 +31,7 @@ const asset = z.strictObject({
   createdAt: date,
   contentBase64: z.base64(),
 });
-export const record = z
-  .strictObject({
-    collection: z.string(),
-    key: z.string(),
-    revision: positive,
-    value: z.json(),
-    deleted: z.boolean(),
-  })
-  .refine(
-    (r) =>
-      keyOk(r.collection, r.key) &&
-      (r.deleted ? r.value === null : valid(r.collection, r.key, r.value)),
-  );
-export const snapshot = z
-  .strictObject({
-    schemaVersion: z.literal(2),
-    cursor: z.int().nonnegative(),
-    records: z.array(record),
-  })
-  .refine(
-    (s) =>
-      s.records.every((r) => r.revision <= s.cursor) &&
-      new Set(s.records.map((r) => JSON.stringify([r.collection, r.key])))
-        .size === s.records.length,
-  );
+import { snapshot } from "./contracts";
 const schema = z.object({
   schemaVersion: z.literal(1),
   createdAt: date,
