@@ -394,6 +394,103 @@ export function createApp(deps: AppDeps) {
     });
   });
 
+  const staticMetadataPath = (generation: number, id: string) =>
+    `/api/v1/registry/generations/${generation}/files/${shardPath(id)}`;
+  const staticCursorEncode = (value: Record<string, unknown>) => Buffer.from(JSON.stringify(value), "utf8").toString("base64url");
+  const staticCursorDecode = (raw: string): any | null => {
+    try { return JSON.parse(Buffer.from(raw, "base64url").toString("utf8")); } catch { return null; }
+  };
+  // The bounded catalog contract orders versions, targets and ids by ASCII;
+  // localeCompare follows the host locale and disagrees with the code-unit
+  // continuation predicates, so ordering and pagination must not use it.
+  const asciiCompare = (left: string, right: string) => (left < right ? -1 : left > right ? 1 : 0);
+  const validCatalogTarget = (target: string | null) =>
+    target === null || (target.length > 0 && target.length <= 128 && /^[A-Za-z0-9_-]+$/.test(target));
+  const staticCatalogEntries = async (generation: number): Promise<any[]> => {
+    const config = await generationJson(generation, "config.json");
+    const pages = Math.min(64, Math.max(0, Number(config?.catalogPages ?? 0)));
+    const entries: any[] = [];
+    for (let page = 1; page <= pages; page += 1) {
+      const catalog = await generationJson(generation, `catalog/page-${page}.json`);
+      if (Array.isArray(catalog?.entries)) entries.push(...catalog.entries);
+    }
+    return entries.sort((left, right) => asciiCompare(String(left.id), String(right.id)));
+  };
+  // Signed generation files are immutable: moderation outcomes, yanks,
+  // advisories and key revocations that land after publication only exist in
+  // the live tables. Overlay them per (version, target) so rechecking an
+  // endpoint before installation observes the current state; releases without
+  // a live row (seeded or imported generations) keep their signed metadata.
+  const liveReleaseOverlay = async (id: string): Promise<Map<string, any>> => {
+    const overlay = new Map<string, any>();
+    if (!deps.client) return overlay;
+    try {
+      const result = await deps.client.execute({
+        sql: `SELECT r.version, r.target, r.status AS release_status, r.yanked,
+          r.advisory_severity, r.advisory_message, r.advisory_url,
+          k.status AS key_status, p.status AS publisher_status
+          FROM cloud_releases r
+          JOIN cloud_publisher_keys k ON k.id = r.publisher_key_id
+          JOIN cloud_publishers p ON p.id = r.publisher_id
+          WHERE r.plugin_id = ?`,
+        args: [id],
+      });
+      for (const row of result.rows as any[]) {
+        overlay.set(`${row.version}|${row.target}`, row);
+      }
+    } catch {
+      // The immutable generation content remains the conservative fallback.
+    }
+    return overlay;
+  };
+  const liveAdvisory = (row: any) => row.advisory_severity ? {
+    severity: String(row.advisory_severity),
+    message: row.advisory_message ?? null,
+    url: row.advisory_url ?? null,
+  } : null;
+  const livePublisherApproved = (row: any) =>
+    String(row.release_status) === "review_approved"
+      && String(row.key_status) === "approved"
+      && String(row.publisher_status) === "approved";
+  const staticVersionItems = async (generation: number, id: string, target: string | null): Promise<any[] | null> => {
+    const document = await pluginDocument(generation, id);
+    if (!document || !Array.isArray(document.releases)) return null;
+    const keys = await generationJson(generation, "keys.json");
+    const revokedKeys = new Set((Array.isArray(keys?.keys) ? keys.keys : [])
+      .filter((key: any) => key?.revoked === true)
+      .map((key: any) => String(key?.keyId ?? "")));
+    const overlay = await liveReleaseOverlay(id);
+    const rows: any[] = [];
+    for (const release of document.releases) {
+      for (const artifact of Array.isArray(release?.artifacts) ? release.artifacts : []) {
+        if (typeof artifact?.target !== "string" || (target !== null && artifact.target !== target && artifact.target !== "any")) continue;
+        const live = overlay.get(`${release.version}|${artifact.target}`);
+        rows.push({
+          version: String(release.version),
+          target: String(artifact.target),
+          sha256: String(artifact.sha256),
+          size: String(Number(artifact.size)),
+          yanked: live ? Number(live.yanked) === 1 : release.yanked === true,
+          keyRevoked: live
+            ? String(live.key_status) === "revoked"
+            : typeof artifact.keyId === "string" && revokedKeys.has(artifact.keyId),
+          publisherApproved: live ? livePublisherApproved(live) : true,
+          advisory: live
+            ? liveAdvisory(live)
+            : release.advisory && typeof release.advisory === "object" ? {
+              severity: String(release.advisory.severity ?? ""),
+              message: release.advisory.message ?? null,
+              url: release.advisory.url ?? null,
+            } : null,
+        });
+      }
+    }
+    rows.sort((left, right) => left.version === right.version
+      ? asciiCompare(left.target, right.target)
+      : asciiCompare(left.version, right.version));
+    return rows;
+  };
+
   const generationEntries = async (): Promise<{ generation: number; items: any[] } | null> => {
     if (!publishers) return null;
     const g = await publishers.currentGeneration();
@@ -417,15 +514,113 @@ export function createApp(deps: AppDeps) {
     if (!mine.length) return fail(c, 404);
     return c.json({ id: c.req.param("id"), generation: gen.generation, versions: mine });
   });
-  app.get("/api/v2/catalog/plugins/:id/version-pages", (c) => {
+  app.get("/api/v2/catalog/plugins/:id/version-pages", async (c) => {
     const id = c.req.param("id");
     const valid = id.length >= 2 && id.length <= 128 && /^[a-z]/.test(id) && /^[a-z0-9._-]+$/.test(id.slice(1));
     if (!valid) return fail(c, 400);
-    return c.json({ generation: null, items: [], nextCursor: null });
+    const target = c.req.query("target") ?? null;
+    if (!validCatalogTarget(target)) return fail(c, 400);
+    const generationRaw = c.req.query("generation");
+    const generation = generationRaw === undefined ? await activeRegistryGeneration() : Number(generationRaw);
+    if (!Number.isSafeInteger(generation) || generation === null || generation < 1 || String(generation) !== String(generationRaw ?? generation)) return fail(c, 400);
+    let after: { version: string; target: string } | null = null;
+    const cursorRaw = c.req.query("cursor");
+    if (cursorRaw !== undefined) {
+      const cursor = staticCursorDecode(cursorRaw);
+      if (!cursor || cursor.kind !== "versions" || Number(cursor.generation) !== generation || cursor.id !== id || (cursor.target ?? null) !== target) return fail(c, 400);
+      if (typeof cursor.version !== "string" || typeof cursor.last_target !== "string") return fail(c, 400);
+      after = { version: cursor.version, target: cursor.last_target };
+    }
+    const rows = await staticVersionItems(generation, id, target);
+    if (!rows) return fail(c, 404);
+    const filtered = rows.filter((row) => after === null || row.version > after.version || (row.version === after.version && row.target > after.target));
+    // The advertised bounded-catalog contract limits pages to 512 KiB, not
+    // only to 50 rows: advisories can carry long messages and URLs, so rows
+    // accumulate against the serialized byte budget (with a reserve for the
+    // envelope and cursor) before the row cap applies.
+    const MAX_PAGE_BYTES = 512 * 1024;
+    const ENVELOPE_RESERVE = 2048;
+    const page: any[] = [];
+    let bytes = 0;
+    for (const row of filtered) {
+      if (page.length >= 50) break;
+      const rowBytes = Buffer.byteLength(JSON.stringify(row), "utf8") + 1;
+      if (bytes + rowBytes > MAX_PAGE_BYTES - ENVELOPE_RESERVE) {
+        if (page.length === 0) return fail(c, 413);
+        break;
+      }
+      bytes += rowBytes;
+      page.push(row);
+    }
+    if (!page.length && after === null) return fail(c, 404);
+    const more = filtered.length > page.length;
+    const last = page[page.length - 1];
+    return c.json({
+      generation: String(generation),
+      id,
+      metadataPath: staticMetadataPath(generation, id),
+      items: page,
+      nextCursor: more && last ? staticCursorEncode({ kind: "versions", generation, id, target, version: last.version, last_target: last.target }) : null,
+    });
   });
-  app.get("/api/v2/catalog/plugin-summaries", (c) =>
-    c.json({ generation: null, items: [], nextCursor: null }),
-  );
+  app.get("/api/v2/catalog/plugin-summaries", async (c) => {
+    const generationRaw = c.req.query("generation");
+    const generation = generationRaw === undefined ? await activeRegistryGeneration() : Number(generationRaw);
+    // No published generation is an empty registry, not an invalid request:
+    // the bounded-discovery contract documents the null-generation empty page.
+    if (generationRaw === undefined && generation === null) {
+      return c.json({ generation: null, items: [], nextCursor: null });
+    }
+    if (!Number.isSafeInteger(generation) || generation === null || generation < 1 || String(generation) !== String(generationRaw ?? generation)) return fail(c, 400);
+    const target = c.req.query("target") ?? null;
+    if (!validCatalogTarget(target)) return fail(c, 400);
+    const q = c.req.query("q");
+    if (q !== undefined && q.length > 100) return fail(c, 400);
+    let after: string | null = null;
+    const cursorRaw = c.req.query("cursor");
+    if (cursorRaw !== undefined) {
+      const cursor = staticCursorDecode(cursorRaw);
+      if (!cursor || cursor.kind !== "summary" || Number(cursor.generation) !== generation || (cursor.q ?? null) !== (q ?? null) || (cursor.target ?? null) !== target || typeof cursor.last !== "string") return fail(c, 400);
+      after = cursor.last;
+    }
+    const entries = await staticCatalogEntries(generation);
+    const rows: any[] = [];
+    for (const entry of entries) {
+      // Only the page budget plus one continuation probe is ever hydrated;
+      // scanning the remaining inventory on every page is quadratic work.
+      if (rows.length > 50) break;
+      const id = typeof entry?.id === "string" ? entry.id : "";
+      if (!id || (after !== null && id <= after)) continue;
+      if (q && !id.includes(q.toLowerCase())) continue;
+      const versions = await staticVersionItems(generation, id, target);
+      if (target !== null && !versions?.length) continue;
+      // The client recomputes the latest stable version from the version
+      // rows it can actually install for its target — in page order, the
+      // first stable row that is neither yanked, key-revoked nor publisher
+      // unapproved — so the summary derives from the same rows rather than
+      // copying a catalog-wide latest that may not match the target.
+      let latestStableVersion: string | null = null;
+      for (const row of versions ?? []) {
+        if (!row.yanked && !row.keyRevoked && row.publisherApproved && !row.version.includes("-")) {
+          latestStableVersion = row.version;
+          break;
+        }
+      }
+      rows.push({
+        id,
+        metadataPath: staticMetadataPath(generation, id),
+        latestStableVersion,
+      });
+    }
+    const page = rows.slice(0, 50);
+    const more = rows.length > page.length;
+    const last = page[page.length - 1];
+    return c.json({
+      generation: String(generation),
+      items: page,
+      nextCursor: more && last ? staticCursorEncode({ kind: "summary", generation, q: q ?? null, target, last: last.id }) : null,
+    });
+  });
   app.get("/api/v2/catalog/pagination-capabilities", (c) =>
     c.json({
       schemaVersion: 1,
@@ -967,6 +1162,169 @@ export function createApp(deps: AppDeps) {
   const b64url = (s: string) => Buffer.from(s, "utf8").toString("base64url");
   const unb64url = (s: string) => Buffer.from(s, "base64url").toString("utf8");
 
+  const shardPath = (id: string) => {
+    const chars = [...id];
+    const pad = (start: number, end: number) => Array.from({ length: end - start }, (_, i) => chars[start + i] ?? "_").join("");
+    const second = pad(2, 4);
+    return second === ".." ? `index/${id}.json` : `index/${pad(0, 2)}/${second}/${id}.json`;
+  };
+  const generationJson = async (generation: number, path: string): Promise<any | null> => {
+    if (!publishers) return null;
+    const bytes = await publishers.generationFile(generation, path);
+    if (!bytes) return null;
+    try { return JSON.parse(new TextDecoder().decode(bytes)); } catch { return null; }
+  };
+  const activeRegistryGeneration = async (): Promise<number | null> => {
+    if (!publishers) return null;
+    const generation = await publishers.currentGeneration();
+    return generation ? Number(generation.generation) : null;
+  };
+  // Semantic-version precedence: numeric core components, prerelease
+  // identifiers by the specification rules, build metadata ignored. Equal
+  // precedence falls back to ASCII so the order stays total and deterministic.
+  const compareVersions = (left: string, right: string) => {
+    const parse = (version: string) => {
+      const noBuild = version.split("+")[0];
+      const dash = noBuild.indexOf("-");
+      const core = dash === -1 ? noBuild : noBuild.slice(0, dash);
+      const pre = dash === -1 ? [] : noBuild.slice(dash + 1).split(".");
+      return { nums: core.split(".").map((part) => (/^\d+$/.test(part) ? Number(part) : 0)), pre };
+    };
+    const a = parse(left);
+    const b = parse(right);
+    for (let i = 0; i < 3; i += 1) {
+      const diff = (a.nums[i] ?? 0) - (b.nums[i] ?? 0);
+      if (diff !== 0) return diff;
+    }
+    if (a.pre.length === 0 && b.pre.length === 0) return asciiCompare(left, right);
+    if (a.pre.length === 0) return 1;
+    if (b.pre.length === 0) return -1;
+    for (let i = 0; i < Math.max(a.pre.length, b.pre.length); i += 1) {
+      const x = a.pre[i];
+      const y = b.pre[i];
+      if (x === undefined) return -1;
+      if (y === undefined) return 1;
+      const xNumeric = /^\d+$/.test(x);
+      const yNumeric = /^\d+$/.test(y);
+      if (xNumeric && yNumeric) {
+        const diff = Number(x) - Number(y);
+        if (diff !== 0) return diff;
+        continue;
+      }
+      if (xNumeric) return -1;
+      if (yNumeric) return 1;
+      if (x !== y) return x < y ? -1 : 1;
+    }
+    return asciiCompare(left, right);
+  };
+  const pluginDocument = async (generation: number, id: string) => generationJson(generation, shardPath(id));
+  const matchingArtifacts = (release: any, target: string | null) => {
+    const artifacts = Array.isArray(release?.artifacts) ? release.artifacts : [];
+    if (!target) return artifacts;
+    return artifacts.filter((artifact: any) => artifact?.target === target || artifact?.target === "any");
+  };
+  const pluginItem = async (generation: number, id: string, target: string | null): Promise<Record<string, unknown> | null> => {
+    const document = await pluginDocument(generation, id);
+    if (!document || !Array.isArray(document.releases)) return null;
+    if (target !== null && !document.releases.some((release: any) => matchingArtifacts(release, target).length > 0)) return null;
+    // Installation eligibility follows the live moderation state, not the
+    // immutable signed metadata: a release yanked or whose key was revoked
+    // after publication must not be selected as the installation reference.
+    const overlay = await liveReleaseOverlay(id);
+    const liveYanked = (release: any) => {
+      const rows = matchingArtifacts(release, target)
+        .map((artifact: any) => overlay.get(`${release.version}|${artifact.target}`))
+        .filter((row: any) => row !== undefined);
+      if (!rows.length) return release?.yanked === true;
+      return rows.every((row: any) => Number(row.yanked) === 1);
+    };
+    const releases = document.releases
+      .filter((release: any) => !liveYanked(release) && matchingArtifacts(release, target).length > 0)
+      .sort((left: any, right: any) => compareVersions(String(right.version), String(left.version)));
+    const stable = releases.find((release: any) => !String(release.version).includes("-"));
+    const representative = stable ?? releases[0] ?? null;
+    const allTargets = [...new Set(document.releases.flatMap((release: any) =>
+      (Array.isArray(release?.artifacts) ? release.artifacts : []).map((artifact: any) => artifact?.target).filter((value: unknown) => typeof value === "string"),
+    ))] as string[];
+    const artifacts = representative ? matchingArtifacts(representative, target) : [];
+    const artifact = artifacts.find((entry: any) => entry?.target === target) ?? artifacts.find((entry: any) => entry?.target === "any") ?? artifacts[0] ?? null;
+    const advisory = representative?.advisory && typeof representative.advisory === "object" ? {
+      severity: representative.advisory.severity ?? null,
+      message: representative.advisory.message ?? null,
+      url: representative.advisory.url ?? null,
+    } : null;
+    return {
+      identity: { kind: "plugin", id },
+      presentation: {
+        title: typeof document.name === "string" ? document.name : id,
+        summary: typeof document.description === "string" ? document.description : null,
+        publisher: typeof document.publisher === "string" ? document.publisher : null,
+        authors: [],
+        categories: Array.isArray(document.categories) ? document.categories : [],
+        tags: Array.isArray(document.tags) ? document.tags : [],
+      },
+      media: { iconAssetId: null },
+      compatibility: {
+        targets: allTargets,
+        engine: representative?.engines?.tiktools ?? null,
+        homepage: document.homepage ?? null,
+      },
+      releaseRef: representative && artifact ? {
+        type: "pluginRelease",
+        generation,
+        version: String(representative.version),
+        target: String(artifact.target),
+        sha256: String(artifact.sha256),
+        size: Number(artifact.size),
+      } : null,
+      publication: {
+        status: representative ? "published" : "notInstallable",
+        yanked: representative ? liveYanked(representative) : false,
+        keyRevoked: representative && artifact
+          ? (() => {
+            const live = overlay.get(`${representative.version}|${artifact.target}`);
+            return live ? String(live.key_status) === "revoked" : false;
+          })()
+          : false,
+        publisherApproved: representative && artifact
+          ? (() => {
+            const live = overlay.get(`${representative.version}|${artifact.target}`);
+            return live ? livePublisherApproved(live) : true;
+          })()
+          : true,
+        advisory: representative && artifact && overlay.get(`${representative.version}|${artifact.target}`)
+          ? liveAdvisory(overlay.get(`${representative.version}|${artifact.target}`))
+          : advisory,
+      },
+      requirements: { dependencies: representative?.dependencies && typeof representative.dependencies === "object" ? representative.dependencies : {} },
+    };
+  };
+  const pluginCatalogItems = async (generation: number, after: string | null, q: string, target: string | null, needed: number = 51): Promise<Record<string, unknown>[]> => {
+    const config = await generationJson(generation, "config.json");
+    const pages = Math.min(64, Math.max(0, Number(config?.catalogPages ?? 0)));
+    const entries: any[] = [];
+    for (let page = 1; page <= pages; page += 1) {
+      const catalog = await generationJson(generation, `catalog/page-${page}.json`);
+      if (Array.isArray(catalog?.entries)) entries.push(...catalog.entries);
+    }
+    const needle = q.toLowerCase();
+    const items: Record<string, unknown>[] = [];
+    for (const entry of entries) {
+      const id = typeof entry?.id === "string" ? entry.id : "";
+      if (!id || (after !== null && id <= after)) continue;
+      const searchable = [entry.id, entry.name, entry.publisher, entry.description, ...(Array.isArray(entry.tags) ? entry.tags : []), ...(Array.isArray(entry.categories) ? entry.categories : [])]
+        .filter((value): value is string => typeof value === "string").join("\n").toLowerCase();
+      if (needle && !searchable.includes(needle)) continue;
+      // Each hydration is a separate generation-file read; once the caller's
+      // page budget plus its continuation probe is filled, the remaining
+      // inventory is never read.
+      if (items.length >= needed) break;
+      const item = await pluginItem(generation, id, target);
+      if (item) items.push(item);
+    }
+    return items;
+  };
+
   app.get("/api/v3/catalog/items", async (c) => {
     if (!library) return fail(c, 503);
     const qRaw = c.req.query("q") ?? "";
@@ -980,6 +1338,7 @@ export function createApp(deps: AppDeps) {
     const limitRaw = c.req.query("limit");
     const limit = limitRaw === undefined ? 50 : Number(limitRaw);
     if (!Number.isInteger(limit) || limit < 1 || limit > 50) return v3Invalid(c);
+    const generation = await activeRegistryGeneration();
     let rank = 0;
     let afterId: string | null = null;
     const cursorRaw = c.req.query("cursor");
@@ -987,20 +1346,30 @@ export function createApp(deps: AppDeps) {
       try {
         const cur = JSON.parse(unb64url(cursorRaw)) as any;
         if (cur.q !== q || (cur.kind ?? null) !== (kindRaw ?? null) || (cur.target ?? null) !== target) return v3Invalid(c);
+        if ((cur.gen ?? null) !== generation) return v3fail(c, 410, "expired", "api.expired");
         rank = Number(cur.rank); afterId = String(cur.id);
       } catch { return v3Invalid(c); }
     }
     const collected: { rank: number; item: Record<string, unknown> }[] = [];
     try {
-      // Ranks: plugin=0 (no generation in replica), profile=1, template=2, overlay=3 (none yet).
-      for (const [r, kind] of [[1, "profile"], [2, "template"]] as const) {
-        if (r < rank || !kinds.includes(kind)) continue;
-        const rows = await library.catalog({ after: r === rank ? afterId : null, kind, q: q || null });
+      // Ranks mirror the production catalog: plugin=0, profile=1, template=2, overlay=3.
+      for (const [r, kind] of [[0, "plugin"], [1, "profile"], [2, "template"]] as const) {
+        if (r < rank || !kinds.includes(kind) || collected.length >= limit + 1) continue;
+        const after = r === rank ? afterId : null;
+        if (kind === "plugin") {
+          if (generation !== null) {
+            for (const item of await pluginCatalogItems(generation, after, q, target, limit + 1 - collected.length)) {
+              if (collected.length >= limit + 1) break;
+              collected.push({ rank: r, item });
+            }
+          }
+          continue;
+        }
+        const rows = await library.catalog({ after, kind, q: q || null });
         for (const row of rows.slice(0, 51)) {
           if (collected.length >= limit + 1) break;
           collected.push({ rank: r, item: docItem(row) });
         }
-        if (collected.length >= limit + 1) break;
       }
     } catch (e) { return libFail(c, e); }
     const more = collected.length > limit;
@@ -1008,9 +1377,14 @@ export function createApp(deps: AppDeps) {
     let nextCursor: string | null = null;
     if (more && page.length) {
       const last = page[page.length - 1]!;
-      nextCursor = b64url(JSON.stringify({ v: 1, gen: null, q, kind: kindRaw ?? null, target, rank: last.rank, id: (last.item.identity as any).id }));
+      nextCursor = b64url(JSON.stringify({ v: 1, gen: generation, q, kind: kindRaw ?? null, target, rank: last.rank, id: (last.item.identity as any).id }));
     }
-    return c.json({ items: page.map((p) => p.item), nextCursor });
+    return c.json({
+      dataState: generation === null ? "noActiveGeneration" : "ready",
+      generation,
+      items: page.map((p) => p.item),
+      nextCursor,
+    });
   });
 
   app.get("/api/v3/catalog/items/:kind/:id", async (c) => {
@@ -1019,7 +1393,14 @@ export function createApp(deps: AppDeps) {
     const id = c.req.param("id");
     if (kind !== "plugin" && kind !== "template" && kind !== "profile") return v3Invalid(c);
     if (!id || id.length > 128 || !/^[A-Za-z0-9._-]+$/.test(id)) return v3Invalid(c);
+    const target = c.req.query("target") ?? null;
+    if (target !== null && (target.length === 0 || target.length > 128 || !/^[A-Za-z0-9_-]+$/.test(target))) return v3Invalid(c);
     try {
+      if (kind === "plugin") {
+        const generation = await activeRegistryGeneration();
+        const item = generation === null ? null : await pluginItem(generation, id, target);
+        return item ? c.json(item) : v3NotFound(c);
+      }
       const record = await library.published(id);
       if (record.kind !== kind) return v3NotFound(c);
       return c.json(docItem(record));
@@ -1037,8 +1418,13 @@ export function createApp(deps: AppDeps) {
       let hit: Record<string, unknown> | null = null;
       if (typeof r.kind === "string" && typeof r.id === "string" && (r.kind === "template" || r.kind === "profile" || r.kind === "plugin")) {
         try {
-          const record = await library.published(r.id);
-          if (record.kind === r.kind) hit = docItem(record);
+          if (r.kind === "plugin") {
+            const generation = await activeRegistryGeneration();
+            hit = generation === null ? null : await pluginItem(generation, r.id, null);
+          } else {
+            const record = await library.published(r.id);
+            if (record.kind === r.kind) hit = docItem(record);
+          }
         } catch { hit = null; }
       }
       if (hit) found.push(hit); else missing.push(ref);
