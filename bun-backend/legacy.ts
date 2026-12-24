@@ -139,13 +139,13 @@ type Row = {
 };
 export function project(r: Row, cursor: number) {
   if (!Number.isSafeInteger(cursor) || r.revision > cursor)
-    throw new HttpError(503);
+    throw Error("Invalid stored revision");
   const checked = legacyRecord.safeParse({
     ...r,
     deleted: !!r.deleted,
     value: r.value === null ? null : JSON.parse(r.value),
   });
-  if (!checked.success) throw new HttpError(503);
+  if (!checked.success) throw Error("Invalid stored record");
   return checked.data;
 }
 const fields = "collection,key,revision,deleted,value";
@@ -175,7 +175,7 @@ export class Legacy {
         )
         .all(this.user, c, after ?? "", limit + 1);
       return {
-        records: rows.slice(0, limit).map((r) => project(r, head)),
+        records: rows.map((r) => project(r, head)).slice(0, limit),
         nextAfter: rows.length > limit ? rows[limit - 1].key : null,
       };
     })();
@@ -218,7 +218,7 @@ export class Legacy {
           .get(this.user, after)
       )
         reject("expired");
-      const changes = rows.slice(0, limit).map((r) => project(r, head));
+      const changes = rows.map((r) => project(r, head)).slice(0, limit);
       if (
         !complete(
           BigInt(after),

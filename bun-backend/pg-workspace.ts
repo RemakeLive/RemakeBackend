@@ -143,7 +143,7 @@ export class PgWorkspace {
       [this.user, c, after ?? ""],
     );
     return {
-      records: rows.slice(0, 50).map((r) => check(r, number(r.cursor))),
+      records: rows.map((r) => check(r, number(r.cursor))).slice(0, 50),
       nextAfter: rows.length > 50 ? rows[49].key : null,
     };
   }
@@ -193,7 +193,7 @@ export class PgWorkspace {
         rows.some((r, i) => number(r.revision) !== after + i + 1)
       )
         throw Error("Incomplete feed");
-      const changes = rows.slice(0, 50).map((r) => check(r, cursor));
+      const changes = rows.map((r) => check(r, cursor)).slice(0, 50);
       return {
         changes,
         cursor: after + changes.length,

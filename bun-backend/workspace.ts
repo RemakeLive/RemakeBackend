@@ -176,7 +176,7 @@ export class Workspace {
       )
       .all(this.user, c, after ?? "");
     return {
-      records: rows.slice(0, 50).map((r) => this.project(r, head)),
+      records: rows.map((r) => this.project(r, head)).slice(0, 50),
       nextAfter: rows.length > 50 ? rows[49].key : null,
     };
   }
@@ -224,7 +224,7 @@ export class Workspace {
         rows.some((r, i) => r.revision !== after + i + 1)
       )
         throw Error("incomplete feed");
-      const changes = rows.slice(0, 50).map((r) => this.project(r, head));
+      const changes = rows.map((r) => this.project(r, head)).slice(0, 50);
       return {
         changes,
         cursor: after + changes.length,

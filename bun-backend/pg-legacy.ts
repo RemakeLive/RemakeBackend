@@ -63,8 +63,8 @@ export class PgLegacy {
       );
       return {
         records: rows
-          .slice(0, 100)
-          .map((r) => project({ ...r, revision: Number(r.revision) }, head)),
+          .map((r) => project({ ...r, revision: Number(r.revision) }, head))
+          .slice(0, 100),
         nextAfter: rows.length > 100 ? rows[99].key : null,
       };
     });
@@ -89,8 +89,8 @@ export class PgLegacy {
       )
         reject("expired");
       const changes = rows
-        .slice(0, 100)
-        .map((r) => project({ ...r, revision: Number(r.revision) }, head));
+        .map((r) => project({ ...r, revision: Number(r.revision) }, head))
+        .slice(0, 100);
       if (
         !complete(
           BigInt(after),
