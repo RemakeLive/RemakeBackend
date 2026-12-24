@@ -70,7 +70,7 @@ fn parse_filters(raw: str, allowed: Vec<str>) -> Option<Filters> {
             if p.key == "generation" { f.generation = .Some(n) } else { f.limit = .Some(n) }
         } else if p.key == "q" { f.q = .Some(p.value.clone()) }
         else if p.key == "kind" {
-            if rank(p.value) > 3 { return .None }
+            if p.value != "" && rank(p.value) > 3 { return .None }
             f.kind = .Some(p.value.clone())
         } else if p.key == "target" {
             if !valid_target(p.value) { return .None }
@@ -151,6 +151,7 @@ fn handle_catalog(req: http.Request) -> http.Response needs { sql.Db } fails { s
     let raw = std.bytes.to_str(req.query()) catch { _ => return http.Response.empty(400) }
     let .Some(f) = parse_filters(raw, allowed) else { return http.Response.empty(400) }
     let .Some(data) = load_lab(f.generation)? else { return http.Response.empty(404) }
+    if n >= 6 && n <= 8 && data.generation is .None { return document_api(req,f)? }
     let id = req.param(0u64) ?? ""
     if n == 1 || n == 2 || n == 4 { return cards(n, id, f, data) }
     if n == 5 { return version_page(id, f, data) }

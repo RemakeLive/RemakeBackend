@@ -1,0 +1,439 @@
+[
+  [
+    "/api/v3/catalog/items?kind=template&q=lab&limit=1",
+    200,
+    {
+      "apiVersion": 3,
+      "dataState": "noActiveGeneration",
+      "generation": null,
+      "items": [
+        {
+          "identity": {
+            "kind": "template",
+            "id": "47eb0000-0000-4000-8000-000000000001"
+          },
+          "presentation": {
+            "title": "lab alpha gift rule",
+            "summary": "About lab alpha gift rule",
+            "publisher": null,
+            "authors": [],
+            "categories": [],
+            "tags": []
+          },
+          "media": {
+            "iconAssetId": null
+          },
+          "compatibility": {
+            "targets": [],
+            "engine": null,
+            "homepage": null
+          },
+          "releaseRef": {
+            "type": "documentRevision",
+            "revision": 1,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "publication": {
+            "status": "published"
+          },
+          "hasScript": false,
+          "requirements": {
+            "dependencies": {}
+          }
+        }
+      ],
+      "nextCursor": "eyJ2IjoxLCJnZW4iOm51bGwsInEiOiJsYWIiLCJraW5kIjoidGVtcGxhdGUiLCJ0YXJnZXQiOm51bGwsInJhbmsiOjIsImlkIjoiNDdlYjAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIn0"
+    }
+  ],
+  [
+    "/api/v3/catalog/items?kind=template&q=lab&limit=1&cursor=eyJ2IjoxLCJnZW4iOm51bGwsInEiOiJsYWIiLCJraW5kIjoidGVtcGxhdGUiLCJ0YXJnZXQiOm51bGwsInJhbmsiOjIsImlkIjoiNDdlYjAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIn0",
+    200,
+    {
+      "apiVersion": 3,
+      "dataState": "noActiveGeneration",
+      "generation": null,
+      "items": [
+        {
+          "identity": {
+            "kind": "template",
+            "id": "47eb0000-0000-4000-8000-000000000002"
+          },
+          "presentation": {
+            "title": "lab beta gift rule",
+            "summary": "About lab beta gift rule",
+            "publisher": null,
+            "authors": [],
+            "categories": [],
+            "tags": []
+          },
+          "media": {
+            "iconAssetId": null
+          },
+          "compatibility": {
+            "targets": [],
+            "engine": null,
+            "homepage": null
+          },
+          "releaseRef": {
+            "type": "documentRevision",
+            "revision": 1,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "publication": {
+            "status": "published"
+          },
+          "hasScript": false,
+          "requirements": {
+            "dependencies": {}
+          }
+        }
+      ],
+      "nextCursor": null
+    }
+  ],
+  [
+    "/api/v3/catalog/items?kind=template&q=beta&limit=1&cursor=eyJ2IjoxLCJnZW4iOm51bGwsInEiOiJsYWIiLCJraW5kIjoidGVtcGxhdGUiLCJ0YXJnZXQiOm51bGwsInJhbmsiOjIsImlkIjoiNDdlYjAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIn0",
+    400,
+    "invalidRequest"
+  ],
+  [
+    "/api/v3/catalog/items?kind=profile&q=lab",
+    200,
+    {
+      "apiVersion": 3,
+      "dataState": "noActiveGeneration",
+      "generation": null,
+      "items": [
+        {
+          "identity": {
+            "kind": "profile",
+            "id": "47eb0000-0000-4000-8000-000000000003"
+          },
+          "presentation": {
+            "title": "lab gamma profile",
+            "summary": "About lab gamma profile",
+            "publisher": null,
+            "authors": [],
+            "categories": [],
+            "tags": []
+          },
+          "media": {
+            "iconAssetId": null
+          },
+          "compatibility": {
+            "targets": [],
+            "engine": null,
+            "homepage": null
+          },
+          "releaseRef": {
+            "type": "documentRevision",
+            "revision": 1,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "publication": {
+            "status": "published"
+          },
+          "hasScript": false,
+          "requirements": {
+            "dependencies": {}
+          }
+        }
+      ],
+      "nextCursor": null
+    }
+  ],
+  [
+    "/api/v3/catalog/items?bogus=1",
+    400,
+    "invalidRequest"
+  ],
+  [
+    "/api/v3/catalog/items/template/47eb0000-0000-4000-8000-000000000001",
+    200,
+    {
+      "apiVersion": 3,
+      "item": {
+        "identity": {
+          "kind": "template",
+          "id": "47eb0000-0000-4000-8000-000000000001"
+        },
+        "presentation": {
+          "title": "lab alpha gift rule",
+          "summary": "About lab alpha gift rule",
+          "publisher": null,
+          "authors": [],
+          "categories": [],
+          "tags": []
+        },
+        "media": {
+          "iconAssetId": null
+        },
+        "compatibility": {
+          "targets": [],
+          "engine": null,
+          "homepage": null
+        },
+        "releaseRef": {
+          "type": "documentRevision",
+          "revision": 1,
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "publication": {
+          "status": "published"
+        },
+        "hasScript": false,
+        "requirements": {
+          "dependencies": {}
+        }
+      }
+    }
+  ],
+  [
+    "/api/v3/catalog/items/template/47eb0000-0000-4000-8000-000000000004",
+    404,
+    "notFound"
+  ],
+  [
+    "/api/v3/catalog/items?kind=template&q=About",
+    200,
+    {
+      "apiVersion": 3,
+      "dataState": "noActiveGeneration",
+      "generation": null,
+      "items": [
+        {
+          "identity": {
+            "kind": "template",
+            "id": "47eb0000-0000-4000-8000-000000000001"
+          },
+          "presentation": {
+            "title": "lab alpha gift rule",
+            "summary": "About lab alpha gift rule",
+            "publisher": null,
+            "authors": [],
+            "categories": [],
+            "tags": []
+          },
+          "media": {
+            "iconAssetId": null
+          },
+          "compatibility": {
+            "targets": [],
+            "engine": null,
+            "homepage": null
+          },
+          "releaseRef": {
+            "type": "documentRevision",
+            "revision": 1,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "publication": {
+            "status": "published"
+          },
+          "hasScript": false,
+          "requirements": {
+            "dependencies": {}
+          }
+        },
+        {
+          "identity": {
+            "kind": "template",
+            "id": "47eb0000-0000-4000-8000-000000000002"
+          },
+          "presentation": {
+            "title": "lab beta gift rule",
+            "summary": "About lab beta gift rule",
+            "publisher": null,
+            "authors": [],
+            "categories": [],
+            "tags": []
+          },
+          "media": {
+            "iconAssetId": null
+          },
+          "compatibility": {
+            "targets": [],
+            "engine": null,
+            "homepage": null
+          },
+          "releaseRef": {
+            "type": "documentRevision",
+            "revision": 1,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "publication": {
+            "status": "published"
+          },
+          "hasScript": false,
+          "requirements": {
+            "dependencies": {}
+          }
+        }
+      ],
+      "nextCursor": null
+    }
+  ],
+  [
+    "/api/v3/catalog/items?limit=2",
+    200,
+    {
+      "apiVersion": 3,
+      "dataState": "noActiveGeneration",
+      "generation": null,
+      "items": [
+        {
+          "identity": {
+            "kind": "profile",
+            "id": "47eb0000-0000-4000-8000-000000000003"
+          },
+          "presentation": {
+            "title": "lab gamma profile",
+            "summary": "About lab gamma profile",
+            "publisher": null,
+            "authors": [],
+            "categories": [],
+            "tags": []
+          },
+          "media": {
+            "iconAssetId": null
+          },
+          "compatibility": {
+            "targets": [],
+            "engine": null,
+            "homepage": null
+          },
+          "releaseRef": {
+            "type": "documentRevision",
+            "revision": 1,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "publication": {
+            "status": "published"
+          },
+          "hasScript": false,
+          "requirements": {
+            "dependencies": {}
+          }
+        },
+        {
+          "identity": {
+            "kind": "template",
+            "id": "47eb0000-0000-4000-8000-000000000001"
+          },
+          "presentation": {
+            "title": "lab alpha gift rule",
+            "summary": "About lab alpha gift rule",
+            "publisher": null,
+            "authors": [],
+            "categories": [],
+            "tags": []
+          },
+          "media": {
+            "iconAssetId": null
+          },
+          "compatibility": {
+            "targets": [],
+            "engine": null,
+            "homepage": null
+          },
+          "releaseRef": {
+            "type": "documentRevision",
+            "revision": 1,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "publication": {
+            "status": "published"
+          },
+          "hasScript": false,
+          "requirements": {
+            "dependencies": {}
+          }
+        }
+      ],
+      "nextCursor": "eyJ2IjoxLCJnZW4iOm51bGwsInEiOm51bGwsImtpbmQiOm51bGwsInRhcmdldCI6bnVsbCwicmFuayI6MiwiaWQiOiI0N2ViMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEifQ"
+    }
+  ],
+  [
+    "/api/v3/catalog/items/resolve",
+    200,
+    {
+      "apiVersion": 3,
+      "items": [
+        {
+          "identity": {
+            "kind": "template",
+            "id": "47eb0000-0000-4000-8000-000000000002"
+          },
+          "presentation": {
+            "title": "lab beta gift rule",
+            "summary": "About lab beta gift rule",
+            "publisher": null,
+            "authors": [],
+            "categories": [],
+            "tags": []
+          },
+          "media": {
+            "iconAssetId": null
+          },
+          "compatibility": {
+            "targets": [],
+            "engine": null,
+            "homepage": null
+          },
+          "releaseRef": {
+            "type": "documentRevision",
+            "revision": 1,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "publication": {
+            "status": "published"
+          },
+          "hasScript": false,
+          "requirements": {
+            "dependencies": {}
+          }
+        },
+        {
+          "identity": {
+            "kind": "template",
+            "id": "47eb0000-0000-4000-8000-000000000002"
+          },
+          "presentation": {
+            "title": "lab beta gift rule",
+            "summary": "About lab beta gift rule",
+            "publisher": null,
+            "authors": [],
+            "categories": [],
+            "tags": []
+          },
+          "media": {
+            "iconAssetId": null
+          },
+          "compatibility": {
+            "targets": [],
+            "engine": null,
+            "homepage": null
+          },
+          "releaseRef": {
+            "type": "documentRevision",
+            "revision": 1,
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "publication": {
+            "status": "published"
+          },
+          "hasScript": false,
+          "requirements": {
+            "dependencies": {}
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "template",
+          "id": "47eb0000-0000-4000-8000-000000000004"
+        }
+      ]
+    }
+  ]
+]

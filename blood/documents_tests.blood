@@ -1,0 +1,25 @@
+namespace remake
+
+test "sqlite_catalog_v3_document_pages_filter_owner_and_publication" {
+    provide { std.sys.Clock.Live, sql.sqlite.Memory } {
+        bootstrap()?
+        let id = "47eb0000-0000-4000-8000-000000000001"
+        let now = "2026-01-01T00:00:00.000000Z"
+        let digest = std.text.repeat("b",64)
+        let body = r#"{"id":"template-one","description":"Find me"}"#
+        let _ = sql"INSERT INTO cloud_library_documents(id,owner_user_id,kind,slug,revision,published_revision,created_at) VALUES($id,'owner','template','template-one',1,1,$now)".exec()?
+        let _ = sql"INSERT INTO cloud_library_versions(document_id,revision,title,document,sha256,status,created_at) VALUES($id,1,'Public',$body,$digest,'published',$now)".exec()?
+        assert published_page("template","","find",10)?.len() == 1
+        let item = published_document(id,"template")?
+        assert item is .Some(_)
+        if item is .Some(r) { assert r.id == id }
+        assert owner_page("owner","","template","pub",10)?.len() == 1
+        let private_row = owner_document("owner",id)?
+        assert private_row is .Some(_)
+        if private_row is .Some(r) { assert r.slug == "template-one" }
+        assert owner_document("different",id)? is .None
+        let _ = sql"UPDATE cloud_library_versions SET status='draft' WHERE document_id=$id".exec()?
+        assert published_document(id,"template")? is .None
+        assert owner_document("owner",id)? is .Some(_)
+    }
+}

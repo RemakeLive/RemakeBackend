@@ -1,0 +1,144 @@
+namespace remake
+
+@derive(sql.Row)
+struct DocumentRow {
+    id: str
+    kind: str
+    slug: str
+    revision: i64
+    title: str
+    sha256: str
+    status: str
+    document: str
+}
+
+// Public and private reads deliberately have distinct SQL and revision pointers.
+// Owner-specific queries are repository-only. No HTTP route accepts an owner ID.
+fn published_page(kind: str, after: str, q: str, limit: i64) -> Vec<DocumentRow> needs { sql.Db } fails { sql.Error } {
+    sql"SELECT d.id,d.kind,d.slug,v.revision,v.title,v.sha256,v.status,v.document FROM cloud_library_documents d JOIN cloud_library_versions v ON v.document_id=d.id AND v.revision=d.published_revision WHERE v.status='published' AND d.kind=$kind AND d.id>$after AND (instr(lower(v.title),lower($q))>0 OR instr(lower(coalesce(json_extract(v.document,'$.description'),'')),lower($q))>0) ORDER BY d.id LIMIT $limit".query_as<DocumentRow>()?
+}
+
+fn published_document(id: str, kind: str) -> Option<DocumentRow> needs { sql.Db } fails { sql.Error } {
+    sql"SELECT d.id,d.kind,d.slug,v.revision,v.title,v.sha256,v.status,v.document FROM cloud_library_documents d JOIN cloud_library_versions v ON v.document_id=d.id AND v.revision=d.published_revision WHERE d.id=$id AND d.kind=$kind AND v.status='published'".query_opt<DocumentRow>()?
+}
+
+fn owner_page(owner: str, after: str, kind: str, q: str, limit: i64) -> Vec<DocumentRow> needs { sql.Db } fails { sql.Error } {
+    sql"SELECT d.id,d.kind,d.slug,v.revision,v.title,v.sha256,v.status,v.document FROM cloud_library_documents d JOIN cloud_library_versions v ON v.document_id=d.id AND v.revision=d.revision WHERE d.owner_user_id=$owner AND d.id>$after AND ($kind='' OR d.kind=$kind) AND instr(lower(v.title),lower($q))>0 ORDER BY d.id LIMIT $limit".query_as<DocumentRow>()?
+}
+
+fn owner_document(owner: str, id: str) -> Option<DocumentRow> needs { sql.Db } fails { sql.Error } {
+    sql"SELECT d.id,d.kind,d.slug,v.revision,v.title,v.sha256,v.status,v.document FROM cloud_library_documents d JOIN cloud_library_versions v ON v.document_id=d.id AND v.revision=d.revision WHERE d.id=$id AND d.owner_user_id=$owner".query_opt<DocumentRow>()?
+}
+
+@derive(std.Json)
+struct RevisionRef { type: str, revision: i64, sha256: str }
+@derive(std.Json)
+struct Publication { status: str }
+@derive(std.Json)
+struct Media { iconAssetId: Option<str> }
+@derive(std.Json)
+struct Requirements { dependencies: std.json.Value }
+@derive(std.Json)
+struct PublishedItem {
+    identity: Identity
+    presentation: Display
+    media: Media
+    compatibility: Compatibility
+    releaseRef: RevisionRef
+    publication: Publication
+    hasScript: bool
+    requirements: Requirements
+}
+@derive(std.Json)
+struct PublishedPage { apiVersion: u64, dataState: str, generation: Option<u64>, items: Vec<PublishedItem>, nextCursor: Option<str> }
+@derive(std.Json)
+struct PublishedDetail { apiVersion: u64, item: PublishedItem }
+@derive(std.Json)
+struct PublishedBatch { apiVersion: u64, items: Vec<PublishedItem>, missing: Vec<Identity> }
+
+fn public_item(r: DocumentRow) -> Option<PublishedItem> {
+    let doc = std.json.Value.parse(r.document) catch { _ => return .None }
+    // Never classify or return script-bearing templates without the original checker.
+    if !doc.is_object() || doc.get_view("template") is .Some(_) { return .None }
+    let summary: Option<str> = .None
+    if doc.get_view("description") is .Some(d) { summary = localized(d,500) }
+    let dependencies = std.json.Value.parse("{}") catch { _ => return .None }
+    .Some(PublishedItem {
+        identity: Identity { kind: r.kind.clone(), id: r.id.clone() },
+        presentation: Display { title: r.title.clone(), summary, publisher: .None, authors: [], categories: [], tags: [] },
+        media: Media { iconAssetId: .None },
+        compatibility: Compatibility { engine: .None, homepage: .None, targets: [] },
+        releaseRef: RevisionRef { type: "documentRevision", revision: r.revision, sha256: r.sha256.clone() },
+        publication: Publication { status: r.status.clone() },
+        hasScript: false, requirements: Requirements { dependencies }
+    })
+}
+
+fn document_list(f: Filters) -> http.Response needs { sql.Db } fails { sql.Error } {
+    let limit = f.limit ?? 50u64
+    let query = trimmed(f.q ?? "")
+    if !valid_query(query) || limit == 0 || limit > 50 { return http.Response.empty(400) }
+    let q: Option<str> = if query == "" { .None } else { .Some(query.clone()) }
+    let start = 0u64
+    let after = ""
+    if f.cursor is .Some(raw) {
+        let .Some(c) = read_cursor(raw) else { return http.Response.empty(400) }
+        if c.kind != f.kind || c.q != q || c.target != f.target { return http.Response.empty(400) }
+        if c.gen is .Some(_) { return http.Response.empty(410) }
+        start = c.rank
+        after = c.id.clone()
+    }
+    let items: Vec<PublishedItem> = []
+    let next: Option<str> = .None
+    for kind in ["profile","template","overlay"] {
+        let position = rank(kind)
+        if position < start { continue }
+        if f.kind is .Some(k) { if k != "" && kind != k { continue } }
+        let lower = if position == start { after.clone() } else { "" }
+        let rows = published_page(kind,lower,query,(limit+1-items.len()).to_i64())?
+        for r in rows {
+            if items.len() == limit {
+                let last = items[items.len()-1].identity
+                next = .Some(encoded(std.json.encode(WireCursor { v: 1, gen: .None, q: q.clone(), kind: f.kind.clone(),
+                    target: f.target.clone(), rank: rank(last.kind), id: last.id.clone() })))
+                break
+            }
+            let .Some(item) = public_item(r) else { return http.Response.empty(503) }
+            items.push(move item)
+        }
+        if next is .Some(_) { break }
+    }
+    http.Response.json(200,PublishedPage { apiVersion: 3, dataState: "noActiveGeneration", generation: .None, items, nextCursor: next })
+}
+
+fn document_api(req: http.Request, f: Filters) -> http.Response needs { sql.Db } fails { sql.Error } {
+    if req.route_id() == 6 { return document_list(f)? }
+    if req.route_id() == 7 {
+        let kind = req.param(0u64) ?? ""
+        if kind == "plugin" { return http.Response.empty(404) }
+        if rank(kind) > 3 { return http.Response.empty(400) }
+        let id = std.Uuid.parse(req.param(1u64) ?? "") catch { _ => return http.Response.empty(400) }
+        let .Some(row) = published_document(id.text(),kind)? else { return http.Response.empty(404) }
+        let .Some(item) = public_item(row) else { return http.Response.empty(503) }
+        return http.Response.json(200,PublishedDetail { apiVersion: 3, item })
+    }
+    if req.body_bytes().len() > 16384 { return http.Response.empty(413) }
+    let b = std.json.decode_bytes<Batch>(req.body_bytes()) catch { _ => return http.Response.empty(400) }
+    if b.items.len() == 0 || b.items.len() > 50 { return http.Response.empty(400) }
+    let items: Vec<PublishedItem> = []
+    let missing: Vec<Identity> = []
+    for key in b.items {
+        if rank(key.kind) > 0 && rank(key.kind) < 4 {
+            let uuid = try { Option.Some(std.Uuid.parse(key.id)?) } catch { _ => .None }
+            if uuid is .Some(id) {
+                if published_document(id.text(),key.kind)? is .Some(row) {
+                    let .Some(item) = public_item(row) else { return http.Response.empty(503) }
+                    items.push(move item)
+                    continue
+                }
+            }
+        }
+        missing.push(key.clone())
+    }
+    http.Response.json(200,PublishedBatch { apiVersion: 3, items, missing })
+}
