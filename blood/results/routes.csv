@@ -11,9 +11,9 @@ crates/cloud-api/src/assets.rs,36,POST,/api/v3/assets,absent,Requires owner acce
 crates/cloud-api/src/assets.rs,37,GET,/api/v3/assets/{id},absent,Requires owner access and durable repository or write transaction
 crates/cloud-api/src/assets.rs,37,PATCH,/api/v3/assets/{id},absent,Requires owner access and durable repository or write transaction
 crates/cloud-api/src/assets.rs,37,DELETE,/api/v3/assets/{id},absent,Requires owner access and durable repository or write transaction
-crates/cloud-api/src/catalog_v3.rs,33,GET,/api/v3/catalog/items,projection,Synthetic public display metadata only. No signed or private content
-crates/cloud-api/src/catalog_v3.rs,34,GET,/api/v3/catalog/items/{kind}/{id},projection,Synthetic public display metadata only. No signed or private content
-crates/cloud-api/src/catalog_v3.rs,35,POST,/api/v3/catalog/items/resolve,projection,Synthetic public display metadata only. No signed or private content
+crates/cloud-api/src/catalog_v3.rs,33,GET,/api/v3/catalog/items,projection,public_contract.py covers populated SQLite documents and draft exclusion. No protected library or trust path
+crates/cloud-api/src/catalog_v3.rs,34,GET,/api/v3/catalog/items/{kind}/{id},projection,public_contract.py covers populated SQLite documents and draft exclusion. No protected library or trust path
+crates/cloud-api/src/catalog_v3.rs,35,POST,/api/v3/catalog/items/resolve,projection,public_contract.py covers populated SQLite documents and draft exclusion. No protected library or trust path
 crates/cloud-api/src/catalog_v3.rs,36,GET,/api/v3/library/items,absent,Requires owner access and durable repository or write transaction
 crates/cloud-api/src/catalog_v3.rs,37,GET,/api/v3/library/items/{id},absent,Requires owner access and durable repository or write transaction
 crates/cloud-api/src/cloud_v2.rs,14,GET,/api/v2/capabilities,absent,Original API and its backing services absent

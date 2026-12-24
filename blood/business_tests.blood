@@ -51,11 +51,11 @@ test "library_record_accepts_schema_versions_one_and_two" {
 }
 
 test "library_record_rejects_other_schema_version" {
-    assert library_record(r#"{"schemaVersion":3,"origin":"ui","revision":"rev-1","snapshot":{}}"#) is .None
+    assert library_record(r#"{"schemaVersion":3,"origin":"ui","revision":"rev-1","snapshot":{},"updatedAt":null}"#) is .None
 }
 
 test "library_record_rejects_invalid_origin" {
-    assert library_record(r#"{"schemaVersion":1,"origin":"server","revision":"rev-1","snapshot":{}}"#) is .None
+    assert library_record(r#"{"schemaVersion":1,"origin":"server","revision":"rev-1","snapshot":{},"updatedAt":null}"#) is .None
 }
 
 test "retained_feed_page_rejects_missing_middle_and_tail_without_overflow" {
@@ -80,4 +80,13 @@ test "permanent_failures_are_not_retryable_and_map_to_distinct_statuses" {
     assert api_status("unsupported") == 501
     assert api_status("expired") == 410
     assert api_status("conflict") == 409
+}
+
+test "request_ids_are_generated_and_unique" {
+    provide { std.sys.Random.Live } {
+    let a = fresh_id()
+    let b = fresh_id()
+    assert a is .Some(_) && b is .Some(_) && a != b
+    if a is .Some(id) { assert id.len() == 36 }
+}
 }

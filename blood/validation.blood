@@ -27,6 +27,7 @@ fn collection_key(legacy: bool, name: str, key: str) -> bool {
         if name == "automation-profiles" { return key == "library" }
         return dotted(key)
     }
+    if !workspace_collection(name) { return false }
     if name == "preferences" { return key == "desktop" }
     if name == "variables" { return variable_name(key) }
     (name == "plugin-selections" || name == "plugin-settings") && (dotted(key) || plugin_key(key))
@@ -178,4 +179,51 @@ fn acceptable_record(legacy: bool, name: str, key: str, rev: i64, cursor: i64, d
     if !collection_key(legacy,name,key) || rev <= 0 || rev > cursor { return false }
     if value is .Some(v) { return !deleted && sync_value(legacy,name,key,v) }
     deleted
+}
+
+fn standard_collection(name: str) -> bool {
+    name == "plugin-selections" || name == "rule-templates" || name == "profiles" || name == "plugin-settings" || name == "preferences"
+}
+
+fn workspace_collection(name: str) -> bool { standard_collection(name) || name == "variables" }
+
+fn behavior_number(b: std.json.Value, key: str, bound: f64) -> bool {
+    let .Some(v) = b.get_view(key) else { return false }
+    let .Some(n) = v.as_f64() else { return false }
+    n >= 0.0 && n <= bound
+}
+
+fn behavior_shape(b: std.json.Value) -> bool {
+    let kind = field_text(b,"type")
+    if kind == "alert" {
+        let event = field_text(b,"event")
+        return keys_only(b,["type","event","visibleMs"]) && (event == "follow" || event == "share" || event == "subscribe") && behavior_number(b,"visibleMs",600000.0)
+    }
+    if kind == "gift-combo" {
+        return keys_only(b,["type","visibleMs","comboTimeoutMs","minDiamonds"]) && behavior_number(b,"visibleMs",600000.0) && behavior_number(b,"comboTimeoutMs",600000.0) && behavior_number(b,"minDiamonds",1000000.0)
+    }
+    if kind == "chat-list" || kind == "leaderboard" {
+        let .Some(v) = b.get_view("limit") else { return false }
+        let n = v.as_u64() ?? 0u64
+        return keys_only(b,["type","limit"]) && n >= 1 && n <= 500
+    }
+    if kind == "ranking" || kind == "reveal" {
+        let id = field_text(b,"rankingId")
+        return trimmed(id) != "" && id.len() <= 128 && (keys_only(b,["type","rankingId"]) || (kind == "reveal" && keys_only(b,["type","rankingId","competitionId"])))
+    }
+    false
+}
+
+// No template can pass without the original independent widget compiler.
+fn widget_error(doc: std.json.Value) -> str {
+    if std.json.encode(doc).len() > 65536 { return "documentTooLarge" }
+    if !doc.is_object() { return "invalidDocument" }
+    if !keys_only(doc,["title","behavior","template"]) { return "unknownKey" }
+    if doc.len() != 3 { return "invalidDocument" }
+    if overlay_title(field_text(doc,"title")) is .None { return "invalidTitle" }
+    let source = field_text(doc,"template")
+    if source.len() > 32768 || !std.text.contains(source,"<template") { return "invalidTemplate" }
+    let .Some(b) = doc.get_view("behavior") else { return "invalidDocument" }
+    if !behavior_shape(b) { return "invalidBehavior" }
+    "compilerUnavailable"
 }

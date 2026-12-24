@@ -1,0 +1,12 @@
+query-v2 test scope=workspace
+remake.request_ids_are_generated_and_unique (depth 0, Direct) unprepared
+refused remake.request_ids_are_generated_and_unique: [access] rejected service_wiring: cannot provide layer `std.sys.Random.Live` in a non-entry function without holding its service: declare `needs { std.sys.Random }` on this function (naming the service, not the layer `std.sys.Random.Live`), or wire `provide { std.sys.Random.Live }` at `main` / `test` (remake:remake.fresh_id) at business.blood:85:5 (expr 0)
+  --> business.blood:85:5
+   |
+85 |     provide { std.sys.Random.Live } {
+86 |         let bytes = std.sys.Random.bytes(16u64) catch { _ => return .None }
+   ...
+95 |         .Some(move id)
+96 |     }
+  hint: layers go in `provide { ... }` at `main` or `test`; in a function signature's `needs { ... }` clause, name the service (e.g. `std.sys.Fs`), never a layer
+listed=0 picked=96 executed=95 passed=95 failed=0 skipped=0 refused=1

@@ -38,6 +38,11 @@ struct Request {
 }
 
 fn dispatch(req: Request) -> str {
+    if req.op == "widget" {
+        let .Some(v) = req.values else { return invalid() }
+        if v.len() != 1 { return invalid() }
+        return error(widget_error(v[0]))
+    }
     if req.op == "libraryPaths" || req.op == "pageQuery" || req.op == "publisherQuery" || req.op == "overview" { return wire_command(req) }
     if req.op == "planView" {
         let .Some(u) = req.usage else { return invalid() }

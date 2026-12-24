@@ -89,3 +89,8 @@ fn display_plan(name: Option<str>, usage: Usage) -> str {
     let .Some(limits) = plan_table(plan) else { return invalid() }
     std.json.encode(PlanView { plan: plan.clone(), limits, usage: usage.clone() })
 }
+
+// Independent consumer model for the SDK plan response.
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct AccountPlan { plan: str, limits: Limits, usage: Usage }

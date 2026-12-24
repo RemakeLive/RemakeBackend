@@ -4,38 +4,11 @@ Target: x86_64-pc-linux-gnu
 Linux x86_64
 pkg: 8 verified dependencies
 ok: check
-dev
-ok listed=0 picked=52 executed=52 passed=52 failed=0 skipped=0 refused=0
-
-real	0m14.517s
-user	0m23.406s
-sys	0m3.299s
-ok: built remake.main -> lab-dev
-
-real	0m6.442s
-user	0m6.886s
-sys	0m1.241s
-lab-dev: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, not stripped
-	linux-vdso.so.1 (0x00007fbde35e5000)
-	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007fbde280f000)
-	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007fbde261b000)
-	/lib64/ld-linux-x86-64.so.2 (0x00007fbde35e7000)
-{"apiVersion":3,"generation":1,"dataState":"ready","items":[{"identity":{"kind":"plugin","id":"sample.demo"},"presentation":{"title":"sample.demo","summary":null,"publisher":"sample","authors":[],"categories":[],"tags":[]},"compatibility":{"targets":["any"],"engine":null,"homepage":null},"previewVersion":"1.10.0","revision":null,"overlayKind":null}],"nextCursor":null}
-release
-ok listed=0 picked=52 executed=52 passed=52 failed=0 skipped=0 refused=0
-
-real	0m8.002s
-user	0m9.467s
-sys	0m2.375s
-ok: built remake.main -> lab-release
-
-real	0m5.514s
-user	0m11.477s
-sys	0m1.300s
-lab-release: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, stripped
-	linux-vdso.so.1 (0x00007f51ee5fe000)
-	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f51ede19000)
-	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f51edc25000)
-	/lib64/ld-linux-x86-64.so.2 (0x00007f51ee600000)
-{"apiVersion":3,"generation":1,"dataState":"ready","items":[{"identity":{"kind":"plugin","id":"sample.demo"},"presentation":{"title":"sample.demo","summary":null,"publisher":"sample","authors":[],"categories":[],"tags":[]},"compatibility":{"targets":["any"],"engine":null,"homepage":null},"previewVersion":"1.10.0","revision":null,"overlayKind":null}],"nextCursor":null}
-{"generation":"1","items":[{"id":"sample.demo","latestStableVersion":"1.10.0"}]}
+ok: built remake.main -> /tmp/dev98
+PASS raw image bytes, publisher and page query, library paths and uncompiled widget
+PASS create-only, invalid condition, canonical revision and epoch on persistent writes
+PASS draft create, update, conflict, history, delete, integrity and absent registry
+	linux-vdso.so.1 (0x00007f2dd4c76000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f2dd4456000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f2dd4262000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f2dd4c78000)

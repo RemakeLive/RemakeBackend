@@ -76,6 +76,20 @@ fn api_status(code: str) -> u16 {
     503
 }
 
-fn api_failure(code: str, stamp: u64) -> http.Response {
-    http.Response.json(api_status(code), envelope(code,"lab-$stamp"))
+fn api_failure(code: str, stamp: u64) -> http.Response needs { std.sys.Random } {
+    http.Response.json(api_status(code), envelope(code,fresh_id() ?? "lab-$stamp"))
+}
+
+// Display-only correlation identifier. Never used as an authentication token.
+fn fresh_id() -> Option<str> needs { std.sys.Random } {
+        let bytes = std.sys.Random.bytes(16u64) catch { _ => return .None }
+        let id = ""
+        for i in 0..16 {
+            if i == 4 || i == 6 || i == 8 || i == 10 { id.push("-") }
+            let value = bytes[i]
+            if i == 6 { value = (value & 15u8) | 64u8 }
+            if i == 8 { value = (value & 63u8) | 128u8 }
+            id.push(std.text.fmt_hex_u64(value.to_u64(),2u64))
+        }
+        .Some(move id)
 }

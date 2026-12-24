@@ -44,14 +44,16 @@ test "https_homepage_and_bounded_dependencies_are_kept" {
 test "labels_are_trimmed_bounded_and_free_of_control_characters" {
     assert asset_label("  Logo  ") == .Some("Logo")
     assert asset_label("Logotipo ñ 🎉") == .Some("Logotipo ñ 🎉")
-    assert asset_label(std.text.repeat("a", 120)) is .Some(_)
-    for s in ["","  ","a\nb","tab\there","nul\u{0}","esc\u{1b}","c1\u{85}x","se\u{2028}p"] {
+    assert asset_label(std.text.repeat("a", 120)) == .Some(std.text.repeat("a",120))
+    for s in ["","   ","a\nb","tab\there","nul\u{0}","esc\u{1b}","c1\u{85}x","se\u{2028}p"] {
         assert asset_label(s) == .None
     }
     assert asset_label(std.text.repeat("a", 121)) == .None
 }
 
 test "titles_follow_the_same_rules_as_before" {
+    assert widget_error(json(std.text.replace(WIDGET,"Gift alert","   "))?) == "invalidTitle"
+    assert widget_error(json(std.text.replace(WIDGET,"Gift alert",r#"a\u0000b"#))?) == "invalidTitle"
     assert overlay_title("   ") == .None
     assert overlay_title("a\u{0}b") == .None
     assert overlay_title("\tDemo") == .None
@@ -59,6 +61,17 @@ test "titles_follow_the_same_rules_as_before" {
 }
 
 test "variables_accept_each_type_with_a_matching_value" {
+    assert workspace_collection("variables") && workspace_collection("preferences")
+    assert !workspace_collection("secrets") && !standard_collection("variables")
+    assert collection_key(false,"variables","commandPort") && sync_value(false,"variables","commandPort",json(r#"{"schemaVersion":1,"name":"commandPort","type":"number","value":46665}"#)?)
+    assert collection_key(false,"variables","ratio") && sync_value(false,"variables","ratio",json(r#"{"schemaVersion":1,"name":"ratio","type":"number","value":0.25}"#)?)
+    assert collection_key(false,"variables","negative") && sync_value(false,"variables","negative",json(r#"{"schemaVersion":1,"name":"negative","type":"number","value":-3}"#)?)
+    assert collection_key(false,"variables","_flag") && sync_value(false,"variables","_flag",json(r#"{"schemaVersion":1,"name":"_flag","type":"boolean","value":false}"#)?)
+    assert collection_key(false,"variables","greeting.text-1_a") && sync_value(false,"variables","greeting.text-1_a",json(r#"{"schemaVersion":1,"name":"greeting.text-1_a","type":"text","value":"hola"}"#)?)
+    assert collection_key(false,"variables","empty") && sync_value(false,"variables","empty",json(r#"{"schemaVersion":1,"name":"empty","type":"text","value":""}"#)?)
+    assert collection_key(false,"variables","tags") && sync_value(false,"variables","tags",json(r#"{"schemaVersion":1,"name":"tags","type":"list","value":["a","b"]}"#)?)
+    assert collection_key(false,"variables","none") && sync_value(false,"variables","none",json(r#"{"schemaVersion":1,"name":"none","type":"list","value":[]}"#)?)
+    assert collection_key(false,"variables","A1._-b") && sync_value(false,"variables","A1._-b",json(r#"{"schemaVersion":1,"name":"A1._-b","type":"text","value":"x"}"#)?)
     for s in ["commandPort","ratio","negative","_flag","greeting.text-1_a","A1._-b"] {
         assert variable_name(s)
     }
@@ -99,4 +112,18 @@ test "jsonb_numeric_equivalence_preserves_exact_decimal_wire_values" {
     ] {
         assert !equivalent(json(x)?,json(y)?) && !equivalent(json(y)?,json(x)?)
     }
+}
+
+const WIDGET: str = r#"{"title":"Gift alert","behavior":{"type":"gift-combo","visibleMs":4000,"comboTimeoutMs":8000,"minDiamonds":1},"template":"<template><p>{{ name }} sent {{ gift }}</p></template>"}"#
+
+test "refuses_unknown_keys_and_missing_fields" {
+    assert widget_error(json(std.text.replace(WIDGET,r#""title":"#,r#""script":"alert(1)","title":"#))?) == "unknownKey"
+    assert widget_error(json(std.text.replace(WIDGET,r#","template":"<template><p>{{ name }} sent {{ gift }}</p></template>""#,""))?) == "invalidDocument"
+}
+
+test "widget shape cannot authorize an uncompiled template" {
+    assert widget_error(json(WIDGET)?) == "compilerUnavailable"
+    assert widget_error(json(std.text.replace(WIDGET,"gift-combo","eval"))?) == "invalidBehavior"
+    assert !behavior_shape(json(r#"{"type":"alert","event":"poke","visibleMs":10}"#)?)
+    assert !behavior_shape(json(r#"{"type":"chat-list","limit":9999}"#)?)
 }

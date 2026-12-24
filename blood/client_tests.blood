@@ -48,6 +48,6 @@ test "plan_view_never_exposes_admin_fields" {
     let usage = Usage { records: 0, recordBytes: 0, assets: 0, assetBytes: 0, overlays: 0, overlayBytes: 0, backups: 0, backupBytes: 0 }
     let raw = display_plan(.None, usage)
     assert !std.text.contains(raw, "updatedAt") && !std.text.contains(raw, "userId")
-    let view = std.json.decode<PlanView>(raw)?
+    let view = std.json.decode<AccountPlan>(raw)?
     assert view.plan == "free" && view.limits.maxRecords == 1000 && view.usage.records == 0
 }

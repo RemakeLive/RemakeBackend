@@ -1,9 +1,9 @@
 crate,Rust files,partial files,default tests,Rust pass,separate Rust pass including SDK child,blocked Rust,Blood adaptations,no corresponding Blood test
-cloud-api,87,11,258,132,123,3,38,220
+cloud-api,87,15,258,132,123,3,40,218
 cloud-client,34,5,85,84,1,0,14,71
-cloud-contracts,2,1,9,9,0,0,4,5
+cloud-contracts,2,2,9,9,0,0,5,4
 cloud-peer-relay,4,0,1,1,0,0,0,1
-cloud-persistence,93,6,47,46,0,1,13,34
+cloud-persistence,93,14,47,46,0,1,18,29
 cloud-snapshot,1,0,6,6,0,0,0,6
 cloud-storage,3,0,7,7,0,0,0,7
 cloud-verifier,4,1,8,8,0,0,4,4

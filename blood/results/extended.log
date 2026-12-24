@@ -1,0 +1,3 @@
+PASS raw image bytes, publisher and page query, library paths and uncompiled widget
+PASS create-only, invalid condition, canonical revision and epoch on persistent writes
+PASS draft create, update, conflict, history, delete, integrity and absent registry

@@ -26,17 +26,11 @@ blocked={
 }
 def scope(crate,name,case):
     if case:
-        if name.endswith('sqlite_catalog_v3_plugins_filter_page_and_decode_metadata'):
-            return 'Partial. No yanked or trust metadata'
-        if 'sqlite_catalog' in name:
-            return 'Adapted. Lab tables and generation reads, no production joins'
-        if case in ('business_tests.blood','client_tests.blood','http_tests.blood'):
-            return 'Adapted. Pure contract examples with matching assertions, no live integrations'
-        return 'Adapted. Synthetic domain fixtures only'
+        return "Native test candidate. See equivalence.jsonl for verdict and assertion sites"
     if name.split('::')[-1] in blocked:
         return blocked[name.split('::')[-1]]
     if 'catalog_lists_published' in name:
-        return 'integration.py covers query binding and ordering only. No draft or publication boundary'
+        return 'public_contract.py checks public list, cursor, published content and draft exclusion. No authenticated owner request'
     if 'product_catalog_pins' in name or 'v3_catalog_projects' in name:
         return 'contract.py checks anonymous subsets only. Missing signed references, publication and revocations'
     if re.search('auth|login|oauth|access|account|privilege|grant|role|keychain|session|token|cookie|jwks|signature|signed|trust|permission|scope|owner|step_up|moderation|approve|review|admission|credential|origin|fenc|identity',name):
@@ -116,6 +110,29 @@ ports = {
     'cloud-client/src/exports': 'selections.valid_snapshot only. No account export.',
 }
 
+ports.update({
+    'cloud-api/src/main':'store.main, bootstrap and loopback signal handling. No production services.',
+    'cloud-api/src/admin':'wire.Overview and page and publisher filters. No protected reads.',
+    'cloud-api/src/paging':'wire.parse_page. No authenticated cursor lookups.',
+    'cloud-api/src/media':'media.inspect_bytes. Local inspection only.',
+    'cloud-api/src/workspace':'wire.precondition and epoch_header. No protected endpoints.',
+    'cloud-api/src/sync':'validation and journal. Offline fixtures only.',
+    'cloud-api/src/overlays':'validation.widget_error and title checks. No widget compiler.',
+    'cloud-api/src/library':'documents.public_item and published revision views. No writes over HTTP.',
+    'cloud-contracts/src/lib':'journal snapshot and change validators for supported collections.',
+    'cloud-contracts/src/portable':'portable and validation. Subset of value types. No safe-tree guarantee.',
+    'cloud-persistence/src/sqlite_local':'database.bootstrap. Empty DDL only, no historical upgrades.',
+    'cloud-persistence/src/sqlite_registry':'database generation and file pointer reads. No serving.',
+    'cloud-persistence/src/sqlite_driver':'sql.sqlite in-memory transactions and error mapping. No SQLx pool or remote driver.',
+    'cloud-persistence/src/sqlite_workspace':'journal repository operations on local fixtures. Partial value shapes.',
+    'cloud-persistence/src/sqlite_legacy_sync':'journal repository queries and mutations. No network interface.',
+    'cloud-persistence/src/sqlite_assets':'drafts asset BLOB operations and reference check. No asset HTTP.',
+    'cloud-persistence/src/sqlite_library':'drafts history, owner filters, draft mutations. No publishing or real digest.',
+    'cloud-persistence/src/sqlite_overlays':'drafts revise, prune and pin checks. No review workflow.',
+    'cloud-persistence/src/sqlite_catalog':'mirror_page pinned releases. No artifact verification.',
+    'cloud-persistence/src/sqlite_catalog_pages':'mirror_page summaries and version filter subset.',
+    'cloud-persistence/src/sqlite_catalog_v3':'mirror_page and documents publication and owner queries. No private HTTP.',
+})
 def classification(path):
     if not path.endswith('.rs'):
         group = path.split('/')[0]
@@ -217,6 +234,8 @@ for source in sorted((root/'crates/cloud-api/src').rglob('*.rs')):
                 if path in ('/health/live','/api/v2/catalog/pagination-capabilities'):
                     status='matched'
                     reason='Status and parsed body match in contract.py'
+                if path.startswith('/api/v3/catalog/items'):
+                    reason='public_contract.py covers populated SQLite documents and draft exclusion. No protected library or trust path'
                 if path.endswith('/plugin-summaries'):
                     reason='Matching sample body. Only lab generations, no registry files'
             routes.append([str(source.relative_to(root)),code.count('\n',0,m.start())+1,verb,path,status,reason])

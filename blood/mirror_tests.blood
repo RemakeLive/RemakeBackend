@@ -140,3 +140,17 @@ test "sqlite_catalog_v3_plugins_filter_page_and_decode_metadata" {
         }
     }
 }
+
+test "registry category search applies before page truncation" {
+    provide { std.sys.Clock.Live, sql.sqlite.Memory } {
+        mirror_fixture(true)?
+        let request = MirrorQuery { generation: .None, after: "", q: "ChAt", target: "linux", limit: 1, id: "" }
+        let result = mirror_page(request)?
+        assert result is .Some(_)
+        if result is .Some(p) { assert p.ids.len() == 1 && p.ids[0] == "example.plugin" }
+        request.after = "example.plugin"
+        let next = mirror_page(request)?
+        assert next is .Some(_)
+        if next is .Some(p) { assert p.ids.len() == 0 }
+    }
+}

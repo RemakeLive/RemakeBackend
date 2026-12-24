@@ -21,7 +21,7 @@ fn endpoints() -> Vec<http.Endpoint> {
     ]
 }
 
-pub layer CatalogService: http.App needs { sql.Db, std.sys.Clock } {
+pub layer CatalogService: http.App needs { sql.Db, std.sys.Clock, std.sys.Random } {
     fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
         let paths = endpoints()
         for i in 0..paths.len() { b.add_endpoint(paths[i], i.to_u32())? }

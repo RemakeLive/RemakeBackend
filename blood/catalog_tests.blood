@@ -9,6 +9,11 @@ fn page(input: str) -> Page fails { std.json.Bad } { std.json.decode<Page>(ask(i
 fn json(input: str) -> std.json.Value fails { std.json.Bad } { std.json.Value.parse(input)? }
 
 test "limits_are_bounded" {
+    for raw in ["","limit=50"] {
+        let f = parse_page(raw)
+        assert f is .Some(_)
+        if f is .Some(p) { assert p.limit == .Some(50) }
+    }
     assert page(r#"{"op":"list"}"#)?.items.len() == 5
     assert ask(r#"{"op":"list","limit":0}"#) == invalid()
     assert ask(r#"{"op":"list","limit":51}"#) == invalid()

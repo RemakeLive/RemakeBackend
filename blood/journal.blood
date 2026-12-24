@@ -89,7 +89,9 @@ fn read_changes(user: str, e: Edit, head: i64, limit: i64) -> str needs { sql.Db
         cursor = r.revision
     }
     if !complete_page(after,head,revisions,more) { return error("corrupt") }
-    std.json.encode(FeedPage { changes, cursor, hasMore: more })
+    let page = FeedPage { changes, cursor, hasMore: more }
+    if !e.legacy && !feed_valid(after,page) { return error("corrupt") }
+    std.json.encode(page)
 }
 
 fn read_page(user: str, e: Edit, head: i64, limit: i64) -> str needs { sql.Db } fails { sql.Error } {
@@ -115,6 +117,7 @@ fn read_page(user: str, e: Edit, head: i64, limit: i64) -> str needs { sql.Db } 
         let .Some(row) = read_record(e.legacy,r,head) else { return error("corrupt") }
         records.push(move row)
     }
+    if snapshot && !e.legacy && !snapshot_valid(2,head,records) { return error("corrupt") }
     std.json.encode(RecordPage { records, cursor: head, nextAfter: next })
 }
 
