@@ -127,6 +127,14 @@ def benchmark(root, rust_tests, blood_tests):
             record("tests", timed([tests, "catalog_v3::", "catalog_pages::",
                                    "sqlite_publication_pipeline_releases_moderate_and_prepare_through_routes"],
                                   cwd=checkout/API, env=build_env))
+            if os.environ.get("CLOUD_TEST_DATABASE_URL"):
+                record("postgres_catalog", timed([
+                    tests, "--ignored",
+                    "product_catalog_pins_generations_sorts_semver_and_reports_live_revocations",
+                    "v3_catalog_projects_the_active_generation_with_verified_presentation",
+                    "ascii_punctuation_key_and_plugin_pages_use_locale_independent_exclusive_cursors",
+                    "catalog_lists_published_documents_with_cursors_bound_to_their_query",
+                ], cwd=checkout/API, env=build_env))
             with tempfile.TemporaryDirectory(dir=root) as tmp:
                 binary = checkout/BINARY
                 env = fixture(Path(tmp), binary)

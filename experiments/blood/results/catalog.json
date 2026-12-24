@@ -1,0 +1,136 @@
+[
+  {
+    "generation": 1,
+    "items": [
+      {
+        "id": "sample.demo",
+        "latestStableVersion": "1.10.0",
+        "metadataPath": "/api/v1/registry/generations/1/files/index/sa/mp/sample.demo.json",
+        "versions": [
+          {
+            "advisory": null,
+            "keyRevoked": false,
+            "publisherApproved": true,
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "size": 1,
+            "target": "any",
+            "version": "2.0.0-alpha",
+            "yanked": false
+          },
+          {
+            "advisory": null,
+            "keyRevoked": false,
+            "publisherApproved": true,
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "size": 1,
+            "target": "any",
+            "version": "1.10.0",
+            "yanked": false
+          },
+          {
+            "advisory": null,
+            "keyRevoked": false,
+            "publisherApproved": true,
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "size": 1,
+            "target": "any",
+            "version": "1.9.0",
+            "yanked": false
+          },
+          {
+            "advisory": null,
+            "keyRevoked": false,
+            "publisherApproved": true,
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "size": 1,
+            "target": "any",
+            "version": "1.0.0+10",
+            "yanked": false
+          },
+          {
+            "advisory": null,
+            "keyRevoked": false,
+            "publisherApproved": true,
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "size": 1,
+            "target": "any",
+            "version": "1.0.0+02",
+            "yanked": false
+          },
+          {
+            "advisory": null,
+            "keyRevoked": false,
+            "publisherApproved": true,
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "size": 1,
+            "target": "any",
+            "version": "1.0.0",
+            "yanked": false
+          }
+        ]
+      }
+    ],
+    "nextCursor": null
+  },
+  {
+    "generation": "1",
+    "items": [
+      {
+        "id": "sample.demo",
+        "latestStableVersion": "1.10.0",
+        "metadataPath": "/api/v1/registry/generations/1/files/index/sa/mp/sample.demo.json"
+      }
+    ],
+    "nextCursor": null
+  },
+  {
+    "apiVersion": 3,
+    "dataState": "ready",
+    "generation": 1,
+    "items": [
+      {
+        "compatibility": {
+          "engine": null,
+          "homepage": null,
+          "targets": [
+            "any"
+          ]
+        },
+        "identity": {
+          "id": "sample.demo",
+          "kind": "plugin"
+        },
+        "media": {
+          "iconAssetId": null
+        },
+        "presentation": {
+          "authors": [],
+          "categories": [],
+          "publisher": "sample",
+          "summary": null,
+          "tags": [],
+          "title": "sample.demo"
+        },
+        "publication": {
+          "advisory": null,
+          "keyRevoked": false,
+          "publisherApproved": true,
+          "status": "published",
+          "yanked": false
+        },
+        "releaseRef": {
+          "generation": 1,
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "size": 1,
+          "target": "any",
+          "type": "pluginRelease",
+          "version": "1.10.0"
+        },
+        "requirements": {
+          "dependencies": {}
+        }
+      }
+    ],
+    "nextCursor": null
+  }
+]
