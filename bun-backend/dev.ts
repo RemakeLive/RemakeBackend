@@ -1,4 +1,11 @@
 import {
+  backendPackages,
+  influences,
+  relevant,
+  health,
+  belongs,
+} from "./diagnostics";
+import {
   existsSync,
   lstatSync,
   mkdirSync,
@@ -164,7 +171,7 @@ function write(file: string, value: unknown) {
   });
   renameSync(tmp, file);
 }
-function run() {
+async function run() {
   const root = resolve(process.env.REMAKE_DEV_ROOT ?? "."),
     base = join(root, ".devtools");
   const [command, sub] = process.argv.slice(2).filter((x) => x !== "--json");
@@ -190,6 +197,22 @@ function run() {
     healthy: null,
   };
   switch (command) {
+    case "env":
+      return {
+        bun: Bun.version,
+        influences: influences(root),
+        process_matches: belongs(process.pid, process.execPath),
+        reference_packages: backendPackages,
+      };
+    case "changes":
+      return {
+        reference_backend: process.argv
+          .slice(2)
+          .filter((x) => x !== "--json")
+          .slice(1)
+          .filter((x) => relevant(root, x)),
+      };
+
     case "setup": {
       if (!existsSync(cfg))
         writeFileSync(cfg, "[database]\nport = 55432\nauto_build = false\n", {
@@ -206,6 +229,14 @@ function run() {
     case "clean":
       return clean(base);
     case "db":
+      if (sub === "health") {
+        const c = connection(process.env.BUN_PG_FIXTURE ?? "");
+        if (!c.database.startsWith("bun_test_"))
+          throw Error("Disposable fixture required");
+        const report = await health(c);
+        if (!report.identity_ok) process.exitCode = 1;
+        return report;
+      }
       if (sub === "status") return database;
       if (sub === "up" && !installed)
         throw Error(
@@ -300,12 +331,14 @@ function run() {
       return value;
     }
     default:
-      throw Error("Expected setup, clean, doctor, db status, test or report");
+      throw Error(
+        "Expected env, changes, setup, clean, doctor, db status/health, test or report",
+      );
   }
 }
 if (import.meta.main)
   try {
-    console.log(JSON.stringify(run()));
+    console.log(JSON.stringify(await run()));
   } catch (e) {
     console.error(e instanceof Error ? e.message : "Command failed");
     process.exitCode = 1;

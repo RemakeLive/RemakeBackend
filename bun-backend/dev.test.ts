@@ -260,3 +260,92 @@ test("statuses_serialize_as_stable_snake_case", () => {
   expect(JSON.stringify(statuses[4])).toBe('"not_run"');
   expect(JSON.stringify(statuses[3])).toBe('"unsupported"');
 });
+import { belongs, health, listening, pgrust } from "./diagnostics";
+test("scripts_that_export_build_variables_are_reported_but_not_changed", () => {
+  const w = workspace(),
+    body =
+      '#!/bin/bash\n# export RUSTFLAGS=ignored comment\nexport RUSTC_WRAPPER=kache\nexport RUSTFLAGS="$RUSTFLAGS -C x"\n';
+  w.write("scripts/dev.sh", body);
+  const items = w.cli("env").out.influences;
+  expect(
+    items
+      .filter((i: any) => /dev\.sh:[34]$/.test(i.source))
+      .map((i: any) => i.name),
+  ).toEqual(["RUSTC_WRAPPER", "RUSTFLAGS"]);
+  expect(items.some((i: any) => i.source.endsWith("dev.sh:2"))).toBe(false);
+  expect(w.read("scripts/dev.sh")).toBe(body);
+});
+test("cargo_config_keys_that_affect_fingerprints_are_found", () => {
+  const w = workspace();
+  w.write(
+    ".cargo/config.toml",
+    '[build]\nrustc-wrapper = "kache"\n# linker = "nope"\n',
+  );
+  const items = w.cli("env").out.influences;
+  expect(items.some((i: any) => i.name === "rustc-wrapper")).toBe(true);
+  expect(
+    items.some((i: any) => i.name === "linker" && i.source.includes(w.root)),
+  ).toBe(false);
+});
+test("the_backend_set_never_contains_the_tools_or_the_old_launcher", () => {
+  const packages = workspace().cli("env").out.reference_packages;
+  expect(packages).toContain("cloud-api");
+  for (const pkg of packages) expect(pkg).not.toMatch(/devtools|pgrust/);
+});
+test("only_backend_changes_restart_the_backend", () => {
+  const w = workspace();
+  const yes = [
+    "crates/cloud-api/src/main.rs",
+    "crates/cloud-storage/Cargo.toml",
+    "migrations/20261102000001_publishers.sql",
+    "Cargo.lock",
+  ];
+  const no = [
+    "crates/devtools/src/main.rs",
+    "crates/devtools-core/src/dev.rs",
+    "target/debug/foo.rs",
+    ".devtools/logs/pgrust.log",
+    ".git/HEAD",
+    "web/admin/src/app.ts",
+    "vendor/pgrust/crates/x/src/lib.rs",
+    "crates/cloud-api/src/notes.md",
+  ];
+  expect(
+    w.cli("changes", ...[...yes, ...no].map((s) => join(w.root, s))).out
+      .reference_backend,
+  ).toEqual(yes.map((s) => join(w.root, s)));
+});
+test("our_own_pid_belongs_to_the_test_binary_and_not_to_something_else", () => {
+  expect(belongs(process.pid, process.execPath)).toBe(true);
+  expect(belongs(process.pid, "/bin/sh")).toBe(false);
+  expect(belongs(4294967294, process.execPath)).toBe(false);
+});
+test("identity_requires_pgrust_in_version", () => {
+  expect(pgrust("PostgreSQL 18.6 (pgrust 0.4-beta, build abc) on x86_64")).toBe(
+    true,
+  );
+  expect(pgrust("PostgreSQL 16.2 on x86_64-pc-linux-gnu")).toBe(false);
+});
+test("a_closed_port_is_unhealthy_without_a_sql_attempt", async () => {
+  const server = Bun.serve({
+    hostname: "127.0.0.1",
+    port: 0,
+    fetch: () => new Response(),
+  });
+  const port = server.port!;
+  expect(await listening(port)).toBe(true);
+  await server.stop(true);
+  const result = await health({
+    host: "127.0.0.1",
+    port,
+    user: "u",
+    password: "p",
+    database: "d",
+  });
+  expect(result).toMatchObject({
+    port_open: false,
+    sql_ok: false,
+    identity_ok: false,
+  });
+  expect(result.error).toContain("nothing is listening");
+});
