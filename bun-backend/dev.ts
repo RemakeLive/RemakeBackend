@@ -1,3 +1,4 @@
+import { install, verify, features } from "./prebuilt";
 import {
   backendPackages,
   influences,
@@ -229,6 +230,21 @@ async function run() {
     case "clean":
       return clean(base);
     case "db":
+      if (sub === "install" || sub === "upgrade") {
+        const args = process.argv
+          .slice(2)
+          .filter((a) => a !== "--json")
+          .slice(2);
+        if (
+          args[0] !== "--from-dir" ||
+          !args[1] ||
+          args.slice(2).some((x) => x !== "--force")
+        )
+          throw Error("Expected --from-dir <trusted-release> [--force]");
+        return install(root, args[1], args.includes("--force"), treeHash);
+      }
+      if (sub === "verify") return verify(root, treeHash);
+      if (sub === "features") return features(root);
       if (sub === "health") {
         const c = connection(process.env.BUN_PG_FIXTURE ?? "");
         if (!c.database.startsWith("bun_test_"))
@@ -240,10 +256,11 @@ async function run() {
       if (sub === "status") return database;
       if (sub === "up" && !installed)
         throw Error(
-          "Missing pgrust. Run db install with the original standalone developer tool.",
+          "Missing pgrust. Run db install --from-dir <trusted-release>.",
         );
       throw Error("Database management unavailable in Bun");
     case "doctor":
+      if (installed) verify(root, treeHash);
       if (!installed) process.exitCode = 1;
       return {
         ok: installed,
