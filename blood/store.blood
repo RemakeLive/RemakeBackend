@@ -84,6 +84,11 @@ pub fn main() -> u8 {
     provide { std.sys.Host } {
         try {
             let args = std.os.args()
+            if args.len() == 1 && args[0] == "reconcile" {
+                let input = std.sys.Stdio.read_all_bytes(1048576)?
+                std.sys.Stdio.write_out(reconcile(std.bytes.to_str(input.view_of()) ?? ""))?
+                return 0u8
+            }
             if args.len() == 1 && args[0] == "config-plan" {
                 let raw = std.sys.Stdio.read_all_bytes(8192)?
                 let input = std.json.decode<ConfigInput>(std.bytes.to_str(raw.view_of()) ?? "") catch { _ => return 2u8 }

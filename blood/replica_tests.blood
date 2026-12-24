@@ -1,0 +1,282 @@
+namespace remake
+
+fn fresh() -> Replica { new_replica("https://cloud.example","account") }
+fn act(op: str) -> ReplicaStep {
+    ReplicaStep { op: op.clone(), origin: .None, account: .None, collection: .Some("plugin-selections"), key: .Some("test.plugin"), generation: .None, expected: .None, cursor: .None, more: .None, keep: .None, value: .None, rows: .None }
+}
+fn selection_row(id: str, rev: i64, enabled: bool) -> JournalRecord {
+    let v = json("{\"schemaVersion\":1,\"pluginId\":\"$id\",\"version\":\"1.0.0\",\"enabled\":$enabled}") catch { _ => return JournalRecord { collection: "", key: "", revision: 0, deleted: false, value: .None } }
+    JournalRecord { collection: "plugin-selections", key: id.clone(), revision: rev, deleted: false, value: .Some(move v) }
+}
+fn observed(rev: i64, enabled: bool) -> JournalRecord { selection_row("test.plugin",rev,enabled) }
+fn put_local(enabled: bool) -> ReplicaStep {
+    let x = act("stage")
+    x.value = observed(1,enabled).value.clone()
+    x
+}
+fn batch(op: str, cursor: i64, rows: Vec<JournalRecord>) -> ReplicaStep {
+    let x = act(op)
+    x.cursor = .Some(cursor)
+    x.rows = .Some(rows.clone())
+    x
+}
+fn decision(op: str, generation: i64, base: i64, rows: Vec<JournalRecord>) -> ReplicaStep {
+    let x = batch(op,0,rows)
+    x.generation = .Some(generation)
+    x.expected = .Some(base)
+    x.keep = .Some(true)
+    x
+}
+fn pending(s: Replica) -> LocalIntent {
+    s.entries[0].pending.clone() ?? LocalIntent { generation: -1, base: -1, status: "", value: .None }
+}
+
+test "prepared_request_is_frozen_and_own_ack_retains_newer_local_edit_without_skipping_cursor" {
+    let s = fresh()
+    assert replica_apply(mut s,batch("page",1,[observed(1,false)])) == ""
+    assert replica_apply(mut s,put_local(true)) == ""
+    let original = s.generation
+    assert replica_apply(mut s,act("prepare")) == ""
+    let ticket = pending(s)
+    assert ticket.generation == original && ticket.base == 1
+    assert replica_apply(mut s,put_local(false)) == ""
+    let newer = s.generation
+    assert newer > original && same_body(ticket.value,pending(s).value)
+    let ack = decision("ack",original,1,[observed(2,true)])
+    assert replica_apply(mut s,ack.clone()) == ""
+    assert pending(s).generation == newer && pending(s).base == 2 && pending(s).status == "queued"
+    assert s.cursor == 1 && ready_count(s) == 0
+    assert replica_apply(mut s,ack.clone()) == "staleReview"
+    assert replica_apply(mut s,batch("page",2,[observed(2,true)])) == ""
+    assert s.cursor == 2
+    assert replica_apply(mut s,act("prepare")) == ""
+    assert replica_apply(mut s,decision("ack",newer,2,[observed(3,false)])) == ""
+    assert ready_count(s) == 1 && s.cursor == 2 && check_replica(s) == ""
+}
+
+test "lost_reply_equal_body_remains_unconfirmed_until_fresh_explicit_review" {
+    let s = fresh()
+    assert replica_apply(mut s,put_local(true)) == ""
+    let g = s.generation
+    assert replica_apply(mut s,act("prepare")) == ""
+    assert replica_apply(mut s,batch("page",1,[observed(1,true)])) == ""
+    assert replica_apply(mut s,batch("observe",0,[observed(1,true)])) == ""
+    assert pending(s).status == "unconfirmed"
+    assert replica_apply(mut s,act("prepare")) == "conflict"
+    let before = std.json.encode(s)
+    assert replica_apply(mut s,decision("resolve",g,1,[observed(2,false)])) == "staleReview"
+    assert replica_apply(mut s,decision("resolve",g+1,1,[observed(1,true)])) == "staleReview"
+    assert before == std.json.encode(s)
+    assert replica_apply(mut s,decision("resolve",g,1,[observed(1,true)])) == ""
+    assert pending(s).base == 1
+    assert replica_apply(mut s,decision("ack",g,0,[observed(1,true)])) == "staleReview"
+    assert replica_apply(mut s,act("prepare")) == ""
+    assert replica_apply(mut s,decision("ack",g,1,[observed(1,true)])) == ""
+    assert s.entries[0].pending is .None
+}
+
+test "delete_without_base_requires_verified_absence_or_explicit_conflict_resolution" {
+    let s = fresh()
+    assert replica_apply(mut s,act("stage")) == ""
+    assert replica_apply(mut s,act("prepare")) == "needsRead"
+    assert replica_apply(mut s,act("observe")) == ""
+    assert s.entries.len() == 1 && s.entries[0].pending is .Some(_)
+    assert replica_apply(mut s,decision("absent",s.generation,0,[])) == ""
+    assert s.entries.len() == 0
+    assert replica_apply(mut s,act("stage")) == ""
+    let g = s.generation
+    assert replica_apply(mut s,batch("observe",0,[observed(1,false)])) == ""
+    assert pending(s).status == "conflict"
+    assert replica_apply(mut s,decision("resolve",g,1,[observed(1,false)])) == ""
+    assert replica_apply(mut s,act("prepare")) == ""
+    let tombstone = observed(2,false)
+    tombstone.deleted = true
+    tombstone.value = .None
+    assert replica_apply(mut s,decision("ack",g,1,[tombstone])) == ""
+    assert replica_apply(mut s,put_local(true)) == ""
+    assert replica_apply(mut s,act("prepare")) == ""
+    assert pending(s).base == 2
+}
+
+test "held_absence_proof_cannot_clear_a_newer_equal_delete_generation" {
+    let s = fresh()
+    assert replica_apply(mut s,act("stage")) == ""
+    let earlier = s.generation
+    assert replica_apply(mut s,act("stage")) == ""
+    assert s.generation > earlier
+    let before = std.json.encode(s)
+    assert replica_apply(mut s,act("observe")) == ""
+    assert before == std.json.encode(s)
+    assert replica_apply(mut s,decision("absent",earlier,0,[])) == "staleReview"
+    assert before == std.json.encode(s)
+    assert replica_apply(mut s,decision("absent",s.generation,0,[])) == ""
+    assert s.entries.len() == 0
+}
+
+test "source_pages_are_atomic_and_cannot_clear_unknown_or_rewind_ahead_ack" {
+    let s = fresh()
+    assert replica_apply(mut s,put_local(true)) == ""
+    assert replica_apply(mut s,act("prepare")) == ""
+    assert replica_apply(mut s,decision("ack",1,0,[observed(5,true)])) == ""
+    assert replica_apply(mut s,batch("page",2,[selection_row("test.other",1,false),observed(2,false)])) == ""
+    assert replica_revision(s.entries[0]) == 5
+    let before = std.json.encode(s)
+    assert replica_apply(mut s,batch("page",5,[selection_row("test.new",3,false),observed(5,false)])) == "invalid"
+    assert before == std.json.encode(s) && s.cursor == 2
+}
+
+test "expired_cursor_blocks_dispatch_and_application_until_explicit_complete_snapshot_rebuild" {
+    let s = fresh()
+    assert replica_apply(mut s,batch("page",1,[observed(1,false)])) == ""
+    assert replica_apply(mut s,put_local(true)) == ""
+    assert replica_apply(mut s,act("prepare")) == ""
+    assert replica_apply(mut s,act("stage")) == ""
+    assert replica_apply(mut s,act("expire")) == ""
+    assert ready_count(s) == 0
+    assert replica_apply(mut s,act("prepare")) == "needsRebuild"
+    let before = std.json.encode(s)
+    assert replica_apply(mut s,batch("page",2,[observed(2,true)])) == "needsRebuild"
+    assert before == std.json.encode(s)
+    assert replica_apply(mut s,batch("rebuild",2,[observed(2,true)])) == ""
+    assert !s.expired && s.cursor == 2 && ready_count(s) == 0
+    assert pending(s).status == "unconfirmed"
+    assert s.entries[0].next is .Some(_)
+    if s.entries[0].next is .Some(n) { assert n.value is .None }
+    assert replica_apply(mut s,decision("conflict",1,1,[])) == ""
+    assert check_replica(s) == ""
+}
+
+test "snapshot_review_cannot_rewind_cursor_point_reads_retained_ids_or_immutable_body" {
+    let s = fresh()
+    assert replica_apply(mut s,batch("page",2,[observed(2,true)])) == ""
+    assert replica_apply(mut s,batch("observe",0,[observed(5,true)])) == ""
+    assert replica_apply(mut s,act("expire")) == ""
+    let before = std.json.encode(s)
+    for step in [batch("rebuild",1,[]),batch("rebuild",4,[observed(4,true)]),batch("rebuild",5,[]),batch("rebuild",6,[observed(4,true)]),batch("rebuild",6,[observed(5,false)])] {
+    assert replica_apply(mut s,step.clone()) == "staleReview"
+    assert before == std.json.encode(s)
+    }
+    assert replica_apply(mut s,batch("rebuild",6,[observed(6,false)])) == ""
+    assert s.cursor == 6
+}
+
+test "resolution_is_bound_to_account_current_remote_and_latest_local_generation" {
+    let s = fresh()
+    assert replica_apply(mut s,put_local(true)) == ""
+    let old = s.generation
+    assert replica_apply(mut s,act("prepare")) == ""
+    assert replica_apply(mut s,act("stage")) == ""
+    let latest = s.generation
+    let before = std.json.encode(s)
+    let foreign = decision("resolve",latest,0,[])
+    foreign.account = .Some("other")
+    assert replica_apply(mut s,foreign.clone()) == "wrongIdentity"
+    assert replica_apply(mut s,decision("resolve",old,0,[])) == "staleReview"
+    assert before == std.json.encode(s)
+    let review = decision("resolve",latest,0,[])
+    review.keep = .Some(false)
+    assert replica_apply(mut s,review.clone()) == ""
+    assert s.entries.len() == 0
+}
+
+test "queued_edit_that_the_remote_already_holds_resolves_without_conflict" {
+    let s = fresh()
+    assert replica_apply(mut s,put_local(true)) == ""
+    assert replica_apply(mut s,batch("page",1,[observed(1,true)])) == ""
+    assert s.entries[0].pending is .None && replica_revision(s.entries[0]) == 1
+}
+
+test "queued_edit_against_a_different_remote_stays_a_manual_conflict" {
+    let s = fresh()
+    assert replica_apply(mut s,put_local(true)) == ""
+    assert replica_apply(mut s,batch("page",1,[observed(1,false)])) == ""
+    assert pending(s).status == "conflict"
+}
+
+test "product_guarded_state_keeps_identical_remote_edits_explicit" {
+    let s = fresh()
+    assert replica_apply(mut s,put_local(true)) == ""
+    assert replica_apply(mut s,act("guard")) == ""
+    assert replica_apply(mut s,batch("page",1,[observed(1,true)])) == ""
+    assert pending(s).status == "conflict"
+}
+
+fn setting(value: std.json.Value) -> JournalRecord {
+    JournalRecord { collection: "plugin-settings", key: "test.plugin", revision: 7, deleted: false, value: .Some(value.clone()) }
+}
+fn for_settings(step: ReplicaStep) -> ReplicaStep {
+    let out = step.clone()
+    out.collection = .Some("plugin-settings")
+    out
+}
+
+test "jsonb_normalized_ack_feed_rebuild_and_resolution_preserve_exact_decimal_values" {
+    let sent = json(r#"{"schemaVersion":1,"pluginId":"test.plugin","settings":{"n":1e18,"precise":1.0000000000000001e18,"large":18446744073709551615,"array":[-0.0,1.0]}}"#)?
+    let normalized = json(r#"{"schemaVersion":1,"pluginId":"test.plugin","settings":{"n":1000000000000000000,"precise":1000000000000000100,"large":18446744073709551615,"array":[0,1]}}"#)?
+    let wrong = json(r#"{"schemaVersion":1,"pluginId":"test.plugin","settings":{"n":1000000000000000000,"precise":1000000000000000128,"large":18446744073709551615,"array":[0,1]}}"#)?
+    let edit = for_settings(act("stage"))
+    edit.value = .Some(sent.clone())
+    for echo in [normalized.clone(),sent.clone()] {
+        let s = fresh()
+        assert replica_apply(mut s,edit) == ""
+        assert replica_apply(mut s,for_settings(act("prepare"))) == ""
+        assert replica_apply(mut s,for_settings(decision("ack",1,0,[setting(echo)]))) == ""
+        assert s.entries[0].pending is .None && s.cursor == 0
+        let before = s.clone()
+        assert replica_apply(mut s,batch("page",7,[setting(wrong)])) == "invalid"
+        assert std.json.encode(s) == std.json.encode(before)
+        assert replica_apply(mut s,batch("page",7,[setting(normalized)])) == "" && s.cursor == 7
+        let rebuilt = before.clone()
+        assert replica_apply(mut rebuilt,batch("rebuild",7,[setting(normalized)])) == "" && rebuilt.cursor == 7
+        let resolving = before.clone()
+        assert replica_apply(mut resolving,edit) == ""
+        let choice = for_settings(decision("resolve",resolving.generation,7,[setting(normalized)]))
+        choice.keep = .Some(false)
+        assert replica_apply(mut resolving,choice) == "" && resolving.entries[0].pending is .None
+    }
+    let race = fresh()
+    assert replica_apply(mut race,edit) == ""
+    assert replica_apply(mut race,for_settings(act("prepare"))) == ""
+    assert replica_apply(mut race,batch("page",7,[setting(sent)])) == ""
+    assert replica_apply(mut race,for_settings(decision("ack",1,0,[setting(normalized)]))) == ""
+    assert race.entries[0].pending is .None
+}
+
+test "entry_and_value_capacity_failures_leave_every_prior_edit_intact" {
+    let s = fresh()
+    for i in 0..1000 {
+        let id = "test.p$i"
+        let e = new_entry("plugin-selections",id)
+        s.generation += 1
+        e.pending = .Some(LocalIntent { base: 0, generation: s.generation, value: .None, status: "queued" })
+        s.entries.push(move e)
+    }
+    assert check_replica(s) == ""
+    let before = std.json.encode(s)
+    let extra = act("stage")
+    extra.key = .Some("test.too-many")
+    assert replica_apply(mut s,extra) == "tooLarge" && std.json.encode(s) == before
+    let fields: Vec<str> = []
+    let text = std.text.repeat("x",8192)
+    for i in 0..30 { fields.push("\"field$i\":\"$text\"") }
+    let body = std.text.join(fields,",")
+    let big = fresh()
+    for i in 0..35 {
+        let id = if i == 34 { "test.overflow" } else if i < 10 { "test.p0$i" } else { "test.p$i" }
+        let value = json("{\"schemaVersion\":1,\"pluginId\":\"$id\",\"settings\":{$body}}")?
+        if i == 34 {
+            assert check_replica(big) == ""
+            let saved = std.json.encode(big)
+            let add = for_settings(act("stage"))
+            add.key = .Some(id.clone())
+            add.value = .Some(move value)
+            assert replica_apply(mut big,add) == "tooLarge"
+            assert std.json.encode(big) == saved
+        } else {
+            let e = new_entry("plugin-settings",id)
+            big.generation += 1
+            e.pending = .Some(LocalIntent { generation: big.generation, base: 0, status: "queued", value: .Some(move value) })
+            big.entries.push(move e)
+        }
+    }
+}

@@ -1,0 +1,301 @@
+namespace remake
+
+// Offline workspace replica. A prepared write is a local record of uncertainty.
+// No operation sends it, acquires an identity or grants permission to write.
+@derive(std.Json)
+struct LocalIntent {
+    generation: i64
+    base: i64
+    value: Option<std.json.Value>
+    status: str
+}
+@derive(std.Json)
+struct ReplicaEntry {
+    collection: str
+    key: str
+    remote: Option<JournalRecord>
+    pending: Option<LocalIntent>
+    next: Option<LocalIntent>
+}
+@derive(std.Json)
+struct Replica {
+    origin: str
+    account: str
+    cursor: i64
+    generation: i64
+    guarded: bool
+    expired: bool
+    entries: Vec<ReplicaEntry>
+}
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct ReplicaStep {
+    op: str
+    origin: Option<str>
+    account: Option<str>
+    collection: Option<str>
+    key: Option<str>
+    generation: Option<i64>
+    expected: Option<i64>
+    cursor: Option<i64>
+    more: Option<bool>
+    keep: Option<bool>
+    value: Option<std.json.Value>
+    rows: Option<Vec<JournalRecord>>
+}
+
+fn new_replica(origin: str, account: str) -> Replica {
+    Replica { origin: origin.clone(), account: account.clone(), cursor: 0, generation: 0, guarded: false, expired: false, entries: [] }
+}
+
+fn position_of(s: Replica, collection: str, key: str) -> u64 {
+    for i in 0..s.entries.len() {
+        if s.entries[i].collection == collection && s.entries[i].key == key { return i }
+    }
+    s.entries.len()
+}
+
+fn replica_revision(e: ReplicaEntry) -> i64 {
+    if e.remote is .Some(r) { return r.revision }
+    0i64
+}
+
+fn ready_count(s: Replica) -> u64 {
+    if s.expired { return 0u64 }
+    let n = 0u64
+    for e in s.entries { if e.remote is .Some(_) && e.pending is .None { n += 1 } }
+    n
+}
+
+fn same_body(a: Option<std.json.Value>, b: Option<std.json.Value>) -> bool {
+    if a is .Some(x) {
+        if b is .Some(y) { return equivalent(x,y) }
+        return false
+    }
+    b is .None
+}
+
+fn value_size(value: Option<std.json.Value>) -> u64 {
+    if value is .Some(v) { return std.json.encode(v).len() }
+    0u64
+}
+
+fn check_replica(s: Replica) -> str {
+    if s.entries.len() > 1000 { return "tooLarge" }
+    let remote_bytes = 0u64
+    let pending_bytes = 0u64
+    for e in s.entries {
+        if e.remote is .Some(row) { remote_bytes += value_size(row.value) }
+        if e.pending is .Some(p) {
+            if p.generation > s.generation || p.generation < 1 { return "invalid" }
+            pending_bytes += value_size(p.value)
+        } else if e.next is .Some(_) { return "invalid" }
+        if e.next is .Some(v) { pending_bytes += value_size(v.value) }
+        if remote_bytes > 8388608 || pending_bytes > 8388608 { return "tooLarge" }
+    }
+    ""
+}
+
+fn new_entry(collection: str, key: str) -> ReplicaEntry {
+    ReplicaEntry { collection: collection.clone(), key: key.clone(), remote: .None, pending: .None, next: .None }
+}
+
+fn replica_observe(mut s: Replica, row: JournalRecord, snapshot: bool) -> str {
+    if !replica_valid(row,row.revision) { return "invalid" }
+    let i = position_of(s,row.collection,row.key)
+    if i == s.entries.len() { s.entries.push(new_entry(row.collection,row.key)) }
+    let e = s.entries[i].clone()
+    if e.remote is .Some(old) {
+        if old.revision > row.revision { return "" }
+        if old.revision == row.revision {
+            if same_body(old.value,row.value) { return "" }
+            return "invalid"
+        }
+    }
+    if e.pending is .Some(p) {
+        if p.status == "queued" && p.base != row.revision {
+            if !snapshot && !s.guarded && e.next is .None && same_body(p.value,row.value) {
+                e.pending = .None
+            } else {
+                let updated = p.clone()
+                updated.status = "conflict"
+                e.pending = .Some(move updated)
+            }
+        }
+    }
+    e.remote = .Some(row.clone())
+    s.entries[i] = move e
+    ""
+}
+
+fn replica_page(mut s: Replica, step: ReplicaStep) -> str {
+    let rows = step.rows.clone() ?? []
+    let cursor = step.cursor ?? -1i64
+    let replacing = step.op == "rebuild"
+    if replacing {
+        if cursor < 0 || rows.len() > 1000 { return "invalid" }
+        for i in 0..rows.len() {
+            if !replica_valid(rows[i],cursor) { return "invalid" }
+            for j in 0..i {
+                if rows[i].collection == rows[j].collection && rows[i].key == rows[j].key { return "invalid" }
+            }
+        }
+        if cursor < s.cursor { return "staleReview" }
+        for entry in s.entries {
+            if entry.remote is .Some(old) {
+                let present = false
+                for row in rows {
+                    if row.collection != old.collection || row.key != old.key { continue }
+                    if row.revision > old.revision || (row.revision == old.revision && same_body(row.value,old.value)) { present = true }
+                }
+                if !present { return "staleReview" }
+            }
+        }
+    } else {
+        if s.expired { return "needsRebuild" }
+        let last = s.cursor
+        if rows.len() > 50 { return "invalid" }
+        for row in rows {
+            if row.revision <= last || !replica_valid(row,cursor) { return "invalid" }
+            last = row.revision
+        }
+        if last != cursor || ((step.more ?? false) && last == s.cursor) { return "invalid" }
+    }
+    for row in rows {
+        let issue = replica_observe(mut s,row,replacing)
+        if issue != "" { return issue }
+    }
+    s.cursor = cursor
+    s.expired = false
+    ""
+}
+
+fn replica_mutate(mut s: Replica, step: ReplicaStep) -> str {
+    if (step.origin ?? s.origin.clone()) != s.origin || (step.account ?? s.account.clone()) != s.account { return "wrongIdentity" }
+    if step.op == "expire" { s.expired = true; return "" }
+    if step.op == "guard" { s.guarded = true; return "" }
+    if step.op == "page" || step.op == "rebuild" { return replica_page(mut s,step) }
+    let .Some(name) = step.collection else { return "invalid" }
+    let .Some(key) = step.key else { return "invalid" }
+    if !collection_key(false,name,key) { return "invalid" }
+    let rows = step.rows.clone() ?? []
+    if rows.len() > 1 { return "invalid" }
+    let revision = 0i64
+    if rows.len() == 1 {
+        let row = rows[0]
+        revision = row.revision
+        if row.collection != name || row.key != key || !replica_valid(row,revision) { return "invalid" }
+    }
+    let i = position_of(s,name,key)
+    if step.op == "observe" {
+        if rows.len() == 1 { return replica_observe(mut s,rows[0],false) }
+        if i < s.entries.len() && s.entries[i].remote is .Some(_) { return "staleReview" }
+        return ""
+    }
+    if i == s.entries.len() {
+        if step.op != "stage" { return "noPendingEdit" }
+        s.entries.push(new_entry(name,key))
+    }
+    let e = s.entries[i].clone()
+    let current = replica_revision(e)
+    if step.op == "stage" {
+        if step.value is .Some(v) { if !replica_body(name,key,v) { return "invalid" } }
+        if s.generation == std.i64.MAX { return "tooLarge" }
+        s.generation += 1
+        let edit = LocalIntent { generation: s.generation, base: current, value: step.value.clone(), status: "queued" }
+        if e.pending is .Some(old) {
+            if old.status == "queued" { e.pending = .Some(move edit) } else { e.next = .Some(move edit) }
+        } else { e.pending = .Some(move edit) }
+        s.entries[i] = move e
+        return ""
+    }
+    let .Some(frozen) = e.pending else { return "staleReview" }
+    let p = frozen.clone()
+    if step.op == "prepare" {
+        if s.guarded { return "invalid" }
+        if s.expired { return "needsRebuild" }
+        if p.status != "queued" { return "conflict" }
+        if p.base == 0 && p.value is .None { return "needsRead" }
+        p.status = "unconfirmed"
+        e.pending = .Some(move p)
+    } else if step.op == "absent" {
+        if rows.len() != 0 || current != 0 || e.next is .Some(_) || p.base != 0 || p.status != "queued" || p.value is .Some(_) || step.generation != .Some(p.generation) { return "staleReview" }
+        let _ = s.entries.try_remove(i)
+        return ""
+    } else if step.op == "resolve" {
+        let desired = e.next.clone() ?? p.clone()
+        if step.generation != .Some(desired.generation) || (step.expected ?? 0i64) != revision || current > revision { return "staleReview" }
+        if rows.len() == 1 {
+            if e.remote is .Some(old) { if current == revision && !same_body(old.value,rows[0].value) { return "invalid" } }
+            e.remote = .Some(rows[0].clone())
+        }
+        e.next = .None
+        if step.keep is .None { return "invalid" }
+        if (step.keep ?? false) && !(revision == 0 && desired.value is .None) {
+            desired.status = "queued"
+            desired.base = revision
+            e.pending = .Some(move desired)
+        } else {
+            e.pending = .None
+            if current == 0 && revision == 0 { let _ = s.entries.try_remove(i); return "" }
+        }
+    } else if step.op == "ack" || step.op == "conflict" {
+        if step.generation != .Some(p.generation) || p.status == "queued" || step.expected != .Some(p.base) { return "staleReview" }
+        if step.op == "conflict" {
+            p.status = "conflict"
+            e.pending = .Some(move p)
+        } else {
+            if rows.len() != 1 || revision < p.base || !same_body(p.value,rows[0].value) { return "invalid" }
+            if e.remote is .Some(old) { if current == revision && !same_body(old.value,rows[0].value) { return "invalid" } }
+            if current < revision { e.remote = .Some(rows[0].clone()) }
+            e.pending = .None
+            if e.next is .Some(newer) {
+                let queued = newer.clone()
+                queued.base = revision
+                if current > revision { queued.status = "conflict" }
+                e.pending = .Some(move queued)
+                e.next = .None
+            }
+        }
+    } else { return "invalid" }
+    s.entries[i] = move e
+    ""
+}
+
+fn replica_apply(mut s: Replica, step: ReplicaStep) -> str {
+    let candidate = s.clone()
+    let issue = replica_mutate(mut candidate,step)
+    if issue != "" { return issue }
+    let invalid_state = check_replica(candidate)
+    if invalid_state != "" { return invalid_state }
+    s = move candidate
+    ""
+}
+
+fn reconcile(raw: str) -> str {
+    let steps = std.json.decode<Vec<ReplicaStep>>(raw) catch { _ => return invalid() }
+    let state = new_replica("https://cloud.example","account")
+    let outcomes: Vec<str> = []
+    for step in steps {
+        let result = replica_apply(mut state,step)
+        outcomes.push(result.clone())
+    }
+    let data = std.json.encode(state)
+    let results = std.json.encode(outcomes)
+    "{\"state\":$data,\"ready\":${ready_count(state)},\"outcomes\":$results}"
+}
+
+// Settings are opaque JSON in the local simulator. Never use this shape
+// check for server admission, export, or persistence of private documents.
+fn replica_body(name: str, key: str, v: std.json.Value) -> bool {
+    if name != "plugin-settings" { return sync_value(false,name,key,v) }
+    if schema_version(v) != 1 || field_text(v,"pluginId") != key || !keys_only(v,["schemaVersion","pluginId","settings"]) { return false }
+    let .Some(settings) = v.get_view("settings") else { return false }
+    settings.is_object() && std.json.encode(v).len() <= 262144
+}
+
+fn replica_valid(row: JournalRecord, cursor: i64) -> bool {
+    if row.revision <= 0 || row.revision > cursor || !collection_key(false,row.collection,row.key) { return false }
+    if row.value is .Some(v) { return !row.deleted && replica_body(row.collection,row.key,v) }
+    row.deleted
+}
