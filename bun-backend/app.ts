@@ -1,3 +1,4 @@
+import { pagination } from "./pages";
 import { legacy } from "./legacy";
 import { Pool } from "pg";
 import { pgReady, migratePg, pgRoutes, pgBudget } from "./postgres";
@@ -334,6 +335,7 @@ export async function create(
 
   library(app, db, session);
   catalog(app, db, session);
+  pagination(app, db);
 
   return app;
 }

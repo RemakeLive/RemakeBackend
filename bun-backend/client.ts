@@ -24,6 +24,7 @@ async function request(
   headers: Record<string, string>,
   method = "GET",
   body?: string,
+  maxBytes = 16 * 1024 * 1024,
 ) {
   loopback(origin);
   const r = await fetch(origin + path, {
@@ -40,8 +41,7 @@ async function request(
   let size = 0;
   const chunks = [];
   for await (const chunk of r.body) {
-    if ((size += chunk.length) > 16 * 1024 * 1024)
-      throw Error("Oversized response");
+    if ((size += chunk.length) > maxBytes) throw Error("Oversized response");
     chunks.push(chunk);
   }
   return JSON.parse(
@@ -147,4 +147,142 @@ export async function client(root: string, origin: string, cookie: string) {
         return r;
       }),
   };
+}
+import {
+  capabilities,
+  generation,
+  plugin,
+  version,
+  target,
+  metadataPath,
+  validate,
+  type Params,
+} from "./page-wire";
+const summaryItem = z.strictObject({
+  id: plugin,
+  metadataPath: z.string(),
+  latestStableVersion: version.nullable(),
+});
+const advisory = z.strictObject({
+  severity: z.string(),
+  message: z.string(),
+  url: z.string().nullable(),
+});
+const versionItem = z.strictObject({
+  version,
+  target,
+  sha256: z.string().regex(/^[0-9a-f]{64}$/),
+  size: generation,
+  yanked: z.boolean(),
+  keyRevoked: z.boolean(),
+  publisherApproved: z.boolean(),
+  advisory: advisory.nullable(),
+});
+const summaryPage = z.strictObject({
+  generation: generation.nullable(),
+  items: z.array(summaryItem).max(50),
+  nextCursor: z.string().nullable(),
+});
+const versionPage = z.strictObject({
+  generation,
+  id: plugin,
+  metadataPath: z.string(),
+  items: z.array(versionItem).max(50),
+  nextCursor: z.string().nullable(),
+});
+export class CatalogClient {
+  constructor(readonly origin: string) {
+    loopback(origin);
+  }
+  private read(path: string, params: Params = {}) {
+    const query = new URLSearchParams();
+    for (const [k, v] of Object.entries(params))
+      if (v !== undefined) query.set(k, v);
+    return request(
+      this.origin,
+      path + (query.size ? "?" + query : ""),
+      {},
+      "GET",
+      undefined,
+      524288,
+    );
+  }
+  async capabilities() {
+    const obj = await this.read("/api/v2/catalog/pagination-capabilities");
+    if (
+      !obj ||
+      Object.keys(obj).length !== Object.keys(capabilities).length ||
+      Object.entries(capabilities).some(([key, v]) => obj[key] !== v)
+    )
+      throw Error("Protocol");
+    return capabilities;
+  }
+  async summaries(params: Params = {}) {
+    const prev = validate(params);
+    const page = summaryPage.parse(
+      await this.read(capabilities.summaryPath, params),
+    );
+    if (
+      (params.generation && page.generation !== params.generation) ||
+      (!page.generation && (page.items.length || page.nextCursor !== null))
+    )
+      throw Error("Protocol");
+    let last = prev?.kind === "summary" ? prev.last : "";
+    for (const item of page.items) {
+      if (
+        item.id <= last ||
+        item.metadataPath !== metadataPath(page.generation!, item.id)
+      )
+        throw Error("Protocol");
+      last = item.id;
+    }
+    if (page.nextCursor !== null) {
+      const next = validate({
+        ...params,
+        generation: page.generation!,
+        cursor: page.nextCursor,
+      });
+      if (!page.items.length || next?.kind !== "summary" || next.last !== last)
+        throw Error("Protocol");
+    }
+    return page;
+  }
+  async versions(id: string, params: Omit<Params, "q"> = {}) {
+    const prev = validate(params, id);
+    const page = versionPage.parse(
+      await this.read(capabilities.versionPagePath.replace("{id}", id), params),
+    );
+    if (
+      (params.generation && params.generation !== page.generation) ||
+      page.id !== id ||
+      page.metadataPath !== metadataPath(page.generation, id)
+    )
+      throw Error("Protocol");
+    let last =
+      prev?.kind === "versions" ? prev.version + "\0" + prev.last_target : "";
+    for (const item of page.items) {
+      const key = item.version + "\0" + item.target;
+      if (
+        key <= last ||
+        (params.target &&
+          item.target !== "any" &&
+          item.target !== params.target)
+      )
+        throw Error("Protocol");
+      last = key;
+    }
+    if (page.nextCursor !== null) {
+      const next = validate(
+        { ...params, generation: page.generation, cursor: page.nextCursor },
+        id,
+      );
+      if (
+        !page.items.length ||
+        next?.kind !== "versions" ||
+        next.version + "\0" + next.last_target !== last
+      )
+        throw Error("Protocol");
+    }
+    return page;
+  }
 }
