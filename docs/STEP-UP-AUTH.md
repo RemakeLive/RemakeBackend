@@ -105,7 +105,7 @@ approval, and audit behavior is unchanged. Revocation stays grant-free.
 
 ## Better Auth reuse audit (Task 2.1)
 
-Pinned revision `c694051` (`better-auth-rs`) provides, and this integration
+Pinned revision `a2bfb5d` (`better-auth-rs`) provides, and this integration
 reuses: `EmailPasswordService::verify_credentials` (password re-check with
 dummy-verify timing protection), `PkcePair` (S256 code verifiers),
 `OAuthProvider::exchange_code` (token redemption), `JwksIdTokenVerifier` /
