@@ -1,0 +1,19 @@
+namespace remake
+
+test "widget preview labels script content without evaluating it" {
+    assert !backup_script("<!-- <script>comment</script> --><template/>")
+    assert !backup_script("<script setup>  </script>")
+    assert backup_script("<SCRIPT setup>const label = 'gift'</SCRIPT>")
+    assert backup_script("<script src = 'local.js'/>")
+    assert !backup_script("<scripture>text</scripture>")
+}
+
+test "widget protocol rejects incomplete or unrelated replies" {
+    assert widget_reply([]) == "compilerUnavailable"
+    assert widget_reply([1u8,0,0,0]) == "compilerUnavailable"
+    let text = r#"{"protocolVersion":1,"id":"other","ok":true,"result":{"result":{"compiled":{"js":"","css":""}}}}"#
+    let frame = std.bytes.Bytes.with_capacity(200)
+    frame.push_u32_le(text.len().to_u32())
+    frame.push_str(text)
+    assert widget_reply(frame.view_of()) == "compilerUnavailable"
+}

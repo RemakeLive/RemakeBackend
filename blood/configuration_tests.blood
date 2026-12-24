@@ -148,3 +148,51 @@ test "fixture_urls_accept_literal_loopback_test_databases_without_connecting" {
     ] { assert fixture_shape(url) }
     assert fixture_shape("postgres://127.0.0.1/test_${std.text.repeat("a",58)}")
 }
+
+test "jwks_policy_default_skips_startup_reload" {
+    let plan = plan_input("{}")?
+    assert plan is .Some(_)
+    if plan is .Some(p) {
+        assert p.jwksPolicy == RefreshIntervals { refreshAfter: 3600, maxStale: 86400, minRetryInterval: 60 }
+    }
+}
+
+test "jwks_policy_maps_env_values" {
+    let plan = plan_input(r#"{"GOOGLE_JWKS_REFRESH_SECONDS":"1800","GOOGLE_JWKS_MAX_STALE_SECONDS":"7200","GOOGLE_JWKS_MIN_RETRY_SECONDS":"30"}"#)?
+    assert plan is .Some(_)
+    if plan is .Some(p) {
+        assert p.jwksPolicy.refreshAfter == 1800 && p.jwksPolicy.maxStale == 7200 && p.jwksPolicy.minRetryInterval == 30
+        assert p.jwksPolicy != RefreshIntervals { refreshAfter: 3600, maxStale: 86400, minRetryInterval: 60 }
+    }
+    for raw in [r#"{"GOOGLE_JWKS_REFRESH_SECONDS":"0"}"#,r#"{"GOOGLE_JWKS_MAX_STALE_SECONDS":"3601","GOOGLE_JWKS_REFRESH_SECONDS":"3602"}"#,r#"{"GOOGLE_JWKS_MAX_STALE_SECONDS":"86401"}"#,r#"{"GOOGLE_JWKS_MIN_RETRY_SECONDS":"0"}"#] { assert plan_input(raw)? is .None }
+}
+
+test "libsql_urls_select_sqlite_backend_and_require_a_token" {
+    let url = "libsql://example-org.turso.io"
+    assert remote_sqlite(url,.None) is .None
+    let remote = remote_sqlite(url,.Some("token"))
+    assert remote is .Some(_)
+    if remote is .Some(r) { assert r.backend == "sqlite" && r.token == .Some("token") }
+    assert remote_sqlite("libsql://db-example-org.turso.io",.Some("token")) is .Some(_)
+    assert remote_sqlite("libsql://user:secret@example-org.turso.io",.Some("token")) is .None
+    assert remote_sqlite("libsql://db-example-org.turso.io?authToken=hidden",.Some("token")) is .None
+}
+
+test "stun_configuration_is_explicit_bounded_and_has_no_credentials" {
+    assert discovery_servers(.None,true) is .Some(empty) && empty.len() == 0
+    assert discovery_servers(.Some("stun:example.test:3478,stun:example.test:3478,stun:[::1]:3478"),true) is .Some(urls) && urls.len() == 2
+    for raw in ["stun:","stun:example.test:0","turn:example.test:3478","stun:user:secret@example.test:3478","stun:example.test?token=x","stun:example.test/path","https://example.test"] {
+        assert discovery_servers(.Some(raw.clone()),true) is .None
+    }
+    let many: Vec<str> = []
+    for i in 1..10 { many.push("stun:s$i.example.test:3478") }
+    assert discovery_servers(.Some(std.text.join(many,",")),true) is .None
+}
+
+test "relay_configuration_only_accepts_bounded_operator_https_origins" {
+    assert discovery_servers(.None,false) is .Some(empty) && empty.len() == 0
+    assert discovery_servers(.Some("https://relay.example, https://relay.example/"),false) is .Some(urls) && urls.len() == 1
+    for raw in ["http://relay.example","https://user:password@relay.example","https://relay.example/path","https://relay.example?secret=x"] {
+        assert discovery_servers(.Some(raw.clone()),false) is .None
+    }
+}

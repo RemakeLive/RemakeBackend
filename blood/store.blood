@@ -130,6 +130,21 @@ pub fn main() -> u8 {
                 std.sys.Stdio.write_out(std.json.encode(fixture_shape(trimmed(std.bytes.to_str(bytes.view_of()) ?? ""))))?
                 return 0u8
             }
+            if args.len() == 1 && args[0] == "admin-preflight" {
+                let origin = std.sys.Env.var("ADMIN_URL") ?? "http://127.0.0.1:5183"
+                let url = std.sys.Env.var("CLOUD_ADMIN_E2E_DATABASE_URL") ?? ""
+                let reason = admin_fixture_error(origin,url)
+                if reason != "" { std.sys.Stdio.eprintln(reason); return 2u8 }
+                std.sys.Stdio.write_out("preflight only, launch unsupported")?
+                return 0u8
+            }
+            if args.len() == 1 && args[0] == "widget-check" {
+                let path = std.sys.Env.var("REMAKE_TOOLCHAIN_BIN") ?? "/usr/local/bin/tiktools-toolchain"
+                let raw = std.sys.Stdio.read_all_bytes(66561)?
+                let doc = std.json.decode_bytes<std.json.Value>(raw.view_of()) catch { _ => return 2u8 }
+                std.sys.Stdio.write_out(validate_backup(doc,path))?
+                return 0u8
+            }
             if args.len() == 1 && args[0] == "config-plan" {
                 let raw = std.sys.Stdio.read_all_bytes(8192)?
                 let input = std.json.decode<ConfigInput>(std.bytes.to_str(raw.view_of()) ?? "") catch { _ => return 2u8 }

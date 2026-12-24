@@ -361,7 +361,32 @@ def workspace_write_acknowledgement_accepts_jsonb_decimal_normalization_without_
         assert result['outcomes']==['','', '' if response==norm else 'invalid']
         if response==norm:assert result['state']['entries'][0]['remote']['value']==json.loads(norm)
 
-for test in [held_real_absence_response_cannot_clear_a_newer_durable_delete_after_reload,
+def widget(root, **changes):
+    doc = dict(title="Gift alert", behavior=dict(type="gift-combo",visibleMs=4000,comboTimeoutMs=8000,minDiamonds=1),
+               template="<template><p>{{ name }} sent {{ gift }}</p></template>")
+    doc.update(changes)
+    return invoke(root, "widget-check", doc)
+
+def accepts_a_widget_backup(root):
+    result = widget(root)
+    assert result['assets'] == [] and result['capabilities'] == [] and result['kind'] == 'gift', result
+
+def refuses_bad_behaviors_and_script_templates(root):
+    for b in [dict(type='eval',visibleMs=4000,comboTimeoutMs=8000,minDiamonds=1),
+              dict(type='alert',event='poke',visibleMs=10),dict(type='chat-list',limit=9999)]:
+        assert widget(root,behavior=b) == dict(error='invalidBehavior')
+    for text in ['<template><p>x</p></template><script>alert(1)</script>',
+                 '<script setup>import fs from "node:fs";</script><template><p>{{ name }}</p></template>',
+                 'not a template']:
+        assert widget(root,template=text) == dict(error='invalidTemplate')
+
+def accepts_a_scripted_backup_and_labels_it(root):
+    source = '<script setup lang="ts">import { ref } from "vue"; const label = ref("hi"); function inc(): void { label.value += "!"; }</script><template><button @click="inc()">{{ label }} {{ name }}</button></template>'
+    assert widget(root,template=source)['hasScript']
+    assert not widget(root)['hasScript']
+
+for test in [accepts_a_widget_backup, refuses_bad_behaviors_and_script_templates, accepts_a_scripted_backup_and_labels_it,
+             held_real_absence_response_cannot_clear_a_newer_durable_delete_after_reload,
              workspace_write_acknowledgement_accepts_jsonb_decimal_normalization_without_rounding, legacy_unconfirmed_cannot_acquire_an_epoch_retroactively, product_fenced_request_retains_original_epoch_across_restart_rebuild_and_next,
              fenced_product_request_and_newer_edit_survive_restart_with_exact_epoch, guarded_publication_rejection_preserves_previous_generation, guard_cannot_hide_failed_or_repeated_publication,
              csp_hashes_match_admin_bootstrap, railway_configuration_is_rejected_before_connecting,

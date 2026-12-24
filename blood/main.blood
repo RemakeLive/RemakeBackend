@@ -38,6 +38,12 @@ struct Request {
 }
 
 fn dispatch(req: Request) -> str {
+    if req.op == "advisory" {
+        let .Some(values) = req.values else { return invalid() }
+        if values.len() != 1 { return invalid() }
+        return preview_advisory(values[0])
+    }
+    if req.op == "backupRestriction" { return std.json.encode(remote_backup_error(req.text ?? "","backup-local")) }
     if req.op == "discoveryCursor" { return std.json.encode(discovery_cursor(req.text ?? "")) }
     if req.op == "uniqueId" { return std.json.encode(unique_id(req.text ?? "")) }
     if req.op == "readinessReason" { return std.json.encode(readiness_reason(req.text ?? "",1024)) }

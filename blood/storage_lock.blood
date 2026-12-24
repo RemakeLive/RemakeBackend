@@ -1,0 +1,27 @@
+namespace remake
+
+// Local coordination only. No object keys, artifacts or backup commands.
+fn storage_lock(root: str, backup: bool) -> std.os.Fd needs { std.sys.Fs } fails { std.sys.IoError } {
+    let dir = std.sys.Fs.lstat(root)?
+    if !(dir.kind is .Dir) || (dir.mode & 63u16) != 0 { fail std.sys.io(.Denied,root) }
+    let path = "$root/.cloud-storage.lock"
+    let fd = std.sys.Fs.open_mode_os(std.path.OsPath.from_str(path),.ReadWriteCreateNoFollow,384)?
+    try {
+        if !private_regular(std.sys.Fs.stat_fd(fd)?) { fail std.sys.io(.Denied,path) }
+        if backup { std.sys.Fs.lock(fd,.ExclusiveNonBlocking)? }
+        else { std.sys.Fs.lock(fd,.SharedNonBlocking)? }
+    } catch { e => { std.sys.Fs.close_quiet(move fd); fail e } }
+    move fd
+}
+
+// Hold the first shared lock until the second is acquired on the same inode.
+fn clone_store_lock(root: str, current: std.os.Fd) -> std.os.Fd needs { std.sys.Fs } fails { std.sys.IoError } {
+    let original = std.sys.Fs.stat_fd(current)?
+    let copy = storage_lock(root,false)?
+    let other = std.sys.Fs.stat_fd(copy) catch { e => { std.sys.Fs.close_quiet(move copy); fail e } }
+    if original.dev != other.dev || original.inode != other.inode {
+        std.sys.Fs.close_quiet(move copy)
+        fail std.sys.io(.Denied,root)
+    }
+    move copy
+}

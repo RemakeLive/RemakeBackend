@@ -1,0 +1,56 @@
+namespace remake
+
+// Local, typed projections. No audit log reader or privilege changes.
+@derive(std.Json)
+@std.Json(deny_unknown_fields)
+struct AuditEventView {
+    id: str, action: str, actorUserId: str, targetUserId: Option<str>,
+    publisherId: Option<str>, subjectId: Option<str>, oldRole: Option<str>,
+    newRole: Option<str>, createdAt: str
+}
+
+@derive(std.Json)
+struct AdvisoryRecord { severity: str, message: str, url: Option<str> }
+@derive(Eq)
+enum Severity { Low, Moderate, High, Critical }
+struct RegistryAdvisory { severity: Severity, message: str, url: Option<str> }
+
+fn registry_advisory(a: AdvisoryRecord) -> Option<RegistryAdvisory> {
+    let severity: Severity = match a.severity {
+        "low" => .Low, "moderate" => .Moderate, "high" => .High, "critical" => .Critical,
+        _ => return .None,
+    }
+    .Some(RegistryAdvisory { severity, message: a.message.clone(), url: a.url.clone() })
+}
+
+fn valid_advisory(a: AdvisoryRecord) -> Option<RegistryAdvisory> {
+    let .Some(out) = registry_advisory(a) else { return .None }
+    out.message = trimmed(a.message)
+    if out.message.len() == 0 || out.message.len() > 1024 { return .None }
+    let i = 0u64
+    while i < out.message.len() {
+        let d = std.text.decode_char(out.message,i)
+        if d.c < 32 || (d.c >= 127 && d.c <= 159) { return .None }
+        i += d.len
+    }
+    if a.url is .Some(url) {
+        let u = std.url.parse(url) catch { _ => return .None }
+        if std.text.ascii_lower_str(u.scheme) != "https" || u.host == "" || u.userinfo != "" || u.fragment is .Some(_) { return .None }
+    }
+    .Some(out)
+}
+
+fn preview_advisory(raw: std.json.Value) -> str {
+    let a = std.json.decode<AdvisoryRecord>(std.json.encode(raw)) catch { _ => return invalid() }
+    let .Some(checked) = valid_advisory(a) else { return invalid() }
+    a.message = checked.message.clone()
+    std.json.encode(a)
+}
+
+// This guard alone says nothing about whether a backup can be made.
+fn remote_backup_error(url: str, command: str) -> Option<str> {
+    if std.text.starts_with(url,"libsql://") {
+        return .Some("$command supports only PostgreSQL or file-backed SQLite. Use Turso-native backup/export for a remote libsql database")
+    }
+    .None
+}

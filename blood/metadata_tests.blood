@@ -1,0 +1,50 @@
+namespace remake
+
+test "audit_event_projection_contains_no_secret_bearing_keys" {
+    let event = AuditEventView {
+        id: "00000000-0000-0000-0000-000000000000", action: "publisher.approved",
+        actorUserId: "user-1", targetUserId: .None, publisherId: .None, subjectId: .None,
+        oldRole: .None, newRole: .None, createdAt: "2026-01-01T00:00:00Z"
+    }
+    let body = std.json.Value.parse(std.json.encode(event))?
+    assert body.len() == 9
+    assert keys_only(body,["action","actorUserId","createdAt","id","newRole","oldRole","publisherId","subjectId","targetUserId"])
+}
+
+test "canonical_json_sorts_keys_recursively" {
+    let a = std.json.Value.parse(r#"{"b":1,"a":{"d":[2,{"z":true,"y":null}],"c":"x"}}"#)?
+    let b = std.json.Value.parse(r#"{"a":{"c":"x","d":[2,{"y":null,"z":true}]},"b":1}"#)?
+    assert ordered_json(a) == ordered_json(b)
+    assert ordered_json(a) == r#"{"a":{"c":"x","d":[2,{"y":null,"z":true}]},"b":1}"#
+}
+
+test "advisory_records_map_to_registry_advisories" {
+    for (key,level) in [("low",Severity.Low),("moderate",Severity.Moderate),("high",Severity.High),("critical",Severity.Critical)] {
+        let a = AdvisoryRecord { severity: key.clone(), message: "upgrade now", url: .Some("https://example.test/a") }
+        let result = registry_advisory(a)
+        assert result is .Some(_)
+        if result is .Some(r) { assert r.severity == level && r.message == "upgrade now" && r.url == a.url }
+    }
+    assert registry_advisory(AdvisoryRecord { severity: "unknown", message: "x", url: .None }) is .None
+}
+
+test "advisory_validation_mirrors_registry_writer_rules" {
+    for (key,level) in [("low",Severity.Low),("moderate",Severity.Moderate),("high",Severity.High),("critical",Severity.Critical)] {
+        let message = if key == "critical" { "upgrade now" } else if key == "moderate" { "  use 2.x  " } else { "use 2.x" }
+        let url: Option<str> = if key == "high" { .Some("https://example.test/a") } else { .None }
+        let result = valid_advisory(AdvisoryRecord { severity: key.clone(), message, url })
+        assert result is .Some(_)
+        if result is .Some(r) { assert r.severity == level && r.message == (if key == "critical" { "upgrade now" } else { "use 2.x" }) }
+    }
+    for s in ["medium","HIGH",""] { assert valid_advisory(AdvisoryRecord { severity: s.clone(), message: "use 2.x", url: .None }) is .None }
+    for s in ["","   ",std.text.repeat("x",1025),"use\u{7}2.x"] { assert valid_advisory(AdvisoryRecord { severity: "high", message: s.clone(), url: .None }) is .None }
+    for s in ["http://example.test/a","https://example.test/a#frag","https://user@example.test/a","not a url"] {
+        assert valid_advisory(AdvisoryRecord { severity: "high", message: "use 2.x", url: .Some(s.clone()) }) is .None
+    }
+}
+
+test "remote_libsql_is_rejected_instead_of_being_treated_as_postgres" {
+    assert std.text.contains(remote_backup_error("libsql://db-example-org.turso.io","backup-local") ?? "","remote libsql")
+    assert remote_backup_error("sqlite:/tmp/cloud.db","backup-local") is .None
+    assert remote_backup_error("postgres://localhost/cloud","backup-local") is .None
+}

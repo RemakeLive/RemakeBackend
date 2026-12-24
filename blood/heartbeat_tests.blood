@@ -1,0 +1,27 @@
+namespace remake
+
+test "renewal_without_local_links_writes_no_node_heartbeat" {
+    provide { std.sys.Clock.Live, sql.sqlite.Memory } {
+        bootstrap()?
+        let state = NodeHeartbeat { node: "heartbeat-test", lastHeartbeatMs: 0 }
+        assert !heartbeat_for_links(mut state,0,0)?
+        assert sql"SELECT count(*) FROM cloud_relay_nodes".scalar<i64>()? == 0
+        assert heartbeat_for_links(mut state,1,0)?
+        assert sql"SELECT count(*) FROM cloud_relay_nodes".scalar<i64>()? == 1
+    }
+}
+
+test "sqlite_node_heartbeat_is_coalesced_until_the_next_interval" {
+    provide { std.sys.Clock.Live, sql.sqlite.Memory } {
+        bootstrap()?
+        let state = NodeHeartbeat { node: "heartbeat-test", lastHeartbeatMs: 0 }
+        assert heartbeat_if_due(mut state)?
+        assert sql"SELECT count(*) FROM cloud_relay_nodes".scalar<i64>()? == 1
+        let _ = sql"DELETE FROM cloud_relay_nodes".exec()?
+        assert !heartbeat_if_due(mut state)?
+        assert sql"SELECT count(*) FROM cloud_relay_nodes".scalar<i64>()? == 0
+        state.lastHeartbeatMs = std.sys.Clock.wall().ns / 1000000i64 - HEARTBEAT_MS - 1
+        assert heartbeat_if_due(mut state)?
+        assert sql"SELECT count(*) FROM cloud_relay_nodes".scalar<i64>()? == 1
+    }
+}

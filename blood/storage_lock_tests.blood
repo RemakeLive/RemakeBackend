@@ -1,0 +1,28 @@
+namespace remake
+
+fn storage_busy(root: str, backup: bool) -> bool needs { std.sys.Fs } {
+    let lock = storage_lock(root,backup) catch {
+        std.sys.IoError { kind, path } => return kind is .WouldBlock,
+    }
+    std.sys.Fs.close_quiet(move lock)
+    false
+}
+
+test "backup_lock_excludes_open_stores_and_other_backups" {
+    provide { std.sys.Host } {
+        let root = temp_workspace()?
+        defer { std.sys.Fs.remove_tree(root) ?? () }
+        let store = storage_lock(root,false)?
+        let copy = clone_store_lock(root,store) catch { e => { std.sys.Fs.close_quiet(move store); fail e } }
+        assert storage_busy(root,true)
+        std.sys.Fs.close_quiet(move store)
+        assert storage_busy(root,true)
+        std.sys.Fs.close_quiet(move copy)
+        let backup = storage_lock(root,true)?
+        assert storage_busy(root,false)
+        assert storage_busy(root,true)
+        std.sys.Fs.close_quiet(move backup)
+        let reopened = storage_lock(root,false)?
+        std.sys.Fs.close_quiet(move reopened)
+    }
+}

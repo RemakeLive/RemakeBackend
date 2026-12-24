@@ -1,0 +1,26 @@
+namespace remake
+
+// Serial, local SQLite heartbeat scheduler. No relay registration, transport
+// or lease-renewal API. The caller retains responsibility for all lease work.
+struct NodeHeartbeat { node: str, lastHeartbeatMs: i64 }
+const HEARTBEAT_MS: i64 = 20000
+
+fn heartbeat_if_due(mut state: NodeHeartbeat) -> bool needs { sql.Db, std.sys.Clock } fails { sql.Error } {
+    let ts = std.sys.Clock.wall()
+    let now = ts.ns / 1000000i64
+    if now <= 0 || (state.lastHeartbeatMs != 0 && now-state.lastHeartbeatMs < HEARTBEAT_MS) { return false }
+    let node = state.node
+    let whole = std.text.split(std.time.format_rfc3339(ts),".")[0]
+    let base = std.text.strip_suffix(whole,"Z") ?? whole.clone()
+    let frac = "${(ts.ns % 1000000000i64) / 1000i64}"
+    let zeros = std.text.repeat("0",6u64-frac.len())
+    let at = "$base.$zeros${frac}Z"
+    let _ = sql"INSERT INTO cloud_relay_nodes(node_id,heartbeat_at) VALUES($node,$at) ON CONFLICT(node_id) DO UPDATE SET heartbeat_at=excluded.heartbeat_at".exec()?
+    state.lastHeartbeatMs = now
+    true
+}
+
+fn heartbeat_for_links(mut state: NodeHeartbeat, hosts: u64, sessions: u64) -> bool needs { sql.Db, std.sys.Clock } fails { sql.Error } {
+    if hosts == 0 && sessions == 0 { return false }
+    heartbeat_if_due(mut state)?
+}

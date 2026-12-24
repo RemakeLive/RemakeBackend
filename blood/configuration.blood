@@ -5,6 +5,11 @@ namespace remake
 @derive(std.Json)
 @std.Json(deny_unknown_fields)
 struct ConfigInput {
+    RTC_STUN_URLS: Option<str>
+    PEER_RELAY_URLS: Option<str>
+    GOOGLE_JWKS_REFRESH_SECONDS: Option<str>
+    GOOGLE_JWKS_MAX_STALE_SECONDS: Option<str>
+    GOOGLE_JWKS_MIN_RETRY_SECONDS: Option<str>
     railwayEnvironmentName: Option<str>
     railwayProjectId: Option<str>
     railwayServiceId: Option<str>
@@ -20,7 +25,7 @@ struct ConfigInput {
     hasStorageCredentials: Option<bool>
 }
 @derive(std.Json)
-struct LocalPlan { temporaryLogApprovals: bool, railway: bool, bind: str, databaseBackend: str, sqlitePath: Option<str>, localDir: Option<str> }
+struct LocalPlan { stunUrls: Vec<str>, relayUrls: Vec<str>, jwksPolicy: RefreshIntervals, temporaryLogApprovals: bool, railway: bool, bind: str, databaseBackend: str, sqlitePath: Option<str>, localDir: Option<str> }
 
 fn sqlite_path(url: str) -> Option<str> {
     if url == "sqlite::memory:" || !std.text.starts_with(url,"sqlite:") || std.text.contains(url,"?") { return .None }
@@ -35,6 +40,9 @@ fn valid_port(s: str) -> bool {
     port > 0 && port <= 65535
 }
 fn local_plan(c: ConfigInput) -> Option<LocalPlan> {
+    let .Some(policy) = refresh_intervals(c) else { return .None }
+    let .Some(stunUrls) = discovery_servers(c.RTC_STUN_URLS,true) else { return .None }
+    let .Some(relayUrls) = discovery_servers(c.PEER_RELAY_URLS,false) else { return .None }
     let db = c.databaseUrl ?? "postgres://localhost/cloud"
     let embedded = std.text.starts_with(db,"sqlite:")
     let path = sqlite_path(db)
@@ -66,7 +74,7 @@ fn local_plan(c: ConfigInput) -> Option<LocalPlan> {
     }
     if c.bucket is .Some(_) || c.storageEndpoint is .Some(_) || c.storageRegion is .Some(_) || (c.hasStorageCredentials ?? false) { return .None }
     if c.localDir is .Some(dir) { if !std.text.starts_with(dir,"/") { return .None } }
-    .Some(LocalPlan { temporaryLogApprovals: flag == "true", railway, bind: address.clone(), databaseBackend: if embedded { "sqlite" } else { "postgres" }, sqlitePath: path.clone(), localDir: c.localDir.clone() })
+    .Some(LocalPlan { stunUrls, relayUrls, jwksPolicy: policy, temporaryLogApprovals: flag == "true", railway, bind: address.clone(), databaseBackend: if embedded { "sqlite" } else { "postgres" }, sqlitePath: path.clone(), localDir: c.localDir.clone() })
 }
 
 fn on_platform(c: ConfigInput) -> bool {
@@ -135,4 +143,87 @@ fn fixture_shape(raw: str) -> bool {
         if n > 255 || "$n" != o { return false }
     }
     true
+}
+
+// Policy durations only. No key material, discovery, refresh or network I/O.
+@derive(std.Json, Eq)
+struct RefreshIntervals { refreshAfter: u64, maxStale: u64, minRetryInterval: u64 }
+
+fn configured_seconds(raw: Option<str>, fallback: u64) -> u64 {
+    let .Some(s) = raw else { return fallback }
+    let digits = std.text.strip_prefix(s,"+") ?? s.clone()
+    let bytes: [u8] = digits
+    for b in bytes { if b < '0' || b > '9' { return 0 } }
+    std.num.parse_u64(digits) ?? 0u64
+}
+
+fn refresh_intervals(c: ConfigInput) -> Option<RefreshIntervals> {
+    let refresh = configured_seconds(c.GOOGLE_JWKS_REFRESH_SECONDS,3600)
+    let stale = configured_seconds(c.GOOGLE_JWKS_MAX_STALE_SECONDS,86400)
+    let retry = configured_seconds(c.GOOGLE_JWKS_MIN_RETRY_SECONDS,60)
+    if refresh < 60 || refresh > 86400 || stale < refresh || stale > 86400 || retry < 1 || retry > 3600 { return .None }
+    .Some(RefreshIntervals { refreshAfter: refresh, maxStale: stale, minRetryInterval: retry })
+}
+
+// Only a parser for synthetic settings. This type has no JSON output codec.
+struct RemotePlan { backend: str, token: Option<str> }
+fn remote_sqlite(url: str, supplied: Option<str>) -> Option<RemotePlan> {
+    let u = std.url.parse(url) catch { _ => return .None }
+    if u.scheme != "libsql" || u.host == "" || u.userinfo != "" || u.query is .Some(_) || u.fragment is .Some(_) { return .None }
+    let local = u.host == "localhost" || u.host == "127.0.0.1" || u.host == "::1"
+    let token: Option<str> = .None
+    if supplied is .Some(t) && trimmed(t) != "" { token = .Some(t.clone()) }
+    if token is .None && !local { return .None }
+    .Some(RemotePlan { backend: "sqlite", token })
+}
+
+// Diagnostic preflight only. Success does not authorize a launch or database use.
+fn admin_fixture_error(origin: str, configured: str) -> str {
+    let app = std.url.parse(origin) catch { _ => return "Admin E2E requires a valid loopback origin" }
+    if app.scheme != "http" || app.host != "127.0.0.1" || app.port is .None || app.path != "/" ||
+        app.query is .Some(_) || app.fragment is .Some(_) || app.userinfo != "" {
+        return "Admin E2E requires a plain 127.0.0.1 origin with an explicit port"
+    }
+    if configured == "" { return "Set CLOUD_ADMIN_E2E_DATABASE_URL to an explicitly migrated disposable loopback database" }
+    let db = std.url.parse(configured) catch { _ => return "Admin E2E requires a valid disposable loopback database URL" }
+    let refused = "Admin E2E refuses databases outside the loopback cloud_admin_e2e[_suffix] namespace"
+    if db.scheme != "postgres" && db.scheme != "postgresql" { return refused }
+    if db.host != "127.0.0.1" && db.host != "localhost" && db.host != "[::1]" { return refused }
+    if db.query is .Some(_) || db.fragment is .Some(_) { return refused }
+    if db.path != "/cloud_admin_e2e" {
+        let suffix = std.text.strip_prefix(db.path,"/cloud_admin_e2e_") catch { _ => return refused }
+        let bytes: [u8] = suffix
+        if bytes.len() == 0 { return refused }
+        for b in bytes { if !std.text.is_ascii_alnum(b) && b != '-' && b != '_' { return refused } }
+    }
+    ""
+}
+
+// Decode operator configuration as text only. Never dial or register a peer.
+fn discovery_servers(raw: Option<str>, stun: bool) -> Option<Vec<str>> {
+    let out: Vec<str> = []
+    let max = if stun { 8u64 } else { 4u64 }
+    for item in std.text.split(raw ?? "",",") {
+        let value = trimmed(item)
+        if value == "" { continue }
+        if value.len() > 2048 { return .None }
+        let text = value.clone()
+        if stun {
+            let host = std.text.strip_prefix(value,"stun:") catch { _ => return .None }
+            if clipped(value,2048,true) is .None || host.contains("/") { return .None }
+            text = "udp://$host"
+        }
+        let u = std.url.parse(text) catch { _ => return .None }
+        if u.host == "" || u.userinfo != "" || u.query is .Some(_) || u.fragment is .Some(_) { return .None }
+        let name = value.clone()
+        if stun {
+            if u.port == .Some(0) { return .None }
+        } else {
+            if u.scheme != "https" || u.path != "/" { return .None }
+            name = std.text.strip_suffix(u.text,"/") ?? u.text.clone()
+        }
+        if !out.contains(name) { out.push(name.clone()) }
+        if out.len() > max { return .None }
+    }
+    .Some(out)
 }
