@@ -1,5 +1,17 @@
 {
   "unit": [
+    "config.test.ts::jwks_policy_default_skips_startup_reload",
+    "config.test.ts::jwks_policy_maps_env_values",
+    "config.test.ts::libsql_urls_select_sqlite_backend_and_require_a_token",
+    "config.test.ts::connect_options_redact_remote_auth_tokens_in_debug_output",
+    "config.test.ts::local_development_keeps_loopback_defaults",
+    "config.test.ts::local_storage_is_explicit_and_exclusive_with_s3",
+    "config.test.ts::platform_port_and_explicit_bind",
+    "config.test.ts::railway_rules_bind_port_and_origin",
+    "config.test.ts::sqlite_urls_select_the_embedded_backend",
+    "config.test.ts::temporary_log_approval_is_explicit_and_disabled_by_default",
+    "config.test.ts::validates_origin_and_credentials",
+    "config.test.ts::relay_configuration_only_accepts_bounded_operator_https_origins",
     "contracts.test.ts::cursors_and_ids_are_bounded_to_the_wire_alphabet",
     "contracts.test.ts::page_shape_is_checked_before_forwarding",
     "contracts.test.ts::library_paths",
