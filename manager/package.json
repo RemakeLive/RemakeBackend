@@ -1,6 +1,6 @@
 {
   "name": "@remakelive/manager",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "exports": {
@@ -11,6 +11,10 @@
     "./host/v1": {
       "types": "./dist/bridge/host-v1.d.ts",
       "import": "./dist/bridge/host-v1.js"
+    },
+    "./editor/v1": {
+      "types": "./dist/bridge/editor-v1.d.ts",
+      "import": "./dist/bridge/editor-v1.js"
     }
   },
   "engines": {
