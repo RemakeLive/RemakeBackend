@@ -1,14 +1,23 @@
-.PHONY: build test check provider-test
+.PHONY: build test check hosted-check provider-test
+MODE ?= sqlite
+ifeq ($(MODE),hosted)
+FLAGS := --no-default-features --features hosted
+else ifneq ($(MODE),sqlite)
+$(error choose MODE=sqlite or MODE=hosted)
+endif
 build:
-	cd minimal && cargo build --locked
+	cd minimal && cargo build --locked $(FLAGS)
 test: build
-	cd minimal && cargo test --locked
+	cd minimal && cargo test --locked $(FLAGS)
 	cd minimal && python3 tests/contract.py
 	cd minimal && python3 tests/entry.py
+	cd minimal && python3 tests/modes.py $(MODE)
 check: test
 	cd minimal && cargo fmt --check
-	cd minimal && cargo clippy --locked --all-targets -- -D warnings
-	cd minimal && cargo tree --locked -e normal,build --prefix none > target/packages.txt
+	cd minimal && cargo clippy --locked $(FLAGS) --all-targets -- -D warnings
+	cd minimal && cargo tree --locked $(FLAGS) -e normal,build --prefix none > target/packages.txt
 	! grep -Ei '^(tiktools|ttl-|tiktok)' minimal/target/packages.txt
+hosted-check:
+	$(MAKE) check MODE=hosted
 provider-test:
 	cd minimal/providers && cargo test --locked

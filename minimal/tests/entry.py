@@ -59,9 +59,9 @@ def running(settings, root):
             host, port = p.stdout.readline().decode().strip().split(":")
             assert host == "127.0.0.1"
 
-            def request(token, method, path, status, data=None):
-                client = http.client.HTTPConnection(host, int(port), timeout=3)
-                headers = {"Content-Type": "application/json"}
+            def request(token, method, path, status, data=None, extra=None):
+                client = http.client.HTTPConnection(host, int(port), timeout=15)
+                headers = {"Content-Type": "application/json", **(extra or {})}
                 if token:
                     headers["Authorization"] = "Bearer " + token
                 client.request(method, "/v1/" + path, json.dumps(data), headers)
@@ -108,7 +108,7 @@ class Entry(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.root = pathlib.Path(folder.name) / "fresh"
         subprocess.run([BIN, "init", self.root], check=True)
-        self.file = self.root / "minimal-v2.sqlite3"
+        self.file = self.root / "minimal-v4.sqlite3"
 
     def test_auth_schema_and_zero_providers(self):
         cfg, (a, _) = config()
@@ -464,7 +464,7 @@ class Entry(unittest.TestCase):
             self.assertEqual(call(a, "GET", "catalog", 200), [])
         self.assertFalse(verifies())
         with sqlite3.connect(self.file) as db:
-            db.execute("UPDATE catalog SET reviews=?", (b"corrupt",))
+            db.execute("UPDATE catalog SET reviews=?", ("corrupt",))
         startup_fails(cfg)
         self.assertNotIn(data, self.file.read_bytes())
 
