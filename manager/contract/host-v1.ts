@@ -1,11 +1,12 @@
 import { safeParse } from 'valibot';
-import { exactOrigin, RequestSchema, respond, type ManagerAdapter } from './v1.ts';
+import { DismissSchema, exactOrigin, RequestSchema, respond, type ManagerAdapter } from './v1.ts';
 
 /** Register before setting the frame's src, and dispose when closing the modal. */
 export function attachManagerHost(options: {
   frame: HTMLIFrameElement;
   managerOrigin: string;
   adapter: ManagerAdapter;
+  onDismiss?: () => void;
 }): () => void {
   const { frame, adapter } = options;
   const origin = exactOrigin(options.managerOrigin);
@@ -17,6 +18,10 @@ export function attachManagerHost(options: {
   async function receive(event: MessageEvent<unknown>) {
     const source = frame.contentWindow;
     if (!source || event.origin !== origin || event.source !== source) return;
+    if (safeParse(DismissSchema, event.data).success) {
+      options.onDismiss?.();
+      return;
+    }
     const parsed = safeParse(RequestSchema, event.data);
     if (!parsed.success || pending.size >= limit || pending.has(parsed.output.requestId)) return;
     const request = parsed.output;

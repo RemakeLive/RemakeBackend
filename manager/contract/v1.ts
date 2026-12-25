@@ -65,6 +65,8 @@ export const ResponseSchema = v.variant('status', [
     code: v.picklist(['unavailable', 'unauthorized', 'failed']),
   }),
 ]);
+export const DismissSchema = v.strictObject({ protocol: v.literal(PROTOCOL), type: v.literal('dismiss') });
+export type ManagerDismiss = v.InferOutput<typeof DismissSchema>;
 export type ManagerRequest = v.InferOutput<typeof RequestSchema>;
 export type ManagerResponse = v.InferOutput<typeof ResponseSchema>;
 export type ErrorCode = Extract<ManagerResponse, { status: 'error' }>['code'];

@@ -52,7 +52,7 @@ test.describe('standalone Manager', () => {
   });
 });
 
-test('runs the same built Vue app inside an isolated iframe using the shared host adapter', async ({ page }, info) => {
+test('runs the bundle inside an isolated iframe and dismisses only after child controls handle Escape', async ({ page }, info) => {
   const result = await build({
     configFile: false, logLevel: 'silent',
     build: { write: false, lib: { entry: 'tests/host.ts', formats: ['es'] } },
@@ -77,7 +77,7 @@ test('runs the same built Vue app inside an isolated iframe using the shared hos
   try {
     const address = parent.address();
     if (!address || typeof address === 'string') throw new Error('Missing test parent address.');
-    const origin = `http://127.0.0.1:${address.port}`;
+    const origin = `http://localhost:${address.port}`;
     embedded = await start(process.execPath, ['server/serve.ts', '--embed', origin]);
     await page.goto(origin);
     const frame = page.frameLocator('iframe[title="Manager"]');
@@ -86,6 +86,32 @@ test('runs the same built Vue app inside an isolated iframe using the shared hos
     await expect(frame.getByText('Stream clock')).toBeVisible();
     await expect(frame.getByRole('button', { name: 'Edit documents' })).toHaveCount(0);
     await page.screenshot({ path: info.outputPath('embedded.png'), animations: 'disabled' });
+
+    const managerOrigin = embedded.address;
+    await page.evaluate(({ protocol, managerOrigin }) => {
+      const sender = document.querySelector('iframe')?.contentWindow;
+      const dismiss = { protocol, type: 'dismiss' };
+      const untrusted = [
+        { origin: managerOrigin, source: window, data: dismiss },
+        { origin: location.origin, source: sender, data: dismiss },
+        { origin: managerOrigin, source: sender, data: { ...dismiss, action: 'anything' } },
+      ];
+      for (const message of untrusted) window.dispatchEvent(new MessageEvent('message', message));
+    }, { protocol: PROTOCOL, managerOrigin });
+    await expect(frame.getByText('Stream clock')).toBeVisible();
+
+    await frame.getByRole('button', { name: /Stream clock/ }).click();
+    await frame.getByRole('button', { name: 'Close details' }).press('Escape');
+    await expect(frame.getByRole('dialog')).toHaveCount(0);
+    await expect(frame.getByText('Stream clock')).toBeVisible();
+
+    const search = frame.getByRole('searchbox');
+    await search.fill('clock');
+    await search.press('Escape');
+    await expect(search).toHaveValue('');
+    await expect(frame.getByText('Stream clock')).toBeVisible();
+    await search.press('Escape');
+    await expect(page.locator('iframe[title="Manager"]')).toHaveCount(0);
   } finally {
     await stop(embedded?.process);
     parent.close();

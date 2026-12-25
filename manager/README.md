@@ -56,7 +56,7 @@ The existing automation profile is supported. The additional private and hosted 
 
 Build once and archive it with `npm pack`. The package includes the frontend in `dist/` and exports the bridge runtime and type declarations. Pin the source commit and the package SHA-256 in the consuming build. Package versions alone cannot identify experiment builds.
 
-1. Serve `dist/index.html` and `dist/assets/` from a dedicated origin distinct from the TikTools parent. Serve `manager-embed.json` next to the index with exactly `{ "parentOrigin": "http://127.0.0.1:43100" }`, replacing the example with the exact trusted parent origin. Use `frame-ancestors` with that parent and a CSP limited to the bundled code and styles. The standalone web gateway is optional in this mode. For a local browser trial, `npm run serve -- --embed http://127.0.0.1:43100` serves the exact configuration and policy.
+1. Serve `dist/index.html` and `dist/assets/` from a dedicated origin distinct from the TikTools parent. For a loopback trial, use `localhost` for the parent and `127.0.0.1` for the iframe so host-scoped cookies stay separate. Serve `manager-embed.json` next to the index with exactly `{ "parentOrigin": "http://127.0.0.1:43100" }`, replacing the example with the exact trusted parent origin. Use `frame-ancestors` with that parent and a CSP limited to the bundled code and styles. The standalone web gateway is optional in this mode. For a local browser trial, `npm run serve -- --embed http://127.0.0.1:43100` serves the exact configuration and policy.
 2. Use the existing TikTools modal with a titled iframe and `sandbox="allow-scripts allow-same-origin"`. Keep the iframe on its dedicated origin. Attach the parent listener before assigning the exact pinned asset URL and dispose it when the modal closes. The packaged WebView must enforce that the iframe has no native IPC access. Verify that property on each supported native platform.
 3. In TikTools, implement the fixed `ManagerAdapter` using existing validated, capability-scoped data sources. The Manager displays only the domains the adapter enables.
 
@@ -64,9 +64,9 @@ Build once and archive it with `npm pack`. The package includes the frontend in 
 import type { ManagerAdapter } from '@remakelive/manager/contract/v1';
 import { attachManagerHost } from '@remakelive/manager/host/v1';
 
-function mountManager(frame: HTMLIFrameElement, managerUrl: URL, adapter: ManagerAdapter) {
+function mountManager(frame: HTMLIFrameElement, managerUrl: URL, adapter: ManagerAdapter, close: () => void) {
   // managerUrl comes from the packaged asset host configured by TikTools.
-  const dispose = attachManagerHost({ frame, managerOrigin: managerUrl.origin, adapter });
+  const dispose = attachManagerHost({ frame, managerOrigin: managerUrl.origin, adapter, onDismiss: close });
   frame.src = managerUrl.href;
   return dispose;
 }
@@ -81,6 +81,7 @@ The protocol accepts concrete HTTP(S) origins. Hosts with opaque serialized orig
 - `capabilities(): Promise<Capabilities>` reports four boolean domains, `actions`, `conditions`, `profiles` and `plugins`.
 - `list(domain: Domain): Promise<List>` returns `{ domain, entries }` with unique opaque IDs per domain and at most 128 entries. Hosts with longer collections need a separately versioned paging contract.
 - Requests use `{ protocol: "remakelive.manager/v1", type: "request", requestId, operation }`. Only `operation: "capabilities"` and `operation: "list"` are recognized. A list request adds a single `domain` key. Replies match a v4 UUID and contain either the matching successful operation and validated data or one fixed error code.
+- The child can send the payload-free `{ protocol: "remakelive.manager/v1", type: "dismiss" }` after an unhandled Escape. Child dialogs and search controls consume Escape first. The host may handle the separately exported `DismissSchema` after the same origin and frame checks, then close its modal and restore focus. Hosts that only handle catalog requests can continue ignoring it.
 - The parent checks the message origin and exact iframe window before validating a request. The child checks the pinned parent origin and exact parent window, correlates every response and times out after seven seconds. The source-level host adapter rechecks capabilities before each list read.
 
 ### Projection from existing sources

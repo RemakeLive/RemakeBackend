@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import test from 'node:test';
 import { safeParse } from 'valibot';
 import {
-  ListSchema, PROTOCOL, RequestSchema, ResponseSchema, domains, exactOrigin, respond,
+  DismissSchema, ListSchema, PROTOCOL, RequestSchema, ResponseSchema, domains, exactOrigin, respond,
 } from '../contract/v1.ts';
 import { fixtureAdapter } from '../server/fixtures.ts';
 import { backendAdapters, projectReviewedCatalog } from '../server/backend.ts';
@@ -34,6 +34,13 @@ test('unknown operations and fields cannot add commands, credentials or routes',
     { ...request, requestId: 'anything' },
   ];
   for (const invalid of candidates) assert.equal(safeParse(RequestSchema, invalid).success, false);
+});
+
+test('a dismissal is a dedicated, payload-free message', () => {
+  const dismiss = { protocol: PROTOCOL, type: 'dismiss' };
+  assert.equal(safeParse(DismissSchema, dismiss).success, true);
+  assert.equal(safeParse(RequestSchema, dismiss).success, false);
+  assert.equal(safeParse(DismissSchema, { ...dismiss, action: 'anything' }).success, false);
 });
 
 test('catalog entries reject raw configs, duplicate identifiers and invalid versions', async () => {

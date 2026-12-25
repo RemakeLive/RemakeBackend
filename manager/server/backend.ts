@@ -18,7 +18,7 @@ const ReviewedListing = v.strictObject({
   artifact: v.string(),
   review: v.strictObject({
     approved: v.literal(true),
-    signature: lowerHex(128),
+    signature: v.pipe(v.string(), v.regex(/^[a-fA-F0-9]{128}$/)),
     release: v.strictObject({
       publisher: component, plugin: component, version: v.strictTuple([u32, u32, u32]),
       commit: lowerHex(40), sha256: lowerHex(64),

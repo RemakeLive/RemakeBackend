@@ -1,7 +1,7 @@
 import * as v from 'valibot';
 import {
   ManagerError, PROTOCOL, ResponseSchema, exactOrigin,
-  type ManagerAdapter, type ManagerRequest, type ManagerResponse,
+  type ManagerAdapter, type ManagerDismiss, type ManagerRequest, type ManagerResponse,
 } from '../contract/v1.ts';
 
 const timeout = 7000;
@@ -77,6 +77,17 @@ function embeddedRequest(origin: string, request: ManagerRequest): Promise<unkno
   });
 }
 
+function enableFrameDismiss(origin: string) {
+  const dismiss: ManagerDismiss = { protocol: PROTOCOL, type: 'dismiss' };
+  window.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !event.isTrusted || event.defaultPrevented || event.isComposing || event.repeat) return;
+    // Native dialogs consume Escape via a cancel event after keydown.
+    if (document.querySelector('dialog[open]')) return;
+    event.preventDefault();
+    window.parent.postMessage(dismiss, origin);
+  });
+}
+
 export async function connectManager(): Promise<ManagerAdapter> {
   if (window.parent === window) return connect(request => postManagerRequest('./manager-api/v1/request', request));
 
@@ -89,5 +100,6 @@ export async function connectManager(): Promise<ManagerAdapter> {
   const { parentOrigin } = v.parse(responseSchema, await response.json());
   const origin = exactOrigin(parentOrigin);
   if (window.location.origin === origin) throw new ManagerError('unavailable');
+  enableFrameDismiss(origin);
   return connect(request => embeddedRequest(origin, request));
 }

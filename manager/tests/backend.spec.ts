@@ -8,7 +8,7 @@ import { start, stop } from './process.ts';
 const binary = process.env.MANAGER_BACKEND_BINARY;
 const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');
 
-test('loads a reviewed release from the real minimal backend with a server-held bearer', async ({ page }, info) => {
+test('loads an uppercase-signed release from the real minimal backend with a server-held bearer', async ({ page }, info) => {
   test.skip(!binary, 'Set MANAGER_BACKEND_BINARY to the built minimal-cloud executable.');
   if (!binary) return;
 
@@ -34,7 +34,7 @@ test('loads a reviewed release from the real minimal backend with a server-held 
       sha256: sha256('inert manager test fixture'),
     };
     const signedBytes = Buffer.from('minimal-cloud/release/v1\0' + JSON.stringify(release));
-    const signature = sign(null, signedBytes, keys.privateKey).toString('hex');
+    const signature = sign(null, signedBytes, keys.privateKey).toString('hex').toUpperCase();
     const review = { release, signature, approved: true };
     const catalog_sha256 = execFileSync(binary, ['review', store], {
       input: JSON.stringify({ publishers, reviews: [review] }), encoding: 'utf8', timeout: 3000,
