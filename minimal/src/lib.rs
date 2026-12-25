@@ -20,12 +20,56 @@ pub enum Theme {
     System,
 }
 
+/// Portable values only. Secret variables must never be submitted.
+#[derive(Serialize, Deserialize, JsonSchema, Clone)]
+#[serde(untagged)]
+pub enum Variable {
+    Boolean(bool),
+    Integer(#[schemars(range(min=-9007199254740991i64,max=MAX_REVISION))] i64),
+    Text(#[schemars(length(max=MAX_TEXT))] String),
+    List(#[schemars(length(max = 16))] Vec<Item>),
+}
+
+#[derive(Serialize, Deserialize, JsonSchema, Clone)]
+pub struct Item(#[schemars(length(max = 32))] String);
+
+impl Variable {
+    fn valid(&self) -> bool {
+        match self {
+            Self::Boolean(_) => true,
+            Self::Integer(n) => n.unsigned_abs() <= MAX_REVISION,
+            Self::Text(s) => s.chars().count() <= MAX_TEXT && !s.contains('\0'),
+            Self::List(items) => {
+                items.len() <= 16
+                    && items
+                        .iter()
+                        .all(|i| i.0.chars().count() <= 32 && !i.0.contains('\0'))
+            }
+        }
+    }
+}
+
 /// The complete document registry. IDs retain their document type across edits.
 #[derive(Serialize, Deserialize, JsonSchema, Clone)]
 #[serde(tag = "schema", deny_unknown_fields)]
 pub enum Document {
     #[serde(rename = "preferences/v1")]
     Preferences { theme: Theme, reduced_motion: bool },
+    /// Desired state only. Does not grant installation or execution authority.
+    #[serde(rename = "plugin-selection/v1")]
+    PluginSelection {
+        #[schemars(regex(pattern = r"^[a-z][a-z0-9._-]{1,127}$"))]
+        plugin_id: String,
+        #[schemars(length(min = 5, max = 128))]
+        version: String,
+        enabled: bool,
+    },
+    #[serde(rename = "variable/v1")]
+    Variable {
+        #[schemars(regex(pattern = r"^[A-Za-z_][A-Za-z0-9_.-]{0,63}$"))]
+        name: String,
+        value: Variable,
+    },
     #[serde(rename = "note/v1")]
     Note {
         #[schemars(length(min = 1, max = MAX_TEXT))]
@@ -43,6 +87,25 @@ impl Document {
     pub fn valid(&self) -> bool {
         match self {
             Self::Preferences { .. } => true,
+            Self::PluginSelection {
+                plugin_id, version, ..
+            } => {
+                (2..=128).contains(&plugin_id.len())
+                    && plugin_id.as_bytes()[0].is_ascii_lowercase()
+                    && plugin_id.bytes().all(|b| {
+                        b.is_ascii_lowercase() || b.is_ascii_digit() || b"._-".contains(&b)
+                    })
+                    && version.len() <= 128
+                    && semver::Version::parse(version).is_ok()
+            }
+            Self::Variable { name, value } => {
+                (1..=64).contains(&name.len())
+                    && (name.as_bytes()[0].is_ascii_alphabetic() || name.starts_with('_'))
+                    && name
+                        .bytes()
+                        .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b))
+                    && value.valid()
+            }
             Self::Note { text } | Self::Task { title: text, .. } => {
                 !text.trim().is_empty() && text.chars().count() <= MAX_TEXT && !text.contains('\0')
             }
@@ -72,6 +135,7 @@ pub struct Record {
 #[derive(Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Snapshot {
+    #[schemars(regex(pattern = r"^[a-z][a-z0-9-]{0,63}$"))]
     pub owner: String,
     #[schemars(length(min = 1, max = MAX_RECORDS))]
     pub records: Vec<Record>,

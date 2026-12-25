@@ -33,6 +33,57 @@
           },
           {
             "additionalProperties": false,
+            "description": "Desired state only. Does not grant installation or execution authority.",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "plugin_id": {
+                "pattern": "^[a-z][a-z0-9._-]{1,127}$",
+                "type": "string"
+              },
+              "schema": {
+                "const": "plugin-selection/v1",
+                "type": "string"
+              },
+              "version": {
+                "maxLength": 128,
+                "minLength": 5,
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema",
+              "plugin_id",
+              "version",
+              "enabled"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,63}$",
+                "type": "string"
+              },
+              "schema": {
+                "const": "variable/v1",
+                "type": "string"
+              },
+              "value": {
+                "$ref": "#/$defs/Variable"
+              }
+            },
+            "required": [
+              "schema",
+              "name",
+              "value"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
             "properties": {
               "schema": {
                 "const": "note/v1",
@@ -75,6 +126,10 @@
           }
         ]
       },
+      "Item": {
+        "maxLength": 32,
+        "type": "string"
+      },
       "Record": {
         "additionalProperties": false,
         "properties": {
@@ -103,6 +158,7 @@
         "additionalProperties": false,
         "properties": {
           "owner": {
+            "pattern": "^[a-z][a-z0-9-]{0,63}$",
             "type": "string"
           },
           "records": {
@@ -127,6 +183,31 @@
           "system"
         ],
         "type": "string"
+      },
+      "Variable": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "format": "int64",
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          {
+            "maxLength": 512,
+            "type": "string"
+          },
+          {
+            "items": {
+              "$ref": "#/$defs/Item"
+            },
+            "maxItems": 16,
+            "type": "array"
+          }
+        ],
+        "description": "Portable values only. Secret variables must never be submitted."
       }
     },
     "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -231,6 +312,10 @@
   },
   "document": {
     "$defs": {
+      "Item": {
+        "maxLength": 32,
+        "type": "string"
+      },
       "Theme": {
         "enum": [
           "light",
@@ -238,6 +323,31 @@
           "system"
         ],
         "type": "string"
+      },
+      "Variable": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "format": "int64",
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          {
+            "maxLength": 512,
+            "type": "string"
+          },
+          {
+            "items": {
+              "$ref": "#/$defs/Item"
+            },
+            "maxItems": 16,
+            "type": "array"
+          }
+        ],
+        "description": "Portable values only. Secret variables must never be submitted."
       }
     },
     "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -261,6 +371,57 @@
           "schema",
           "theme",
           "reduced_motion"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "description": "Desired state only. Does not grant installation or execution authority.",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "plugin_id": {
+            "pattern": "^[a-z][a-z0-9._-]{1,127}$",
+            "type": "string"
+          },
+          "schema": {
+            "const": "plugin-selection/v1",
+            "type": "string"
+          },
+          "version": {
+            "maxLength": 128,
+            "minLength": 5,
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "plugin_id",
+          "version",
+          "enabled"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,63}$",
+            "type": "string"
+          },
+          "schema": {
+            "const": "variable/v1",
+            "type": "string"
+          },
+          "value": {
+            "$ref": "#/$defs/Variable"
+          }
+        },
+        "required": [
+          "schema",
+          "name",
+          "value"
         ],
         "type": "object"
       },
@@ -337,6 +498,57 @@
           },
           {
             "additionalProperties": false,
+            "description": "Desired state only. Does not grant installation or execution authority.",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "plugin_id": {
+                "pattern": "^[a-z][a-z0-9._-]{1,127}$",
+                "type": "string"
+              },
+              "schema": {
+                "const": "plugin-selection/v1",
+                "type": "string"
+              },
+              "version": {
+                "maxLength": 128,
+                "minLength": 5,
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema",
+              "plugin_id",
+              "version",
+              "enabled"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,63}$",
+                "type": "string"
+              },
+              "schema": {
+                "const": "variable/v1",
+                "type": "string"
+              },
+              "value": {
+                "$ref": "#/$defs/Variable"
+              }
+            },
+            "required": [
+              "schema",
+              "name",
+              "value"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
             "properties": {
               "schema": {
                 "const": "note/v1",
@@ -379,6 +591,10 @@
           }
         ]
       },
+      "Item": {
+        "maxLength": 32,
+        "type": "string"
+      },
       "Theme": {
         "enum": [
           "light",
@@ -386,6 +602,31 @@
           "system"
         ],
         "type": "string"
+      },
+      "Variable": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "format": "int64",
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          {
+            "maxLength": 512,
+            "type": "string"
+          },
+          {
+            "items": {
+              "$ref": "#/$defs/Item"
+            },
+            "maxItems": 16,
+            "type": "array"
+          }
+        ],
+        "description": "Portable values only. Secret variables must never be submitted."
       }
     },
     "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -441,6 +682,57 @@
           },
           {
             "additionalProperties": false,
+            "description": "Desired state only. Does not grant installation or execution authority.",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "plugin_id": {
+                "pattern": "^[a-z][a-z0-9._-]{1,127}$",
+                "type": "string"
+              },
+              "schema": {
+                "const": "plugin-selection/v1",
+                "type": "string"
+              },
+              "version": {
+                "maxLength": 128,
+                "minLength": 5,
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema",
+              "plugin_id",
+              "version",
+              "enabled"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,63}$",
+                "type": "string"
+              },
+              "schema": {
+                "const": "variable/v1",
+                "type": "string"
+              },
+              "value": {
+                "$ref": "#/$defs/Variable"
+              }
+            },
+            "required": [
+              "schema",
+              "name",
+              "value"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
             "properties": {
               "schema": {
                 "const": "note/v1",
@@ -483,6 +775,10 @@
           }
         ]
       },
+      "Item": {
+        "maxLength": 32,
+        "type": "string"
+      },
       "Theme": {
         "enum": [
           "light",
@@ -490,6 +786,31 @@
           "system"
         ],
         "type": "string"
+      },
+      "Variable": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "format": "int64",
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          {
+            "maxLength": 512,
+            "type": "string"
+          },
+          {
+            "items": {
+              "$ref": "#/$defs/Item"
+            },
+            "maxItems": 16,
+            "type": "array"
+          }
+        ],
+        "description": "Portable values only. Secret variables must never be submitted."
       }
     },
     "$schema": "https://json-schema.org/draft/2020-12/schema",
