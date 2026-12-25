@@ -18,7 +18,7 @@ Add the following object to a private configuration generated with `config hoste
 ```
 
 - A single lowercase DNS label under turso.io is accepted with libsql or HTTPS scheme. The libsql scheme is normalized to HTTPS before either adapter sees it.
-- For a self-hosted test gateway use HTTPS on 127.0.0.1 with an explicit nonzero port and a trusted certificate valid for that IP. The same certificate verification applies. Plain HTTP, arbitrary domains, paths, trailing slashes, embedded credentials, fragments and query parameters are refused.
+- For a self-hosted test gateway use HTTPS on 127.0.0.1 with an explicit nonzero, non-default port such as 9443 and a trusted certificate valid for that IP. The URL parser normalizes HTTPS port 443 away, so both 443 and an omitted port are rejected. The same certificate verification applies. Plain HTTP, arbitrary domains, paths, trailing slashes, embedded credentials, fragments and query parameters are refused.
 - Keep tokens in private JSON on stdin. They must contain 32–8192 visible ASCII characters. The backend uses the pinned libSQL client's native TLS trust store. Trust only an operator-reviewed database service and its Hrana routing. The driver can use a server-provided base URL. Enforce trusted HTTPS destinations with network egress policy. There is no independent application-level pin on the server's routing responses.
 
 ## Initialize and run

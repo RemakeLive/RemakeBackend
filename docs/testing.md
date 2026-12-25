@@ -15,8 +15,8 @@ Each build replaces the debug executable. Do not run the builds concurrently in 
 
 | Evidence | Scope |
 |---|---|
-| [SQLite](evidence/sqlite.log) | One Rust unit test, schema and OpenAPI byte checks, ten data process tests, three private profile and CLI tests, fmt, Clippy and dependency check |
-| [Hosted libSQL](evidence/hosted.log) | Same tests plus three hosted tests covering separate UUIDs, restart, password rejection, session expiry, revocation, throttling, missing auth storage and gateway configuration |
+| [SQLite](evidence/sqlite.log) | One Rust unit test, schema and OpenAPI byte checks, ten data process tests, four private profile and CLI tests, including same-config restore with a pinned catalog, fmt, Clippy and dependency check |
+| [Hosted libSQL](evidence/hosted.log) | Same tests plus four hosted tests covering Unicode password length, partial provisioning after a simulated storage failure, separate UUIDs, restart, password rejection, session expiry, revocation, throttling, missing auth storage and gateway configuration |
 | [Provider](evidence/provider.log) | One opt-in signed synthetic lifecycle using the original provider SDK. Run make provider-test separately with Git access to the SDK and host. |
 | [App SDK](evidence/sdk.log) | One actual loopback round trip with [app 7dc733b](https://github.com/RemakeLive/TikTools-app/tree/7dc733b6f18a898a2529296e01c9f1fca1c74806/crates/tiktools-minimal-cloud) using the previously built local_roundtrip test and preferences example. MINIMAL_CLOUD_BIN pointed at the new SQLite debug executable. This exercises automation. New native profile integration belongs to [#529](https://github.com/RemakeLive/TikTools-app/pull/529). |
 | [Remote adapter fixture](evidence/sqld.log) | An explicit adapter test and a CLI/HTTP test. Both need a separate authenticated loopback daemon. |

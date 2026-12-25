@@ -282,7 +282,12 @@ async fn serve(state: App, port: u16, host: Option<String>) -> ResultBox<()> {
 }
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> std::process::ExitCode {
-    if cli::run().await.is_err() {
+    if let Err(_error) = cli::run().await {
+        #[cfg(feature = "hosted")]
+        if let Some(partial) = _error.downcast_ref::<hosted::ProvisioningIncomplete>() {
+            eprintln!("{partial}");
+            return std::process::ExitCode::from(2);
+        }
         eprintln!("operation failed, check command, profile, credentials and storage. See --help");
         return std::process::ExitCode::FAILURE;
     }

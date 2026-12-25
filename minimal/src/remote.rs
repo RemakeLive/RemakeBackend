@@ -193,6 +193,8 @@ mod tests {
             ("https://127.0.0.1:9443", true),
             ("http://127.0.0.1:9443", false),
             ("https://127.0.0.1:0", false),
+            ("https://127.0.0.1:443", false),
+            ("https://127.0.0.1", false),
             ("https://a.b.turso.io", false),
             ("https://a.turso.io/path", false),
             ("https://user@a.turso.io", false),

@@ -25,6 +25,21 @@ pub struct Credentials {
     password: String,
 }
 
+/// Only this error may reach the terminal. It contains no account input or adapter diagnostics.
+#[derive(Debug)]
+pub struct ProvisioningIncomplete(String);
+
+impl std::fmt::Display for ProvisioningIncomplete {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "Account {} created. Signup session revocation unconfirmed. Do not retry user-add.",
+            self.0
+        )
+    }
+}
+impl std::error::Error for ProvisioningIncomplete {}
+
 impl Hosted {
     pub async fn open(
         root: &std::path::Path,
@@ -72,7 +87,7 @@ impl Hosted {
         })
     }
     pub async fn provision(&self, input: Credentials) -> ResultBox<String> {
-        if input.password.len() < 12 {
+        if input.password.chars().count() < 12 {
             return Err("password too short".into());
         }
         let result = self
@@ -86,11 +101,16 @@ impl Hosted {
                 true,
             )
             .await?;
-        self.auth
+        let owner = format!("u-{}", result.user.id);
+        match self
+            .auth
             .sessions()
             .revoke_token(&result.session_token)
-            .await?;
-        Ok(format!("u-{}", result.user.id))
+            .await
+        {
+            Ok(1) => Ok(owner),
+            _ => Err(ProvisioningIncomplete(owner).into()),
+        }
     }
     pub async fn resolve(&self, headers: &HeaderMap) -> Result<(Arc<Account>, u64), Code> {
         bearer(headers)?;

@@ -10,7 +10,7 @@ spec = json.loads((here.parent / "minimal/openapi.json").read_text())
 entry = (evidence / "entry.log").read_text()
 assert "Ran 10 tests" in entry and "\nOK\n" in entry
 sessions = (evidence / "sessions.log").read_text()
-assert "Ran 6 tests" in sessions and "\nOK\n" in sessions
+assert "Ran 8 tests" in sessions and "\nOK\n" in sessions
 for path, operations in spec["paths"].items():
     for method, operation in operations.items():
         if method == "parameters":

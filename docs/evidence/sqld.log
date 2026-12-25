@@ -1,10 +1,10 @@
 make build MODE=hosted
 make[1]: Entering directory '/workspace/RemakeBackend'
 cd minimal && cargo build --locked --no-default-features --features hosted
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.32s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.22s
 make[1]: Leaving directory '/workspace/RemakeBackend'
 cd minimal && python3 tests/sqld.py "/workspace/tools/sqld"
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.66s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.25s
      Running tests/sqld.rs (target/debug/build/minimal-cloud/13e3424ef39630b7/out/sqld-13e3424ef39630b7)
 
 running 1 test
@@ -14,7 +14,7 @@ Remote identity and session resolved
 Remote transaction, verified backup, isolation, catalog and revocation passed
 test loopback_sqld ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.75s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.77s
 
 cd minimal && python3 tests/sqld.py "/workspace/tools/sqld" runtime
 Untrusted certificate, plaintext, invalid credential and wrong mode refused

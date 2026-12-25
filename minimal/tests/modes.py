@@ -11,17 +11,25 @@ import unittest
 from entry import BIN, DOC, config, server, write
 
 
+def input_values(data):
+    if isinstance(data, dict):
+        for value in data.values():
+            yield from input_values(value)
+    elif isinstance(data, list):
+        for value in data:
+            yield from input_values(value)
+    elif isinstance(data, str) and len(data) > 10:
+        yield data.encode()
+        yield json.dumps(data)[1:-1].encode()
+
+
 def cli(*args, data=None, ok=True):
     run = subprocess.run(
         [BIN, *args], input=json.dumps(data).encode(), capture_output=True, timeout=30
     )
     if (run.returncode == 0) != ok or (not ok and run.stdout):
         raise AssertionError((args[0], run.returncode, run.stderr[:100]))
-    if data and any(
-        value.encode() in run.stderr
-        for value in json.dumps(data).split('"')
-        if len(value) > 10
-    ):
+    if any(value in run.stderr for value in input_values(data)):
         raise AssertionError("sensitive diagnostic")
     return run.stdout
 
@@ -84,6 +92,28 @@ class Local(unittest.TestCase):
             call(None, "PUT", "documents/ui", 409, write(DOC))
             call(None, "DELETE", "documents/ui?expected_revision=1", 204)
 
+    def test_same_config_restore_with_pinned_catalog(self):
+        review = dict(publishers={}, reviews=[])
+        pin = cli("review", self.root, data=review).decode().strip()
+        cfg = dict(self.cfg, catalog_sha256=pin)
+        with server(cfg, self.root) as call:
+            call(None, "PUT", "documents/ui", 200, write(DOC))
+        backup = json.loads(cli("backup-export", self.root, data=dict(config=cfg)))
+        dest = self.root.parent / "restore"
+        cli("init", dest, "local", data=cfg)
+        cli("backup-import", dest, data=dict(config=cfg, backup=backup))
+        self.assertEqual(
+            json.loads(cli("backup-export", dest, data=dict(config=cfg))), backup
+        )
+        # Documents carry no publisher approval. Require explicit review on the new store.
+        for command in ("check", "serve"):
+            cli(command, dest, data=cfg, ok=False)
+        cli("review", dest, data=review)
+        cli("check", dest, data=cfg)
+        with server(cfg, dest) as call:
+            self.assertEqual(call(None, "GET", "backup", 200), backup)
+            self.assertEqual(call(None, "GET", "catalog", 200), [])
+
     def test_reviewed_upgrade(self):
         with server(self.cfg, self.root) as call:
             record = call(None, "PUT", "documents/ui", 200, write(DOC))
@@ -107,6 +137,36 @@ class Hosted(unittest.TestCase):
         cli("init", self.root, "hosted", data=self.cfg)
         cli("check", self.root, data=self.cfg)
         cli("migrate", self.root, data=self.cfg)
+
+    def test_unicode_password_and_partial_cleanup(self):
+        credentials = dict(email="operator@example.invalid", password="é" * 11)
+        request = dict(config=self.cfg, credentials=credentials)
+        cli("user-add", self.root, data=request, ok=False)
+        file = self.root / "minimal-v4.sqlite3"
+        with sqlite3.connect(file) as db:
+            self.assertEqual(db.execute("SELECT count(*) FROM user").fetchone()[0], 0)
+            # Simulate storage failure after Better Auth commits the new identity.
+            db.execute(
+                "CREATE TRIGGER cleanup_failure BEFORE DELETE ON session BEGIN SELECT RAISE(ABORT,'test cleanup failure'); END"
+            )
+        credentials["password"] = "é" * 12
+        result = subprocess.run(
+            [BIN, "user-add", self.root],
+            input=json.dumps(request).encode(),
+            capture_output=True,
+            timeout=30,
+        )
+        with sqlite3.connect(file) as db:
+            owner = "u-" + db.execute("SELECT id FROM user").fetchone()[0]
+            self.assertEqual(
+                db.execute("SELECT count(*) FROM session").fetchone()[0], 1
+            )
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(result.stdout, b"")
+        self.assertEqual(
+            result.stderr.decode(),
+            f"Account {owner} created. Signup session revocation unconfirmed. Do not retry user-add.\n",
+        )
 
     def test_hosted_identity_and_revocation(self):
         users = [

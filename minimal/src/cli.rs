@@ -211,12 +211,18 @@ pub async fn run() -> ResultBox<()> {
         }
     };
     storage::finish(&db, pending && !network).await?;
-    let catalog = load_catalog(
-        &mut db,
-        config.catalog_sha256.as_deref(),
-        &config.publishers,
-    )
-    .await?;
+    // Backup envelopes contain documents only. A fresh destination may not
+    // have the operator's pinned catalog until after restoration.
+    let catalog = if matches!(command.as_str(), "serve" | "check" | "verify") {
+        load_catalog(
+            &mut db,
+            config.catalog_sha256.as_deref(),
+            &config.publishers,
+        )
+        .await?
+    } else {
+        Vec::new()
+    };
     if command == "user-add" {
         return Err("hosted required".into());
     }

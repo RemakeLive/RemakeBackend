@@ -37,6 +37,8 @@ Deletes remove the live record. One integer per owner remembers the highest dele
 
 Stop the server after the [first run](../README.md). Use a new destination.
 
+A pinned catalog may remain in the original config. Initialization, migration and document backup commands do not require catalog contents. Restore documents first, then separately [review the catalog](extensions.md) on the destination. With a configured pin, check, serve and verify still fail until the reviewed catalog matches.
+
 ```sh
 umask 077
 bin=minimal/target/debug/minimal-cloud

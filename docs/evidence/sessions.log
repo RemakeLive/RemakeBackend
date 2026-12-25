@@ -1,12 +1,14 @@
 test_hosted_identity_and_revocation (__main__.Hosted.test_hosted_identity_and_revocation) ... ok
 test_reject_cross_mode_and_public_misconfiguration (__main__.Hosted.test_reject_cross_mode_and_public_misconfiguration) ... ok
 test_throttle_restart_and_missing_identity_store (__main__.Hosted.test_throttle_restart_and_missing_identity_store) ... ok
+test_unicode_password_and_partial_cleanup (__main__.Hosted.test_unicode_password_and_partial_cleanup) ... ok
 test_cli_restore (__main__.Local.test_cli_restore) ... ok
 test_private_boundary_and_binding (__main__.Local.test_private_boundary_and_binding) ... ok
 test_reviewed_upgrade (__main__.Local.test_reviewed_upgrade) ... ok
+test_same_config_restore_with_pinned_catalog (__main__.Local.test_same_config_restore_with_pinned_catalog) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 10.199s
+Ran 8 tests in 11.629s
 
 OK
 GET session 401
@@ -69,3 +71,6 @@ GET documents 403
 GET documents 403
 PUT documents/ui 200
 GET documents/ui 200
+PUT documents/ui 200
+GET backup 200
+GET catalog 200
