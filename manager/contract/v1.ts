@@ -8,7 +8,7 @@ export type Domain = v.InferOutput<typeof DomainSchema>;
 
 const label = (max: number) => v.pipe(v.string(), v.minLength(1), v.maxLength(max), v.regex(/[^\s]/u), v.regex(/^[^\p{Cc}]*$/u));
 const summary = v.pipe(v.string(), v.maxLength(1000), v.regex(/^[^\x00-\x08\x0b-\x1f\x7f-\x9f]*$/u));
-const id = label(160);
+const id = label(256);
 const row = { id, title: label(240), summary };
 const sourceVersion = v.literal(1);
 
@@ -27,7 +27,7 @@ export const ProfileSummarySchema = v.strictObject({
 export const PluginSummarySchema = v.strictObject({
   ...row,
   publisher: v.nullable(label(160)),
-  version: v.pipe(label(128), v.regex(/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/)),
+  version: v.pipe(label(128), v.regex(/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/)),
   source: v.picklist(['reviewed', 'published']),
 });
 export type ActionSummary = v.InferOutput<typeof ActionSummarySchema>;
@@ -42,10 +42,10 @@ export type Capabilities = v.InferOutput<typeof CapabilitiesSchema>;
 
 const unique = (entries: readonly { id: string }[]) => new Set(entries.map(row => row.id)).size === entries.length;
 export const ListSchema = v.variant('domain', [
-  v.strictObject({ domain: v.literal('actions'), entries: v.pipe(v.array(ActionSummarySchema), v.maxLength(MAX_ENTRIES), v.check(unique)) }),
-  v.strictObject({ domain: v.literal('conditions'), entries: v.pipe(v.array(ConditionSummarySchema), v.maxLength(MAX_ENTRIES), v.check(unique)) }),
-  v.strictObject({ domain: v.literal('profiles'), entries: v.pipe(v.array(ProfileSummarySchema), v.maxLength(MAX_ENTRIES), v.check(unique)) }),
-  v.strictObject({ domain: v.literal('plugins'), entries: v.pipe(v.array(PluginSummarySchema), v.maxLength(MAX_ENTRIES), v.check(unique)) }),
+  v.strictObject({ domain: v.literal('actions'), entries: v.pipe(v.array(ActionSummarySchema), v.maxLength(MAX_ENTRIES), v.check(entries => unique(entries))) }),
+  v.strictObject({ domain: v.literal('conditions'), entries: v.pipe(v.array(ConditionSummarySchema), v.maxLength(MAX_ENTRIES), v.check(entries => unique(entries))) }),
+  v.strictObject({ domain: v.literal('profiles'), entries: v.pipe(v.array(ProfileSummarySchema), v.maxLength(MAX_ENTRIES), v.check(entries => unique(entries))) }),
+  v.strictObject({ domain: v.literal('plugins'), entries: v.pipe(v.array(PluginSummarySchema), v.maxLength(MAX_ENTRIES), v.check(entries => unique(entries))) }),
 ]);
 export type List = v.InferOutput<typeof ListSchema>;
 
@@ -75,8 +75,11 @@ export interface ManagerAdapter {
 }
 
 export class ManagerError extends Error {
-  constructor(readonly code: ErrorCode) {
+  readonly code: ErrorCode;
+
+  constructor(code: ErrorCode) {
     super(code);
+    this.code = code;
   }
 }
 

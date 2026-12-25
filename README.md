@@ -46,10 +46,11 @@ Stop with Ctrl+C. Only repeat the serve command to restart. The port can change.
 
 ## Where to go next
 
+- [Shared Manager UI](manager/README.md) covers the standalone catalog and the TikTools iframe contract.
 - [Storage, identities and restore](docs/storage.md) covers a fresh-destination restore and key rotation limits.
 - [HTTP client guide](minimal/README.md) defines the seven operations, record kinds, errors and exact SDK pin. [OpenAPI](minimal/openapi.json) and [JSON Schema](minimal/schemas.json) ship with the source.
 - [Catalog and optional providers](docs/extensions.md) explains publisher verification and the separate synthetic SDK test.
 - [Migration decisions](docs/decisions.md) maps retained TikTools workflows and the retired service surface.
 - [Testing and measurements](docs/testing.md) describes local test requirements, observed behavior and timing.
 
-There is no need for Docker, a database daemon, a provider process or a web panel. For Cargo directly, work in `minimal/` and run `cargo build --locked`.
+The core runs with no Docker, database daemon, provider process or optional Manager UI. For Cargo directly, work in `minimal/` and run `cargo build --locked`.

@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "declaration": true,
+    "rootDir": "contract",
+    "outDir": "dist/bridge",
+    "rewriteRelativeImportExtensions": true
+  },
+  "include": ["contract/*.ts"]
+}
