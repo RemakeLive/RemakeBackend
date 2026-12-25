@@ -40,6 +40,7 @@ Stop the server with Ctrl-C. Run the same serve command to reopen the data. Foll
 
 ## Operator guide
 
+- [Shared Manager UI](manager/README.md) covers the standalone editor and TikTools iframe.
 - [Profiles, signup by the operator and public gateway configuration](minimal/modes.md)
 - [Optional hosted libSQL and Turso transport](docs/remote.md) uses explicit HTTPS credentials and a separate database binding.
 - [CLI, migrations, backup and restore](docs/storage.md)

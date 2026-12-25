@@ -1,0 +1,44 @@
+name: Shared Manager
+on:
+  pull_request:
+    paths:
+      - 'manager/**'
+      - 'minimal/**'
+      - '.github/workflows/manager.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  manager:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.3
+          cache: npm
+          cache-dependency-path: manager/package-lock.json
+      - run: rustup toolchain install 1.101.0 --profile minimal
+      - run: make build
+        env:
+          RUSTUP_TOOLCHAIN: 1.101.0
+      - working-directory: manager
+        run: |
+          npm ci
+          npm test
+          npm run build
+          npx playwright install --with-deps chromium
+          npm run test:browser
+          npm run pack:manager
+          sha256sum remakelive-manager-*.tgz > SHA256SUMS
+        env:
+          MANAGER_BACKEND_BINARY: ${{ github.workspace }}/minimal/target/debug/minimal-cloud
+      - uses: actions/upload-artifact@v4
+        with:
+          name: manager-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            manager/remakelive-manager-*.tgz
+            manager/SHA256SUMS
+            manager/test-results/**/*.png
