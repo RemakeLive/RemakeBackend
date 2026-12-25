@@ -3,6 +3,9 @@ import * as v from 'valibot';
 export const PROTOCOL = 'remakelive.manager/v1';
 export const domains = ['actions', 'conditions', 'profiles', 'plugins'] as const;
 export const MAX_ENTRIES = 128;
+// A backend review occupies more than 256 bytes even with the shortest names.
+// Its 1 MiB publication input cannot contain this many reviews.
+export const MAX_WEB_RELEASES = 4096;
 export const DomainSchema = v.picklist(domains);
 export type Domain = v.InferOutput<typeof DomainSchema>;
 
@@ -41,12 +44,14 @@ export const CapabilitiesSchema = v.strictObject({
 export type Capabilities = v.InferOutput<typeof CapabilitiesSchema>;
 
 const unique = (entries: readonly { id: string }[]) => new Set(entries.map(row => row.id)).size === entries.length;
-export const ListSchema = v.variant('domain', [
+const listSchema = (plugins: number) => v.variant('domain', [
   v.strictObject({ domain: v.literal('actions'), entries: v.pipe(v.array(ActionSummarySchema), v.maxLength(MAX_ENTRIES), v.check(entries => unique(entries))) }),
   v.strictObject({ domain: v.literal('conditions'), entries: v.pipe(v.array(ConditionSummarySchema), v.maxLength(MAX_ENTRIES), v.check(entries => unique(entries))) }),
   v.strictObject({ domain: v.literal('profiles'), entries: v.pipe(v.array(ProfileSummarySchema), v.maxLength(MAX_ENTRIES), v.check(entries => unique(entries))) }),
-  v.strictObject({ domain: v.literal('plugins'), entries: v.pipe(v.array(PluginSummarySchema), v.maxLength(MAX_ENTRIES), v.check(entries => unique(entries))) }),
+  v.strictObject({ domain: v.literal('plugins'), entries: v.pipe(v.array(PluginSummarySchema), v.maxLength(plugins), v.check(entries => unique(entries))) }),
 ]);
+export const ListSchema = listSchema(MAX_ENTRIES);
+export const WebListSchema = listSchema(MAX_WEB_RELEASES);
 export type List = v.InferOutput<typeof ListSchema>;
 
 const envelope = {
@@ -57,14 +62,16 @@ export const RequestSchema = v.variant('operation', [
   v.strictObject({ ...envelope, type: v.literal('request'), operation: v.literal('capabilities') }),
   v.strictObject({ ...envelope, type: v.literal('request'), operation: v.literal('list'), domain: DomainSchema }),
 ]);
-export const ResponseSchema = v.variant('status', [
+const responseSchema = (list: typeof ListSchema) => v.variant('status', [
   v.strictObject({ ...envelope, type: v.literal('response'), status: v.literal('ok'), operation: v.literal('capabilities'), data: CapabilitiesSchema }),
-  v.strictObject({ ...envelope, type: v.literal('response'), status: v.literal('ok'), operation: v.literal('list'), data: ListSchema }),
+  v.strictObject({ ...envelope, type: v.literal('response'), status: v.literal('ok'), operation: v.literal('list'), data: list }),
   v.strictObject({
     ...envelope, type: v.literal('response'), status: v.literal('error'),
     code: v.picklist(['unavailable', 'unauthorized', 'failed']),
   }),
 ]);
+export const ResponseSchema = responseSchema(ListSchema);
+export const WebResponseSchema = responseSchema(WebListSchema);
 export const DismissSchema = v.strictObject({ protocol: v.literal(PROTOCOL), type: v.literal('dismiss') });
 export type ManagerDismiss = v.InferOutput<typeof DismissSchema>;
 export type ManagerRequest = v.InferOutput<typeof RequestSchema>;
@@ -85,7 +92,7 @@ export class ManagerError extends Error {
   }
 }
 
-export async function respond(adapter: ManagerAdapter, request: ManagerRequest): Promise<ManagerResponse> {
+export async function respond(adapter: ManagerAdapter, request: ManagerRequest, list = ListSchema): Promise<ManagerResponse> {
   const envelope = { protocol: PROTOCOL, type: 'response', requestId: request.requestId } as const;
   try {
     const capabilities = v.parse(CapabilitiesSchema, await adapter.capabilities());
@@ -93,7 +100,7 @@ export async function respond(adapter: ManagerAdapter, request: ManagerRequest):
       return { ...envelope, status: 'ok', operation: 'capabilities', data: capabilities };
     }
     if (!capabilities[request.domain]) throw new ManagerError('unavailable');
-    const data = v.parse(ListSchema, await adapter.list(request.domain));
+    const data = v.parse(list, await adapter.list(request.domain));
     if (data.domain !== request.domain) throw new ManagerError('failed');
     return { ...envelope, status: 'ok', operation: 'list', data };
   } catch (error) {

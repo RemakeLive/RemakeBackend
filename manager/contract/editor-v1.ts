@@ -23,7 +23,7 @@ export const editorForms = {
     title: 'Task',
     type: 'object',
     properties: {
-      title: { type: 'string', title: 'Task title', minLength: 1, maxLength: maxTitle },
+      title: { type: 'string', title: 'Task title', minLength: 1 },
       done: { type: 'boolean', title: 'Completed' },
     },
     required: ['title', 'done'],

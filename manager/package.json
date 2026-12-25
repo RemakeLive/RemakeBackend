@@ -1,6 +1,6 @@
 {
   "name": "@remakelive/manager",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "private": true,
   "type": "module",
   "exports": {
@@ -24,7 +24,8 @@
     "build": "vue-tsc --noEmit && vite build && tsc -p tsconfig.contract.json",
     "serve": "node server/serve.ts",
     "test": "node --test tests/contract.test.ts",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "pack:manager": "node scripts/pack.mjs"
   },
   "dependencies": {
     "@remakelive/ui": "https://github.com/RemakeLive/remake-ui/releases/download/v0.5.0-dev.5/remakelive-ui-0.5.0-dev.5.tgz",

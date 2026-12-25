@@ -2,7 +2,7 @@ import { createServer } from 'node:http';
 import { readFile, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { safeParse } from 'valibot';
-import { RequestSchema, exactOrigin, respond, type ManagerAdapter } from '../contract/v1.ts';
+import { RequestSchema, WebListSchema, exactOrigin, respond, type ManagerAdapter } from '../contract/v1.ts';
 import {
   EDITOR_PATH, EDITOR_PROTOCOL, EditorError, EditorRequestSchema,
   type EditorAdapter, type EditorRequest, type EditorResponse,
@@ -103,7 +103,7 @@ const server = createServer(async (req, res) => {
       } else {
         const parsed = safeParse(RequestSchema, data);
         if (parsed.success) {
-          reply(200, await respond(adapter, parsed.output));
+          reply(200, await respond(adapter, parsed.output, WebListSchema));
           return;
         }
       }

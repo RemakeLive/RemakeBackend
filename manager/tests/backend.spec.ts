@@ -8,7 +8,7 @@ import { start, stop } from './process.ts';
 const binary = process.env.MANAGER_BACKEND_BINARY;
 const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');
 
-test('loads an uppercase-signed release from the real minimal backend with a server-held bearer', async ({ page }, info) => {
+test('browses a large uppercase-signed catalog from the real backend with a server-held bearer', async ({ page }, info) => {
   test.skip(!binary, 'Set MANAGER_BACKEND_BINARY to the built minimal-cloud executable.');
   if (!binary) return;
 
@@ -33,11 +33,14 @@ test('loads an uppercase-signed release from the real minimal backend with a ser
       publisher: 'fixture', plugin: 'demo-clock', version: [1, 2, 3], commit: 'a'.repeat(40),
       sha256: sha256('inert manager test fixture'),
     };
-    const signedBytes = Buffer.from('minimal-cloud/release/v1\0' + JSON.stringify(release));
-    const signature = sign(null, signedBytes, keys.privateKey).toString('hex').toUpperCase();
-    const review = { release, signature, approved: true };
+    const releases = [release, ...Array.from({ length: 128 }, (_, i) => ({ ...release, plugin: `demo-addon-${i + 1}` }))];
+    const reviews = releases.map(release => {
+      const signedBytes = Buffer.from('minimal-cloud/release/v1\0' + JSON.stringify(release));
+      const signature = sign(null, signedBytes, keys.privateKey).toString('hex').toUpperCase();
+      return { release, signature, approved: true };
+    });
     const catalog_sha256 = execFileSync(binary, ['review', store], {
-      input: JSON.stringify({ publishers, reviews: [review] }), encoding: 'utf8', timeout: 3000,
+      input: JSON.stringify({ publishers, reviews }), encoding: 'utf8', timeout: 3000,
     }).trim();
 
     backend = await start(binary, ['serve', store], { accounts, publishers, catalog_sha256 });
@@ -52,7 +55,13 @@ test('loads an uppercase-signed release from the real minimal backend with a ser
     await expect(page.getByRole('tab', { name: 'Profiles' })).toBeDisabled();
     await expect(page.getByRole('heading', { name: 'Plugin recommendations' })).toBeVisible();
     await expect(page.getByText('demo-clock', { exact: true })).toBeVisible();
-    await expect(page.getByText('fixture · 1.2.3')).toBeVisible();
+    await expect(page.getByText('fixture · 1.2.3').first()).toBeVisible();
+    await expect(page.getByText('demo-addon-128', { exact: true })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Show more releases' }).click();
+    await expect(page.getByText('demo-addon-128', { exact: true })).toBeVisible();
+    await page.getByRole('searchbox').fill('demo-addon-128');
+    await expect(page.getByText('demo-clock', { exact: true })).toHaveCount(0);
+    await expect(page.getByText('demo-addon-128', { exact: true })).toBeVisible();
     expect(requests.every(url => new URL(url).origin === web?.address)).toBe(true);
     expect(await page.locator('body').innerText()).not.toContain(token);
     await page.screenshot({ path: info.outputPath('real-backend.png'), animations: 'disabled' });

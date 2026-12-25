@@ -8,7 +8,7 @@ import { IconFilter, IconFlow, IconLayers, IconPuzzle, IconRefresh } from '@rema
 import type { EditorAdapter } from '../contract/editor-v1.ts';
 import RecommendationDetail from './RecommendationDetail.vue';
 import {
-  domains, ManagerError, type Capabilities, type Domain, type List, type ManagerAdapter,
+  domains, ManagerError, MAX_ENTRIES, type Capabilities, type Domain, type List, type ManagerAdapter,
 } from '../contract/v1.ts';
 
 const DocumentEditor = defineAsyncComponent(() => import('./DocumentEditor.vue'));
@@ -30,6 +30,7 @@ function openDetails(row: Summary) {
 const capabilities = ref<Capabilities>();
 const current = ref<List>();
 const search = ref('');
+const visibleLimit = ref(MAX_ENTRIES);
 const loading = ref(true);
 const problem = ref('');
 let generation = 0;
@@ -64,6 +65,7 @@ function message(error: unknown): string {
 
 async function load(domain: Domain, ticket: number) {
   current.value = undefined;
+  visibleLimit.value = MAX_ENTRIES;
   loading.value = true;
   problem.value = '';
   try {
@@ -79,6 +81,7 @@ async function load(domain: Domain, ticket: number) {
 async function refresh() {
   const ticket = ++generation;
   current.value = undefined;
+  visibleLimit.value = MAX_ENTRIES;
   loading.value = true;
   problem.value = '';
   try {
@@ -107,6 +110,7 @@ function select(domain: Domain) {
 }
 
 watch(selected, () => { search.value = ''; });
+watch(search, () => { visibleLimit.value = MAX_ENTRIES; });
 onMounted(refresh);
 </script>
 
@@ -154,7 +158,7 @@ onMounted(refresh);
             </template>
           </DataFilterBar>
           <ul v-if="visible.length" class="manager-list" :aria-label="sections[selected].title">
-            <CatalogRow v-for="row in visible" :key="row.id" :title="row.title"
+            <CatalogRow v-for="row in visible.slice(0, visibleLimit)" :key="row.id" :title="row.title"
               :description="row.summary" openable @open="openDetails(row)">
               <template #leading><component :is="sections[selected].icon" aria-hidden="true" /></template>
               <template #metadata>
@@ -167,6 +171,8 @@ onMounted(refresh);
           </ul>
           <EmptyState v-else-if="current.entries.length" title="No results match your search." />
           <EmptyState v-else title="Nothing listed" :description="`This host has no ${sections[selected].title.toLowerCase()} to show.`" />
+          <Button v-if="visible.length > visibleLimit" size="sm" class="manager-more"
+            @click="visibleLimit += MAX_ENTRIES">Show more releases</Button>
         </template>
       </div>
     </Tabs>

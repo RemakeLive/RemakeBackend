@@ -4,8 +4,9 @@ import {
   type EditorAdapter, type EditorRequest,
 } from '../contract/editor-v1.ts';
 import { postManagerRequest } from './adapters.ts';
+import { newRequestId } from './request-id.ts';
 
-const envelope = () => ({ protocol: EDITOR_PROTOCOL, requestId: crypto.randomUUID() } as const);
+const envelope = () => ({ protocol: EDITOR_PROTOCOL, requestId: newRequestId() } as const);
 
 async function exchange(request: EditorRequest) {
   try {

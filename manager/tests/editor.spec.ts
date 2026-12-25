@@ -43,7 +43,11 @@ test('edits retained records, reopens a saved revision, and preserves a conflict
       editable: [{ id: 'stream-task', schema: 'task/v1' }, { id: 'display-settings', schema: 'preferences/v1' }],
     });
     await page.setViewportSize({ width: 375, height: 780 });
+    const editEndpoint = `${web.address}/${EDITOR_PATH}`;
+    await page.route(editEndpoint, route => route.fulfill({ status: 503 }), { times: 1 });
     await page.goto(web.address);
+    await expect(page.getByRole('alert')).toContainText('Could not load editable documents.');
+    await page.getByRole('button', { name: 'Retry loading documents' }).click();
     await page.getByRole('button', { name: 'Edit documents' }).click();
     const dialog = page.getByRole('dialog');
     await expect(dialog.getByText('unlisted-task')).toHaveCount(0);
@@ -52,9 +56,13 @@ test('edits retained records, reopens a saved revision, and preserves a conflict
     await expect(title).toHaveValue(initialTask.title);
     await title.fill('   ');
     await expect(dialog.getByRole('button', { name: 'Review changes' })).toBeDisabled();
-    await title.fill('Confirm the stream setup');
+    await title.fill('🙂'.repeat(513));
+    await expect(dialog.getByRole('button', { name: 'Review changes' })).toBeDisabled();
+    const unicodeTitle = '🙂'.repeat(512);
+    await title.fill(unicodeTitle);
+    await expect(title).toHaveValue(unicodeTitle);
     await dialog.getByRole('button', { name: 'Review changes' }).click();
-    await expect(dialog.getByText('Check the stream setup → Confirm the stream setup')).toBeVisible();
+    await expect(dialog.getByText(`Check the stream setup → ${unicodeTitle}`)).toBeVisible();
     expect(await (await request.get(`${origin}/v1/documents/stream-task`, { headers })).json()).toMatchObject({ revision: 1 });
     expect(await dialog.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
     await page.screenshot({ path: info.outputPath('editor-review.png'), animations: 'disabled' });
@@ -65,7 +73,7 @@ test('edits retained records, reopens a saved revision, and preserves a conflict
 
     await page.getByRole('button', { name: 'Edit documents' }).click();
     await dialog.getByRole('button', { name: 'stream-task' }).click();
-    await expect(title).toHaveValue('Confirm the stream setup');
+    await expect(title).toHaveValue(unicodeTitle);
     await expect(dialog.getByText('stream-task · revision 2')).toBeVisible();
     await title.fill('Draft from the Manager');
     await put('stream-task', 2, { ...initialTask, title: 'Newer change from another client' });

@@ -1,7 +1,7 @@
 import { request } from 'node:http';
 import * as v from 'valibot';
 import {
-  ListSchema, ManagerError, exactOrigin,
+  WebListSchema, ManagerError, exactOrigin,
   type ManagerAdapter,
 } from '../contract/v1.ts';
 import {
@@ -28,7 +28,7 @@ const ReviewedListing = v.strictObject({
 
 export function projectReviewedCatalog(value: unknown) {
   const listings = v.parse(v.array(ReviewedListing), value);
-  return v.parse(ListSchema, {
+  return v.parse(WebListSchema, {
     domain: 'plugins',
     entries: listings.map(({ review, source, artifact }) => {
       const { publisher, plugin, commit } = review.release;
@@ -71,11 +71,13 @@ function readJsonResponse(origin: string, token: string, path: string, write?: u
         if (response.statusCode !== 200 || response.headers['content-type']?.split(';')[0] !== 'application/json') {
           throw new BackendStatus(response.statusCode);
         }
+        // /v1/catalog adds two generated URLs to each row of a 1 MiB publication.
+        const maxBytes = path === '/v1/catalog' ? 4 * 1024 * 1024 : 256 * 1024;
         const chunks: Buffer[] = [];
         let bytes = 0;
         for await (const chunk of response) {
           bytes += chunk.length;
-          if (bytes > 256 * 1024) throw new Error('Backend response exceeds its bound.');
+          if (bytes > maxBytes) throw new Error('Backend response exceeds its bound.');
           chunks.push(chunk);
         }
         resolve(JSON.parse(Buffer.concat(chunks).toString('utf8')));

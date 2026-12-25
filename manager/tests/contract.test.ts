@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import test from 'node:test';
 import { safeParse } from 'valibot';
 import {
-  DismissSchema, ListSchema, PROTOCOL, RequestSchema, ResponseSchema, domains, exactOrigin, respond, validateManagerOrigins,
+  DismissSchema, ListSchema, PROTOCOL, RequestSchema, ResponseSchema, WebListSchema, domains, exactOrigin, respond, validateManagerOrigins,
 } from '../contract/v1.ts';
 import { fixtureAdapter } from '../server/fixtures.ts';
 import { backendAdapters, projectReviewedCatalog } from '../server/backend.ts';
@@ -106,6 +106,16 @@ test('reviewed catalog projection excludes artifact URLs and unsigned rows', () 
   });
   assert.throws(() => projectReviewedCatalog([{ ...listing, artifact: 'https://example.invalid' }]));
   assert.throws(() => projectReviewedCatalog([{ ...listing, review: { ...listing.review, approved: false } }]));
+});
+
+test('the stand-alone catalog accepts a larger list while the iframe limit stays fixed', () => {
+  const entries = Array.from({ length: 129 }, (_, index) => ({
+    id: `listed-${index}`, title: `Plugin ${index}`, summary: '', publisher: 'fixture',
+    version: '1.0.0', source: 'reviewed',
+  }));
+  const data = { domain: 'plugins', entries };
+  assert.equal(safeParse(WebListSchema, data).success, true);
+  assert.equal(safeParse(ListSchema, data).success, false);
 });
 
 test('retained editor validates existing revisions and the backend-supported document variants', async () => {

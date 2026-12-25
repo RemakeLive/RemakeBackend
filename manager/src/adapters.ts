@@ -1,16 +1,18 @@
 import * as v from 'valibot';
 import {
-  ManagerError, NATIVE_MANAGER_ORIGINS, PROTOCOL, ResponseSchema, validateManagerOrigins,
+  ManagerError, NATIVE_MANAGER_ORIGINS, PROTOCOL, ResponseSchema, WebResponseSchema, validateManagerOrigins,
   type ManagerAdapter, type ManagerDismiss, type ManagerRequest, type ManagerResponse,
 } from '../contract/v1.ts';
+
+import { newRequestId } from './request-id.ts';
 
 const timeout = 7000;
 const responseSchema = v.strictObject({ parentOrigin: v.string() });
 type Send = (request: ManagerRequest) => Promise<unknown>;
 
-function connect(send: Send): ManagerAdapter {
+function connect(send: Send, schema = ResponseSchema): ManagerAdapter {
   async function exchange(request: ManagerRequest): Promise<Extract<ManagerResponse, { status: 'ok' }>> {
-    const parsed = v.safeParse(ResponseSchema, await send(request));
+    const parsed = v.safeParse(schema, await send(request));
     if (!parsed.success || parsed.output.requestId !== request.requestId) throw new ManagerError('failed');
     const response = parsed.output;
     if (response.status === 'error') throw new ManagerError(response.code);
@@ -21,7 +23,7 @@ function connect(send: Send): ManagerAdapter {
     return response;
   }
 
-  const envelope = () => ({ protocol: PROTOCOL, type: 'request', requestId: crypto.randomUUID() } as const);
+  const envelope = () => ({ protocol: PROTOCOL, type: 'request', requestId: newRequestId() } as const);
   return {
     async capabilities() {
       const response = await exchange({ ...envelope(), operation: 'capabilities' });
@@ -99,7 +101,7 @@ async function readWebEmbedParent(): Promise<string> {
 }
 
 export async function connectManager(): Promise<ManagerAdapter> {
-  if (window.parent === window) return connect(request => postManagerRequest('./manager-api/v1/request', request));
+  if (window.parent === window) return connect(request => postManagerRequest('./manager-api/v1/request', request), WebResponseSchema);
 
   const parentOrigin = window.origin === NATIVE_MANAGER_ORIGINS.frame
     ? NATIVE_MANAGER_ORIGINS.parent

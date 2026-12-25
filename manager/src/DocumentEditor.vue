@@ -11,6 +11,8 @@ import {
 const { adapter } = defineProps<{ adapter: EditorAdapter }>();
 type FormValues = NonNullable<InstanceType<typeof SchemaForm>['$props']['modelValue']>;
 const targets = ref<EditableTarget[]>([]);
+const targetLookupFailed = ref(false);
+const discoveringTargets = ref(false);
 const open = ref(false);
 const current = ref<EditableRecord>();
 const saved = ref<EditableRecord>();
@@ -137,17 +139,26 @@ async function save() {
   }
 }
 
-onMounted(async () => {
+async function discoverTargets() {
+  discoveringTargets.value = true;
   try {
     targets.value = await adapter.targets();
+    targetLookupFailed.value = false;
   } catch {
-    targets.value = [];
+    targetLookupFailed.value = true;
+  } finally {
+    discoveringTargets.value = false;
   }
-});
+}
+
+onMounted(discoverTargets);
 </script>
 
 <template>
-  <Button v-if="targets.length" size="sm" @click="open = true">Edit documents</Button>
+  <Alert v-if="targetLookupFailed" title="Could not load editable documents." compact>
+    <Button size="sm" :disabled="discoveringTargets" @click="discoverTargets">Retry loading documents</Button>
+  </Alert>
+  <Button v-else-if="targets.length" size="sm" @click="open = true">Edit documents</Button>
 
   <Dialog v-model:open="open" :title="editorTitle" :width="600" :closable="!dirty && !busy"
     mobile-fullscreen @update:open="value => { if (!value) close() }">

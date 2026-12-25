@@ -141,3 +141,5 @@ body {
     flex-wrap: wrap;
   }
 }
+
+.manager-more { margin-top: 1rem; }

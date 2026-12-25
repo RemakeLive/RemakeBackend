@@ -62,6 +62,7 @@ test('runs the bundle inside an isolated iframe and dismisses only after child c
   if (!bundle || bundle.type !== 'chunk') throw new Error('Missing test host bundle.');
 
   let embedded: Awaited<ReturnType<typeof start>> | undefined;
+  const managerOrigin = 'http://manager-frame.test';
   const parent = createServer((req, res) => {
     if (req.url === '/host.js') {
       res.writeHead(200, { 'Content-Type': 'text/javascript' }).end(bundle.code);
@@ -69,7 +70,7 @@ test('runs the bundle inside an isolated iframe and dismisses only after child c
     }
     res.writeHead(200, { 'Content-Type': 'text/html' }).end(`<!doctype html>
       <iframe title="Manager" sandbox="allow-scripts allow-same-origin"
-        data-source="${embedded?.address}" style="width: min(100%, 800px); height: 650px;"></iframe>
+        data-source="${managerOrigin}" style="width: min(100%, 800px); height: 650px;"></iframe>
       <script type="module" src="/host.js"></script>`);
   });
   parent.listen(0, '127.0.0.1');
@@ -77,17 +78,24 @@ test('runs the bundle inside an isolated iframe and dismisses only after child c
   try {
     const address = parent.address();
     if (!address || typeof address === 'string') throw new Error('Missing test parent address.');
-    const origin = `http://localhost:${address.port}`;
+    const origin = 'http://manager-parent.test';
     embedded = await start(process.execPath, ['server/serve.ts', '--embed', origin]);
+    // Browser-only synthetic hostnames keep this HTTP frame out of the secure context.
+    for (const [browserOrigin, upstream] of [[origin, `http://127.0.0.1:${address.port}`], [managerOrigin, embedded.address]]) {
+      await page.route(`${browserOrigin}/**`, async route => {
+        const path = new URL(route.request().url()).pathname;
+        await route.fulfill({ response: await route.fetch({ url: new URL(path, upstream).href }) });
+      });
+    }
     await page.goto(origin);
     const frame = page.frameLocator('iframe[title="Manager"]');
+    expect(await frame.locator('body').evaluate(() => isSecureContext || typeof crypto.randomUUID !== 'undefined')).toBe(false);
     await expect(frame.getByText('Welcome a viewer')).toBeVisible();
     await frame.getByRole('tab', { name: 'Plugins' }).click();
     await expect(frame.getByText('Stream clock')).toBeVisible();
     await expect(frame.getByRole('button', { name: 'Edit documents' })).toHaveCount(0);
     await page.screenshot({ path: info.outputPath('embedded.png'), animations: 'disabled' });
 
-    const managerOrigin = embedded.address;
     await page.evaluate(({ protocol, managerOrigin }) => {
       const sender = document.querySelector('iframe')?.contentWindow;
       const dismiss = { protocol, type: 'dismiss' };
@@ -110,7 +118,9 @@ test('runs the bundle inside an isolated iframe and dismisses only after child c
     await search.press('Escape');
     await expect(search).toHaveValue('');
     await expect(frame.getByText('Stream clock')).toBeVisible();
-    await search.press('Escape');
+    await search.focus();
+    // The keydown removes the cross-site frame before a frame-scoped press could send keyup.
+    await page.keyboard.press('Escape');
     await expect(page.locator('iframe[title="Manager"]')).toHaveCount(0);
   } finally {
     await stop(embedded?.process);
