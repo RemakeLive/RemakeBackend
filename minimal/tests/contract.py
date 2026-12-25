@@ -73,7 +73,7 @@ reasons = {
     415: "Expected JSON",
     422: "Invalid document, ID or backup",
     500: "Storage or integrity error",
-    503: "Catalog changed or unavailable",
+    503: "Catalog or identity store unavailable",
 }
 query = {
     "name": "expected_revision",
@@ -147,14 +147,42 @@ paths = {
         )
     },
 }
+def obj(**properties):
+    return dict(type="object", additionalProperties=False,
+                required=list(properties), properties=properties)
+
+string = {"type": "string"}
+defs["Credentials"] = obj(email=string, password=dict(type="string", writeOnly=True))
+defs["Session"] = obj(owner=defs["Snapshot"]["properties"]["owner"], expires_at={"type":"integer"})
+defs["SignedIn"] = obj(**defs["Session"]["properties"], token=string)
+session = dict(owner="u-00000000-0000-4000-8000-000000000001", expires_at=2000000000)
+reasons[429] = "Sign-in throttled"
+login = op("signIn", "Hosted only. Unix seconds. Keep the opaque token private.",
+           result=(ref("SignedIn"), dict(session, token="example-only")),
+           body=(ref("Credentials"), dict(email="demo@example.invalid", password="example-only")),
+           errors=[400,413,415,422,429,503])
+login["security"] = []
+paths["/v1/session"] = {
+    "post": login,
+    "get": op("session", "Hosted only. Active bearer session.", result=(ref("Session"),session), errors=[503]),
+    "delete": op("signOut","Hosted only. Revoke current bearer.",status=204,errors=[503]),
+}
+for method in ("get","delete"):
+    paths["/v1/session"][method]["security"] = [{"bearer":[]}]
+for path, operations in paths.items():
+    for method, operation in operations.items():
+        if method != "parameters":
+            operation["responses"]["403"] = {"description":"Origin, host or proxy rejected"}
+            operation["responses"].setdefault("503", {"description":"Service unavailable"})
+
 spec = dict(
     openapi="3.1.0",
     info=dict(
         title="Remake minimal local API",
-        version="1.0.0",
-        description="Experimental. Use the loopback origin printed by serve. Bearer is 64 lowercase hex characters. Treat errors as status only. No secrets in documents. Text excludes NUL. Notes and task titles require non-whitespace. Versions use SemVer. Integers must use integer JSON syntax. IDs must be unique per owner.",
+        version="1.1.0",
+        description="Native clients only. Private local mode requires no credentials and rejects Authorization. Automation requires a 64-hex bearer. Hosted requires the opaque session bearer. /v1/session exists only in hosted mode. Treat errors as status only. No secrets in documents. Text excludes NUL. Notes and task titles require non-whitespace. Versions use SemVer. Integers must use integer JSON syntax. IDs must be unique per owner.",
     ),
-    security=[{"bearer": []}],
+    security=[{"bearer": []}, {}],
     paths=paths,
     components=dict(
         securitySchemes={"bearer": {"type": "http", "scheme": "bearer"}}, schemas=defs

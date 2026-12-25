@@ -2,13 +2,14 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Remake minimal local API",
-    "version": "1.0.0",
-    "description": "Experimental. Use the loopback origin printed by serve. Bearer is 64 lowercase hex characters. Treat errors as status only. No secrets in documents. Text excludes NUL. Notes and task titles require non-whitespace. Versions use SemVer. Integers must use integer JSON syntax. IDs must be unique per owner."
+    "version": "1.1.0",
+    "description": "Native clients only. Private local mode requires no credentials and rejects Authorization. Automation requires a 64-hex bearer. Hosted requires the opaque session bearer. /v1/session exists only in hosted mode. Treat errors as status only. No secrets in documents. Text excludes NUL. Notes and task titles require non-whitespace. Versions use SemVer. Integers must use integer JSON syntax. IDs must be unique per owner."
   },
   "security": [
     {
       "bearer": []
-    }
+    },
+    {}
   ],
   "paths": {
     "/v1/documents": {
@@ -82,6 +83,12 @@
           },
           "500": {
             "description": "Storage or integrity error"
+          },
+          "403": {
+            "description": "Origin, host or proxy rejected"
+          },
+          "503": {
+            "description": "Service unavailable"
           }
         }
       }
@@ -134,6 +141,12 @@
           },
           "422": {
             "description": "Invalid document, ID or backup"
+          },
+          "403": {
+            "description": "Origin, host or proxy rejected"
+          },
+          "503": {
+            "description": "Service unavailable"
           }
         }
       },
@@ -181,6 +194,12 @@
           },
           "422": {
             "description": "Invalid document, ID or backup"
+          },
+          "403": {
+            "description": "Origin, host or proxy rejected"
+          },
+          "503": {
+            "description": "Service unavailable"
           }
         },
         "requestBody": {
@@ -227,6 +246,12 @@
           },
           "422": {
             "description": "Invalid document, ID or backup"
+          },
+          "403": {
+            "description": "Origin, host or proxy rejected"
+          },
+          "503": {
+            "description": "Service unavailable"
           }
         },
         "parameters": [
@@ -322,6 +347,12 @@
           },
           "404": {
             "description": "No record or backup"
+          },
+          "403": {
+            "description": "Origin, host or proxy rejected"
+          },
+          "503": {
+            "description": "Service unavailable"
           }
         }
       },
@@ -352,6 +383,12 @@
           },
           "422": {
             "description": "Invalid document, ID or backup"
+          },
+          "403": {
+            "description": "Origin, host or proxy rejected"
+          },
+          "503": {
+            "description": "Service unavailable"
           }
         },
         "requestBody": {
@@ -446,9 +483,140 @@
             "description": "Storage or integrity error"
           },
           "503": {
-            "description": "Catalog changed or unavailable"
+            "description": "Catalog or identity store unavailable"
+          },
+          "403": {
+            "description": "Origin, host or proxy rejected"
           }
         }
+      }
+    },
+    "/v1/session": {
+      "post": {
+        "operationId": "signIn",
+        "description": "Hosted only. Unix seconds. Keep the opaque token private.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignedIn"
+                },
+                "example": {
+                  "owner": "u-00000000-0000-4000-8000-000000000001",
+                  "expires_at": 2000000000,
+                  "token": "example-only"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "400": {
+            "description": "Malformed request or invalid revision query"
+          },
+          "413": {
+            "description": "Body too large"
+          },
+          "415": {
+            "description": "Expected JSON"
+          },
+          "422": {
+            "description": "Invalid document, ID or backup"
+          },
+          "429": {
+            "description": "Sign-in throttled"
+          },
+          "503": {
+            "description": "Catalog or identity store unavailable"
+          },
+          "403": {
+            "description": "Origin, host or proxy rejected"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Credentials"
+              },
+              "example": {
+                "email": "demo@example.invalid",
+                "password": "example-only"
+              }
+            }
+          }
+        },
+        "security": []
+      },
+      "get": {
+        "operationId": "session",
+        "description": "Hosted only. Active bearer session.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                },
+                "example": {
+                  "owner": "u-00000000-0000-4000-8000-000000000001",
+                  "expires_at": 2000000000
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "503": {
+            "description": "Catalog or identity store unavailable"
+          },
+          "403": {
+            "description": "Origin, host or proxy rejected"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "signOut",
+        "description": "Hosted only. Revoke current bearer.",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Missing or invalid bearer token"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "503": {
+            "description": "Catalog or identity store unavailable"
+          },
+          "403": {
+            "description": "Origin, host or proxy rejected"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     }
   },
@@ -786,6 +954,61 @@
         ],
         "title": "Write",
         "type": "object"
+      },
+      "Credentials": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "email",
+          "password"
+        ],
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string",
+            "writeOnly": true
+          }
+        }
+      },
+      "Session": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "owner",
+          "expires_at"
+        ],
+        "properties": {
+          "owner": {
+            "pattern": "^[a-z][a-z0-9-]{0,63}$",
+            "type": "string"
+          },
+          "expires_at": {
+            "type": "integer"
+          }
+        }
+      },
+      "SignedIn": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "owner",
+          "expires_at",
+          "token"
+        ],
+        "properties": {
+          "owner": {
+            "pattern": "^[a-z][a-z0-9-]{0,63}$",
+            "type": "string"
+          },
+          "expires_at": {
+            "type": "integer"
+          },
+          "token": {
+            "type": "string"
+          }
+        }
       }
     }
   }
