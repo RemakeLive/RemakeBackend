@@ -48,9 +48,18 @@ with tempfile.TemporaryDirectory() as temp:
                 time.sleep(0.05)
         else:
             raise RuntimeError("sqld timeout")
-        claims = json.dumps(dict(a="rw", exp=int(time.time()) + 600)).encode()
-        msg = encoded(b'{"alg":"EdDSA","typ":"JWT"}') + b"." + encoded(claims)
-        token = (msg + b"." + encoded(key.sign(msg))).decode()
+
+        def mint(seconds):
+            claims = json.dumps(dict(a="rw", exp=int(time.time()) + seconds)).encode()
+            msg = encoded(b'{"alg":"EdDSA","typ":"JWT"}') + b"." + encoded(claims)
+            return (msg + b"." + encoded(key.sign(msg))).decode()
+
+        token = mint(600)
+        if sys.argv[2:] == ["runtime"]:
+            from transport import runtime
+
+            runtime(temp, port, token, mint(800))
+            sys.exit(0)
         data = json.dumps(
             [
                 port,

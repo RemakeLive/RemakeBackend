@@ -23,4 +23,6 @@ provider-test:
 	cd minimal/providers && cargo test --locked
 
 sqld-test:
+	$(MAKE) build MODE=hosted
 	cd minimal && python3 tests/sqld.py "$(SQLD)"
+	cd minimal && python3 tests/sqld.py "$(SQLD)" runtime

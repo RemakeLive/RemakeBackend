@@ -174,7 +174,10 @@ pub async fn finish(db: &Db, pending: bool) -> ResultBox<()> {
         "SELECT owner,floor FROM deleted_revision LIMIT 0",
         "SELECT singleton,reviews FROM catalog LIMIT 0",
     ] {
-        run!(db.conn().prepare(check))?;
+        #[cfg(feature = "sqlite")]
+        db.conn().prepare(check)?;
+        #[cfg(feature = "embedded")]
+        db.conn().query(check, ()).await?.next().await?;
     }
     Ok(())
 }

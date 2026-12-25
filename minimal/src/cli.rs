@@ -33,7 +33,7 @@ pub async fn run() -> ResultBox<()> {
     match (command.as_str(), args.len()) {
         ("help" | "--help" | "-h", 0) => {
             println!(
-                "minimal-cloud ({})\n  config local|hosted > PRIVATE.json\n  init DIR local|hosted < PRIVATE.json\n  init DIR                     private automation only\n  status DIR\n  check|migrate|serve DIR < PRIVATE.json\n  user-add DIR                 hosted JSON {{config,credentials}}\n  backup-export DIR            JSON {{config,token?}} > BACKUP.json\n  backup-import DIR            JSON {{config,token?,backup}}\n  review DIR < REVIEWS.json\n  verify DIR SHA256 FILE < PRIVATE.json\n  schema\nKeep keys and passwords off argv. Use umask 077.",
+                "minimal-cloud ({})\n  config local|hosted > PRIVATE.json\n  init DIR local|hosted < PRIVATE.json\n  init DIR                     private automation only\n  status DIR\n  check|migrate|serve DIR < PRIVATE.json\n  user-add DIR                 hosted JSON {{config,credentials}}\n  backup-export DIR            JSON {{config,token?}} > BACKUP.json\n  backup-import DIR            JSON {{config,token?,backup}}\n  review DIR < REVIEWS.json\n  verify DIR SHA256 FILE < PRIVATE.json\n  schema\nHosted libSQL: replace DIR with --remote and supply hosted config with remote.url and remote.token. Run init --remote hosted, then migrate --remote.\nKeep keys and passwords off argv. Use umask 077.",
                 storage::ENGINE
             );
             return Ok(());
@@ -76,7 +76,11 @@ pub async fn run() -> ResultBox<()> {
     }
     let dir = args.next().ok_or("expected store directory")?;
     let root = std::path::Path::new(&dir);
-    if command == "status" {
+    let network = dir == "--remote";
+    if network && !cfg!(feature = "hosted") {
+        return Err("hosted build required".into());
+    }
+    if command == "status" && !network {
         let version = storage::version(root)?;
         println!(
             "{}",
@@ -84,7 +88,7 @@ pub async fn run() -> ResultBox<()> {
         );
         return Ok(());
     }
-    if command == "init" && args.len() == 0 {
+    if !network && command == "init" && args.len() == 0 {
         storage::init(root, "automation").await?;
         let db = storage::open(root, Some("automation"), true).await?;
         storage::finish(&db, true).await?;
@@ -95,12 +99,36 @@ pub async fn run() -> ResultBox<()> {
     }
     let input = read_bounded(std::io::stdin(), 1024 * 1024)?;
     if command == "review" {
-        let mut set: ReviewSet =
-            serde_json::from_slice(&input).map_err(|_| "invalid review set")?;
+        let (mut db, mut set) = if network {
+            #[cfg(feature = "hosted")]
+            {
+                #[derive(Deserialize)]
+                #[serde(deny_unknown_fields)]
+                struct Input {
+                    config: Config,
+                    reviews: Vec<Review>,
+                }
+                let Input { config, reviews } = serde_json::from_slice(&input)?;
+                let (db, _) = open_store(root, &config, "review").await?;
+                (
+                    db,
+                    ReviewSet {
+                        publishers: config.publishers,
+                        reviews,
+                    },
+                )
+            }
+            #[cfg(not(feature = "hosted"))]
+            return Err("hosted build required".into());
+        } else {
+            (
+                storage::open(root, None, false).await?,
+                serde_json::from_slice::<ReviewSet>(&input)?,
+            )
+        };
         approved(&set.reviews, &set.publishers)?;
         set.reviews.retain(|r| r.approved);
         let bytes = serde_json::to_vec(&set.reviews)?;
-        let mut db = storage::open(root, None, false).await?;
         storage::replace_catalog(&mut db, &bytes).await?;
         println!("{}", checksum(&bytes));
         return Ok(());
@@ -144,11 +172,24 @@ pub async fn run() -> ResultBox<()> {
         {
             return Err("profile mismatch".into());
         }
-        storage::init(root, &binding).await?;
+        if !network {
+            #[cfg(feature = "hosted")]
+            if matches!(&config.profile,Profile::Hosted(h) if h.remote.is_some()) {
+                return Err("expected remote target".into());
+            }
+            storage::init(root, &binding).await?;
+        }
     }
     let migrate = matches!(command.as_str(), "init" | "migrate");
-    let mut db = storage::open(root, Some(&binding), migrate).await?;
-    let pending = storage::version(root)? == 3;
+    let (mut db, version) = open_store(root, &config, &command).await?;
+    let pending = version == 3;
+    if command == "status" || (network && command == "init") {
+        println!(
+            "{}",
+            serde_json::json!({"version":version,"target":4,"pending":pending})
+        );
+        return Ok(());
+    }
     let identity = match config.profile {
         Profile::Private { recovery_key, .. } => {
             Identity::Local(Account::bound("local".into(), &recovery_key))
@@ -158,7 +199,10 @@ pub async fn run() -> ResultBox<()> {
         }
         #[cfg(feature = "hosted")]
         Profile::Hosted(h) => {
-            let auth = hosted::Hosted::open(root, &db, &h, pending).await?;
+            let auth = hosted::Hosted::open(root, &db, &h, &binding, pending).await?;
+            if pending && let Some(key) = &auth.binding {
+                remote::migrate(&db, key, false).await?;
+            }
             if let Some(input) = credentials {
                 println!("{}", auth.provision(input).await?);
                 return Ok(());
@@ -166,7 +210,7 @@ pub async fn run() -> ResultBox<()> {
             Identity::Hosted(Arc::new(auth))
         }
     };
-    storage::finish(&db, pending).await?;
+    storage::finish(&db, pending && !network).await?;
     let catalog = load_catalog(
         &mut db,
         config.catalog_sha256.as_deref(),
@@ -177,7 +221,14 @@ pub async fn run() -> ResultBox<()> {
         return Err("hosted required".into());
     }
     if migrate || command == "check" {
-        println!("{} schema 4 ready", storage::ENGINE);
+        println!(
+            "{} schema 4 ready",
+            if network {
+                "libsql-remote"
+            } else {
+                storage::ENGINE
+            }
+        );
         return Ok(());
     }
     if command == "verify" {
@@ -225,4 +276,36 @@ pub async fn run() -> ResultBox<()> {
         println!("{}", serde_json::to_string(&data)?);
     }
     Ok(())
+}
+
+async fn open_store(
+    root: &std::path::Path,
+    config: &Config,
+    command: &str,
+) -> ResultBox<(storage::Db, u32)> {
+    let binding = config.binding()?;
+    let network = root.as_os_str() == "--remote";
+    #[cfg(feature = "hosted")]
+    if let Profile::Hosted(h) = &config.profile
+        && let Some(r) = &h.remote
+    {
+        if !network {
+            return Err("expected remote target".into());
+        }
+        let key = r.binding(&binding);
+        let db = r.connect().await?;
+        if command == "init" {
+            remote::migrate(&db, &key, true).await?;
+        }
+        let version = remote::version(db.conn(), &key).await?;
+        if version == 3 && !matches!(command, "init" | "status" | "migrate") {
+            return Err("pending remote migration".into());
+        }
+        return Ok((db, version));
+    }
+    if network {
+        return Err("remote hosted profile required".into());
+    }
+    let db = storage::open(root, Some(&binding), matches!(command, "init" | "migrate")).await?;
+    Ok((db, storage::version(root)?))
 }

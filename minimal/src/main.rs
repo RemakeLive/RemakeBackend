@@ -20,6 +20,8 @@ mod access;
 mod cli;
 #[cfg(feature = "hosted")]
 mod hosted;
+#[cfg(feature = "hosted")]
+mod remote;
 use access::*;
 use tokio::sync::Mutex;
 #[derive(Deserialize)]
@@ -254,7 +256,17 @@ async fn serve(state: App, port: u16, host: Option<String>) -> ResultBox<()> {
         .with_state(state.clone());
     #[cfg(feature = "hosted")]
     let router = match &*state.store {
-        Identity::Hosted(h) => router.merge(hosted::routes(h.clone())),
+        Identity::Hosted(h) => {
+            let router = router.merge(hosted::routes(h.clone()));
+            if let Some(key) = &h.binding {
+                router.layer(middleware::from_fn_with_state(
+                    (state.db.clone(), key.clone()),
+                    remote::guard,
+                ))
+            } else {
+                router
+            }
+        }
         _ => router,
     };
     let socket = tokio::net::TcpListener::bind(("127.0.0.1", port)).await?;

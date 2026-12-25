@@ -39,6 +39,14 @@ pub struct Hosting {
     pub secret: String,
     pub recovery_key: String,
     pub public_origin: Option<String>,
+    #[serde(default, deserialize_with = "non_null_remote")]
+    pub remote: Option<remote::Remote>,
+}
+#[cfg(feature = "hosted")]
+fn non_null_remote<'de, D: serde::Deserializer<'de>>(
+    d: D,
+) -> Result<Option<remote::Remote>, D::Error> {
+    remote::Remote::deserialize(d).map(Some)
 }
 #[cfg(feature = "hosted")]
 #[derive(Deserialize)]
@@ -69,6 +77,12 @@ impl Config {
                     && catalog::hash(&h.recovery_key)
                     && h.secret != h.recovery_key =>
             {
+                if let Some(remote) = &h.remote {
+                    remote.validate()?;
+                    if remote.token == h.secret || remote.token == h.recovery_key {
+                        return Err("independent credentials required".into());
+                    }
+                }
                 let origin = h.public_origin.as_deref().unwrap_or_default();
                 if h.public_origin.is_some() {
                     let parsed = url::Url::parse(origin)?;

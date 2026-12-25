@@ -16,6 +16,7 @@ pub struct Hosted {
     limiter: RateLimiter,
     policy: RateLimitPolicy,
     recovery: String,
+    pub binding: Option<String>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -29,9 +30,13 @@ impl Hosted {
         root: &std::path::Path,
         db: &storage::Db,
         options: &Hosting,
+        profile: &str,
         migrate: bool,
     ) -> ResultBox<Self> {
-        let database = Arc::new(LibSqlDbAdapter::local(root.join(storage::FILE)).await?);
+        let database = Arc::new(match &options.remote {
+            Some(r) => LibSqlDbAdapter::remote(r.url.clone(), r.token.clone()).await?,
+            None => LibSqlDbAdapter::local(root.join(storage::FILE)).await?,
+        });
         let secondary = Arc::new(database.secondary_storage());
         let context = AuthContext::builder(AuthOptions {
             secret: options.secret.clone(),
@@ -56,13 +61,14 @@ impl Hosted {
             "SELECT user_id,token_hash,expires_at FROM session LIMIT 0",
             "SELECT storage_key,value_json FROM _better_auth_kv LIMIT 0",
         ] {
-            db.conn().prepare(check).await?;
+            db.conn().query(check, ()).await?.next().await?;
         }
         Ok(Self {
             auth: EmailPasswordService::new(context)?,
             limiter: RateLimiter::new(secondary, "minimal"),
             policy: RateLimitPolicy::new("signin", 10, std::time::Duration::from_secs(60))?,
             recovery: options.recovery_key.clone(),
+            binding: options.remote.as_ref().map(|r| r.binding(profile)),
         })
     }
     pub async fn provision(&self, input: Credentials) -> ResultBox<String> {
