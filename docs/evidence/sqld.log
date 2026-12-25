@@ -1,0 +1,12 @@
+cd minimal && python3 tests/sqld.py "/workspace/tools/sqld"
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s
+     Running tests/sqld.rs (target/debug/build/minimal-cloud/13e3424ef39630b7/out/sqld-13e3424ef39630b7)
+
+running 1 test
+Drizzle remote schema applied
+Better Auth remote schema applied
+Remote identity and session resolved
+Remote transaction, verified backup, isolation, catalog and revocation passed
+test loopback_sqld ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.29s
