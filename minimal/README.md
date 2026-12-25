@@ -2,7 +2,7 @@
 
 [Setup](../README.md) · [OpenAPI 3.1](openapi.json) · [JSON Schema](schemas.json) · [Storage](../docs/storage.md)
 
-[Server pin a128efb](https://github.com/RemakeLive/RemakeBackend/tree/a128efb13e1945cebfc2b3c54b171f57f1e846cb/minimal) implements the [published 1.1 contract](https://github.com/RemakeLive/RemakeBackend/blob/fbcdd257fd427dbc9acd12c07d0913cf2b3bdad9/minimal/openapi.json). The seven existing operations and data schemas remain stable.
+[Server pin 2426b4e](https://github.com/RemakeLive/RemakeBackend/tree/2426b4eb70168214370a7b61aed1dbe36b128b47/minimal) implements the [published 1.1 contract](https://github.com/RemakeLive/RemakeBackend/blob/fbcdd257fd427dbc9acd12c07d0913cf2b3bdad9/minimal/openapi.json). The seven existing operations and data schemas remain stable.
 
 | File | SHA-256 |
 |---|---|

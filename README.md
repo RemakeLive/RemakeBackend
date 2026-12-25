@@ -1,6 +1,6 @@
 # RemakeBackend
 
-Run a small Rust service for TikTools documents, authenticated exports and reviewed plugin references. Start with a new private directory on a trusted Linux host. No providers, remote storage, downloads, signup page or background services start by default.
+Run a small Rust service for TikTools documents, authenticated exports and reviewed plugin references. Start with a new private directory on a trusted Linux host. Storage defaults to local files. No providers, downloads, signup page or background services start by default.
 
 | Choose a profile | Who can access it | Build |
 |---|---|---|
@@ -41,6 +41,7 @@ Stop the server with Ctrl-C. Run the same serve command to reopen the data. Foll
 ## Operator guide
 
 - [Profiles, signup by the operator and public gateway configuration](minimal/modes.md)
+- [Optional hosted libSQL and Turso transport](docs/remote.md) uses explicit HTTPS credentials and a separate database binding.
 - [CLI, migrations, backup and restore](docs/storage.md)
 - [Client examples](minimal/README.md), [OpenAPI 1.1](minimal/openapi.json) and [data schemas](minimal/schemas.json)
 - [Reviewed catalog and isolated provider SDK](docs/extensions.md)

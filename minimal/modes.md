@@ -18,6 +18,10 @@ Provision via `user-add DIR` with stdin JSON containing config and credentials o
 
 The session path is absent outside hosted mode. The desktop SDK pinned to 1.0 can continue its automation tests. Updating the native client for local and hosted modes requires explicit credential selection.
 
+## Select storage
+
+A directory selects the existing file-backed store. Only hosted accepts a remote object with url and token, together with the explicit --remote target in place of a directory. See the [remote guide](../docs/remote.md) for accepted endpoints, operator credentials, initialization and recovery. No client header or API parameter selects the database.
+
 ## Run hosted on loopback
 
 Use an empty directory and a dedicated account on a trusted host. The pinned [Rust Better Auth implementation](https://github.com/RemakeLive/better-auth-rs/tree/a2bfb5d8a06e28cfb9bd09c40925a0470078586c) owns password hashing, user IDs, credential verification, session expiry and revocation. The operator approves membership. There is no public registration, browser cookie transport, password reset or email delivery.

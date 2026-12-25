@@ -50,7 +50,7 @@ for mode, source in [("sqlite", "entry"), ("hosted", "hosted")]:
     print(
         mode,
         len(graph.splitlines()),
-        "packages, no provider dependency or server-initiated connections",
+        "packages, no provider dependency or outbound connection in the file-backed trace",
     )
 assert (
     "test opt_in_signed_process_lifecycle ... ok"
@@ -58,3 +58,12 @@ assert (
 )
 assert "test local_roundtrip ... ok" in (evidence / "sdk.log").read_text()
 assert "test loopback_sqld ... ok" in (evidence / "sqld.log").read_text()
+transport = (evidence / "sqld.log").read_text()
+for proof in [
+    "Interrupted migration kept the pending marker",
+    "Interrupted write retained the previous authenticated snapshot",
+    "GET documents 503",
+    "CLI and HTTP remote auth, two-server revision race, restart, backup, catalog and revocation passed",
+]:
+    assert proof in transport
+print("Remote TLS fixture passed")

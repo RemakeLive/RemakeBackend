@@ -1,9 +1,9 @@
 cd minimal && cargo build --locked
    Compiling minimal-cloud v0.1.0 (/workspace/RemakeBackend/minimal)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.14s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.51s
 cd minimal && cargo test --locked
    Compiling minimal-cloud v0.1.0 (/workspace/RemakeBackend/minimal)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.28s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.25s
      Running unittests src/lib.rs (target/debug/build/minimal-cloud/b1c73ad02a31fe72/out/minimal_cloud-b1c73ad02a31fe72)
 
 running 1 test
@@ -45,7 +45,7 @@ test_review_and_local_verification (__main__.Entry.test_review_and_local_verific
 test_revision_race_and_constraints (__main__.Entry.test_revision_race_and_constraints) ... ok
 
 ----------------------------------------------------------------------
-Ran 10 tests in 0.363s
+Ran 10 tests in 0.681s
 
 OK
 PUT documents/home 401
@@ -180,7 +180,7 @@ test_private_boundary_and_binding (__main__.Local.test_private_boundary_and_bind
 test_reviewed_upgrade (__main__.Local.test_reviewed_upgrade) ... ok
 
 ----------------------------------------------------------------------
-Ran 3 tests in 0.104s
+Ran 3 tests in 0.143s
 
 OK
 PUT documents/ui 200
@@ -202,6 +202,6 @@ GET documents/ui 200
 cd minimal && cargo fmt --check
 cd minimal && cargo clippy --locked --all-targets -- -D warnings
     Checking minimal-cloud v0.1.0 (/workspace/RemakeBackend/minimal)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.83s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.22s
 cd minimal && cargo tree --locked -e normal,build --prefix none > target/packages.txt
 ! grep -Ei '^(tiktools|ttl-|tiktok)' minimal/target/packages.txt

@@ -1,5 +1,7 @@
 # CLI, storage and recovery
 
+This page describes file-backed instances. See the [remote operator guide](remote.md) for hosted HTTPS storage, remote status and migration sequencing.
+
 Use a trusted local filesystem with SQLite locking. Keep operator keys private and separate from storage. The file minimal-v4.sqlite3 and exported JSON are unencrypted. Run one build and profile for the lifetime of the directory.
 
 ## Commands

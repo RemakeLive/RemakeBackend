@@ -6,7 +6,7 @@ test_private_boundary_and_binding (__main__.Local.test_private_boundary_and_bind
 test_reviewed_upgrade (__main__.Local.test_reviewed_upgrade) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 16.611s
+Ran 6 tests in 10.199s
 
 OK
 GET session 401

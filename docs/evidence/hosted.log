@@ -1,10 +1,10 @@
 make check MODE=hosted
 make[1]: Entering directory '/workspace/RemakeBackend'
 cd minimal && cargo build --locked --no-default-features --features hosted
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.55s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.35s
 cd minimal && cargo test --locked --no-default-features --features hosted
    Compiling minimal-cloud v0.1.0 (/workspace/RemakeBackend/minimal)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.30s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.96s
      Running unittests src/lib.rs (target/debug/build/minimal-cloud/d97c9286124235d4/out/minimal_cloud-d97c9286124235d4)
 
 running 1 test
@@ -14,9 +14,11 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
      Running unittests src/main.rs (target/debug/build/minimal-cloud/6664897ed2486c0c/out/minimal_cloud-6664897ed2486c0c)
 
-running 0 tests
+running 2 tests
+test remote::tests::managed_scheme_always_uses_https ... ok
+test remote::tests::only_canonical_tls_endpoints ... ok
 
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
      Running tests/sqld.rs (target/debug/build/minimal-cloud/13e3424ef39630b7/out/sqld-13e3424ef39630b7)
 
@@ -47,7 +49,7 @@ test_review_and_local_verification (__main__.Entry.test_review_and_local_verific
 test_revision_race_and_constraints (__main__.Entry.test_revision_race_and_constraints) ... ok
 
 ----------------------------------------------------------------------
-Ran 10 tests in 0.499s
+Ran 10 tests in 0.442s
 
 OK
 PUT documents/home 401
@@ -185,7 +187,7 @@ test_private_boundary_and_binding (__main__.Local.test_private_boundary_and_bind
 test_reviewed_upgrade (__main__.Local.test_reviewed_upgrade) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 10.410s
+Ran 6 tests in 9.694s
 
 OK
 GET session 401
@@ -250,8 +252,7 @@ PUT documents/ui 200
 GET documents/ui 200
 cd minimal && cargo fmt --check
 cd minimal && cargo clippy --locked --no-default-features --features hosted --all-targets -- -D warnings
-    Checking minimal-cloud v0.1.0 (/workspace/RemakeBackend/minimal)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.79s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.29s
 cd minimal && cargo tree --locked --no-default-features --features hosted -e normal,build --prefix none > target/packages.txt
 ! grep -Ei '^(tiktools|ttl-|tiktok)' minimal/target/packages.txt
 make[1]: Leaving directory '/workspace/RemakeBackend'

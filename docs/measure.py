@@ -36,6 +36,7 @@ with contextlib.ExitStack() as cleanup:
                 [
                     "src/access.rs",
                     "src/hosted.rs",
+                    "src/remote.rs",
                     "src/cli.rs",
                     "migrations/003.sql",
                     "migrations/004.sql",
