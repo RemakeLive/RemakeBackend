@@ -1,6 +1,6 @@
 import * as v from 'valibot';
 import {
-  ManagerError, PROTOCOL, ResponseSchema, exactOrigin,
+  ManagerError, NATIVE_MANAGER_ORIGINS, PROTOCOL, ResponseSchema, validateManagerOrigins,
   type ManagerAdapter, type ManagerDismiss, type ManagerRequest, type ManagerResponse,
 } from '../contract/v1.ts';
 
@@ -88,18 +88,23 @@ function enableFrameDismiss(origin: string) {
   });
 }
 
-export async function connectManager(): Promise<ManagerAdapter> {
-  if (window.parent === window) return connect(request => postManagerRequest('./manager-api/v1/request', request));
-
-  // The child asset server pins the parent. Query strings and referrers never configure trust.
+async function readWebEmbedParent(): Promise<string> {
+  // The child asset server pins the web parent. Query strings and referrers never configure trust.
   const response = await fetch('./manager-embed.json', {
     credentials: 'omit', redirect: 'error', cache: 'no-store',
     signal: AbortSignal.timeout(timeout),
   });
   if (!response.ok) throw new ManagerError('unavailable');
-  const { parentOrigin } = v.parse(responseSchema, await response.json());
-  const origin = exactOrigin(parentOrigin);
-  if (window.location.origin === origin) throw new ManagerError('unavailable');
-  enableFrameDismiss(origin);
-  return connect(request => embeddedRequest(origin, request));
+  return v.parse(responseSchema, await response.json()).parentOrigin;
+}
+
+export async function connectManager(): Promise<ManagerAdapter> {
+  if (window.parent === window) return connect(request => postManagerRequest('./manager-api/v1/request', request));
+
+  const parentOrigin = window.origin === NATIVE_MANAGER_ORIGINS.frame
+    ? NATIVE_MANAGER_ORIGINS.parent
+    : await readWebEmbedParent();
+  validateManagerOrigins(parentOrigin, window.origin);
+  enableFrameDismiss(parentOrigin);
+  return connect(request => embeddedRequest(parentOrigin, request));
 }

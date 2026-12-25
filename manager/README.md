@@ -72,7 +72,11 @@ function mountManager(frame: HTMLIFrameElement, managerUrl: URL, adapter: Manage
 }
 ```
 
-The protocol accepts concrete HTTP(S) origins. Hosts with opaque serialized origins must find an isolated deployment with stable web origins before enabling the iframe. This build was tested with a cross-origin browser iframe. In particular, the packaged Linux app currently uses a custom scheme, so native integration must verify the serialized origin and IPC isolation before enabling the Manager there.
+### Embed in a native WebView
+
+The bridge also accepts one explicit native origin pair, with `tiktools://app` as the parent and `tiktools-manager://app` as the iframe. Both origins must be concrete in the running WebView. The native asset host registers the Manager's dedicated scheme and serves the same `dist/index.html` and `dist/assets/` with their content types. It pins the parent with `frame-ancestors tiktools://app`, and the parent allows only the intended Manager frame origin. For that exact pair, the bundle pins its parent internally. The `manager-embed.json` file configures HTTP(S) embedding only.
+
+The built Vue bundle and shared host adapter exchanged catalog data through the exact native pair in a WebKitGTK 2.54.5 probe. The TikTools desktop build must still enable this dedicated asset route and verify end-to-end owner IPC isolation and modal focus on its supported platforms before exposing it. Opaque frames and same-origin parent/frame pairs cannot use this bridge. A single-origin static demo needs a separate dedicated Manager origin.
 
 ## Shared schema and adapter API
 

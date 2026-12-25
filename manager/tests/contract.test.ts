@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import test from 'node:test';
 import { safeParse } from 'valibot';
 import {
-  DismissSchema, ListSchema, PROTOCOL, RequestSchema, ResponseSchema, domains, exactOrigin, respond,
+  DismissSchema, ListSchema, PROTOCOL, RequestSchema, ResponseSchema, domains, exactOrigin, respond, validateManagerOrigins,
 } from '../contract/v1.ts';
 import { fixtureAdapter } from '../server/fixtures.ts';
 import { backendAdapters, projectReviewedCatalog } from '../server/backend.ts';
@@ -75,6 +75,21 @@ test('opaque origins and arbitrary backend destinations are rejected', () => {
     assert.throws(() => backendAdapters({ origin, token: 'b'.repeat(64) }));
   }
   assert.equal(exactOrigin('http://127.0.0.1:1234'), 'http://127.0.0.1:1234');
+});
+
+test('native embeddings accept only the isolated, explicit scheme pair', () => {
+  assert.doesNotThrow(() => validateManagerOrigins('tiktools://app', 'tiktools-manager://app'));
+  assert.doesNotThrow(() => validateManagerOrigins('http://localhost:4137', 'http://127.0.0.1:5137'));
+  for (const [parent, frame] of [
+    ['tiktools://app', 'tiktools://app'],
+    ['tiktools://app', 'tiktools-manager://app:4200'],
+    ['tiktools://app', 'http://127.0.0.1:5137'],
+    ['tiktools://app/', 'tiktools-manager://app'],
+    ['tiktools://elsewhere', 'tiktools-manager://app'],
+    ['https://example.invalid', 'tiktools-manager://app'],
+    ['null', 'tiktools-manager://app'],
+    ['https://example.invalid', 'https://example.invalid'],
+  ]) assert.throws(() => validateManagerOrigins(parent, frame));
 });
 
 test('reviewed catalog projection excludes artifact URLs and unsigned rows', () => {

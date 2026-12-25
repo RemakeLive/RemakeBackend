@@ -1,5 +1,5 @@
 import { safeParse } from 'valibot';
-import { DismissSchema, exactOrigin, RequestSchema, respond, type ManagerAdapter } from './v1.ts';
+import { DismissSchema, RequestSchema, respond, validateManagerOrigins, type ManagerAdapter } from './v1.ts';
 
 /** Register before setting the frame's src, and dispose when closing the modal. */
 export function attachManagerHost(options: {
@@ -9,8 +9,8 @@ export function attachManagerHost(options: {
   onDismiss?: () => void;
 }): () => void {
   const { frame, adapter } = options;
-  const origin = exactOrigin(options.managerOrigin);
-  if (origin === window.location.origin) throw new Error('Use an isolated Manager origin.');
+  const origin = options.managerOrigin;
+  validateManagerOrigins(window.origin, origin);
   const limit = 4;
   const pending = new Set<string>();
   let attached = true;

@@ -108,3 +108,14 @@ export function exactOrigin(value: string): string {
   }
   return value;
 }
+
+export const NATIVE_MANAGER_ORIGINS = {
+  parent: 'tiktools://app',
+  frame: 'tiktools-manager://app',
+} as const;
+
+/** Accept the dedicated native pair or two distinct concrete web origins. */
+export function validateManagerOrigins(parent: string, frame: string): void {
+  if (parent === NATIVE_MANAGER_ORIGINS.parent && frame === NATIVE_MANAGER_ORIGINS.frame) return;
+  if (exactOrigin(parent) === exactOrigin(frame)) throw new Error('Use an isolated Manager origin.');
+}
