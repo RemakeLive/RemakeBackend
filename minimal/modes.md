@@ -8,7 +8,7 @@ All seven existing operations and five data variants retain their wire format. U
 | Hosted | `init DIR hosted` with config on stdin | `{"mode":"hosted","secret":"<64 lower hex>","recovery_key":"<different 64 lower hex>"}` | Use the session flow below. Build with `--no-default-features --features hosted`. |
 | Private automation | `init DIR` | Existing `{"accounts":[{"owner":"alice","token_sha256":"<64 lower hex>","recovery_key":"<64 lower hex>"}]}` | Existing 64 lowercase hex bearer. Isolated from both other profiles. |
 
-Generate each secret from 32 independent random bytes. The optional port is an integer from 0 (ephemeral, default) through 65535. All listeners bind 127.0.0.1 only. Only hosted accepts an optional public_origin such as https://cloud.example.org with a fixed nonzero port, behind a trusted TLS proxy preserving the exact public Host. Never expose the private profiles through a proxy. All profiles accept the existing publishers and catalog_sha256 settings.
+Generate each secret from 32 independent random bytes. The optional port is an integer from 0 (ephemeral, default) through 65535. All listeners bind 127.0.0.1 only. Only hosted accepts an optional public_origin such as https://cloud.example.org with a fixed nonzero port, behind a trusted TLS proxy preserving the exact public Host and setting X-Forwarded-Proto to https. Never expose the private profiles through a proxy. All profiles accept the existing publishers and catalog_sha256 settings.
 
 Provision via `user-add DIR` with stdin JSON containing config and credentials objects. No public signup. Hosted native clients use these [OpenAPI](openapi.json) operations.
 

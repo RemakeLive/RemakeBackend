@@ -147,33 +147,59 @@ paths = {
         )
     },
 }
+
+
 def obj(**properties):
-    return dict(type="object", additionalProperties=False,
-                required=list(properties), properties=properties)
+    return dict(
+        type="object",
+        additionalProperties=False,
+        required=list(properties),
+        properties=properties,
+    )
+
 
 string = {"type": "string"}
 defs["Credentials"] = obj(email=string, password=dict(type="string", writeOnly=True))
-defs["Session"] = obj(owner=defs["Snapshot"]["properties"]["owner"], expires_at={"type":"integer"})
+defs["Session"] = obj(
+    owner=defs["Snapshot"]["properties"]["owner"], expires_at={"type": "integer"}
+)
 defs["SignedIn"] = obj(**defs["Session"]["properties"], token=string)
 session = dict(owner="u-00000000-0000-4000-8000-000000000001", expires_at=2000000000)
 reasons[429] = "Sign-in throttled"
-login = op("signIn", "Hosted only. Unix seconds. Keep the opaque token private.",
-           result=(ref("SignedIn"), dict(session, token="example-only")),
-           body=(ref("Credentials"), dict(email="demo@example.invalid", password="example-only")),
-           errors=[400,413,415,422,429,503])
+login = op(
+    "signIn",
+    "Hosted only. Unix seconds. Keep the opaque token private.",
+    result=(ref("SignedIn"), dict(session, token="example-only")),
+    body=(
+        ref("Credentials"),
+        dict(email="demo@example.invalid", password="example-only"),
+    ),
+    errors=[400, 413, 415, 422, 429, 503],
+)
 login["security"] = []
 paths["/v1/session"] = {
     "post": login,
-    "get": op("session", "Hosted only. Active bearer session.", result=(ref("Session"),session), errors=[503]),
-    "delete": op("signOut","Hosted only. Revoke current bearer.",status=204,errors=[503]),
+    "get": op(
+        "session",
+        "Hosted only. Active bearer session.",
+        result=(ref("Session"), session),
+        errors=[503],
+    ),
+    "delete": op(
+        "signOut", "Hosted only. Revoke current bearer.", status=204, errors=[503]
+    ),
 }
-for method in ("get","delete"):
-    paths["/v1/session"][method]["security"] = [{"bearer":[]}]
+for method in ("get", "delete"):
+    paths["/v1/session"][method]["security"] = [{"bearer": []}]
 for path, operations in paths.items():
     for method, operation in operations.items():
         if method != "parameters":
-            operation["responses"]["403"] = {"description":"Origin, host or proxy rejected"}
-            operation["responses"].setdefault("503", {"description":"Service unavailable"})
+            operation["responses"]["403"] = {
+                "description": "Origin, host or proxy rejected"
+            }
+            operation["responses"].setdefault(
+                "503", {"description": "Service unavailable"}
+            )
 
 spec = dict(
     openapi="3.1.0",

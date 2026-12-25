@@ -1,0 +1,267 @@
+"""Run only against a disposable, loopback instance built for this lane."""
+
+import json
+import pathlib
+import secrets
+import sqlite3
+import subprocess
+import sys
+import tempfile
+import unittest
+from entry import BIN, DOC, config, server, write
+
+
+def cli(*args, data=None, ok=True):
+    run = subprocess.run(
+        [BIN, *args], input=json.dumps(data).encode(), capture_output=True, timeout=30
+    )
+    if (run.returncode == 0) != ok or (not ok and run.stdout):
+        raise AssertionError((args[0], run.returncode, run.stderr[:100]))
+    if data and any(
+        value.encode() in run.stderr
+        for value in json.dumps(data).split('"')
+        if len(value) > 10
+    ):
+        raise AssertionError("sensitive diagnostic")
+    return run.stdout
+
+
+def fresh():
+    tmp = tempfile.TemporaryDirectory()
+    return tmp, pathlib.Path(tmp.name) / "store"
+
+
+class Local(unittest.TestCase):
+    def setUp(self):
+        folder, self.root = fresh()
+        self.addCleanup(folder.cleanup)
+        self.cfg = json.loads(cli("config", "local"))
+        cli("init", self.root, "local", data=self.cfg)
+
+    def test_private_boundary_and_binding(self):
+        cli("check", self.root, data=self.cfg)
+        for invalid in (
+            dict(self.cfg, mode="hosted"),
+            dict(self.cfg, mode="other"),
+            dict(self.cfg, bind="0.0.0.0"),
+            dict(self.cfg, public_origin="https://cloud.example.org"),
+            dict(self.cfg, **config()[0]),
+            config()[0],
+            json.loads(cli("config", "local")),
+        ):
+            cli("check", self.root, data=invalid, ok=False)
+        with server(self.cfg, self.root) as call:
+            call(None, "GET", "documents", 200)
+            call(None, "GET", "session", 404)
+            call(None, "GET", "catalog", 200)
+            call("other", "GET", "documents", 401)
+            for header in (
+                {"Host": "wrong.invalid"},
+                {"Origin": "https://example.invalid"},
+                {"Sec-Fetch-Site": "same-origin"},
+                {"Forwarded": "for=127.0.0.1"},
+                {"Cookie": "session=unused"},
+            ):
+                call(None, "GET", "documents", 403, extra=header)
+        cli("check", self.root, "extra", data=self.cfg, ok=False)
+
+    def test_cli_restore(self):
+        with server(self.cfg, self.root) as call:
+            call(None, "PUT", "documents/ui", 200, write(DOC))
+            backup = call(None, "GET", "backup", 200)
+            self.assertEqual(backup["snapshot"]["owner"], "local")
+        export = json.loads(cli("backup-export", self.root, data=dict(config=self.cfg)))
+        self.assertEqual(export, backup)
+        dest = self.root.parent / "other"
+        cli("init", dest, "local", data=self.cfg)
+        for bad in (dict(backup, mac="0" * 64), dict(backup, schema="future")):
+            cli("backup-import", dest, data=dict(config=self.cfg, backup=bad), ok=False)
+        request = dict(config=self.cfg, backup=backup)
+        cli("backup-import", dest, data=request)
+        cli("backup-import", dest, data=request, ok=False)
+        with server(self.cfg, dest) as call:
+            self.assertEqual(call(None, "GET", "backup", 200), backup)
+            call(None, "PUT", "documents/ui", 409, write(DOC))
+            call(None, "DELETE", "documents/ui?expected_revision=1", 204)
+
+    def test_reviewed_upgrade(self):
+        with server(self.cfg, self.root) as call:
+            record = call(None, "PUT", "documents/ui", 200, write(DOC))
+        with sqlite3.connect(self.root / "minimal-v4.sqlite3") as db:
+            db.executescript("DROP TABLE catalog; PRAGMA user_version=3;")
+        self.assertTrue(json.loads(cli("status", self.root))["pending"])
+        cli("check", self.root, data=self.cfg, ok=False)
+        cli("migrate", self.root, data=config()[0], ok=False)
+        for _ in range(2):
+            cli("migrate", self.root, data=self.cfg)
+        self.assertFalse(json.loads(cli("status", self.root))["pending"])
+        with server(self.cfg, self.root) as call:
+            self.assertEqual(call(None, "GET", "documents/ui", 200), record)
+
+
+class Hosted(unittest.TestCase):
+    def setUp(self):
+        folder, self.root = fresh()
+        self.addCleanup(folder.cleanup)
+        self.cfg = json.loads(cli("config", "hosted"))
+        cli("init", self.root, "hosted", data=self.cfg)
+        cli("check", self.root, data=self.cfg)
+        cli("migrate", self.root, data=self.cfg)
+
+    def test_hosted_identity_and_revocation(self):
+        users = [
+            dict(email=name + "@example.invalid", password=secrets.token_hex(24))
+            for name in ("one", "two")
+        ]
+        ids = [
+            cli("user-add", self.root, data=dict(config=self.cfg, credentials=u))
+            .decode()
+            .strip()
+            for u in users
+        ]
+        self.assertNotEqual(*ids)
+        # Restore only into an offline checkpoint retaining the original UUIDs.
+        dest = self.root.parent / "identity-checkpoint"
+        dest.mkdir(mode=0o700)
+        with (
+            sqlite3.connect(self.root / "minimal-v4.sqlite3") as src,
+            sqlite3.connect(dest / "minimal-v4.sqlite3") as copy,
+        ):
+            src.backup(copy)
+        with server(self.cfg, self.root) as call:
+            call(None, "GET", "session", 401)
+            call(None, "DELETE", "session", 401)
+            call(
+                None,
+                "POST",
+                "session",
+                401,
+                dict(users[0], password=secrets.token_hex(24)),
+            )
+            call(None, "POST", "session", 422, dict(users[0], owner=ids[1]))
+            for method, path in [
+                ("GET", "documents"),
+                ("GET", "documents/a"),
+                ("PUT", "documents/a"),
+                ("DELETE", "documents/a?expected_revision=1"),
+                ("GET", "backup"),
+                ("POST", "backup"),
+                ("GET", "catalog"),
+            ]:
+                call(None, method, path, 401)
+            a, b = [call(None, "POST", "session", 200, u) for u in users]
+            self.assertEqual([a["owner"], b["owner"]], ids)
+            session = call(a["token"], "GET", "session", 200)
+            self.assertEqual(session, dict(owner=ids[0], expires_at=a["expires_at"]))
+            call(a["token"], "PUT", "documents/a", 200, write(DOC))
+            backup = call(a["token"], "GET", "backup", 200)
+            self.assertEqual(backup["snapshot"]["owner"], ids[0])
+            call(b["token"], "GET", "documents/a", 404)
+            call(b["token"], "POST", "backup", 422, backup)
+            call(b["token"], "DELETE", "documents/a?expected_revision=1", 404)
+            call(b["token"], "PUT", "documents/a", 200, write(dict(DOC, theme="light")))
+            call(b["token"], "GET", "catalog", 200)
+        self.assertEqual(
+            json.loads(
+                cli(
+                    "backup-export",
+                    self.root,
+                    data=dict(config=self.cfg, token=a["token"]),
+                )
+            ),
+            backup,
+        )
+        cli(
+            "backup-import",
+            self.root,
+            data=dict(config=self.cfg, token=b["token"], backup=backup),
+            ok=False,
+        )
+        with server(self.cfg, self.root) as call:
+            self.assertEqual(call(a["token"], "GET", "backup", 200), backup)
+            call(a["token"], "DELETE", "session", 204)
+            call(a["token"], "GET", "documents", 401)
+            call(b["token"], "GET", "session", 200)
+        with server(self.cfg, dest) as call:
+            call(a["token"], "GET", "documents", 401)
+            restored = call(None, "POST", "session", 200, users[0])
+            call(restored["token"], "POST", "backup", 201, backup)
+            self.assertEqual(call(restored["token"], "GET", "backup", 200), backup)
+        with sqlite3.connect(self.root / "minimal-v4.sqlite3") as db:
+            db.execute("UPDATE session SET expires_at=1")
+        with server(self.cfg, self.root) as call:
+            call(b["token"], "GET", "session", 401)
+        cli(
+            "backup-export",
+            self.root,
+            data=dict(config=self.cfg, token=a["token"]),
+            ok=False,
+        )
+
+    def test_throttle_restart_and_missing_identity_store(self):
+        with server(self.cfg, self.root) as call:
+            for _ in range(10):
+                call(
+                    None,
+                    "POST",
+                    "session",
+                    401,
+                    dict(email="invalid", password="invalid"),
+                )
+        with server(self.cfg, self.root) as call:
+            call(
+                None, "POST", "session", 429, dict(email="invalid", password="invalid")
+            )
+        with sqlite3.connect(self.root / "minimal-v4.sqlite3") as db:
+            db.execute("DROP TABLE session")
+        cli("check", self.root, data=self.cfg, ok=False)
+        cli("migrate", self.root, data=self.cfg, ok=False)
+
+    def test_reject_cross_mode_and_public_misconfiguration(self):
+        for cfg in [
+            config()[0],
+            json.loads(cli("config", "local")),
+            dict(self.cfg, secret=self.cfg["recovery_key"]),
+            dict(self.cfg, accounts=[]),
+            dict(self.cfg, secret=secrets.token_hex(32)),
+            dict(self.cfg, public_origin="https://cloud.example.org", port=5001),
+        ]:
+            cli("check", self.root, data=cfg, ok=False)
+        for i, origin in enumerate(
+            (
+                "http://example.org",
+                "https://example.org/path",
+                "https://user@example.org",
+                "https://127.0.0.1",
+            )
+        ):
+            cli(
+                "init",
+                self.root.parent / str(i),
+                "hosted",
+                data=dict(self.cfg, public_origin=origin, port=5001),
+                ok=False,
+            )
+        public = dict(self.cfg, public_origin="https://cloud.example.org", port=5001)
+        proxy = self.root.parent / "proxy"
+        cli("init", proxy, "hosted", data=public)
+        cli("check", proxy, data=public)
+        with server(public, proxy) as call:
+            call(None, "GET", "documents", 403)
+            call(None, "GET", "documents", 403, extra={"Host": "cloud.example.org"})
+            call(
+                None,
+                "GET",
+                "documents",
+                401,
+                extra={"Host": "cloud.example.org", "X-Forwarded-Proto": "https"},
+            )
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["sqlite"]:
+        cli("config", "hosted", ok=False)
+        unittest.main(argv=sys.argv[:1], defaultTest="Local", verbosity=2)
+    else:
+        assert sys.argv[1:] == ["hosted"]
+        unittest.main(argv=sys.argv[:1], verbosity=2)

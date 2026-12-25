@@ -188,6 +188,20 @@ fn authentication_bytes(snapshot: &Snapshot) -> Vec<u8> {
 }
 
 impl Account {
+    // Distinct MAC domains prevent cross-profile restores, even for reused owner names.
+    pub fn bound(owner: String, root: &str) -> Arc<Self> {
+        let key = hmac::Key::new(hmac::HMAC_SHA256, root.as_bytes());
+        let recovery_key = hex::encode(hmac::sign(
+            &key,
+            format!("minimal-cloud/owner/v1/{owner}").as_bytes(),
+        ));
+        Arc::new(Self {
+            owner,
+            token_sha256: String::new(),
+            recovery_key,
+        })
+    }
+
     fn key(&self) -> hmac::Key {
         hmac::Key::new(
             hmac::HMAC_SHA256,
