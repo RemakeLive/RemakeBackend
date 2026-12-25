@@ -12,6 +12,7 @@ use minimal_cloud::{
     catalog::{Listing, Review},
     *,
 };
+use ring::digest;
 use serde::Deserialize;
 use std::{
     collections::BTreeMap,
@@ -22,11 +23,56 @@ use std::{
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Config {
+    #[serde(default)]
     accounts: Vec<Account>,
     #[serde(default)]
     publishers: BTreeMap<String, String>,
-    #[serde(default)]
+    catalog_sha256: Option<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ReviewSet {
+    publishers: BTreeMap<String, String>,
     reviews: Vec<Review>,
+}
+
+fn approved(
+    reviews: &[Review],
+    pins: &BTreeMap<String, String>,
+) -> Result<Vec<Listing>, &'static str> {
+    let mut listings = Vec::new();
+    let mut seen = std::collections::HashSet::new();
+    for review in reviews {
+        let r = &review.release;
+        if !seen.insert((&r.publisher, &r.plugin, r.version)) {
+            return Err("duplicate review");
+        }
+        if review.approved {
+            let key = pins
+                .get(&r.publisher)
+                .and_then(|k| hex::decode(k).ok())
+                .ok_or("missing publisher pin")?;
+            listings.push(review.listing(&key).ok_or("invalid review")?);
+        }
+    }
+    Ok(listings)
+}
+
+fn checksum(bytes: &[u8]) -> String {
+    hex::encode(digest::digest(&digest::SHA256, bytes))
+}
+
+fn load_catalog(db: &rusqlite::Connection, config: &Config) -> Result<Vec<Listing>, &'static str> {
+    let Some(pin) = &config.catalog_sha256 else {
+        return Ok(vec![]);
+    };
+    let bytes = storage::catalog(db).map_err(|_| "missing catalog")?;
+    if checksum(&bytes) != *pin {
+        return Err("catalog changed");
+    }
+    let reviews: Vec<Review> = serde_json::from_slice(&bytes).map_err(|_| "corrupt catalog")?;
+    approved(&reviews, &config.publishers)
 }
 
 #[derive(Clone)]
@@ -34,6 +80,7 @@ struct App {
     store: Arc<Store>,
     db: Arc<Mutex<rusqlite::Connection>>,
     catalog: Arc<Vec<Listing>>,
+    pin: Option<String>,
 }
 
 async fn authenticate(
@@ -127,82 +174,87 @@ async fn import(
     })
 }
 
-fn read_bounded(reader: impl Read, limit: u64) -> Vec<u8> {
-    let mut bytes = Vec::new();
-    reader
-        .take(limit + 1)
-        .read_to_end(&mut bytes)
-        .expect("input");
-    assert!(bytes.len() as u64 <= limit, "oversize input");
-    bytes
+async fn catalog_list(State(app): State<App>) -> Result<Json<Vec<Listing>>, Code> {
+    // A withdrawal must also invalidate already running processes.
+    if let Some(pin) = app.pin {
+        let bytes =
+            storage::catalog(&app.db.lock().unwrap()).map_err(|_| Code::SERVICE_UNAVAILABLE)?;
+        if checksum(&bytes) != pin {
+            return Err(Code::SERVICE_UNAVAILABLE);
+        }
+    }
+    Ok(Json((*app.catalog).clone()))
+}
+
+type ResultBox<T> = Result<T, Box<dyn std::error::Error>>;
+
+fn read_bounded(reader: impl Read, limit: u64) -> ResultBox<Vec<u8>> {
+    let mut bytes = vec![];
+    reader.take(limit + 1).read_to_end(&mut bytes)?;
+    if bytes.len() as u64 > limit {
+        return Err("oversize input".into());
+    }
+    Ok(bytes)
 }
 
 #[tokio::main(flavor = "current_thread")]
-async fn main() {
+async fn main() -> ResultBox<()> {
     let mut args = std::env::args().skip(1);
     let command = args.next().unwrap_or_default();
     if command == "schema" {
         println!(
             "{}",
             serde_json::to_string_pretty(&serde_json::json!({
-                "backup":schemars::schema_for!(Backup),"catalog":schemars::schema_for!(Listing),
-                "document":schemars::schema_for!(Document), "write":schemars::schema_for!(Write), "record":schemars::schema_for!(Record)
-            }))
-            .unwrap()
+                "backup":schemars::schema_for!(Backup),
+                "catalog":schemars::schema_for!(Listing),
+                "document":schemars::schema_for!(Document),
+                "write":schemars::schema_for!(Write),
+                "record":schemars::schema_for!(Record)
+            }))?
         );
-        return;
+        return Ok(());
     }
+    let dir = args.next().ok_or("expected store directory")?;
+    let root = std::path::Path::new(&dir);
     if command == "init" {
-        let dir = args.next().expect("init NEW_DIRECTORY");
-        storage::init(std::path::Path::new(&dir)).expect("cannot create new store");
-        return;
+        return storage::init(root);
     }
-    assert!(
-        matches!(command.as_str(), "serve" | "verify"),
-        "use schema, serve or verify SHA256 FILE"
-    );
-    let Ok(config) = serde_json::from_slice::<Config>(&read_bounded(std::io::stdin(), 1024 * 1024))
-    else {
-        panic!("invalid operator configuration")
-    };
-    let mut catalog = vec![];
-    let mut seen = std::collections::HashSet::new();
-    for review in config.reviews {
-        let r = &review.release;
-        assert!(
-            seen.insert((r.publisher.clone(), r.plugin.clone(), r.version)),
-            "duplicate review"
-        );
-        if !review.approved {
-            continue;
-        }
-        let key = config
-            .publishers
-            .get(&r.publisher)
-            .and_then(|k| hex::decode(k).ok())
-            .expect("missing publisher pin");
-        catalog.push(review.listing(&key).expect("invalid review"));
+    if !matches!(command.as_str(), "serve" | "verify" | "review") {
+        return Err("unknown command".into());
     }
+    let db = storage::open(root)?;
+    let input = read_bounded(std::io::stdin(), 1024 * 1024)?;
+    if command == "review" {
+        let mut set: ReviewSet =
+            serde_json::from_slice(&input).map_err(|_| "invalid review set")?;
+        approved(&set.reviews, &set.publishers)?;
+        set.reviews.retain(|r| r.approved);
+        let bytes = serde_json::to_vec(&set.reviews)?;
+        storage::replace_catalog(&db, &bytes)?;
+        println!("{}", checksum(&bytes));
+        return Ok(());
+    }
+    let config: Config =
+        serde_json::from_slice(&input).map_err(|_| "invalid operator configuration")?;
+    let catalog = load_catalog(&db, &config)?;
     if command == "verify" {
-        let hash = args.next().expect("digest");
+        let hash = args.next().ok_or("expected digest")?;
         let listing = catalog
             .iter()
             .find(|l| l.review.release.sha256 == hash)
-            .expect("unapproved digest");
-        let bytes = read_bounded(
-            std::fs::File::open(args.next().expect("local file")).expect("file"),
-            64 * 1024 * 1024,
-        );
-        assert!(listing.matches(&bytes), "digest mismatch");
+            .ok_or("unapproved digest")?;
+        let file = std::fs::File::open(args.next().ok_or("expected local file")?)?;
+        if !file.metadata()?.is_file() || !listing.matches(&read_bounded(file, 64 * 1024 * 1024)?) {
+            return Err("invalid artifact".into());
+        }
         println!("verified local bytes");
-        return;
+        return Ok(());
     }
-    let dir = args.next().expect("serve DIRECTORY");
-    let db = storage::open(std::path::Path::new(&dir)).expect("cannot open local store");
     let state = App {
         db: Arc::new(Mutex::new(db)),
-        store: Arc::new(Store::new(config.accounts).expect("invalid accounts")),
+        store: Arc::new(Store::new(config.accounts).ok_or("invalid accounts")?),
         catalog: Arc::new(catalog),
+        pin: config.catalog_sha256,
     };
     let router = Router::new()
         .route(
@@ -211,10 +263,7 @@ async fn main() {
         )
         .route("/v1/documents", get(list))
         .route("/v1/backup", get(export).post(import))
-        .route(
-            "/v1/catalog",
-            get(async |State(app): State<App>| Json((*app.catalog).clone())),
-        )
+        .route("/v1/catalog", get(catalog_list))
         .layer(DefaultBodyLimit::max(512 * 1024))
         .layer(middleware::from_fn_with_state(state.clone(), authenticate))
         .with_state(state);
@@ -222,5 +271,6 @@ async fn main() {
         .await
         .unwrap();
     println!("{}", socket.local_addr().unwrap());
-    axum::serve(socket, router).await.unwrap();
+    axum::serve(socket, router).await?;
+    Ok(())
 }

@@ -231,36 +231,66 @@ class Entry(unittest.TestCase):
         signature = key.sign(b"minimal-cloud/release/v1\0" +
                              json.dumps(release, separators=(",", ":")).encode()).hex()
         review = dict(release=release, signature=signature, approved=False)
-        cfg["reviews"] = [review]
-        with server(cfg) as call:
+        def publish(*reviews, valid=True):
+            policy = dict(publishers=cfg["publishers"], reviews=reviews)
+            p = subprocess.run([BIN, "review", self.root], input=json.dumps(policy).encode(),
+                               capture_output=True, timeout=3)
+            self.assertEqual(p.returncode == 0, valid)
+            if valid:
+                return p.stdout.decode().strip()
+            self.assertEqual(p.stdout, b"")
+
+        def startup_fails(settings):
+            p = subprocess.run([BIN,"serve",self.root], input=json.dumps(settings).encode(),
+                               timeout=3,capture_output=True)
+            self.assertNotEqual(p.returncode,0)
+            self.assertEqual(p.stdout,b"")
+
+        cfg["catalog_sha256"] = publish(review)
+        with server(cfg,self.root) as call:
             self.assertEqual(call(a, "GET", "catalog", 200), [])
         review["approved"] = True
-        with server(cfg) as call:
+        cfg["catalog_sha256"] = publish(review)
+        publish(review,review,valid=False)
+        publish(dict(review,artifact="https://example.invalid/unreviewed"), valid=False)
+        publish(dict(review,release=dict(release,commit="b"*40)),valid=False)
+        publish(dict(review,signature="00"*64),valid=False)
+        startup_fails(dict(cfg,publishers={"fixture":"00"*32}))
+        startup_fails(dict(cfg,catalog_sha256="00"*32))
+        with server(dict(cfg,catalog_sha256=None),self.root) as call:
+            self.assertEqual(call(a, "GET", "catalog", 200), [])
+        with server(cfg,self.root) as call:
             listing, = call(a, "GET", "catalog", 200)
             self.assertEqual(listing["review"], review)
             self.assertEqual(listing["source"], "https://github.com/fixture/clock/tree/" + "a"*40)
             self.assertEqual(listing["artifact"], "https://github.com/fixture/clock/releases/download/v1.0.0/clock.plugin")
-        with tempfile.TemporaryDirectory() as folder:
-            file = pathlib.Path(folder) / "fixture"
-            def verifies():
-                return subprocess.run([BIN, "verify", sha(data), file], capture_output=True,
-                                      timeout=4, input=json.dumps(cfg).encode()).returncode == 0
-            file.write_bytes(data)
-            self.assertTrue(verifies())
-            file.write_bytes(b"changed")
-            self.assertFalse(verifies())
-            file.write_bytes(data)
-            review["approved"] = False
-            self.assertFalse(verifies())
-            review["approved"] = True
-            review["artifact"] = "https://example.invalid/unreviewed"
-            self.assertFalse(verifies())
-            del review["artifact"]
-            cfg["reviews"].append(review)
-            self.assertFalse(verifies())
-            cfg["reviews"].pop()
-            release["commit"] = "b"*40
-            self.assertFalse(verifies())
+            call(a,"PUT","documents/home",200,write(DOC))
+            backup = call(a,"GET","backup",200)
+            self.assertNotIn("fixture", json.dumps(backup))
+        file = self.root.parent / "fixture"
+        def verifies():
+            return subprocess.run([BIN, "verify", self.root, sha(data), file], capture_output=True,
+                                  timeout=4, input=json.dumps(cfg).encode()).returncode == 0
+        file.write_bytes(data)
+        self.assertTrue(verifies())
+        file.write_bytes(b"changed")
+        self.assertFalse(verifies())
+        file.write_bytes(data)
+        with server(cfg,self.root) as call:
+            self.assertEqual(call(a,"GET","catalog",200),[listing])
+            new_pin = publish(dict(review,approved=False))
+            call(a,"GET","catalog",503)
+            self.assertEqual(call(a,"GET","backup",200),backup)
+        self.assertFalse(verifies())
+        startup_fails(cfg)
+        cfg["catalog_sha256"] = new_pin
+        with server(cfg,self.root) as call:
+            self.assertEqual(call(a,"GET","catalog",200),[])
+        self.assertFalse(verifies())
+        with sqlite3.connect(self.file) as db:
+            db.execute("UPDATE catalog SET reviews=?", (b"corrupt",))
+        startup_fails(cfg)
+        self.assertNotIn(data, self.file.read_bytes())
 
     def test_reject_ambiguous_identity(self):
         cfg, _ = config()

@@ -110,3 +110,18 @@ pub fn update<T>(
     tx.commit().map_err(database)?;
     Ok(result)
 }
+
+pub fn replace_catalog(db: &Connection, bytes: &[u8]) -> rusqlite::Result<()> {
+    db.execute(
+        "INSERT INTO catalog(singleton,reviews) VALUES(1,?1)
+        ON CONFLICT(singleton) DO UPDATE SET reviews=excluded.reviews",
+        [bytes],
+    )?;
+    Ok(())
+}
+
+pub fn catalog(db: &Connection) -> rusqlite::Result<Vec<u8>> {
+    db.query_row("SELECT reviews FROM catalog WHERE singleton=1", [], |row| {
+        row.get(0)
+    })
+}
