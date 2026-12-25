@@ -1,0 +1,34 @@
+   Compiling ring v0.17.14
+   Compiling tiktools-provider-registry v4.8.0-alpha.2 (https://github.com/RemakeLive/TikTools-app?rev=52b72ad2dfa64d1029eb18cb37073e97c1a67889#52b72ad2)
+   Compiling tiktools-provider-host v4.8.0-alpha.2 (https://github.com/RemakeLive/TikTools-app?rev=52b72ad2dfa64d1029eb18cb37073e97c1a67889#52b72ad2)
+   Compiling minimal-provider-host v0.1.0 (/workspace/RemakeBackend/minimal/providers)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.71s
+     Running unittests src/lib.rs (target/debug/build/minimal-provider-host/7ddd19d11f4e6229/out/minimal_provider_host-7ddd19d11f4e6229)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/minimal-provider-host/fd3f5e0a183fee6c/out/minimal_provider_host-fd3f5e0a183fee6c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/installed.rs (target/debug/build/minimal-provider-host/c2fbc0896eb24c7e/out/installed-c2fbc0896eb24c7e)
+
+running 1 test
+   Compiling ring v0.17.14
+   Compiling tiktools-provider-registry v4.8.0-alpha.2 (https://github.com/RemakeLive/TikTools-app?rev=52b72ad2dfa64d1029eb18cb37073e97c1a67889#52b72ad2)
+   Compiling tiktools-provider-host v4.8.0-alpha.2 (https://github.com/RemakeLive/TikTools-app?rev=52b72ad2dfa64d1029eb18cb37073e97c1a67889#52b72ad2)
+   Compiling minimal-provider-host v0.1.0 (/workspace/RemakeBackend/minimal/providers)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.90s
+test opt_in_signed_process_lifecycle ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.18s
+
+   Doc-tests minimal_provider_host
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

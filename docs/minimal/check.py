@@ -40,19 +40,32 @@ for success in (False, True):
            if int(count)>0 and m in (a,"ANY") and p==b and (not success or s.startswith("2"))}
     print("2xx" if success else "matched",len(hit),"/",len(routes))
 
-trace = (base/"entry.trace").read_text().splitlines()
-runner = trace[0].split()[0]
-assert any("bind(" in line for line in trace)
-for line in trace:
-    if "connect(" in line or "bind(" in line:
-        assert 'inet_addr("127.0.0.1")' in line
-    if line.split()[0] != runner:
-        assert not re.search(r" (?:connect|clone3?|v?fork)\(",line)
-    if "execve(" in line and line.split()[0] != runner:
-        assert '/target/debug/minimal-cloud"' in line
-print("Only the test runner initiated connections, all loopback")
-assert not re.search(r"ttl-sign|ttl-live|tiktools|tiktok", (base/"minimal-cloud.graph").read_text(),re.I)
-assert passed("core")=={"tests::preferences_v1_accepts_only_typed_fields"}
-assert passed("host")=={"opt_in_signed_process_lifecycle"}
-assert "Ran 4 tests" in (base/"entry.log").read_text()
-print("Core, entry and explicit provider lanes verified")
+def check_entry(folder, cases, graph_size):
+    trace = (base / folder / "entry.trace").read_text().splitlines()
+    runner = trace[0].split()[0]
+    children = {line.split()[0] for line in trace if "execve(" in line and line.split()[0] != runner}
+    assert children and any("bind(" in line for line in trace)
+    for line in trace:
+        if "connect(" in line or "bind(" in line:
+            assert 'inet_addr("127.0.0.1")' in line
+        if line.split()[0] in children:
+            assert not re.search(r" (?:connect|clone3?|v?fork)\(", line)
+            if "execve(" in line:
+                assert '/target/debug/minimal-cloud"' in line
+    graph = (base / folder / "minimal-cloud.graph").read_text()
+    assert len(graph.splitlines()) == graph_size
+    assert not re.search(r"ttl-sign|ttl-live|tiktools|tiktok", graph, re.I)
+    assert passed(folder + "/core") == {"tests::preferences_v1_accepts_only_typed_fields"}
+    assert passed(folder + "/host") == {"opt_in_signed_process_lifecycle"}
+    entry = (base / folder / "entry.log").read_text()
+    assert f"Ran {cases} tests" in entry and "\nOK\n" in entry
+    if folder == "durable":
+        for verb, path, status in [("PUT","documents/home",200),("GET","documents",200),
+                                  ("GET","backup",200),("POST","backup",201),("GET","catalog",200)]:
+            assert f"{verb} {path} {status}\n" in entry
+            assert f"{verb} {path} 401\n" in entry
+    print(folder, cases, "entry tests, core and SDK verified, loopback only, no server children")
+
+
+check_entry(".", 4, 57)
+check_entry("durable", 8, 64)

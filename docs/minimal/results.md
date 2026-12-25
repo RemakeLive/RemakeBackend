@@ -1,4 +1,6 @@
-# Local evidence
+# Historical evidence at c6f7d89
+
+See [the durable update](durable.md) for the current build, routes and timings.
 
 Run `python3 docs/minimal/check.py` from the repository root to audit the captured logs. All paths below are in [evidence](evidence). Source baseline cfa05ce on the saved Linux VM, Rust 1.101.0, five available CPUs. No real account data or external test targets.
 
