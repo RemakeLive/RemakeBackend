@@ -4,6 +4,7 @@ import '@remakelive/ui/styles.css';
 import '@remakelive/ui/advanced.css';
 import App from './App.vue';
 import { connectManager } from './adapters.ts';
+import { standaloneEditor } from './editor-adapter.ts';
 import type { ManagerAdapter } from '../contract/v1.ts';
 import './manager.css';
 
@@ -28,7 +29,7 @@ createApp({
       }
     });
     return () => adapter.value
-      ? h(App, { adapter: adapter.value })
+      ? h(App, { adapter: adapter.value, editor: window.parent === window ? standaloneEditor : undefined })
       : h('main', { class: 'manager manager-start' }, [
         h('h1', 'Manager'),
         failed.value

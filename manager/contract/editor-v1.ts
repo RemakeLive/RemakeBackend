@@ -6,7 +6,7 @@ export const MAX_EDITABLE_RECORDS = 16;
 const themes = ['light', 'dark', 'system'] as const;
 const maxTitle = 512;
 const maxRevision = 9007199254740991;
-const title = v.pipe(v.string(), v.regex(/^[^\x00]*$/u), v.check(text =>
+const title = v.pipe(v.string(), v.regex(/^[^\x00\p{Surrogate}]*$/u), v.check(text =>
   /[^\p{White_Space}]/u.test(text) && Array.from(text).length <= maxTitle));
 
 export const editorForms = {

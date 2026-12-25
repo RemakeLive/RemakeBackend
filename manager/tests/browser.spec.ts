@@ -19,6 +19,10 @@ test.describe('standalone Manager', () => {
       await page.goto(fixture.address);
       await expect(page.getByRole('heading', { name: 'Manager' })).toBeVisible();
       await expect(page.getByText('Welcome a viewer')).toBeVisible();
+      await page.getByRole('button', { name: /Welcome a viewer/ }).click();
+      const recommendation = page.getByRole('dialog');
+      await expect(recommendation.getByText('fixture.chat.send')).toBeVisible();
+      await recommendation.getByRole('button', { name: 'Close details' }).click();
       await page.screenshot({ path: info.outputPath('manager.png'), animations: 'disabled' });
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
 
@@ -80,6 +84,7 @@ test('runs the same built Vue app inside an isolated iframe using the shared hos
     await expect(frame.getByText('Welcome a viewer')).toBeVisible();
     await frame.getByRole('tab', { name: 'Plugins' }).click();
     await expect(frame.getByText('Stream clock')).toBeVisible();
+    await expect(frame.getByRole('button', { name: 'Edit documents' })).toHaveCount(0);
     await page.screenshot({ path: info.outputPath('embedded.png'), animations: 'disabled' });
   } finally {
     await stop(embedded?.process);

@@ -4,6 +4,10 @@ import {
   ListSchema, ManagerError, exactOrigin,
   type ManagerAdapter,
 } from '../contract/v1.ts';
+import {
+  EditableRecordSchema, EditableTargetsSchema, EditorError, UpdateSchema,
+  type EditorAdapter,
+} from '../contract/editor-v1.ts';
 
 const component = v.pipe(v.string(), v.regex(/^[a-z][a-z0-9-]{0,63}$/));
 const lowerHex = (length: number) => v.pipe(v.string(), v.regex(new RegExp(`^[a-f0-9]{${length}}$`)));
@@ -41,25 +45,37 @@ export function projectReviewedCatalog(value: unknown) {
   });
 }
 
-function fetchCatalog(origin: string, token: string): Promise<unknown> {
+class BackendStatus extends Error {
+  readonly status: number | undefined;
+  constructor(status: number | undefined) {
+    super('The backend returned an unsuccessful response.');
+    this.status = status;
+  }
+}
+
+function readJsonResponse(origin: string, token: string, path: string, write?: unknown): Promise<unknown> {
   return new Promise((resolve, reject) => {
-    const req = request(new URL('/v1/catalog', origin), {
-      method: 'GET',
-      headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+    const body = write === undefined ? undefined : JSON.stringify(write);
+    const req = request(new URL(path, origin), {
+      method: body === undefined ? 'GET' : 'PUT',
+      headers: {
+        Authorization: `Bearer ${token}`, Accept: 'application/json',
+        ...(body === undefined ? {} : {
+          'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body),
+        }),
+      },
       agent: false,
       signal: AbortSignal.timeout(5000),
     }, async response => {
       try {
-        if (response.statusCode === 401) throw new ManagerError('unauthorized');
-        if (response.statusCode === 503) throw new ManagerError('unavailable');
         if (response.statusCode !== 200 || response.headers['content-type']?.split(';')[0] !== 'application/json') {
-          throw new ManagerError('failed');
+          throw new BackendStatus(response.statusCode);
         }
         const chunks: Buffer[] = [];
         let bytes = 0;
         for await (const chunk of response) {
           bytes += chunk.length;
-          if (bytes > 256 * 1024) throw new ManagerError('failed');
+          if (bytes > 256 * 1024) throw new Error('Backend response exceeds its bound.');
           chunks.push(chunk);
         }
         resolve(JSON.parse(Buffer.concat(chunks).toString('utf8')));
@@ -69,25 +85,68 @@ function fetchCatalog(origin: string, token: string): Promise<unknown> {
       }
     });
     req.once('error', reject);
-    req.end();
+    req.end(body);
   });
 }
 
-export const BackendConfigSchema = v.strictObject({ origin: v.string(), token: lowerHex(64) });
+export const BackendConfigSchema = v.strictObject({
+  origin: v.string(),
+  token: lowerHex(64),
+  editable: v.optional(EditableTargetsSchema),
+});
 
-export function backendAdapter(config: unknown): ManagerAdapter {
-  const { origin, token } = v.parse(BackendConfigSchema, config);
+export function backendAdapters(config: unknown): { catalog: ManagerAdapter; editor: EditorAdapter } {
+  const { origin, token, editable = [] } = v.parse(BackendConfigSchema, config);
   const url = new URL(exactOrigin(origin));
   if (url.protocol !== 'http:' || url.hostname !== '127.0.0.1' || !url.port) {
     throw new Error('Provide the backend’s explicit IPv4 loopback HTTP address.');
   }
+  const allowed = new Map(editable.map(target => [target.id, target.schema]));
+  async function document(id: string, write?: { expected_revision: number; document: unknown }) {
+    const kind = allowed.get(id);
+    if (!kind) throw new EditorError('unavailable');
+    try {
+      const record = v.parse(EditableRecordSchema, await readJsonResponse(origin, token, `/v1/documents/${id}`, write));
+      if (record.id !== id || record.document.schema !== kind ||
+          (write && record.revision !== write.expected_revision + 1)) {
+        throw new EditorError('failed');
+      }
+      return record;
+    } catch (error) {
+      if (error instanceof BackendStatus) {
+        if (error.status === 401) throw new EditorError('unauthorized');
+        if (error.status === 404) throw new EditorError('missing');
+        if (error.status === 409) throw new EditorError('conflict');
+        if (error.status === 400 || error.status === 422) throw new EditorError('invalid');
+      }
+      throw new EditorError('failed');
+    }
+  }
+
   return {
-    async capabilities() {
-      return { actions: false, conditions: false, profiles: false, plugins: true };
+    catalog: {
+      async capabilities() {
+        return { actions: false, conditions: false, profiles: false, plugins: true };
+      },
+      async list(domain) {
+        if (domain !== 'plugins') throw new ManagerError('unavailable');
+        try {
+          return projectReviewedCatalog(await readJsonResponse(origin, token, '/v1/catalog'));
+        } catch (error) {
+          if (error instanceof BackendStatus && error.status === 401) throw new ManagerError('unauthorized');
+          if (error instanceof BackendStatus && error.status === 503) throw new ManagerError('unavailable');
+          throw new ManagerError('failed');
+        }
+      },
     },
-    async list(domain) {
-      if (domain !== 'plugins') throw new ManagerError('unavailable');
-      return projectReviewedCatalog(await fetchCatalog(origin, token));
+    editor: {
+      async targets() { return editable; },
+      async read(id) { return document(id); },
+      async update(change) {
+        const { id, document: value, expectedRevision } = v.parse(UpdateSchema, change);
+        if (allowed.get(id) !== value.schema) throw new EditorError('unavailable');
+        return document(id, { expected_revision: expectedRevision, document: value });
+      },
     },
   };
 }

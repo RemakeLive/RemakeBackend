@@ -9,7 +9,7 @@ One Vue build serves the standalone Manager and the TikTools iframe. It uses the
 | Profile templates | Unavailable | Version 1 portable profile summaries |
 | Plugin recommendations | Operator-reviewed releases | Reviewed or published, according to the host source |
 
-This build supports browsing and search. Creating, editing, applying and deleting templates, editing the owner's workspace, installing plugins and executing providers require additional reviewed operations. A published plugin row has no installation or approval meaning.
+Select a recommendation to inspect its source metadata. Template application and installation use the relevant reviewed TikTools flow. The standalone Manager also edits explicitly configured preference and task records. The iframe exposes catalog browsing and details through its existing read contract.
 
 ## Build and run
 
@@ -23,14 +23,32 @@ npm run serve -- --fixture
 
 Open the printed loopback URL for a fictional catalog with all four sections. Fixture data never enters the backend.
 
-For a disposable RemakeBackend instance, follow [the repository setup](../README.md) from the repository root. From this directory run `npm run serve < ../.local/manager.json`, using a private, untracked input file with two fields.
+For a disposable RemakeBackend instance, follow [the repository setup](../README.md) from the repository root. From this directory run `npm run serve < ../.local/manager.json`, using a private input file under the repository's ignored `.local` directory.
 
 | Field | Value |
 | --- | --- |
 | `origin` | The exact `http://127.0.0.1:PORT` address printed by the backend |
 | `token` | The isolated demo account's existing automation bearer, without the `Bearer ` prefix |
+| `editable` | Optional list of up to sixteen existing record IDs and their schema tags |
 
-The gateway binds an ephemeral IPv4 loopback port and serves the build alongside its same-origin Manager API. It holds the bearer in process memory and calls exactly [GET /v1/catalog](../minimal/openapi.json). It neither accepts browser session credentials nor proxies a caller-supplied address or path. The browser receives projected release metadata without artifact links or signatures. A catalog trust failure clears the results on refresh. Use the gateway on a trusted single-user machine with disposable data. The gateway has no browser sign-in. Keep the input file outside version control, restrict it to the operator and avoid exposing this server through a proxy.
+The gateway binds an ephemeral IPv4 loopback port and serves the build alongside its same-origin Manager API. It holds the bearer in process memory. Its default operation is [GET /v1/catalog](../minimal/openapi.json). When the operator configures editable IDs, it can read and update those specific records through the existing owned document endpoints. The gateway accepts neither browser bearer credentials nor caller-supplied destinations. The browser receives projected release metadata without artifact links or signatures. A catalog trust failure clears the results on refresh. Use the gateway on a trusted single-user machine with disposable data. The gateway has no browser sign-in. Keep the input file outside version control, restrict it to the operator and avoid exposing this server through a proxy.
+
+### Edit an existing record
+
+Seed a disposable account with a `preferences/v1` or `task/v1` record through the [document API](../minimal/README.md). Add its exact ID and tag to the optional `editable` field in the gateway input.
+
+```json
+{
+  "editable": [
+    { "id": "display-settings", "schema": "preferences/v1" },
+    { "id": "stream-task", "schema": "task/v1" }
+  ]
+}
+```
+
+Open **Edit documents**, select a configured record and change its fields. **Review changes** shows the original and draft values. **Save changes** submits the positive revision returned by GET as the backend's expected revision. A successful response supplies the new revision. A stale or unconfirmed write keeps the draft and requires a fresh saved copy for comparison. Loading that copy discards the old draft after explicit confirmation. Creation, deletion, variables, notes and plugin selections are outside this editor's scope.
+
+The editor contract is exported as `@remakelive/manager/editor/v1` and uses `remakelive.manager-editor/v1` on the standalone gateway route. It has exact `targets`, `read` and `update` operations. The `remakelive.manager/v1` catalog bridge and its exports retain their existing shape. No iframe document editor is enabled because the current TikTools integration has no mapped revision-aware source for these document kinds.
 
 The existing automation profile is supported. The additional private and hosted profiles in [RemakeBackend #26](https://github.com/RemakeLive/RemakeBackend/pull/26) have separate native session requirements and are outside this web gateway's scope.
 
@@ -87,4 +105,4 @@ npx playwright install chromium
 MANAGER_BACKEND_BINARY="$PWD/../minimal/target/debug/minimal-cloud" npm run test:browser
 ```
 
-The browser suite writes screenshots at 320, 768 and 1280 pixels, a cross-origin iframe capture and a capture from the live minimal backend. Use `MANAGER_CHROMIUM` to target an installed Chromium executable. Build the Rust binary with `make build` at the repository root before running the real backend test. That test uses a fresh store and temporary synthetic credentials and verifies a reviewed release, invalid credentials and catalog invalidation.
+The browser suite writes screenshots at 320, 768 and 1280 pixels, a cross-origin iframe capture, a live minimal backend capture, and the editor review and conflict states. Use `MANAGER_CHROMIUM` to target an installed Chromium executable. Build the Rust binary with `make build` at the repository root before running the real backend test. That test uses a fresh store and temporary synthetic credentials and verifies a reviewed release, invalid credentials, catalog invalidation, preference and task edits, stale revisions, and rejection of unconfigured record IDs.

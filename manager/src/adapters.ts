@@ -36,8 +36,8 @@ function connect(send: Send): ManagerAdapter {
   };
 }
 
-async function webRequest(request: ManagerRequest) {
-  const response = await fetch('./manager-api/v1/request', {
+export async function postManagerRequest(path: string, request: unknown) {
+  const response = await fetch(path, {
     method: 'POST', credentials: 'omit', redirect: 'error', cache: 'no-store',
     headers: { 'Content-Type': 'application/json', 'X-Remake-Manager': '1' },
     signal: AbortSignal.timeout(timeout),
@@ -78,7 +78,7 @@ function embeddedRequest(origin: string, request: ManagerRequest): Promise<unkno
 }
 
 export async function connectManager(): Promise<ManagerAdapter> {
-  if (window.parent === window) return connect(webRequest);
+  if (window.parent === window) return connect(request => postManagerRequest('./manager-api/v1/request', request));
 
   // The child asset server pins the parent. Query strings and referrers never configure trust.
   const response = await fetch('./manager-embed.json', {

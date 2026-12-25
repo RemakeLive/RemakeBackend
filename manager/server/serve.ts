@@ -3,12 +3,17 @@ import { readFile, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { safeParse } from 'valibot';
 import { RequestSchema, exactOrigin, respond, type ManagerAdapter } from '../contract/v1.ts';
-import { backendAdapter } from './backend.ts';
+import {
+  EDITOR_PATH, EDITOR_PROTOCOL, EditorError, EditorRequestSchema,
+  type EditorAdapter, type EditorRequest, type EditorResponse,
+} from '../contract/editor-v1.ts';
+import { backendAdapters } from './backend.ts';
 import { fixtureAdapter } from './fixtures.ts';
 
 const dist = new URL('../dist/', import.meta.url);
 const args = process.argv.slice(2);
 let adapter: ManagerAdapter | undefined;
+let editor: EditorAdapter | undefined;
 let parentOrigin: string | undefined;
 
 async function readJson(source: NodeJS.ReadableStream) {
@@ -29,7 +34,9 @@ try {
     parentOrigin = exactOrigin(args[1]);
     if (/[\s;'"]/.test(parentOrigin)) throw new Error('Invalid CSP origin.');
   } else if (args.length === 0) {
-    adapter = backendAdapter(await readJson(process.stdin));
+    const backend = backendAdapters(await readJson(process.stdin));
+    adapter = backend.catalog;
+    editor = backend.editor;
   } else {
     throw new Error('Invalid arguments.');
   }
@@ -40,6 +47,23 @@ try {
 
 const assets = new Set(await readdir(new URL('assets/', dist)));
 const browserApi = '/manager-api/v1/request';
+const editorApi = `/${EDITOR_PATH}`;
+
+async function respondToEditor(adapter: EditorAdapter | undefined, req: EditorRequest): Promise<EditorResponse> {
+  const envelope = { protocol: EDITOR_PROTOCOL, requestId: req.requestId } as const;
+  try {
+    if (req.operation === 'targets') {
+      return { ...envelope, status: 'ok', operation: 'targets', data: adapter ? await adapter.targets() : [] };
+    }
+    if (!adapter) throw new EditorError('unavailable');
+    if (req.operation === 'read') {
+      return { ...envelope, status: 'ok', operation: 'read', data: await adapter.read(req.id) };
+    }
+    return { ...envelope, status: 'ok', operation: 'update', data: await adapter.update(req.data) };
+  } catch (error) {
+    return { ...envelope, status: 'error', code: error instanceof EditorError ? error.code : 'failed' };
+  }
+}
 const server = createServer(async (req, res) => {
   const address = server.address();
   if (address === null || typeof address === 'string' || req.headers.host !== `127.0.0.1:${address.port}`) {
@@ -60,7 +84,7 @@ const server = createServer(async (req, res) => {
     res.writeHead(status, { ...headers, 'Content-Type': 'application/json; charset=utf-8' }).end(JSON.stringify(value));
   }
 
-  if (path === browserApi && adapter) {
+  if (adapter && (path === browserApi || path === editorApi)) {
     // Same-origin POST with explicit headers. No CORS or ambient browser auth.
     if (req.method !== 'POST' || req.headers.origin !== origin || req.headers['content-type'] !== 'application/json' ||
         req.headers['x-remake-manager'] !== '1' ||
@@ -69,12 +93,21 @@ const server = createServer(async (req, res) => {
       return;
     }
     try {
-      const parsed = safeParse(RequestSchema, await readJson(req));
-      if (!parsed.success) {
-        res.writeHead(400, headers).end();
-        return;
+      const data = await readJson(req);
+      if (path === editorApi) {
+        const parsed = safeParse(EditorRequestSchema, data);
+        if (parsed.success) {
+          reply(200, await respondToEditor(editor, parsed.output));
+          return;
+        }
+      } else {
+        const parsed = safeParse(RequestSchema, data);
+        if (parsed.success) {
+          reply(200, await respond(adapter, parsed.output));
+          return;
+        }
       }
-      reply(200, await respond(adapter, parsed.output));
+      res.writeHead(400, headers).end();
     } catch {
       res.writeHead(400, headers).end();
     }

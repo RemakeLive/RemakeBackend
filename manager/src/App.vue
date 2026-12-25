@@ -1,15 +1,18 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue';
 import {
   Alert, Badge, Button, CatalogRow, DataFilterBar, EmptyState, SearchInput, Spinner,
 } from '@remakelive/ui';
 import { Tabs } from '@remakelive/ui/advanced';
 import { IconFilter, IconFlow, IconLayers, IconPuzzle, IconRefresh } from '@remakelive/ui/icons';
+import type { EditorAdapter } from '../contract/editor-v1.ts';
+import RecommendationDetail from './RecommendationDetail.vue';
 import {
   domains, ManagerError, type Capabilities, type Domain, type List, type ManagerAdapter,
 } from '../contract/v1.ts';
 
-const { adapter } = defineProps<{ adapter: ManagerAdapter }>();
+const DocumentEditor = defineAsyncComponent(() => import('./DocumentEditor.vue'));
+const { adapter, editor } = defineProps<{ adapter: ManagerAdapter; editor?: EditorAdapter }>();
 const sections = {
   actions: { label: 'Actions', title: 'Action templates', icon: IconFlow },
   conditions: { label: 'Conditions', title: 'Condition templates', icon: IconFilter },
@@ -17,6 +20,13 @@ const sections = {
   plugins: { label: 'Plugins', title: 'Plugin recommendations', icon: IconPuzzle },
 };
 const selected = ref<Domain>('actions');
+const recommendation = ref<Summary>();
+const detailsOpen = ref(false);
+
+function openDetails(row: Summary) {
+  recommendation.value = row;
+  detailsOpen.value = true;
+}
 const capabilities = ref<Capabilities>();
 const current = ref<List>();
 const search = ref('');
@@ -107,10 +117,13 @@ onMounted(refresh);
         <h1>Manager</h1>
         <p>Browse templates and plugin recommendations.</p>
       </div>
-      <Button :disabled="loading" size="sm" @click="refresh">
-        <template #icon><IconRefresh aria-hidden="true" /></template>
-        Refresh
-      </Button>
+      <div class="manager-header-actions">
+        <DocumentEditor v-if="editor" :adapter="editor" />
+        <Button :disabled="loading" size="sm" @click="refresh">
+          <template #icon><IconRefresh aria-hidden="true" /></template>
+          Refresh
+        </Button>
+      </div>
     </header>
 
     <section v-if="!capabilities" class="manager-state" aria-label="Connection">
@@ -141,7 +154,8 @@ onMounted(refresh);
             </template>
           </DataFilterBar>
           <ul v-if="visible.length" class="manager-list" :aria-label="sections[selected].title">
-            <CatalogRow v-for="row in visible" :key="row.id" :title="row.title" :description="row.summary">
+            <CatalogRow v-for="row in visible" :key="row.id" :title="row.title"
+              :description="row.summary" openable @open="openDetails(row)">
               <template #leading><component :is="sections[selected].icon" aria-hidden="true" /></template>
               <template #metadata>
                 <span class="manager-row-detail">{{ detail(row) }}</span>
@@ -156,5 +170,6 @@ onMounted(refresh);
         </template>
       </div>
     </Tabs>
+    <RecommendationDetail v-if="recommendation" v-model:open="detailsOpen" :row="recommendation" />
   </main>
 </template>

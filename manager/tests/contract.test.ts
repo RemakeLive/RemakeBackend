@@ -6,7 +6,7 @@ import {
   ListSchema, PROTOCOL, RequestSchema, ResponseSchema, domains, exactOrigin, respond,
 } from '../contract/v1.ts';
 import { fixtureAdapter } from '../server/fixtures.ts';
-import { backendAdapter, projectReviewedCatalog } from '../server/backend.ts';
+import { backendAdapters, projectReviewedCatalog } from '../server/backend.ts';
 
 const envelope = { protocol: PROTOCOL, type: 'request' } as const;
 
@@ -65,7 +65,7 @@ test('opaque origins and arbitrary backend destinations are rejected', () => {
     assert.throws(() => exactOrigin(origin));
   }
   for (const origin of ['https://example.invalid', 'http://localhost:1234', 'http://127.0.0.1:1234/path']) {
-    assert.throws(() => backendAdapter({ origin, token: 'b'.repeat(64) }));
+    assert.throws(() => backendAdapters({ origin, token: 'b'.repeat(64) }));
   }
   assert.equal(exactOrigin('http://127.0.0.1:1234'), 'http://127.0.0.1:1234');
 });
@@ -84,4 +84,26 @@ test('reviewed catalog projection excludes artifact URLs and unsigned rows', () 
   });
   assert.throws(() => projectReviewedCatalog([{ ...listing, artifact: 'https://example.invalid' }]));
   assert.throws(() => projectReviewedCatalog([{ ...listing, review: { ...listing.review, approved: false } }]));
+});
+
+test('retained editor validates existing revisions and the backend-supported document variants', async () => {
+  const { EditableTargetsSchema, EditorRequestSchema, EDITOR_PROTOCOL } = await import('../contract/editor-v1.ts');
+  const draft = {
+    protocol: EDITOR_PROTOCOL, requestId: randomUUID(), operation: 'update',
+    data: { id: 'demo-task', expectedRevision: 12, document: { schema: 'task/v1', title: 'Check the stream', done: false } },
+  };
+  assert.equal(safeParse(EditorRequestSchema, draft).success, true);
+  assert.equal(safeParse(EditorRequestSchema, { ...draft, data: { ...draft.data, expectedRevision: 0 } }).success, false);
+  for (const document of [
+    { schema: 'note/v1', text: 'Do not expose this field.' },
+    { schema: 'task/v1', title: ' \t ', done: true },
+    { schema: 'task/v1', title: 'a'.repeat(513), done: true },
+    { schema: 'task/v1', title: 'Bad\0title', done: true },
+    { schema: 'preferences/v1', theme: 'unsupported', reduced_motion: true },
+  ]) {
+    assert.equal(safeParse(EditorRequestSchema, { ...draft, data: { ...draft.data, document } }).success, false);
+  }
+  const target = { id: 'demo-task', schema: 'task/v1' };
+  assert.equal(safeParse(EditableTargetsSchema, [target, target]).success, false);
+  assert.equal(safeParse(EditorRequestSchema, { ...draft, operation: 'delete' }).success, false);
 });
