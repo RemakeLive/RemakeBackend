@@ -1,0 +1,290 @@
+cd minimal && cargo build --locked
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libc v0.2.191
+   Compiling itoa v1.0.19
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.15
+   Compiling pin-project-lite v0.2.18
+   Compiling cc v1.11.3
+   Compiling futures-core v0.3.34
+   Compiling bytes v1.12.2
+   Compiling syn v3.0.10
+   Compiling serde_core v1.0.229
+   Compiling http v1.5.0
+   Compiling socket2 v0.6.5
+   Compiling mio v1.2.5
+   Compiling http-body v1.1.0
+   Compiling httparse v1.10.1
+   Compiling zmij v1.0.23
+   Compiling pkg-config v0.3.34
+   Compiling serde_json v1.0.157
+   Compiling tower-service v0.3.3
+   Compiling vcpkg v0.2.15
+   Compiling smallvec v1.16.6
+   Compiling libsqlite3-sys v0.41.0
+   Compiling httpdate v1.0.3
+   Compiling memchr v2.8.3
+   Compiling serde v1.0.229
+   Compiling atomic-waker v1.1.2
+   Compiling sync_wrapper v1.0.2
+   Compiling futures-task v0.3.34
+   Compiling ref-cast v1.0.27
+   Compiling slab v0.4.12
+   Compiling tower-layer v0.3.3
+   Compiling futures-util v0.3.34
+   Compiling serde_derive_internals v0.30.0
+   Compiling tokio-macros v2.7.2
+   Compiling ref-cast-impl v1.0.27
+   Compiling serde_derive v1.0.229
+   Compiling tokio v1.54.2
+   Compiling http-body-util v0.1.5
+   Compiling ring v0.17.14
+   Compiling cfg-if v1.0.5
+   Compiling mime v0.3.18
+   Compiling axum-core v0.5.6
+   Compiling hyper v1.12.0
+   Compiling tower v0.5.3
+   Compiling getrandom v0.2.17
+   Compiling hyper-util v0.1.21
+   Compiling schemars_derive v1.2.3
+   Compiling serde_path_to_error v0.1.20
+   Compiling fallible-streaming-iterator v0.1.9
+   Compiling bitflags v2.13.2
+   Compiling percent-encoding v2.3.2
+   Compiling untrusted v0.9.0
+   Compiling dyn-clone v1.0.20
+   Compiling matchit v0.8.4
+   Compiling fallible-iterator v0.3.0
+   Compiling axum v0.8.9
+   Compiling schemars v1.2.3
+   Compiling semver v1.0.28
+   Compiling subtle v2.6.1
+   Compiling hex v0.4.3
+   Compiling rusqlite v0.44.0
+   Compiling minimal-cloud v0.1.0 (/workspace/backend-standalone/minimal)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.92s
+cd minimal && cargo test --locked
+   Compiling minimal-cloud v0.1.0 (/workspace/backend-standalone/minimal)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.54s
+     Running unittests src/lib.rs (target/debug/build/minimal-cloud/785e15d170eb3e20/out/minimal_cloud-785e15d170eb3e20)
+
+running 1 test
+test tests::preferences_v1_accepts_only_typed_fields ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/minimal-cloud/43f7a79179b9e82f/out/minimal_cloud-43f7a79179b9e82f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests minimal_cloud
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cd minimal && python3 tests/contract.py
+schemas.json ca14e129330a9273e6d97905c713d9ba0ed0f39b8419bd746e7537fce5f56539
+openapi.json 0dd60481f95b1c1325bb32ab7bc56774ecf32cb5f5d2ed9172ae334b812e026d
+cd minimal && python3 tests/entry.py
+test_auth_schema_and_zero_providers (__main__.Entry.test_auth_schema_and_zero_providers) ... ok
+test_corrupt_store_fails_closed (__main__.Entry.test_corrupt_store_fails_closed) ... ok
+test_isolated_restore_and_restart (__main__.Entry.test_isolated_restore_and_restart) ... ok
+test_killed_before_commit (__main__.Entry.test_killed_before_commit) ... ok
+test_only_explicit_fresh_store (__main__.Entry.test_only_explicit_fresh_store) ... ok
+test_pinned_sdk_examples_and_deletion (__main__.Entry.test_pinned_sdk_examples_and_deletion) ... ok
+test_product_values_are_typed_and_inert (__main__.Entry.test_product_values_are_typed_and_inert) ... ok
+test_reject_ambiguous_identity (__main__.Entry.test_reject_ambiguous_identity) ... ok
+test_review_and_local_verification (__main__.Entry.test_review_and_local_verification) ... ok
+test_revision_race_and_constraints (__main__.Entry.test_revision_race_and_constraints) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.361s
+
+OK
+PUT documents/home 401
+PUT documents/home 401
+GET documents/home 401
+GET documents/home 401
+DELETE documents/home?expected_revision=1 401
+DELETE documents/home?expected_revision=1 401
+GET documents 401
+GET documents 401
+GET backup 401
+GET backup 401
+POST backup 401
+POST backup 401
+GET catalog 401
+GET catalog 401
+GET catalog 200
+GET providers 404
+PUT documents/home 422
+PUT documents/home 422
+PUT documents/home 422
+PUT documents/home 422
+PUT documents/home 413
+GET backup 404
+PUT documents/home 200
+GET backup 500
+PUT documents/home 500
+PUT documents/home 200
+PUT documents/home 200
+PUT documents/ideas 200
+PUT documents/today 200
+GET backup 200
+POST backup 422
+GET backup 404
+PUT documents/home 200
+POST backup 409
+GET documents 200
+GET backup 200
+GET documents 200
+POST backup 422
+POST backup 422
+POST backup 422
+POST backup 422
+POST backup 422
+POST backup 422
+POST backup 422
+POST backup 422
+POST backup 422
+GET backup 404
+POST backup 201
+GET backup 200
+PUT documents/home 409
+PUT documents/home 200
+PUT documents/home 200
+GET documents 200
+PUT documents/home 200
+PUT documents/desktop 200
+GET documents/desktop 200
+PUT documents/clock 200
+GET documents/clock 200
+PUT documents/counter 200
+GET documents/counter 200
+PUT documents/ideas 200
+GET documents/ideas 200
+PUT documents/check 200
+GET documents/check 200
+GET backup 200
+GET documents/clock 404
+DELETE documents/clock?expected_revision=1 404
+DELETE documents/clock 400
+DELETE documents/clock?expected_revision=0 400
+DELETE documents/clock?expected_revision=1&expected_revision=2 400
+DELETE documents/clock?expected_revision=2 409
+DELETE documents/clock?expected_revision=1 204
+GET documents/clock 404
+GET backup 200
+PUT documents/clock 200
+DELETE documents/clock?expected_revision=1 409
+PUT documents/clock 409
+GET documents 200
+DELETE documents/desktop?expected_revision=1 204
+DELETE documents/counter?expected_revision=1 204
+DELETE documents/ideas?expected_revision=1 204
+DELETE documents/check?expected_revision=1 204
+DELETE documents/clock?expected_revision=2 204
+GET backup 404
+POST backup 409
+POST backup 201
+GET backup 200
+PUT documents/item 422
+PUT documents/item 422
+PUT documents/item 422
+PUT documents/item 422
+PUT documents/item 422
+PUT documents/item 422
+PUT documents/item 422
+PUT documents/item 422
+PUT documents/item 422
+PUT documents/item 422
+PUT documents/item 422
+PUT documents/item 200
+PUT documents/item 200
+PUT documents/item 200
+PUT documents/item 200
+PUT documents/clock 200
+GET catalog 200
+GET catalog 200
+GET catalog 200
+GET catalog 200
+PUT documents/home 200
+GET backup 200
+GET catalog 200
+GET catalog 503
+GET backup 200
+GET catalog 200
+PUT documents/note 422
+PUT documents/note 422
+PUT documents/note 422
+PUT documents/Bad 422
+PUT documents/note 200
+PUT documents/note 409
+PUT documents/note 200
+PUT documents/note 409
+GET documents 200
+POST backup 422
+POST backup 201
+PUT documents/note 422
+GET documents 200
+cd minimal && cargo fmt --check
+cd minimal && cargo clippy --locked --all-targets -- -D warnings
+    Checking itoa v1.0.19
+    Checking libc v0.2.191
+    Checking pin-project-lite v0.2.18
+    Checking bytes v1.12.2
+    Checking futures-core v0.3.34
+    Checking serde_core v1.0.229
+    Checking smallvec v1.16.6
+    Checking tower-service v0.3.3
+    Checking httparse v1.10.1
+    Checking http v1.5.0
+    Checking zmij v1.0.23
+    Checking sync_wrapper v1.0.2
+    Checking futures-task v0.3.34
+    Checking httpdate v1.0.3
+    Checking atomic-waker v1.1.2
+    Checking memchr v2.8.3
+    Checking socket2 v0.6.5
+    Checking http-body v1.1.0
+    Checking mio v1.2.5
+    Checking tower-layer v0.3.3
+    Checking slab v0.4.12
+    Checking tokio v1.54.2
+    Checking http-body-util v0.1.5
+    Checking futures-util v0.3.34
+    Checking cfg-if v1.0.5
+    Checking mime v0.3.18
+    Checking axum-core v0.5.6
+    Checking serde_json v1.0.157
+    Checking serde_path_to_error v0.1.20
+    Checking serde v1.0.229
+    Checking getrandom v0.2.17
+    Checking ref-cast v1.0.27
+    Checking libsqlite3-sys v0.41.0
+    Checking matchit v0.8.4
+    Checking fallible-streaming-iterator v0.1.9
+    Checking bitflags v2.13.2
+    Checking dyn-clone v1.0.20
+    Checking fallible-iterator v0.3.0
+    Checking percent-encoding v2.3.2
+    Checking untrusted v0.9.0
+    Checking ring v0.17.14
+    Checking schemars v1.2.3
+    Checking rusqlite v0.44.0
+    Checking hyper v1.12.0
+    Checking tower v0.5.3
+    Checking semver v1.0.28
+    Checking subtle v2.6.1
+    Checking hex v0.4.3
+    Checking hyper-util v0.1.21
+    Checking axum v0.8.9
+    Checking minimal-cloud v0.1.0 (/workspace/backend-standalone/minimal)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.40s
+cd minimal && cargo tree --locked -e normal,build --prefix none > target/packages.txt
+! grep -Ei '^(tiktools|ttl-|tiktok)' minimal/target/packages.txt

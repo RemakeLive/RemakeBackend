@@ -1,0 +1,29 @@
+# Why this service is small
+
+The experimental branch targets one private self-hosted instance. It replaces the server on this branch only. It cannot serve a deployed desktop's existing v2 or v3 traffic. No old database is opened and no production state is migrated. The [last combined checkout](https://github.com/RemakeLive/RemakeBackend/tree/86e45f7bb92e06cf753efcf83daf2a72ac7b34e9) retains the previous service, operational guides, tests, migrations and measurements.
+
+## What the app actually consumes
+
+The inventory was taken from [TikTools-app 52b72ad](https://github.com/RemakeLive/TikTools-app/tree/52b72ad2dfa64d1029eb18cb37073e97c1a67889/crates). [TikTools-app PR #529](https://github.com/RemakeLive/TikTools-app/pull/529) adds the SDK. The [opt-in client](https://github.com/RemakeLive/TikTools-app/tree/7dc733b6f18a898a2529296e01c9f1fca1c74806/crates/tiktools-minimal-cloud) exercises the new wire format independently.
+
+| Consumer | Boundary retained or deferred |
+|---|---|
+| tiktools-core/src/control/cloud_sync/projection.rs | Its value-visible allowlist is preferences, plugin selections and variables. These are the three product kinds. Notes and tasks remain ordinary user data. |
+| tiktools-cloud-sync/src/portable_adapters.rs | Retain theme and reduced motion. The client maps reducedMotion to reduced_motion. Keep locale, update channel and unknown native fields local. Omit plugin-settings because projecting arbitrary native maps can expose private values. |
+| tiktools-core/src/tests/v2_variables_sync.rs | Only explicit non-secret values belong in the API. No host variable discovery. Exclude secret and fractional values and bound strings and lists. |
+| tiktools-cloud-sync/src/workspace and coordinator | Replace epoch, cursor and outbox protocols with explicit reads and compare-and-write. Do not reconnect old queues or infer consent. |
+| tiktools-cloud-auth/src/account.rs and tiktools-core/src/control/cloud_account.rs | Operator-provisioned local identities replace browser handoff for this experiment. One authenticated envelope replaces named server backups. Desktop login, account administration and legacy recovery stay with the previous service. |
+| tiktools-core/src/control/cloud_catalog.rs and tiktools-control-api/src/modules/registry.rs | Display reviewed references. A selection cannot publish, fetch, activate or confer trust. Installer and package verification remain independent. |
+
+## Disposition
+
+- **Retain** owner isolation, fail-closed verification, portable user IDs, local recovery and explicit review. Keep SDK execution in a separately built opt-in test. A clean core has no provider-specific route, dependency, credentials or default package.
+- **Consolidate** one tagged Rust enum, one bounded authenticated envelope per owner, one database bootstrap, one reviewed catalog and seven explicit HTTP operations. A single deletion revision floor prevents stale edits after recreation without accumulating deleted document contents.
+- **Deprecate for new work** the prototype's single slot, unconditional writes, anonymous backup/v1, inline catalog configuration and storage version 1. Preserve the durable prototype's HTTP shapes and backup/v2. Add the two product variants, individual GET and conditional DELETE. Fresh restore refuses a previously used owner even after the final deletion.
+- **Retire from this checkout** the legacy ten-crate workspace, database migration tree, browser panels, embedded signers, hosted publication pipeline, remote control, relays, media, overlays, billing, old deployment files and CI jobs. The new service does not provide those capabilities. The old test inventory remains [pinned by target and ID](https://github.com/RemakeLive/RemakeBackend/blob/86e45f7bb92e06cf753efcf83daf2a72ac7b34e9/docs/minimal/evidence/original.tsv). Test totals from different services are separate.
+
+## Cutover boundaries
+
+There is no default desktop switch. Keep the app's existing consent, auth, sync, recovery and installation paths pointed at their existing service. The new native SDK is opt-in. Test on a separate origin with separate identities, then stop the experimental process to roll back. Retain exported files, keys and review policy. Do not send backup/v2 to older restore tools. An operator with an earlier experimental backup/v2 may test explicit import into a fresh instance. In-place conversion and arbitrary DDL are unsupported.
+
+Before public hosting, decide identity enrollment and recovery, transport security, disk encryption, rate limits, audit and reviewer separation. Before client cutover, decide conflict UX, secret classification, restore freshness and whether additional product domains justify new contracts. Before raising capacity, measure SQLite contention. Native processes need OS isolation. Nothing here authorizes deployment or a production migration.
