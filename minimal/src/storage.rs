@@ -4,7 +4,7 @@ use minimal_cloud::{Account, Backup, Snapshot};
 use rusqlite::{Connection, OpenFlags, OptionalExtension, TransactionBehavior, params};
 use std::{fs, io::Read, os::unix::fs::DirBuilderExt, path::Path};
 
-const FILE: &str = "minimal-v1.sqlite3";
+const FILE: &str = "minimal-v2.sqlite3";
 
 pub fn init(root: &Path) -> Result<(), Box<dyn std::error::Error>> {
     fs::DirBuilder::new().mode(0o700).create(root)?;
@@ -18,7 +18,7 @@ pub fn init(root: &Path) -> Result<(), Box<dyn std::error::Error>> {
         "
         BEGIN IMMEDIATE;
         PRAGMA application_id=0x4D434C44;
-        PRAGMA user_version=1;
+        PRAGMA user_version=2;
         CREATE TABLE snapshots(
             owner TEXT PRIMARY KEY CHECK(length(owner) BETWEEN 1 AND 64),
             envelope TEXT NOT NULL CHECK(length(CAST(envelope AS BLOB)) <= 262144
@@ -27,6 +27,10 @@ pub fn init(root: &Path) -> Result<(), Box<dyn std::error::Error>> {
               AND json_extract(envelope,'$.snapshot.owner') IS owner
               AND json_type(envelope,'$.snapshot.records') IS 'array'
               AND json_array_length(envelope,'$.snapshot.records') BETWEEN 1 AND 64)
+        ) STRICT;
+        CREATE TABLE deleted_revision(
+            owner TEXT PRIMARY KEY CHECK(length(owner) BETWEEN 1 AND 64),
+            floor INTEGER NOT NULL CHECK(floor BETWEEN 1 AND 9007199254740991)
         ) STRICT;
         CREATE TABLE catalog(
             singleton INTEGER PRIMARY KEY CHECK(singleton=1),
@@ -46,7 +50,7 @@ pub fn open(root: &Path) -> Result<Connection, Box<dyn std::error::Error>> {
     fs::File::open(&path)?.read_exact(&mut header)?;
     if &header[..16] != b"SQLite format 3\0"
         || &header[68..] != b"MCLD"
-        || header[60..64] != 1u32.to_be_bytes()
+        || header[60..64] != 2u32.to_be_bytes()
     {
         return Err("unknown database or schema".into());
     }
@@ -84,7 +88,7 @@ pub fn read(db: &Connection, account: &Account) -> Result<Option<Backup>, Code> 
 pub fn update<T>(
     db: &mut Connection,
     account: &Account,
-    edit: impl FnOnce(&mut Snapshot) -> Result<T, Code>,
+    edit: impl FnOnce(&mut Snapshot, &mut u64) -> Result<T, Code>,
 ) -> Result<T, Code> {
     let tx = db
         .transaction_with_behavior(TransactionBehavior::Immediate)
@@ -95,7 +99,38 @@ pub fn update<T>(
             owner: account.owner.clone(),
             records: Vec::new(),
         });
-    let result = edit(&mut snapshot)?;
+    // A single high-water mark prevents stale writes to recreated IDs without
+    // retaining deleted payloads or an unbounded tombstone per ID.
+    let old_floor: u64 = tx
+        .query_row(
+            "SELECT floor FROM deleted_revision WHERE owner=?1",
+            [&account.owner],
+            |row| row.get::<_, i64>(0),
+        )
+        .optional()
+        .map_err(database)?
+        .unwrap_or(0)
+        .try_into()
+        .map_err(|_| Code::INTERNAL_SERVER_ERROR)?;
+    let mut floor = old_floor;
+    let result = edit(&mut snapshot, &mut floor)?;
+    if floor > old_floor {
+        tx.execute(
+            "INSERT INTO deleted_revision(owner,floor) VALUES(?1,?2)
+            ON CONFLICT(owner) DO UPDATE SET floor=excluded.floor",
+            params![
+                account.owner,
+                i64::try_from(floor).map_err(|_| Code::INTERNAL_SERVER_ERROR)?
+            ],
+        )
+        .map_err(database)?;
+    }
+    if snapshot.records.is_empty() {
+        tx.execute("DELETE FROM snapshots WHERE owner=?1", [&account.owner])
+            .map_err(database)?;
+        tx.commit().map_err(database)?;
+        return Ok(result);
+    }
     if !snapshot.valid() || snapshot.owner != account.owner {
         return Err(Code::UNPROCESSABLE_ENTITY);
     }

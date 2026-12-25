@@ -2,7 +2,7 @@
 mod storage;
 use axum::{
     Json, Router,
-    extract::{DefaultBodyLimit, Extension, Path, Request, State},
+    extract::{DefaultBodyLimit, Extension, Path, RawQuery, Request, State},
     http::{StatusCode as Code, header},
     middleware::{self, Next},
     response::Response,
@@ -114,10 +114,14 @@ async fn put(
         return Err(Code::UNPROCESSABLE_ENTITY);
     }
     let mut db = app.db.lock().unwrap();
-    storage::update(&mut db, &account, |snapshot| {
+    storage::update(&mut db, &account, |snapshot, floor| {
         let current = snapshot.records.iter_mut().find(|r| r.id == id);
         let revision = current.as_ref().map_or(0, |r| r.revision);
-        if revision != write.expected_revision || revision == MAX_REVISION {
+        if revision != write.expected_revision {
+            return Err(Code::CONFLICT);
+        }
+        let revision = if current.is_none() { *floor } else { revision };
+        if revision == MAX_REVISION {
             return Err(Code::CONFLICT);
         }
         let record = Record {
@@ -134,6 +138,51 @@ async fn put(
             snapshot.records.push(record.clone());
         }
         Ok(Json(record))
+    })
+}
+
+async fn fetch(
+    State(app): State<App>,
+    Extension(account): Extension<Arc<Account>>,
+    Path(id): Path<String>,
+) -> Result<Json<Record>, Code> {
+    if !catalog::component(&id) {
+        return Err(Code::UNPROCESSABLE_ENTITY);
+    }
+    storage::read(&app.db.lock().unwrap(), &account)?
+        .and_then(|b| b.snapshot.records.into_iter().find(|r| r.id == id))
+        .map(Json)
+        .ok_or(Code::NOT_FOUND)
+}
+
+async fn remove(
+    State(app): State<App>,
+    Extension(account): Extension<Arc<Account>>,
+    Path(id): Path<String>,
+    RawQuery(query): RawQuery,
+) -> Result<Code, Code> {
+    if !catalog::component(&id) {
+        return Err(Code::UNPROCESSABLE_ENTITY);
+    }
+    let expected = query
+        .as_deref()
+        .and_then(|q| q.strip_prefix("expected_revision="))
+        .filter(|s| s.bytes().all(|b| b.is_ascii_digit()))
+        .and_then(|s| s.parse::<u64>().ok())
+        .filter(|n| (1..=MAX_REVISION).contains(n))
+        .ok_or(Code::BAD_REQUEST)?;
+    storage::update(&mut app.db.lock().unwrap(), &account, |snapshot, floor| {
+        let index = snapshot
+            .records
+            .iter()
+            .position(|r| r.id == id)
+            .ok_or(Code::NOT_FOUND)?;
+        if snapshot.records[index].revision != expected {
+            return Err(Code::CONFLICT);
+        }
+        *floor = (*floor).max(expected);
+        snapshot.records.remove(index);
+        Ok(Code::NO_CONTENT)
     })
 }
 
@@ -165,8 +214,8 @@ async fn import(
     if !account.verify(&backup) {
         return Err(Code::UNPROCESSABLE_ENTITY);
     }
-    storage::update(&mut app.db.lock().unwrap(), &account, |snapshot| {
-        if !snapshot.records.is_empty() {
+    storage::update(&mut app.db.lock().unwrap(), &account, |snapshot, floor| {
+        if *floor != 0 || !snapshot.records.is_empty() {
             return Err(Code::CONFLICT);
         }
         *snapshot = backup.snapshot;
@@ -259,7 +308,10 @@ async fn main() -> ResultBox<()> {
     let router = Router::new()
         .route(
             "/v1/documents/{id}",
-            axum::routing::put(put).layer(DefaultBodyLimit::max(8192)),
+            get(fetch)
+                .put(put)
+                .delete(remove)
+                .layer(DefaultBodyLimit::max(8192)),
         )
         .route("/v1/documents", get(list))
         .route("/v1/backup", get(export).post(import))

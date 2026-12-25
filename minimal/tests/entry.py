@@ -93,12 +93,12 @@ class Entry(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.root = pathlib.Path(folder.name) / "fresh"
         subprocess.run([BIN, "init", self.root], check=True)
-        self.file = self.root / "minimal-v1.sqlite3"
+        self.file = self.root / "minimal-v2.sqlite3"
 
     def test_auth_schema_and_zero_providers(self):
         cfg, (a, _) = config()
         with server(cfg) as call:
-            for method, path in [("PUT", "documents/home"), ("GET", "documents"), ("GET", "backup"),
+            for method, path in [("PUT", "documents/home"), ("GET","documents/home"), ("DELETE","documents/home?expected_revision=1"), ("GET", "documents"), ("GET", "backup"),
                                  ("POST", "backup"), ("GET", "catalog")]:
                 call(None, method, path, 401)
                 call(secrets.token_hex(32), method, path, 401)
@@ -144,6 +144,56 @@ class Entry(unittest.TestCase):
             self.assertEqual(call(a, "GET", "backup", 200), backup)
             call(a, "PUT", "documents/home", 409, write(DOC, 1))
             call(a, "PUT", "documents/home", 200, write(DOC, 2))
+
+    def test_pinned_sdk_examples_and_deletion(self):
+        cfg, (a, b) = config()
+        cfg["accounts"][0]["recovery_key"] = bytes(range(32)).hex()
+        spec = json.loads((BIN.parents[2] / "openapi.json").read_text())
+        expected = spec["paths"]["/v1/backup"]["get"]["responses"]["200"]["content"]["application/json"]["example"]
+        path = "documents/clock"
+        with server(cfg, self.root) as call:
+            for record in expected["snapshot"]["records"]:
+                name = "documents/" + record["id"]
+                self.assertEqual(call(a, "PUT", name, 200, write(record["document"])), record)
+                self.assertEqual(call(a, "GET", name, 200), record)
+            self.assertEqual(call(a, "GET", "backup", 200), expected)
+            call(b, "GET", path, 404)
+            call(b, "DELETE", path+"?expected_revision=1", 404)
+            for q in ["", "?expected_revision=0", "?expected_revision=1&expected_revision=2"]:
+                call(a,"DELETE",path+q,400)
+            call(a,"DELETE",path+"?expected_revision=2",409)
+            call(a,"DELETE",path+"?expected_revision=1",204)
+            call(a,"GET",path,404)
+            self.assertEqual(len(call(a,"GET","backup",200)["snapshot"]["records"]),4)
+        with server(cfg,self.root) as call:
+            item = call(a,"PUT",path,200,write(expected["snapshot"]["records"][1]["document"]))
+            self.assertGreater(item["revision"],1)
+            call(a,"DELETE",path+"?expected_revision=1",409)
+            call(a,"PUT",path,409,write(item["document"],1))
+            for record in call(a,"GET","documents",200):
+                call(a,"DELETE",f"documents/{record['id']}?expected_revision={record['revision']}",204)
+            call(a,"GET","backup",404)
+            call(a,"POST","backup",409,expected)
+        with server(cfg) as call:
+            call(a,"POST","backup",201,expected)
+            self.assertEqual(call(a,"GET","backup",200),expected)
+
+    def test_product_values_are_typed_and_inert(self):
+        cfg,(a,_) = config()
+        plugin=dict(schema="plugin-selection/v1",plugin_id="acme.clock",version="1.2.3",enabled=True)
+        variable=dict(schema="variable/v1",name="counter",value=42)
+        with server(cfg) as call:
+            for doc in [dict(plugin,version="latest"),dict(plugin,plugin_id="../x"),
+                        dict(plugin,url="https://example.invalid"),dict(variable,name="7invalid"),
+                        dict(variable,type="secret"),dict(variable,value=1.5),dict(variable,value=2**53),
+                        dict(variable,value=["x"]*17),dict(variable,value=["x"*33]),
+                        dict(variable,value={"secret":"blocked"}),dict(variable,value=None)]:
+                call(a,"PUT","documents/item",422,write(doc))
+            for i,value in enumerate([True, 42, "hello", ["first", "second"]]):
+                doc=dict(variable,value=value)
+                self.assertEqual(call(a,"PUT","documents/item",200,write(doc,i))["document"],doc)
+            call(a,"PUT","documents/clock",200,write(plugin))
+            self.assertEqual(call(a,"GET","catalog",200),[])
 
     def test_killed_before_commit(self):
         cfg, (a, _) = config()
