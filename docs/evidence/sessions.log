@@ -1,0 +1,76 @@
+test_hosted_identity_and_revocation (__main__.Hosted.test_hosted_identity_and_revocation) ... ok
+test_reject_cross_mode_and_public_misconfiguration (__main__.Hosted.test_reject_cross_mode_and_public_misconfiguration) ... ok
+test_throttle_restart_and_missing_identity_store (__main__.Hosted.test_throttle_restart_and_missing_identity_store) ... ok
+test_unicode_password_and_partial_cleanup (__main__.Hosted.test_unicode_password_and_partial_cleanup) ... ok
+test_cli_restore (__main__.Local.test_cli_restore) ... ok
+test_private_boundary_and_binding (__main__.Local.test_private_boundary_and_binding) ... ok
+test_reviewed_upgrade (__main__.Local.test_reviewed_upgrade) ... ok
+test_same_config_restore_with_pinned_catalog (__main__.Local.test_same_config_restore_with_pinned_catalog) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 11.629s
+
+OK
+GET session 401
+DELETE session 401
+POST session 401
+POST session 422
+GET documents 401
+GET documents/a 401
+PUT documents/a 401
+DELETE documents/a?expected_revision=1 401
+GET backup 401
+POST backup 401
+GET catalog 401
+POST session 200
+POST session 200
+GET session 200
+PUT documents/a 200
+GET backup 200
+GET documents/a 404
+POST backup 422
+DELETE documents/a?expected_revision=1 404
+PUT documents/a 200
+GET catalog 200
+GET backup 200
+DELETE session 204
+GET documents 401
+GET session 200
+GET documents 401
+POST session 200
+POST backup 201
+GET backup 200
+GET session 401
+GET documents 403
+GET documents 403
+GET documents 401
+POST session 401
+POST session 401
+POST session 401
+POST session 401
+POST session 401
+POST session 401
+POST session 401
+POST session 401
+POST session 401
+POST session 401
+POST session 429
+PUT documents/ui 200
+GET backup 200
+GET backup 200
+PUT documents/ui 409
+DELETE documents/ui?expected_revision=1 204
+GET documents 200
+GET session 404
+GET catalog 200
+GET documents 401
+GET documents 403
+GET documents 403
+GET documents 403
+GET documents 403
+GET documents 403
+PUT documents/ui 200
+GET documents/ui 200
+PUT documents/ui 200
+GET backup 200
+GET catalog 200

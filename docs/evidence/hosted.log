@@ -1,0 +1,264 @@
+make check MODE=hosted
+make[1]: Entering directory '/workspace/RemakeBackend'
+cd minimal && cargo build --locked --no-default-features --features hosted
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.46s
+cd minimal && cargo test --locked --no-default-features --features hosted
+   Compiling minimal-cloud v0.1.0 (/workspace/RemakeBackend/minimal)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.67s
+     Running unittests src/lib.rs (target/debug/build/minimal-cloud/d97c9286124235d4/out/minimal_cloud-d97c9286124235d4)
+
+running 1 test
+test tests::preferences_v1_accepts_only_typed_fields ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/minimal-cloud/6664897ed2486c0c/out/minimal_cloud-6664897ed2486c0c)
+
+running 2 tests
+test remote::tests::managed_scheme_always_uses_https ... ok
+test remote::tests::only_canonical_tls_endpoints ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/sqld.rs (target/debug/build/minimal-cloud/13e3424ef39630b7/out/sqld-13e3424ef39630b7)
+
+running 1 test
+test loopback_sqld ... ignored, requires disposable authenticated loopback sqld via tests/sqld.py
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests minimal_cloud
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cd minimal && python3 tests/contract.py
+schemas.json ca14e129330a9273e6d97905c713d9ba0ed0f39b8419bd746e7537fce5f56539
+openapi.json d0bb933aa1054d6cb350d611c2df05ed103c4722ce1b1d19d543d180b68571ed
+cd minimal && python3 tests/entry.py
+test_auth_schema_and_zero_providers (__main__.Entry.test_auth_schema_and_zero_providers) ... ok
+test_corrupt_store_fails_closed (__main__.Entry.test_corrupt_store_fails_closed) ... ok
+test_isolated_restore_and_restart (__main__.Entry.test_isolated_restore_and_restart) ... ok
+test_killed_before_commit (__main__.Entry.test_killed_before_commit) ... ok
+test_only_explicit_fresh_store (__main__.Entry.test_only_explicit_fresh_store) ... ok
+test_pinned_sdk_examples_and_deletion (__main__.Entry.test_pinned_sdk_examples_and_deletion) ... ok
+test_product_values_are_typed_and_inert (__main__.Entry.test_product_values_are_typed_and_inert) ... ok
+test_reject_ambiguous_identity (__main__.Entry.test_reject_ambiguous_identity) ... ok
+test_review_and_local_verification (__main__.Entry.test_review_and_local_verification) ... ok
+test_revision_race_and_constraints (__main__.Entry.test_revision_race_and_constraints) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.461s
+
+OK
+PUT documents/home 401
+PUT documents/home 401
+GET documents/home 401
+GET documents/home 401
+DELETE documents/home?expected_revision=1 401
+DELETE documents/home?expected_revision=1 401
+GET documents 401
+GET documents 401
+GET backup 401
+GET backup 401
+POST backup 401
+POST backup 401
+GET catalog 401
+GET catalog 401
+GET catalog 200
+GET providers 404
+PUT documents/home 422
+PUT documents/home 422
+PUT documents/home 422
+PUT documents/home 422
+PUT documents/home 413
+GET backup 404
+PUT documents/home 200
+GET backup 500
+PUT documents/home 500
+PUT documents/home 200
+PUT documents/home 200
+PUT documents/ideas 200
+PUT documents/today 200
+GET backup 200
+POST backup 422
+GET backup 404
+PUT documents/home 200
+POST backup 409
+GET documents 200
+GET backup 200
+GET documents 200
+POST backup 422
+POST backup 422
+POST backup 422
+POST backup 422
+POST backup 422
+POST backup 422
+POST backup 422
+POST backup 422
+POST backup 422
+GET backup 404
+POST backup 201
+GET backup 200
+PUT documents/home 409
+PUT documents/home 200
+PUT documents/home 200
+GET documents 200
+PUT documents/home 200
+PUT documents/desktop 200
+GET documents/desktop 200
+PUT documents/clock 200
+GET documents/clock 200
+PUT documents/counter 200
+GET documents/counter 200
+PUT documents/ideas 200
+GET documents/ideas 200
+PUT documents/check 200
+GET documents/check 200
+GET backup 200
+GET documents/clock 404
+DELETE documents/clock?expected_revision=1 404
+DELETE documents/clock 400
+DELETE documents/clock?expected_revision=0 400
+DELETE documents/clock?expected_revision=1&expected_revision=2 400
+DELETE documents/clock?expected_revision=2 409
+DELETE documents/clock?expected_revision=1 204
+GET documents/clock 404
+GET backup 200
+PUT documents/clock 200
+DELETE documents/clock?expected_revision=1 409
+PUT documents/clock 409
+GET documents 200
+DELETE documents/desktop?expected_revision=1 204
+DELETE documents/counter?expected_revision=1 204
+DELETE documents/ideas?expected_revision=1 204
+DELETE documents/check?expected_revision=1 204
+DELETE documents/clock?expected_revision=2 204
+GET backup 404
+POST backup 409
+POST backup 201
+GET backup 200
+PUT documents/item 422
+PUT documents/item 422
+PUT documents/item 422
+PUT documents/item 422
+PUT documents/item 422
+PUT documents/item 422
+PUT documents/item 422
+PUT documents/item 422
+PUT documents/item 422
+PUT documents/item 422
+PUT documents/item 422
+PUT documents/item 200
+PUT documents/item 200
+PUT documents/item 200
+PUT documents/item 200
+PUT documents/clock 200
+GET catalog 200
+GET catalog 200
+GET catalog 200
+GET catalog 200
+PUT documents/home 200
+GET backup 200
+GET catalog 200
+GET catalog 503
+GET backup 200
+GET catalog 200
+PUT documents/note 422
+PUT documents/note 422
+PUT documents/note 422
+PUT documents/Bad 422
+PUT documents/note 200
+PUT documents/note 409
+PUT documents/note 200
+PUT documents/note 409
+GET documents 200
+POST backup 422
+POST backup 201
+PUT documents/note 422
+GET documents 200
+cd minimal && python3 tests/modes.py hosted
+test_hosted_identity_and_revocation (__main__.Hosted.test_hosted_identity_and_revocation) ... ok
+test_reject_cross_mode_and_public_misconfiguration (__main__.Hosted.test_reject_cross_mode_and_public_misconfiguration) ... ok
+test_throttle_restart_and_missing_identity_store (__main__.Hosted.test_throttle_restart_and_missing_identity_store) ... ok
+test_unicode_password_and_partial_cleanup (__main__.Hosted.test_unicode_password_and_partial_cleanup) ... ok
+test_cli_restore (__main__.Local.test_cli_restore) ... ok
+test_private_boundary_and_binding (__main__.Local.test_private_boundary_and_binding) ... ok
+test_reviewed_upgrade (__main__.Local.test_reviewed_upgrade) ... ok
+test_same_config_restore_with_pinned_catalog (__main__.Local.test_same_config_restore_with_pinned_catalog) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 10.762s
+
+OK
+GET session 401
+DELETE session 401
+POST session 401
+POST session 422
+GET documents 401
+GET documents/a 401
+PUT documents/a 401
+DELETE documents/a?expected_revision=1 401
+GET backup 401
+POST backup 401
+GET catalog 401
+POST session 200
+POST session 200
+GET session 200
+PUT documents/a 200
+GET backup 200
+GET documents/a 404
+POST backup 422
+DELETE documents/a?expected_revision=1 404
+PUT documents/a 200
+GET catalog 200
+GET backup 200
+DELETE session 204
+GET documents 401
+GET session 200
+GET documents 401
+POST session 200
+POST backup 201
+GET backup 200
+GET session 401
+GET documents 403
+GET documents 403
+GET documents 401
+POST session 401
+POST session 401
+POST session 401
+POST session 401
+POST session 401
+POST session 401
+POST session 401
+POST session 401
+POST session 401
+POST session 401
+POST session 429
+PUT documents/ui 200
+GET backup 200
+GET backup 200
+PUT documents/ui 409
+DELETE documents/ui?expected_revision=1 204
+GET documents 200
+GET session 404
+GET catalog 200
+GET documents 401
+GET documents 403
+GET documents 403
+GET documents 403
+GET documents 403
+GET documents 403
+PUT documents/ui 200
+GET documents/ui 200
+PUT documents/ui 200
+GET backup 200
+GET catalog 200
+cd minimal && cargo fmt --check
+cd minimal && cargo clippy --locked --no-default-features --features hosted --all-targets -- -D warnings
+    Checking minimal-cloud v0.1.0 (/workspace/RemakeBackend/minimal)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.70s
+cd minimal && cargo tree --locked --no-default-features --features hosted -e normal,build --prefix none > target/packages.txt
+! grep -Ei '^(tiktools|ttl-|tiktok)' minimal/target/packages.txt
+make[1]: Leaving directory '/workspace/RemakeBackend'

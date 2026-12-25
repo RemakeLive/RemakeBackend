@@ -2,12 +2,12 @@
 
 ## Publish a local selection of metadata
 
-The catalog is shared by authenticated users. Fresh installations return an empty array. Only the operator can replace the selection through local stdin. Client documents and imports have no catalog privileges.
+The catalog is shared by callers within an instance. Fresh installations return an empty array. Only the operator can replace the selection through local stdin. Client documents and imports have no catalog privileges.
 
 1. Establish publisher identity and pin the publisher’s Ed25519 public key through a trusted channel. Review the repository, source commit, artifact availability and provenance independently. Never accept a submitter's choice of trust anchor or approval.
 2. Prepare a private JSON file with `publishers` mapping reviewed owner slugs to hexadecimal public keys, and `reviews` containing the Review objects from [the schema](../minimal/schemas.json). Each review contains release, signature and approved. An empty replacement is `{"publishers":{},"reviews":[]}`.
 3. Run `minimal/target/debug/minimal-cloud review .local/store < .local/reviews.json`. The command validates the set before replacing the stored metadata and prints its SHA-256 pin. Duplicate publisher, plugin and version triples are rejected.
-4. Put the digest in `catalog_sha256` and the trusted key map in `publishers` alongside accounts in the server config. Restart. Missing pins disable listings. A mismatched set or invalid signature fails startup. Changing the stored set causes existing servers with stale pins to return 503 on catalog reads. Withdraw by omitting a release or marking it unapproved in a replacement. Only approved metadata persists.
+4. Put the digest in `catalog_sha256` and the trusted key map in `publishers` alongside the profile fields in the server config. Restart. Missing pins disable listings. A mismatched set or invalid signature fails startup. Changing the stored set causes existing servers with stale pins to return 503 on catalog reads. Withdraw by omitting a release or marking it unapproved in a replacement. Only approved metadata persists.
 
 For signing compatibility, the message is ASCII `minimal-cloud/release/v1`, one zero byte, then compact JSON in this exact field order. This synthetic shape illustrates the serialization only.
 

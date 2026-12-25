@@ -10,7 +10,7 @@ test_review_and_local_verification (__main__.Entry.test_review_and_local_verific
 test_revision_race_and_constraints (__main__.Entry.test_revision_race_and_constraints) ... ok
 
 ----------------------------------------------------------------------
-Ran 10 tests in 1.101s
+Ran 10 tests in 1.231s
 
 OK
 PUT documents/home 401
