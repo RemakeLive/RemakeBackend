@@ -1,0 +1,792 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Remake minimal local API",
+    "version": "1.0.0",
+    "description": "Experimental. Use the loopback origin printed by serve. Bearer is 64 lowercase hex characters. Treat errors as status only. No secrets in documents. Text excludes NUL. Notes and task titles require non-whitespace. Versions use SemVer. Integers must use integer JSON syntax. IDs must be unique per owner."
+  },
+  "security": [
+    {
+      "bearer": []
+    }
+  ],
+  "paths": {
+    "/v1/documents": {
+      "get": {
+        "operationId": "listDocuments",
+        "description": "Caller records in insertion order.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "maxItems": 64,
+                  "items": {
+                    "$ref": "#/components/schemas/Record"
+                  }
+                },
+                "example": [
+                  {
+                    "id": "desktop",
+                    "revision": 1,
+                    "document": {
+                      "schema": "preferences/v1",
+                      "theme": "dark",
+                      "reduced_motion": true
+                    }
+                  },
+                  {
+                    "id": "clock",
+                    "revision": 1,
+                    "document": {
+                      "schema": "plugin-selection/v1",
+                      "plugin_id": "acme.clock",
+                      "version": "1.2.3",
+                      "enabled": true
+                    }
+                  },
+                  {
+                    "id": "counter",
+                    "revision": 1,
+                    "document": {
+                      "schema": "variable/v1",
+                      "name": "counter",
+                      "value": 42
+                    }
+                  },
+                  {
+                    "id": "ideas",
+                    "revision": 1,
+                    "document": {
+                      "schema": "note/v1",
+                      "text": "Rehearsal"
+                    }
+                  },
+                  {
+                    "id": "check",
+                    "revision": 1,
+                    "document": {
+                      "schema": "task/v1",
+                      "title": "Check microphone",
+                      "done": false
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          }
+        }
+      }
+    },
+    "/v1/documents/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "example": "clock",
+          "schema": {
+            "pattern": "^[a-z][a-z0-9-]{0,63}$",
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "getDocument",
+        "description": "Read one owned record.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Record"
+                },
+                "example": {
+                  "id": "clock",
+                  "revision": 1,
+                  "document": {
+                    "schema": "plugin-selection/v1",
+                    "plugin_id": "acme.clock",
+                    "version": "1.2.3",
+                    "enabled": true
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "404": {
+            "description": "No record or backup"
+          },
+          "422": {
+            "description": "Invalid document, ID or backup"
+          }
+        }
+      },
+      "put": {
+        "operationId": "putDocument",
+        "description": "Zero creates. Otherwise match the current revision and retain kind. 8192 bytes. Use the returned revision.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Record"
+                },
+                "example": {
+                  "id": "clock",
+                  "revision": 1,
+                  "document": {
+                    "schema": "plugin-selection/v1",
+                    "plugin_id": "acme.clock",
+                    "version": "1.2.3",
+                    "enabled": true
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "400": {
+            "description": "Malformed request or invalid revision query"
+          },
+          "409": {
+            "description": "Revision, kind or destination conflict"
+          },
+          "413": {
+            "description": "Body too large"
+          },
+          "415": {
+            "description": "Expected JSON"
+          },
+          "422": {
+            "description": "Invalid document, ID or backup"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Write"
+              },
+              "example": {
+                "expected_revision": 0,
+                "document": {
+                  "schema": "plugin-selection/v1",
+                  "plugin_id": "acme.clock",
+                  "version": "1.2.3",
+                  "enabled": true
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteDocument",
+        "description": "Delete at the exact positive decimal revision. No body.",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Missing or invalid bearer token"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "400": {
+            "description": "Malformed request or invalid revision query"
+          },
+          "404": {
+            "description": "No record or backup"
+          },
+          "409": {
+            "description": "Revision, kind or destination conflict"
+          },
+          "422": {
+            "description": "Invalid document, ID or backup"
+          }
+        },
+        "parameters": [
+          {
+            "name": "expected_revision",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "format": "uint64",
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ]
+      }
+    },
+    "/v1/backup": {
+      "get": {
+        "operationId": "exportBackup",
+        "description": "Keep envelope intact. Example uses synthetic key bytes 0 through 31.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Backup"
+                },
+                "example": {
+                  "schema": "backup/v2",
+                  "snapshot": {
+                    "owner": "alice",
+                    "records": [
+                      {
+                        "id": "desktop",
+                        "revision": 1,
+                        "document": {
+                          "schema": "preferences/v1",
+                          "theme": "dark",
+                          "reduced_motion": true
+                        }
+                      },
+                      {
+                        "id": "clock",
+                        "revision": 1,
+                        "document": {
+                          "schema": "plugin-selection/v1",
+                          "plugin_id": "acme.clock",
+                          "version": "1.2.3",
+                          "enabled": true
+                        }
+                      },
+                      {
+                        "id": "counter",
+                        "revision": 1,
+                        "document": {
+                          "schema": "variable/v1",
+                          "name": "counter",
+                          "value": 42
+                        }
+                      },
+                      {
+                        "id": "ideas",
+                        "revision": 1,
+                        "document": {
+                          "schema": "note/v1",
+                          "text": "Rehearsal"
+                        }
+                      },
+                      {
+                        "id": "check",
+                        "revision": 1,
+                        "document": {
+                          "schema": "task/v1",
+                          "title": "Check microphone",
+                          "done": false
+                        }
+                      }
+                    ]
+                  },
+                  "mac": "703e51a82302d4c089edf863a92d7f991ab9840c36045178ef2f6d2934b2f141"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "404": {
+            "description": "No record or backup"
+          }
+        }
+      },
+      "post": {
+        "operationId": "importBackup",
+        "description": "Same owner and recovery key, fresh destination only. 524288 bytes. No success body.",
+        "responses": {
+          "201": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Missing or invalid bearer token"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "400": {
+            "description": "Malformed request or invalid revision query"
+          },
+          "409": {
+            "description": "Revision, kind or destination conflict"
+          },
+          "413": {
+            "description": "Body too large"
+          },
+          "415": {
+            "description": "Expected JSON"
+          },
+          "422": {
+            "description": "Invalid document, ID or backup"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Backup"
+              },
+              "example": {
+                "schema": "backup/v2",
+                "snapshot": {
+                  "owner": "alice",
+                  "records": [
+                    {
+                      "id": "desktop",
+                      "revision": 1,
+                      "document": {
+                        "schema": "preferences/v1",
+                        "theme": "dark",
+                        "reduced_motion": true
+                      }
+                    },
+                    {
+                      "id": "clock",
+                      "revision": 1,
+                      "document": {
+                        "schema": "plugin-selection/v1",
+                        "plugin_id": "acme.clock",
+                        "version": "1.2.3",
+                        "enabled": true
+                      }
+                    },
+                    {
+                      "id": "counter",
+                      "revision": 1,
+                      "document": {
+                        "schema": "variable/v1",
+                        "name": "counter",
+                        "value": 42
+                      }
+                    },
+                    {
+                      "id": "ideas",
+                      "revision": 1,
+                      "document": {
+                        "schema": "note/v1",
+                        "text": "Rehearsal"
+                      }
+                    },
+                    {
+                      "id": "check",
+                      "revision": 1,
+                      "document": {
+                        "schema": "task/v1",
+                        "title": "Check microphone",
+                        "done": false
+                      }
+                    }
+                  ]
+                },
+                "mac": "703e51a82302d4c089edf863a92d7f991ab9840c36045178ef2f6d2934b2f141"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/catalog": {
+      "get": {
+        "operationId": "listCatalog",
+        "description": "Approved metadata only. No installation authority.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Listing"
+                  }
+                },
+                "example": []
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "503": {
+            "description": "Catalog changed or unavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "BackupVersion": {
+        "enum": [
+          "backup/v2"
+        ],
+        "type": "string"
+      },
+      "Document": {
+        "description": "The complete document registry. IDs retain their document type across edits.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "reduced_motion": {
+                "type": "boolean"
+              },
+              "schema": {
+                "const": "preferences/v1",
+                "type": "string"
+              },
+              "theme": {
+                "$ref": "#/components/schemas/Theme"
+              }
+            },
+            "required": [
+              "schema",
+              "theme",
+              "reduced_motion"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "Desired state only. Does not grant installation or execution authority.",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "plugin_id": {
+                "pattern": "^[a-z][a-z0-9._-]{1,127}$",
+                "type": "string"
+              },
+              "schema": {
+                "const": "plugin-selection/v1",
+                "type": "string"
+              },
+              "version": {
+                "maxLength": 128,
+                "minLength": 5,
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema",
+              "plugin_id",
+              "version",
+              "enabled"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,63}$",
+                "type": "string"
+              },
+              "schema": {
+                "const": "variable/v1",
+                "type": "string"
+              },
+              "value": {
+                "$ref": "#/components/schemas/Variable"
+              }
+            },
+            "required": [
+              "schema",
+              "name",
+              "value"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "schema": {
+                "const": "note/v1",
+                "type": "string"
+              },
+              "text": {
+                "maxLength": 512,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema",
+              "text"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "done": {
+                "type": "boolean"
+              },
+              "schema": {
+                "const": "task/v1",
+                "type": "string"
+              },
+              "title": {
+                "maxLength": 512,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema",
+              "title",
+              "done"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "Item": {
+        "maxLength": 32,
+        "type": "string"
+      },
+      "Record": {
+        "additionalProperties": false,
+        "properties": {
+          "document": {
+            "$ref": "#/components/schemas/Document"
+          },
+          "id": {
+            "pattern": "^[a-z][a-z0-9-]{0,63}$",
+            "type": "string"
+          },
+          "revision": {
+            "format": "uint64",
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "document"
+        ],
+        "title": "Record",
+        "type": "object"
+      },
+      "Snapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "owner": {
+            "pattern": "^[a-z][a-z0-9-]{0,63}$",
+            "type": "string"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/Record"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "owner",
+          "records"
+        ],
+        "type": "object"
+      },
+      "Theme": {
+        "enum": [
+          "light",
+          "dark",
+          "system"
+        ],
+        "type": "string"
+      },
+      "Variable": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "format": "int64",
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          {
+            "maxLength": 512,
+            "type": "string"
+          },
+          {
+            "items": {
+              "$ref": "#/components/schemas/Item"
+            },
+            "maxItems": 16,
+            "type": "array"
+          }
+        ],
+        "description": "Portable values only. Secret variables must never be submitted."
+      },
+      "Backup": {
+        "additionalProperties": false,
+        "properties": {
+          "mac": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "schema": {
+            "$ref": "#/components/schemas/BackupVersion"
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/Snapshot"
+          }
+        },
+        "required": [
+          "schema",
+          "snapshot",
+          "mac"
+        ],
+        "title": "Backup",
+        "type": "object"
+      },
+      "Release": {
+        "additionalProperties": false,
+        "properties": {
+          "commit": {
+            "type": "string"
+          },
+          "plugin": {
+            "type": "string"
+          },
+          "publisher": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "version": {
+            "items": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+          }
+        },
+        "required": [
+          "publisher",
+          "plugin",
+          "version",
+          "commit",
+          "sha256"
+        ],
+        "type": "object"
+      },
+      "Review": {
+        "additionalProperties": false,
+        "properties": {
+          "approved": {
+            "type": "boolean"
+          },
+          "release": {
+            "$ref": "#/components/schemas/Release"
+          },
+          "signature": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "release",
+          "signature",
+          "approved"
+        ],
+        "type": "object"
+      },
+      "Listing": {
+        "properties": {
+          "artifact": {
+            "type": "string"
+          },
+          "review": {
+            "$ref": "#/components/schemas/Review"
+          },
+          "source": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "artifact",
+          "review"
+        ],
+        "title": "Listing",
+        "type": "object"
+      },
+      "Write": {
+        "additionalProperties": false,
+        "properties": {
+          "document": {
+            "$ref": "#/components/schemas/Document"
+          },
+          "expected_revision": {
+            "description": "Zero creates a new ID. Updates require the last observed revision.",
+            "format": "uint64",
+            "maximum": 9007199254740990,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "expected_revision",
+          "document"
+        ],
+        "title": "Write",
+        "type": "object"
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+[workspace]
+[package]
+name = "minimal-provider-host"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+serde_json = "1"
+tiktools-provider-registry = { git="https://github.com/RemakeLive/TikTools-app",rev="52b72ad2dfa64d1029eb18cb37073e97c1a67889" }
+tiktools-provider-host = { git="https://github.com/RemakeLive/TikTools-app",rev="52b72ad2dfa64d1029eb18cb37073e97c1a67889" }
+tiktools-provider-api = { git="https://github.com/RemakeLive/tiktools-provider-sdk",rev="8354e07e3cda414eb6bd8e132d23af0c0d2f1bf7" }
+tokio = {version="1",features=["process","time","macros","rt"]}
+[dev-dependencies]
+tiktools-provider-sdk = { git="https://github.com/RemakeLive/tiktools-provider-sdk",rev="8354e07e3cda414eb6bd8e132d23af0c0d2f1bf7" }
+tempfile = "3"
+ring = "0.17"
+hex = "0.4"

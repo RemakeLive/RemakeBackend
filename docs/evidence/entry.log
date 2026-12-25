@@ -1,0 +1,141 @@
+test_auth_schema_and_zero_providers (__main__.Entry.test_auth_schema_and_zero_providers) ... ok
+test_corrupt_store_fails_closed (__main__.Entry.test_corrupt_store_fails_closed) ... ok
+test_isolated_restore_and_restart (__main__.Entry.test_isolated_restore_and_restart) ... ok
+test_killed_before_commit (__main__.Entry.test_killed_before_commit) ... ok
+test_only_explicit_fresh_store (__main__.Entry.test_only_explicit_fresh_store) ... ok
+test_pinned_sdk_examples_and_deletion (__main__.Entry.test_pinned_sdk_examples_and_deletion) ... ok
+test_product_values_are_typed_and_inert (__main__.Entry.test_product_values_are_typed_and_inert) ... ok
+test_reject_ambiguous_identity (__main__.Entry.test_reject_ambiguous_identity) ... ok
+test_review_and_local_verification (__main__.Entry.test_review_and_local_verification) ... ok
+test_revision_race_and_constraints (__main__.Entry.test_revision_race_and_constraints) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 1.101s
+
+OK
+PUT documents/home 401
+PUT documents/home 401
+GET documents/home 401
+GET documents/home 401
+DELETE documents/home?expected_revision=1 401
+DELETE documents/home?expected_revision=1 401
+GET documents 401
+GET documents 401
+GET backup 401
+GET backup 401
+POST backup 401
+POST backup 401
+GET catalog 401
+GET catalog 401
+GET catalog 200
+GET providers 404
+PUT documents/home 422
+PUT documents/home 422
+PUT documents/home 422
+PUT documents/home 422
+PUT documents/home 413
+GET backup 404
+PUT documents/home 200
+GET backup 500
+PUT documents/home 500
+PUT documents/home 200
+PUT documents/home 200
+PUT documents/ideas 200
+PUT documents/today 200
+GET backup 200
+POST backup 422
+GET backup 404
+PUT documents/home 200
+POST backup 409
+GET documents 200
+GET backup 200
+GET documents 200
+POST backup 422
+POST backup 422
+POST backup 422
+POST backup 422
+POST backup 422
+POST backup 422
+POST backup 422
+POST backup 422
+POST backup 422
+GET backup 404
+POST backup 201
+GET backup 200
+PUT documents/home 409
+PUT documents/home 200
+PUT documents/home 200
+GET documents 200
+PUT documents/home 200
+PUT documents/desktop 200
+GET documents/desktop 200
+PUT documents/clock 200
+GET documents/clock 200
+PUT documents/counter 200
+GET documents/counter 200
+PUT documents/ideas 200
+GET documents/ideas 200
+PUT documents/check 200
+GET documents/check 200
+GET backup 200
+GET documents/clock 404
+DELETE documents/clock?expected_revision=1 404
+DELETE documents/clock 400
+DELETE documents/clock?expected_revision=0 400
+DELETE documents/clock?expected_revision=1&expected_revision=2 400
+DELETE documents/clock?expected_revision=2 409
+DELETE documents/clock?expected_revision=1 204
+GET documents/clock 404
+GET backup 200
+PUT documents/clock 200
+DELETE documents/clock?expected_revision=1 409
+PUT documents/clock 409
+GET documents 200
+DELETE documents/desktop?expected_revision=1 204
+DELETE documents/counter?expected_revision=1 204
+DELETE documents/ideas?expected_revision=1 204
+DELETE documents/check?expected_revision=1 204
+DELETE documents/clock?expected_revision=2 204
+GET backup 404
+POST backup 409
+POST backup 201
+GET backup 200
+PUT documents/item 422
+PUT documents/item 422
+PUT documents/item 422
+PUT documents/item 422
+PUT documents/item 422
+PUT documents/item 422
+PUT documents/item 422
+PUT documents/item 422
+PUT documents/item 422
+PUT documents/item 422
+PUT documents/item 422
+PUT documents/item 200
+PUT documents/item 200
+PUT documents/item 200
+PUT documents/item 200
+PUT documents/clock 200
+GET catalog 200
+GET catalog 200
+GET catalog 200
+GET catalog 200
+PUT documents/home 200
+GET backup 200
+GET catalog 200
+GET catalog 503
+GET backup 200
+GET catalog 200
+PUT documents/note 422
+PUT documents/note 422
+PUT documents/note 422
+PUT documents/Bad 422
+PUT documents/note 200
+PUT documents/note 409
+PUT documents/note 200
+PUT documents/note 409
+GET documents 200
+POST backup 422
+POST backup 201
+PUT documents/note 422
+GET documents 200

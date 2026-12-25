@@ -1,3 +1,0 @@
-[submodule "vendor/pgrust"]
-	path = vendor/pgrust
-	url = https://github.com/nglmercer/pgrust.git

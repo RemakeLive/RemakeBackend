@@ -1,0 +1,837 @@
+{
+  "backup": {
+    "$defs": {
+      "BackupVersion": {
+        "enum": [
+          "backup/v2"
+        ],
+        "type": "string"
+      },
+      "Document": {
+        "description": "The complete document registry. IDs retain their document type across edits.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "reduced_motion": {
+                "type": "boolean"
+              },
+              "schema": {
+                "const": "preferences/v1",
+                "type": "string"
+              },
+              "theme": {
+                "$ref": "#/$defs/Theme"
+              }
+            },
+            "required": [
+              "schema",
+              "theme",
+              "reduced_motion"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "Desired state only. Does not grant installation or execution authority.",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "plugin_id": {
+                "pattern": "^[a-z][a-z0-9._-]{1,127}$",
+                "type": "string"
+              },
+              "schema": {
+                "const": "plugin-selection/v1",
+                "type": "string"
+              },
+              "version": {
+                "maxLength": 128,
+                "minLength": 5,
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema",
+              "plugin_id",
+              "version",
+              "enabled"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,63}$",
+                "type": "string"
+              },
+              "schema": {
+                "const": "variable/v1",
+                "type": "string"
+              },
+              "value": {
+                "$ref": "#/$defs/Variable"
+              }
+            },
+            "required": [
+              "schema",
+              "name",
+              "value"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "schema": {
+                "const": "note/v1",
+                "type": "string"
+              },
+              "text": {
+                "maxLength": 512,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema",
+              "text"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "done": {
+                "type": "boolean"
+              },
+              "schema": {
+                "const": "task/v1",
+                "type": "string"
+              },
+              "title": {
+                "maxLength": 512,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema",
+              "title",
+              "done"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "Item": {
+        "maxLength": 32,
+        "type": "string"
+      },
+      "Record": {
+        "additionalProperties": false,
+        "properties": {
+          "document": {
+            "$ref": "#/$defs/Document"
+          },
+          "id": {
+            "pattern": "^[a-z][a-z0-9-]{0,63}$",
+            "type": "string"
+          },
+          "revision": {
+            "format": "uint64",
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "document"
+        ],
+        "type": "object"
+      },
+      "Snapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "owner": {
+            "pattern": "^[a-z][a-z0-9-]{0,63}$",
+            "type": "string"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/$defs/Record"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "owner",
+          "records"
+        ],
+        "type": "object"
+      },
+      "Theme": {
+        "enum": [
+          "light",
+          "dark",
+          "system"
+        ],
+        "type": "string"
+      },
+      "Variable": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "format": "int64",
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          {
+            "maxLength": 512,
+            "type": "string"
+          },
+          {
+            "items": {
+              "$ref": "#/$defs/Item"
+            },
+            "maxItems": 16,
+            "type": "array"
+          }
+        ],
+        "description": "Portable values only. Secret variables must never be submitted."
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "mac": {
+        "pattern": "^[a-f0-9]{64}$",
+        "type": "string"
+      },
+      "schema": {
+        "$ref": "#/$defs/BackupVersion"
+      },
+      "snapshot": {
+        "$ref": "#/$defs/Snapshot"
+      }
+    },
+    "required": [
+      "schema",
+      "snapshot",
+      "mac"
+    ],
+    "title": "Backup",
+    "type": "object"
+  },
+  "catalog": {
+    "$defs": {
+      "Release": {
+        "additionalProperties": false,
+        "properties": {
+          "commit": {
+            "type": "string"
+          },
+          "plugin": {
+            "type": "string"
+          },
+          "publisher": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "version": {
+            "items": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+          }
+        },
+        "required": [
+          "publisher",
+          "plugin",
+          "version",
+          "commit",
+          "sha256"
+        ],
+        "type": "object"
+      },
+      "Review": {
+        "additionalProperties": false,
+        "properties": {
+          "approved": {
+            "type": "boolean"
+          },
+          "release": {
+            "$ref": "#/$defs/Release"
+          },
+          "signature": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "release",
+          "signature",
+          "approved"
+        ],
+        "type": "object"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "artifact": {
+        "type": "string"
+      },
+      "review": {
+        "$ref": "#/$defs/Review"
+      },
+      "source": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "source",
+      "artifact",
+      "review"
+    ],
+    "title": "Listing",
+    "type": "object"
+  },
+  "document": {
+    "$defs": {
+      "Item": {
+        "maxLength": 32,
+        "type": "string"
+      },
+      "Theme": {
+        "enum": [
+          "light",
+          "dark",
+          "system"
+        ],
+        "type": "string"
+      },
+      "Variable": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "format": "int64",
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          {
+            "maxLength": 512,
+            "type": "string"
+          },
+          {
+            "items": {
+              "$ref": "#/$defs/Item"
+            },
+            "maxItems": 16,
+            "type": "array"
+          }
+        ],
+        "description": "Portable values only. Secret variables must never be submitted."
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "description": "The complete document registry. IDs retain their document type across edits.",
+    "oneOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "reduced_motion": {
+            "type": "boolean"
+          },
+          "schema": {
+            "const": "preferences/v1",
+            "type": "string"
+          },
+          "theme": {
+            "$ref": "#/$defs/Theme"
+          }
+        },
+        "required": [
+          "schema",
+          "theme",
+          "reduced_motion"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "description": "Desired state only. Does not grant installation or execution authority.",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "plugin_id": {
+            "pattern": "^[a-z][a-z0-9._-]{1,127}$",
+            "type": "string"
+          },
+          "schema": {
+            "const": "plugin-selection/v1",
+            "type": "string"
+          },
+          "version": {
+            "maxLength": 128,
+            "minLength": 5,
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "plugin_id",
+          "version",
+          "enabled"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,63}$",
+            "type": "string"
+          },
+          "schema": {
+            "const": "variable/v1",
+            "type": "string"
+          },
+          "value": {
+            "$ref": "#/$defs/Variable"
+          }
+        },
+        "required": [
+          "schema",
+          "name",
+          "value"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "schema": {
+            "const": "note/v1",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "text"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "done": {
+            "type": "boolean"
+          },
+          "schema": {
+            "const": "task/v1",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "title",
+          "done"
+        ],
+        "type": "object"
+      }
+    ],
+    "title": "Document"
+  },
+  "record": {
+    "$defs": {
+      "Document": {
+        "description": "The complete document registry. IDs retain their document type across edits.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "reduced_motion": {
+                "type": "boolean"
+              },
+              "schema": {
+                "const": "preferences/v1",
+                "type": "string"
+              },
+              "theme": {
+                "$ref": "#/$defs/Theme"
+              }
+            },
+            "required": [
+              "schema",
+              "theme",
+              "reduced_motion"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "Desired state only. Does not grant installation or execution authority.",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "plugin_id": {
+                "pattern": "^[a-z][a-z0-9._-]{1,127}$",
+                "type": "string"
+              },
+              "schema": {
+                "const": "plugin-selection/v1",
+                "type": "string"
+              },
+              "version": {
+                "maxLength": 128,
+                "minLength": 5,
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema",
+              "plugin_id",
+              "version",
+              "enabled"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,63}$",
+                "type": "string"
+              },
+              "schema": {
+                "const": "variable/v1",
+                "type": "string"
+              },
+              "value": {
+                "$ref": "#/$defs/Variable"
+              }
+            },
+            "required": [
+              "schema",
+              "name",
+              "value"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "schema": {
+                "const": "note/v1",
+                "type": "string"
+              },
+              "text": {
+                "maxLength": 512,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema",
+              "text"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "done": {
+                "type": "boolean"
+              },
+              "schema": {
+                "const": "task/v1",
+                "type": "string"
+              },
+              "title": {
+                "maxLength": 512,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema",
+              "title",
+              "done"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "Item": {
+        "maxLength": 32,
+        "type": "string"
+      },
+      "Theme": {
+        "enum": [
+          "light",
+          "dark",
+          "system"
+        ],
+        "type": "string"
+      },
+      "Variable": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "format": "int64",
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          {
+            "maxLength": 512,
+            "type": "string"
+          },
+          {
+            "items": {
+              "$ref": "#/$defs/Item"
+            },
+            "maxItems": 16,
+            "type": "array"
+          }
+        ],
+        "description": "Portable values only. Secret variables must never be submitted."
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "document": {
+        "$ref": "#/$defs/Document"
+      },
+      "id": {
+        "pattern": "^[a-z][a-z0-9-]{0,63}$",
+        "type": "string"
+      },
+      "revision": {
+        "format": "uint64",
+        "maximum": 9007199254740991,
+        "minimum": 1,
+        "type": "integer"
+      }
+    },
+    "required": [
+      "id",
+      "revision",
+      "document"
+    ],
+    "title": "Record",
+    "type": "object"
+  },
+  "write": {
+    "$defs": {
+      "Document": {
+        "description": "The complete document registry. IDs retain their document type across edits.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "reduced_motion": {
+                "type": "boolean"
+              },
+              "schema": {
+                "const": "preferences/v1",
+                "type": "string"
+              },
+              "theme": {
+                "$ref": "#/$defs/Theme"
+              }
+            },
+            "required": [
+              "schema",
+              "theme",
+              "reduced_motion"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "Desired state only. Does not grant installation or execution authority.",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "plugin_id": {
+                "pattern": "^[a-z][a-z0-9._-]{1,127}$",
+                "type": "string"
+              },
+              "schema": {
+                "const": "plugin-selection/v1",
+                "type": "string"
+              },
+              "version": {
+                "maxLength": 128,
+                "minLength": 5,
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema",
+              "plugin_id",
+              "version",
+              "enabled"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,63}$",
+                "type": "string"
+              },
+              "schema": {
+                "const": "variable/v1",
+                "type": "string"
+              },
+              "value": {
+                "$ref": "#/$defs/Variable"
+              }
+            },
+            "required": [
+              "schema",
+              "name",
+              "value"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "schema": {
+                "const": "note/v1",
+                "type": "string"
+              },
+              "text": {
+                "maxLength": 512,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema",
+              "text"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "done": {
+                "type": "boolean"
+              },
+              "schema": {
+                "const": "task/v1",
+                "type": "string"
+              },
+              "title": {
+                "maxLength": 512,
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema",
+              "title",
+              "done"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "Item": {
+        "maxLength": 32,
+        "type": "string"
+      },
+      "Theme": {
+        "enum": [
+          "light",
+          "dark",
+          "system"
+        ],
+        "type": "string"
+      },
+      "Variable": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "format": "int64",
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "type": "integer"
+          },
+          {
+            "maxLength": 512,
+            "type": "string"
+          },
+          {
+            "items": {
+              "$ref": "#/$defs/Item"
+            },
+            "maxItems": 16,
+            "type": "array"
+          }
+        ],
+        "description": "Portable values only. Secret variables must never be submitted."
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "document": {
+        "$ref": "#/$defs/Document"
+      },
+      "expected_revision": {
+        "description": "Zero creates a new ID. Updates require the last observed revision.",
+        "format": "uint64",
+        "maximum": 9007199254740990,
+        "minimum": 0,
+        "type": "integer"
+      }
+    },
+    "required": [
+      "expected_revision",
+      "document"
+    ],
+    "title": "Write",
+    "type": "object"
+  }
+}

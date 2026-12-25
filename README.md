@@ -1,157 +1,55 @@
-# TikTools Cloud
+# RemakeBackend
 
-TikTools cloud backend for identity, signed plugin publication, reviewed
-templates/profiles and optional workspace sync. **Not production-ready:**
-production trust, scanner operations, deployment and release gates still need
-validation. Desktop v2 integration is a separate authorized step.
-Per-surface status and limits are in the [feature matrix](docs/FEATURE-MATRIX.md);
-verified evidence in [implementation status](docs/IMPLEMENTATION-STATUS.md).
-The current cloud redesign and v2 API are in [CLOUD-REDESIGN.md](docs/CLOUD-REDESIGN.md) and [CLOUD-API-V2.md](docs/CLOUD-API-V2.md).
-The original plan, specification, and roadmap are [here](docs/PLAN.md),
-[here](docs/SPECS.md), and [here](docs/ROADMAP.md). All design docs are
-indexed in [docs/README.md](docs/README.md).
+An experimental Rust service for a small, private TikTools workspace. It stores typed documents, exports authenticated backups and lists reviewed plugin metadata. A clean instance starts one local process, with no providers, downloads, account signup or background jobs.
 
-## Requirements
+**Scope** — Use a trusted Linux machine and disposable local data. The listener is IPv4 loopback only. No public deployment, old database upgrade or desktop client switch is part of this branch. [Read the migration decision](docs/decisions.md) before planning a cutover.
 
-- Rust 1.100 or newer (the pinned TikTools widget-template/vize crates
-  require it; the Docker image and CI use 1.100). Minimums are verified
-  with `cargo +1.100.0 check --workspace --locked`; CI repeats the
-  workspace and `cloud-client` checks on that toolchain.
-- A PostgreSQL-compatible database. Local development uses pgrust; a fresh
-  PostgreSQL 18 database also passes the migration and upload-authorization
-  smoke tests. The complete suite has not yet been validated on every provider.
-  For a managed database we recommend [Neon](https://neon.tech), serverless
-  PostgreSQL — point the standard libpq variables (`PGHOST`, `PGDATABASE`,
-  `PGUSER`, `PGPASSWORD`) at a Neon project and run the same explicit
-  migrations. Neon is PostgreSQL-compatible rather than a validated target,
-  so run the migration smoke tests against a disposable branch before relying
-  on it.
-- Better Auth is pinned to `a2bfb5d8a06e28cfb9bd09c40925a0470078586c`
-  with only `axum` and `sqlx` features; provider token retention is not
-  enabled. Google credentials are optional and must be set together. Google
-  JWKS loads at startup using the library's refresh policy (defaults: one
-  hour refresh, 24-hour max stale, one-minute minimum retry; invalid
-  settings stop startup). Production setup and independent security review
-  remain necessary.
+## First run
 
-## Quickstart (local development)
+Use Rust 1.101 with Cargo, a C compiler, make, Python 3.11+ and curl. SQLite builds with the binary. The default build needs crates.io access on first use. It does not require the TikTools repositories. Start in the repository root.
 
 ```sh
-docker compose up -d            # provides only the PostgreSQL 18 control database
-cp .env.example .env            # then fill in private values
-export $(grep -v '^#' .env | xargs)
-cargo run -p cloud-api -- migrate   # Better Auth + versioned Cloud migrations
-cargo run -p cloud-api
+make build
+umask 077
+mkdir .local
+minimal/target/debug/minimal-cloud init .local/store
 ```
 
-For side-by-side engine evaluation, `docker compose --profile pgrust up -d`
-also starts the experimental pgrust service on `127.0.0.1:5433` with a separate
-volume. The `postgres` service remains the PostgreSQL 18 control on port 5432.
-
-With object storage and ClamAV configured, run `cargo run -p cloud-api --
-run-workers` in a separate supervised process to continuously verify and
-prepare plugin publications. Signing and generation promotion remain explicit
-operator operations. See [Cloud API v2](docs/CLOUD-API-V2.md) for the complete
-single-instance contract and subsequent Desktop integration boundary.
-
-Without Docker on Linux/macOS: `cargo run -p devtools -- db install` once, then
-`cargo run -p devtools -- db up` — the `remake-dev` CLI installs pgrust a single time and then only
-runs it. See the [local development guide](docs/LOCAL-PGRUST.md).
-
-Migrations are explicit and never run on server startup. Back up the
-database before migrating; there is no automatic rollback, so restore the
-backup to roll back. Never use example credentials outside local
-development, and never log database URLs, auth secrets, cookies, or OAuth
-credentials.
-
-Health and identity:
-
-- `GET /health/live` — process liveness.
-- `GET /health/ready` — database access, Cloud migration versions and
-  checksums, required auth/Cloud columns. Returns 503 when the database is
-  unavailable, a migration is missing/failed/changed/unknown, or required
-  columns/CRUD permissions are absent. It does not prove indexes,
-  constraints, data, providers, or operations healthy, and newer migrations
-  make an older binary unready — account for that when rolling versions.
-- `GET /api/v1/me` — requires a Better Auth session cookie. Auth routes
-  live under `/api/auth/*`.
-
-## What the API covers
-
-- **Publishers** — `POST /api/v1/publishers` requests a pending namespace
-  (grants no publishing or signing authority); `GET /api/v1/publishers`
-  lists your own. Owners manage members via
-  `PUT/DELETE /api/v1/publishers/{id}/members/{user_id}` (`admin`,
-  `publisher`, `viewer`); only the owner changes membership, ownership
-  transfers by recipient-accepted expiring offer, and a non-owner can leave.
-  Membership never bypasses pending status or grants signing keys.
-  Approval and Cloud role management: [publisher approval](docs/PUBLISHER-APPROVAL.md).
-- **Uploads and releases** — S3 or single-instance private-volume quarantine uploads ([object storage](docs/OBJECT-STORAGE.md)),
-  integrity verification with ClamAV ([package verification](docs/PACKAGE-VERIFICATION.md),
-  [release verification](docs/RELEASE-VERIFICATION.md)). Uploaded objects
-  can be reviewed and prepared for signed registry publication.
-- **Moderation** — independent review decisions, release yanks, and
-  security advisories ([moderation](docs/MODERATION.md)). Publisher keys
-  enroll via challenge-based proof of possession with session-bound step-up
-  ([publisher keys](docs/PUBLISHER-KEYS.md)).
-- **Registry** — signed generation publication, serving and rollback, plus a
-  v2 product catalog over the published inventory. Operators provision trust
-  material; disposable fixtures never establish official trust
-  ([registry operations](docs/REGISTRY-OPERATIONS.md)).
-- **Templates and profiles** — private versioned library, independent review,
-  public discovery and withdrawal ([v2 API](docs/CLOUD-API-V2.md)).
-- **Sync and desktop** — v1 plugin selections remain compatible; separate v2
-  workspace sync covers templates, profiles, portable settings and preferences.
-  Desktop v2 integration is a separate authorized step. Native sign-in remains
-  experimental ([desktop authentication](docs/DESKTOP-AUTH.md)).
-- **Admin web app** — `web/admin` (login, review dashboard, moderation,
-  publisher portal) with read-only admin APIs ([admin web plan](docs/ADMIN-WEB-PLAN.md),
-  [deployment hardening](docs/ADMIN-WEB-DEPLOYMENT.md)).
-
-## Optional Docker-free database
-
-For local Linux/macOS development without Docker, use the `remake-dev` CLI (`cargo run -p devtools -- db up`) after configuring `.env`. See the [local development guide](docs/LOCAL-PGRUST.md) for installation, the isolated test database, security limits and shutdown.
-
-For Railway staging, the repository includes a multi-stage image and same-origin
-admin hosting. See [Railway staging](docs/RAILWAY-STAGING.md) for configuration,
-migration and current storage limitations. The publication system remains
-staging-only until its production gates have been verified.
-
-## Tests
-
-Local, no Docker and no external services: see [docs/LOCAL-TESTING.md](docs/LOCAL-TESTING.md).
+The last command creates a new directory. If it already exists, stop and use a different path for a fresh trial. Never point the command at existing service data. The following example creates one synthetic account and a private curl header file. It refuses to overwrite either file.
 
 ```sh
-cargo remake test --all           # unit + integration, the default local suite
+python3 - <<'PY'
+import hashlib, json, secrets
+token = secrets.token_hex(32)
+account = dict(owner="demo", token_sha256=hashlib.sha256(token.encode()).hexdigest(),
+               recovery_key=secrets.token_hex(32))
+with open(".local/config.json", "x") as config:
+    json.dump({"accounts": [account]}, config)
+with open(".local/header", "x") as header:
+    header.write("Authorization: Bearer " + token + "\n")
+PY
+minimal/target/debug/minimal-cloud serve .local/store < .local/config.json
 ```
+
+Copy the printed `127.0.0.1:PORT` address. In a second terminal at the repository root, replace the example port with the printed port. The first request creates a non-secret counter and returns its server-issued revision.
 
 ```sh
-cargo test --workspace --locked   # no external services needed
+umask 077
+origin=http://127.0.0.1:49152
+curl --fail-with-body -H @.local/header -X PUT "$origin/v1/documents/counter" \
+  --json '{"expected_revision":0,"document":{"schema":"variable/v1","name":"counter","value":42}}'
+curl --fail-with-body -H @.local/header "$origin/v1/documents"
+curl --fail-with-body -H @.local/header "$origin/v1/backup" -o .local/export.json
 ```
 
-For the database tests, point `CLOUD_TEST_DATABASE_URL` at a disposable
-PostgreSQL (or pgrust) server and run them in parallel:
+Stop with Ctrl+C. Only repeat the serve command to restart. The port can change. Keep the owner name and recovery key stable. Losing the recovery key makes the stored records and exports unreadable by the service. The token and recovery key must stay private.
 
-```sh
-CLOUD_TEST_DATABASE_URL=postgres://user@127.0.0.1:5432/cloud_test cargo test --workspace --locked -- --include-ignored --skip google_jwks_live_refresh_smoke --skip staging_official_packages_install_with_pinned_client --skip real_clamav_scans_staging_packages --skip actual_app_sdk_epoch_contract_against_postgres
-```
+## Where to go next
 
-or let `cargo run -p devtools -- test --integration` provision everything.
-`--test-threads=1` is no longer needed: every test gets a private database,
-cloned from a template that already holds all migrations (`CREATE DATABASE …
-TEMPLATE …`, dropped when the test ends). The role needs `CREATEDB`. The
-template is rebuilt by itself when the migrations, `Cargo.lock` or the template
-builder (`crates/cloud-api/src/test_support.rs`) change, and clones left behind
-by a killed run are swept on the next one. Set `CLOUD_TEST_ISOLATE=0` to use
-the database in the URL directly instead (shared, so run with
-`--test-threads=1`). `CLOUD_TEST_FAST_HASH=1` (set by `remake-dev test`, off by default) switches the
-fixtures to negligible scrypt parameters and cuts the suite by about a third; CI keeps
-the real ones. Password hashing is compiled with optimizations in the dev
-profile (`[profile.dev.package.scrypt]` and friends); without it a debug build
-spends seconds on every sign-up.
+- [Storage, identities and restore](docs/storage.md) covers a fresh-destination restore and key rotation limits.
+- [HTTP client guide](minimal/README.md) defines the seven operations, record kinds, errors and exact SDK pin. [OpenAPI](minimal/openapi.json) and [JSON Schema](minimal/schemas.json) ship with the source.
+- [Catalog and optional providers](docs/extensions.md) explains publisher verification and the separate synthetic SDK test.
+- [Migration decisions](docs/decisions.md) maps retained TikTools workflows and the retired service surface.
+- [Testing and measurements](docs/testing.md) describes local test requirements, observed behavior and timing.
 
-The tests apply Better Auth migrations and insert fixture records — never
-point them at production. CI provisions a separate pgrust service. The
-fixture is not a substitute for a real Google or desktop end-to-end test.
-The skipped network and staging tests require separate services and inputs;
-see [Railway staging](docs/RAILWAY-STAGING.md) for the staging tests.
+There is no need for Docker, a database daemon, a provider process or a web panel. For Cargo directly, work in `minimal/` and run `cargo build --locked`.

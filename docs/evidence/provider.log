@@ -1,0 +1,126 @@
+cd minimal/providers && cargo test --locked
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling stable_deref_trait v1.2.1
+   Compiling libc v0.2.192
+   Compiling serde_core v1.0.230
+   Compiling cfg-if v1.0.5
+   Compiling zmij v1.0.23
+   Compiling litemap v0.8.3
+   Compiling writeable v0.6.4
+   Compiling syn v3.0.10
+   Compiling utf_types v1.0.0
+   Compiling utf8_iter v1.1.0
+   Compiling icu_properties_data v2.4.0
+   Compiling typenum v1.20.1
+   Compiling icu_normalizer_data v2.4.0
+   Compiling serde v1.0.230
+   Compiling serde_json v1.0.157
+   Compiling hybrid-array v0.4.16
+   Compiling ref-cast v1.0.27
+   Compiling memchr v2.8.4
+   Compiling itoa v1.0.19
+   Compiling cpufeatures v0.3.2
+   Compiling smallvec v1.16.7
+   Compiling thiserror v2.0.24
+   Compiling pin-project-lite v0.2.19
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.3
+   Compiling errno v0.3.15
+   Compiling find-msvc-tools v0.1.18
+   Compiling shlex v2.0.1
+   Compiling const-oid v0.10.3
+   Compiling dyn-clone v1.0.20
+   Compiling digest v0.11.3
+   Compiling cc v1.15.0
+   Compiling signal-hook-registry v1.4.9
+   Compiling mio v1.2.6
+   Compiling socket2 v0.6.7
+   Compiling synstructure v0.14.0
+   Compiling serde_derive_internals v0.30.0
+   Compiling percent-encoding v2.3.2
+   Compiling bytes v1.12.2
+   Compiling rustix v1.1.7
+   Compiling getrandom v0.4.4
+   Compiling ring v0.17.14
+   Compiling form_urlencoded v1.2.3
+   Compiling sha2 v0.11.3
+   Compiling linux-raw-sys v0.12.1
+   Compiling bitflags v2.13.2
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling zerovec-derive v0.11.7
+   Compiling displaydoc v0.2.7
+   Compiling serde_derive v1.0.230
+   Compiling ref-cast-impl v1.0.27
+   Compiling zerofrom v0.1.8
+   Compiling yoke v0.8.4
+   Compiling schemars_derive v1.2.3
+   Compiling zerovec v0.11.9
+   Compiling zerotrie v0.2.5
+   Compiling thiserror-impl v2.0.24
+   Compiling tinystr v0.8.5
+   Compiling icu_locale_core v2.4.0
+   Compiling potential_utf v0.1.6
+   Compiling icu_collections v2.4.0
+   Compiling tokio-macros v2.7.2
+   Compiling icu_provider v2.4.0
+   Compiling tokio v1.55.0
+   Compiling icu_properties v2.4.0
+   Compiling icu_normalizer v2.4.0
+   Compiling idna_adapter v1.2.2
+   Compiling schemars v1.2.3
+   Compiling idna v1.1.0
+   Compiling tracing-attributes v0.1.32
+   Compiling url v2.5.9
+   Compiling tiktools-live v4.7.0 (https://github.com/RemakeLive/tiktools-provider-sdk?rev=8354e07e3cda414eb6bd8e132d23af0c0d2f1bf7#8354e07e)
+   Compiling semver v1.0.28
+   Compiling getrandom v0.2.17
+   Compiling untrusted v0.9.0
+   Compiling fastrand v2.5.0
+   Compiling once_cell v1.21.4
+   Compiling tracing-core v0.1.37
+   Compiling tempfile v3.27.0
+   Compiling tracing v0.1.45
+   Compiling unicode-segmentation v1.14.0
+   Compiling futures-sink v0.3.34
+   Compiling futures-core v0.3.34
+   Compiling hex v0.4.3
+   Compiling tiktools-provider-api v4.7.0 (https://github.com/RemakeLive/tiktools-provider-sdk?rev=8354e07e3cda414eb6bd8e132d23af0c0d2f1bf7#8354e07e)
+   Compiling tiktools-plugin-api v4.7.0 (https://github.com/RemakeLive/tiktools-plugin-sdk.git?rev=88363b3eaad85ac45036e93b1074e9748df134b7#88363b3e)
+   Compiling tokio-util v0.7.20
+   Compiling tiktools-provider-registry v4.8.0-alpha.2 (https://github.com/RemakeLive/TikTools-app?rev=52b72ad2dfa64d1029eb18cb37073e97c1a67889#52b72ad2)
+   Compiling tiktools-provider-sdk v4.7.0 (https://github.com/RemakeLive/tiktools-provider-sdk?rev=8354e07e3cda414eb6bd8e132d23af0c0d2f1bf7#8354e07e)
+   Compiling tiktools-provider-host v4.8.0-alpha.2 (https://github.com/RemakeLive/TikTools-app?rev=52b72ad2dfa64d1029eb18cb37073e97c1a67889#52b72ad2)
+   Compiling minimal-provider-host v0.1.0 (/workspace/backend-standalone/minimal/providers)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 19.84s
+     Running unittests src/lib.rs (target/debug/build/minimal-provider-host/7ddd19d11f4e6229/out/minimal_provider_host-7ddd19d11f4e6229)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/minimal-provider-host/fd3f5e0a183fee6c/out/minimal_provider_host-fd3f5e0a183fee6c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/installed.rs (target/debug/build/minimal-provider-host/c2fbc0896eb24c7e/out/installed-c2fbc0896eb24c7e)
+
+running 1 test
+   Compiling ring v0.17.14
+   Compiling tiktools-provider-registry v4.8.0-alpha.2 (https://github.com/RemakeLive/TikTools-app?rev=52b72ad2dfa64d1029eb18cb37073e97c1a67889#52b72ad2)
+   Compiling tiktools-provider-host v4.8.0-alpha.2 (https://github.com/RemakeLive/TikTools-app?rev=52b72ad2dfa64d1029eb18cb37073e97c1a67889#52b72ad2)
+   Compiling minimal-provider-host v0.1.0 (/workspace/backend-standalone/minimal/providers)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.15s
+test opt_in_signed_process_lifecycle ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.43s
+
+   Doc-tests minimal_provider_host
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
