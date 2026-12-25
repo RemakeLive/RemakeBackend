@@ -1,17 +1,17 @@
-# Local client contract 1.0.0
+# Native client contract 1.1.0
 
 [Setup](../README.md) · [OpenAPI 3.1](openapi.json) · [JSON Schema](schemas.json) · [Storage](../docs/storage.md)
 
-SDK implementers can pin [the exact contract](https://github.com/RemakeLive/RemakeBackend/blob/181b447a3479302e49c88ff9d9bcaca41bda3eab/minimal/openapi.json). Use [86e45f7](https://github.com/RemakeLive/RemakeBackend/commit/86e45f7bb92e06cf753efcf83daf2a72ac7b34e9) or a later tested server for execution. The contract was published before the handlers.
+[Server pin a128efb](https://github.com/RemakeLive/RemakeBackend/tree/a128efb13e1945cebfc2b3c54b171f57f1e846cb/minimal) implements the [published 1.1 contract](https://github.com/RemakeLive/RemakeBackend/blob/fbcdd257fd427dbc9acd12c07d0913cf2b3bdad9/minimal/openapi.json). The seven existing operations and data schemas remain stable.
 
 | File | SHA-256 |
 |---|---|
-| openapi.json | `0dd60481f95b1c1325bb32ab7bc56774ecf32cb5f5d2ed9172ae334b812e026d` |
+| openapi.json | `d0bb933aa1054d6cb350d611c2df05ed103c4722ce1b1d19d543d180b68571ed` |
 | schemas.json | `ca14e129330a9273e6d97905c713d9ba0ed0f39b8419bd746e7537fce5f56539` |
 
 ## Transport
 
-Use the exact IPv4 loopback origin printed by the server. Keep the bearer token in the native host. Disable redirects, remote origins, proxying, body logging and token logging. Send `Authorization: Bearer <64 lowercase hexadecimal characters>` on every request. PUT and POST require `Content-Type: application/json`. Successful JSON replies use no-store. Error bodies are unspecified. Branch on HTTP status.
+Select the [profile](modes.md) explicitly. The private local owner sends no Authorization header. Automation uses its preconfigured bearer. Hosted users exchange credentials via POST /v1/session, check identity via GET /v1/session and sign out via DELETE /v1/session. Keep credentials in the native host. Restrict the origin to the exact loopback address or the explicitly approved hosted HTTPS origin. Disable redirects and sensitive logging. Never retry with a different identity or mode. PUT and POST require `Content-Type: application/json`. Successful JSON replies use no-store. Error bodies are unspecified. Branch on HTTP status.
 
 | Request | Success | Client behavior |
 |---|---|---|

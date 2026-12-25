@@ -1,18 +1,29 @@
-# Storage and recovery
+# CLI, storage and recovery
 
-The service accepts a trusted local directory. Use a private parent and local filesystem with SQLite locking. `init NEW_DIRECTORY` creates a mode-0700 directory and a database named `minimal-v2.sqlite3`. The service checks the file type, SQLite header, application ID and storage version before opening it without create privileges. It never reads a database URL. An unknown version stops startup. There is no implicit upgrade.
+Use a trusted local filesystem with SQLite locking. Keep operator keys private and separate from storage. The file minimal-v4.sqlite3 and exported JSON are unencrypted. Run one build and profile for the lifetime of the directory.
 
-## Operator configuration
+## Commands
 
-Pass JSON on stdin to `serve DIRECTORY` and close stdin. The maximum input is 1 MiB. Required `accounts` is a nonempty array. Every owner has three fields.
+Commands exit nonzero on failure. Pipe private JSON into stdin, limited to 1 MiB. Redirect generated settings and exports into private files. Terminal output is refused for these commands. Read the [profile contract](../minimal/modes.md) before initialization.
 
-| Field | Meaning |
+| Command | Behavior |
 |---|---|
-| owner | Stable, unique, lowercase ID matching `^[a-z][a-z0-9-]{0,63}$` |
-| token_sha256 | SHA-256 of the **ASCII token**, encoded as 64 lowercase hex characters. Generate the token itself from 32 random bytes encoded in lowercase hex. |
-| recovery_key | Independent 32 random bytes in lowercase hex. Backs HMAC-SHA256 authentication of this owner's data. |
+| config local or config hosted | Generate independent keys. Hosted requires the hosted build. |
+| init DIR local or init DIR hosted | Read matching config. Create a new mode-0700 directory and apply migrations. Bare init DIR creates only an automation store. |
+| status DIR | Inspect the application ID and schema version in the file header. This does not check identity or integrity. |
+| check DIR | Read config and check driver, profile, schema and catalog pins. Hosted also checks required identity tables. |
+| migrate DIR | Read config and apply pending reviewed changes. Stop all processes and take an offline copy first. |
+| serve DIR | Read config once, print the loopback address and serve until stopped. |
+| user-add DIR | Read config and credentials in a JSON object. Hosted only. |
+| backup-export DIR or backup-import DIR | Read an object containing config and, for authenticated profiles, token. Import also requires backup. Enforce the same owner and integrity checks as HTTP. |
+| review DIR or verify DIR SHA256 FILE | Operator [catalog maintenance and verification](extensions.md). |
+| schema | Print the versioned data definitions. |
 
-The operator file also accepts `publishers` and `catalog_sha256` for an optional reviewed catalog. It is read once per startup. No credential is stored in the database. To rotate access, generate a new random token, replace the configured token digest and restart every instance. Keep the recovery key unchanged. There is no recovery key rotation tool. Removing an account from the configuration blocks its access while retaining its rows. Never reassign an existing owner.
+## Versions
+
+[003](../minimal/migrations/003.sql) bootstraps snapshots, deletion history and the instance binding. Hosted initialization applies Better Auth's pinned migration plan and secondary storage before [004](../minimal/migrations/004.sql) adds the catalog. A pending version requires explicit migrate. Migrating a current store checks the schema and refuses to recreate a missing identity table. Serve never upgrades a store. There is no SQL endpoint.
+
+Keep legacy data and binaries together. Unknown versions, nonprivate directories and mismatched engines or modes are refused. Use fresh directories. Existing automation backup/v2 exports can be tested with the original owner and keys. Roll back offline with a complete pre-upgrade directory, matching binary and keys.
 
 ## Consistency
 
@@ -20,24 +31,24 @@ A single signed JSON envelope per owner keeps the stored data identical to the e
 
 Deletes remove the live record. One integer per owner remembers the highest deleted revision so recreating an ID cannot reuse an old revision. This local guard remains after the last deletion. It is separate from the portable live records. Deletion is not secure erasure of filesystem history or exported files.
 
-## Restore into a separate instance
+## Local restore exercise
 
-Use the export from the [first run](../README.md). Protect the unencrypted JSON. Make a private copy of the configuration with the same owner and recovery key. Omit catalog pins for a fresh empty catalog. For the first-run configuration the original file works unchanged.
-
-```sh
-minimal/target/debug/minimal-cloud init .local/restore
-minimal/target/debug/minimal-cloud serve .local/restore < .local/config.json
-```
-
-In another terminal use the new port. Import returns 201 with no response body. Re-export and compare the bytes for a file obtained directly from this build.
+Stop the server after the [first run](../README.md). Use a new destination.
 
 ```sh
 umask 077
-origin=http://127.0.0.1:49153
-curl --fail-with-body -H @.local/header --json @.local/export.json "$origin/v1/backup"
-curl --fail-with-body -H @.local/header "$origin/v1/backup" -o .local/check.json
+bin=minimal/target/debug/minimal-cloud
+export_input() {
+    python3 -c 'import json; print(json.dumps(dict(config=json.load(open(".local/config.json")))))'
+}
+export_input | "$bin" backup-export .local/store > .local/export.json
+"$bin" init .local/restore local < .local/config.json
+python3 -c 'import json; print(json.dumps(dict(config=json.load(open(".local/config.json")),backup=json.load(open(".local/export.json")))))' | "$bin" backup-import .local/restore
+export_input | "$bin" backup-export .local/restore > .local/check.json
 cmp .local/export.json .local/check.json
 ```
+
+Local and hosted profiles derive owner keys using HMAC-SHA256 and stable IDs. Hosted IDs use the Better Auth UUID, never email. Exports cover documents only. A hosted restore requires the original identity. Our test restores into a pre-write checkpoint with that UUID and signs in again. Registering the same email creates a new identity. Rolling back an entire database can also restore previously valid sessions. Keep such recovery offline pending a revocation plan.
 
 Restore preserves record IDs, order, kinds and revisions. It requires a never-used destination for that owner. Other accounts may exist. Existing records or deletion history produce 409. Never replay pending writes from an old instance onto a restored instance. Stale queues must be reconciled by the client. The service accepts an authentic historical export on a fresh destination and cannot prove freshness. No merge, automatic mirror, backup retention or point-in-time recovery is provided.
 

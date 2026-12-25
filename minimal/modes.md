@@ -1,6 +1,6 @@
 # Native client contract 1.1
 
-All seven existing operations and five data variants retain their wire format. Use the exact loopback address printed by serve. Never retry anonymously after a failed login. Send JSON with Content-Type application/json. Do not send cookies, Origin or browser fetch headers. Keep credentials out of URLs, logs and argv.
+All seven existing operations and five data variants retain their wire format. For a private instance use the exact loopback address printed by serve. For a configured gateway use the approved HTTPS origin. Never retry anonymously after a failed login. Send JSON with Content-Type application/json. Do not send cookies, Origin or browser fetch headers. Keep credentials out of URLs, logs and argv.
 
 | Profile | Initialize | JSON on stdin for serve, check and migrate | Client |
 |---|---|---|---|
@@ -17,3 +17,40 @@ Provision via `user-add DIR` with stdin JSON containing config and credentials o
 3. DELETE /v1/session revokes that session and returns 204. Discard local credentials. Never transfer session state between origins or identities.
 
 The session path is absent outside hosted mode. The desktop SDK pinned to 1.0 can continue its automation tests. Updating the native client for local and hosted modes requires explicit credential selection.
+
+## Run hosted on loopback
+
+Use an empty directory and a dedicated account on a trusted host. The pinned [Rust Better Auth implementation](https://github.com/RemakeLive/better-auth-rs/tree/a2bfb5d8a06e28cfb9bd09c40925a0470078586c) owns password hashing, user IDs, credential verification, session expiry and revocation. The operator approves membership. There is no public registration, browser cookie transport, password reset or email delivery.
+
+```sh
+make build MODE=hosted
+umask 077
+mkdir .hosted
+bin=minimal/target/debug/minimal-cloud
+"$bin" config hosted > .hosted/config.json
+"$bin" init .hosted/store hosted < .hosted/config.json
+"$bin" check .hosted/store < .hosted/config.json
+python3 - <<'PY' | "$bin" user-add .hosted/store
+import getpass, json, sys
+with open(".hosted/config.json") as source:
+    config = json.load(source)
+print("Approved email:",file=sys.stderr)
+with open("/dev/tty") as tty:
+    email = tty.readline().strip()
+print(json.dumps(dict(config=config, credentials=dict(email=email,
+    password=getpass.getpass("New password (12 or more characters): ")))))
+PY
+"$bin" serve .hosted/store < .hosted/config.json
+```
+
+When provisioning, enter the approved email, then a unique password at the hidden prompt. The CLI prints the stable owner ID and revokes the session created during signup. The server checks the database on every bearer request. Ten sign-in attempts per instance per minute are allowed, including successes. A shared limit is deliberately conservative and can block other users. Plan additional gateway limits, monitoring and an enrollment and recovery policy before wider use.
+
+## Public origin configuration
+
+Only hosted supports a public origin. Before initialization set `public_origin` to the canonical HTTPS origin with no path, trailing slash or credentials, and `port` to a dedicated fixed loopback port. Use a DNS name. Keep the generated secret and recovery_key. Changing the origin or either key later fails the store binding check.
+
+Terminate TLS on the same trusted host. Enforce the exact hostname and HTTPS at the edge, strip client-supplied forwarding headers, set Host to the public authority and X-Forwarded-Proto to https, and pass Authorization unchanged. Do not log bodies or credentials. Forward only the documented native API. Restrict backend access with OS controls. The header checks cannot authenticate a proxy. Loopback clients still require a valid hosted session. The server rejects browser-origin requests, cookies and incorrect hosts. There is no direct public bind, TLS listener or trusted client IP feature. Only loopback header behavior has been exercised.
+
+## Automation
+
+The separate automation profile keeps [SDK #529](https://github.com/RemakeLive/TikTools-app/pull/529) usable. Its only selector is the accounts array, without a mode field. Accounts require distinct owner IDs, recovery keys and token digests. Hash the ASCII bytes of the 64-character random token with SHA-256. Store only the lowercase hex digest in the operator file. To rotate access, replace the digest and restart all processes. Preserve the owner and recovery key. Never reassign an identity. No profile accepts another profile's credentials or shares its store.

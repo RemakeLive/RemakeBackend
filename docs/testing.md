@@ -1,55 +1,72 @@
-# Verifying a local build
+# Verify the backend
 
-Start in a full checkout on Linux with the [build prerequisites](../README.md), rustfmt, Clippy and Python venv support. Use synthetic inputs and private temporary directories only. The server tests use disposable credentials and loopback ports.
+Follow the [build prerequisites](../README.md). Install rustfmt and Clippy for Rust 1.101.0 and Python venv support. Run from the repository root. Use only synthetic records and disposable, private directories.
 
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
 python3 -m pip install -r minimal/tests/requirements.txt
 make check
+make hosted-check
 python3 docs/audit.py
 ```
 
-[Build output](evidence/build.log) records a fresh target with cached packages and Rust 1.101.0. The default lane includes one Rust unit test, a schema regeneration and example check, ten [process tests](evidence/entry.log), formatting, Clippy and a dependency check. The [graph](evidence/core.graph) counts 65 distinct normal/build package versions including the root. Ten direct dependencies cover HTTP and runtime (axum, tokio), JSON and schema (serde, serde_json, schemars), storage (rusqlite), verification and encoding (ring, subtle, hex), and version parsing (semver).
+Each build replaces the debug executable. Do not run the builds concurrently in one checkout. The same data suite runs on both drivers. Counts below describe separate lanes and include repeated IDs. The audit reads committed observations. The pinned [original 470 IDs](https://github.com/RemakeLive/RemakeBackend/blob/86e45f7bb92e06cf753efcf83daf2a72ac7b34e9/docs/minimal/evidence/original.tsv) describe a retired product surface.
 
-The process tests cover five document types, owner isolation, stale writes and deletion, competing processes, abrupt termination during a transaction, restart, backup validation and reviewed catalog changes. They exercise the actual executable. A process kill does not simulate disk loss. The audit reads **saved** observations. It checks success and unauthenticated responses for all seven operations, scans the graph and checks the [system call trace](evidence/entry.trace) for outbound connections and additional processes. This measures exercised paths only. To collect fresh evidence after building, run the following with strace installed.
+| Evidence | Scope |
+|---|---|
+| [SQLite](evidence/sqlite.log) | One Rust unit test, schema and OpenAPI byte checks, ten data process tests, three private profile and CLI tests, fmt, Clippy and dependency check |
+| [Hosted libSQL](evidence/hosted.log) | Same tests plus three hosted tests covering separate UUIDs, restart, password rejection, session expiry, revocation, throttling, missing auth storage and gateway configuration |
+| [Provider](evidence/provider.log) | One opt-in signed synthetic lifecycle using the original provider SDK. Run make provider-test separately with Git access to the SDK and host. |
+| [App SDK](evidence/sdk.log) | One actual loopback round trip with [app 7dc733b](https://github.com/RemakeLive/TikTools-app/tree/7dc733b6f18a898a2529296e01c9f1fca1c74806/crates/tiktools-minimal-cloud) using the previously built local_roundtrip test and preferences example. MINIMAL_CLOUD_BIN pointed at the new SQLite debug executable. This exercises automation. New native profile integration belongs to [#529](https://github.com/RemakeLive/TikTools-app/pull/529). |
+| [Remote adapter fixture](evidence/sqld.log) | One explicitly enabled test. The ordinary hosted lane ignores it because it requires a separate local daemon. |
+
+The [data suite](../minimal/tests/entry.py) includes stale and concurrent edits, SIGKILL with an active rollback journal, post-commit restart, authenticated export and restore, all five document kinds, corruption refusal and catalog withdrawal. Process interruption cannot simulate disk loss. The [mode suite](../minimal/tests/modes.py) uses the actual CLI and listener. A pre-write checkpoint preserves identity for hosted recovery. No external services are needed at runtime.
+
+## Runtime observations
+
+The [data trace](evidence/entry.trace) and [session trace](evidence/hosted.trace) cover the [data requests](evidence/entry.log) and [profile requests](evidence/sessions.log). The audit finds success and 401 observations on seven data and three session operations. It distinguishes client worker threads from the Rust processes. All observed connections are loopback, with no server-initiated connections or extra executables. Password hashing can create worker threads. These are observations for exercised paths.
+
+To regenerate each trace from minimal/ run the following after its respective build. The saved hosted trace uses a temporary copy of the same hosted binary and tests.
 
 ```sh
-(cd minimal && strace -f -qq -e trace=execve,execveat,clone,clone3,fork,vfork,socket,connect,bind,listen,accept4 -o ../docs/evidence/entry.trace python3 tests/entry.py > ../docs/evidence/entry.log 2>&1)
-(cd minimal && cargo tree --locked -e normal,build --prefix none | cut -d' ' -f1,2 | sort -u > ../docs/evidence/core.graph)
-make provider-test > docs/evidence/provider.log 2>&1
-python3 docs/audit.py
+# SQLite
+strace -f -qq -e trace=execve,execveat,clone,clone3,fork,vfork,socket,connect,bind,listen,accept4 -o ../docs/evidence/entry.trace python3 tests/entry.py > ../docs/evidence/entry.log 2>&1
+# Hosted
+strace -f -qq -e trace=execve,execveat,clone,clone3,fork,vfork,socket,connect,bind,listen,accept4 -o ../docs/evidence/hosted.trace python3 tests/modes.py hosted > ../docs/evidence/sessions.log 2>&1
 ```
 
-The [provider lane](evidence/provider.log) requires separate Git dependencies and runs one signed synthetic lifecycle. See [extensions](extensions.md). The default build and check never install a provider.
+## Remote transport scope
 
-## Desktop SDK
-
-[TikTools-app #529](https://github.com/RemakeLive/TikTools-app/pull/529) has its own workspace and Git dependencies. The [SDK log](evidence/sdk.log) records three unit checks and one loopback round trip at app commit 7dc733b6f18a898a2529296e01c9f1fca1c74806. The same round trip also passed with the standalone binary. The script checks the literal backend commit, so use a separate clean detached checkout at its pin. From the pinned app checkout run the following with the path to that backend.
+Use [sqld 0.24.32](https://github.com/tursodatabase/libsql/releases/tag/libsql-server-v0.24.32) for Linux x86_64. The [runner](../minimal/tests/sqld.py) checks the binary SHA-256 and starts a disposable daemon with an ephemeral Ed25519 verification key, no inherited service settings and a loopback listener. The short-lived JWT and generated inputs travel on stdin. Compile the hosted lane first to cache dependencies.
 
 ```sh
-bash crates/tiktools-minimal-cloud/tests/local.sh /path/to/backend-at-86e45f7bb92e06cf753efcf83daf2a72ac7b34e9
+make sqld-test SQLD=/absolute/path/to/sqld
 ```
 
-Server source, manifest, lockfile, OpenAPI and schema match that pin. This checks the opt-in client only. Existing account, synchronization, installer and UI paths have no cutover test.
+The [integration test](../minimal/tests/sqld.rs) uses libsql Builder::new_remote and Better Auth LibSqlDbAdapter::remote against the same local daemon. It applies the reviewed table DDL, creates a synthetic identity, signs in, resolves a session, writes through the real Drizzle transaction, opens a second connection, checks owner isolation, verifies the envelope and catalog, and revokes the session. The local application_id and user_version pragmas resulted in Sqlite3UnsupportedStatement over this transport. The transport fixture omits only file-header pragmas. Remote provisioning needs its own database version and identity binding design.
 
-## Matched feedback
+The libsql manifest directly requests core. Dependency feature unification through Drizzle and Better Auth also builds remote transport. The CLI intentionally opens files only. There is no runtime Turso URL, cloud token, managed Turso test, TLS transport validation or remote crash or retry guarantee. This test exercises the adapters independently from the HTTP executable.
 
-Compare the durable prototype 3f4b353 with the standalone server on one VM. Use warm caches, alternating order and one discarded warmup per arm. Times are median wall milliseconds.
+## Cost of the two builds
 
-| Task | Samples per arm | Prototype | Standalone |
+The previous [65-package graph](evidence/pre-orm.graph) and [build](evidence/pre-orm-build.log) predate Drizzle. The [new SQLite graph](evidence/sqlite.graph) has 114 normal/build package versions including the root. The [hosted graph](evidence/hosted.graph) has 385. Neither contains provider modules. For each make check, sort the first two fields of minimal/target/packages.txt and deduplicate to reproduce the count.
+
+The ORM increased warm feedback time on this VM. The [iteration log](evidence/iterations.log) compares 53169f4 and the new default SQLite build with the same test-only preferences edit. The [workflow log](evidence/workflow.log) exercises two private automation stores, write, list, export, restore, re-export and shutdown. The earlier workflow executable at 86e45f7 has identical Rust source, manifest and lockfile to 53169f4. Each comparison alternates order and discards one warmup per arm. These medians include process startup. They do not measure hosted sign-in latency.
+
+| Task | Samples per arm | Prior ms | SQLite with ORM ms |
 |---|---:|---:|---:|
-| Edited preferences test, cargo check | 5 | 73.515 | 75.441 |
-| Edited preferences test, cargo test | 5 | 172.561 | 159.915 |
-| Two fresh stores, write, list, export, restore, re-export and shutdown | 10 | 27.959 | 25.794 |
+| cargo check | 5 | 92.352 | 185.613 |
+| cargo test | 5 | 179.207 | 265.849 |
+| Complete local workflow | 10 | 24.493 | 31.641 |
 
-The [iteration log](evidence/iterations.log) measures the same test-only edit. The [workflow log](evidence/workflow.log) includes process startup and compares exported envelopes for equality. VM contention and filesystem caching can dominate these differences. No speedup or legacy feature parity is inferred. The previous 470 IDs and older measurements are historical evidence in the [combined checkout](https://github.com/RemakeLive/RemakeBackend/tree/86e45f7bb92e06cf753efcf83daf2a72ac7b34e9/docs/minimal).
+Use a full checkout with cached packages for both revisions.
 
 ```sh
 make build
 python3 docs/measure.py
 prior=$(mktemp -d)
-git archive 3f4b353 minimal/Cargo.toml minimal/Cargo.lock minimal/src | tar -x -C "$prior"
+git archive 53169f4 minimal/Cargo.toml minimal/Cargo.lock minimal/src | tar -x -C "$prior"
 cargo build --locked --offline --manifest-path "$prior/minimal/Cargo.toml"
 python3 docs/workflow.py "$prior/minimal/target/debug/minimal-cloud" minimal/target/debug/minimal-cloud
 ```

@@ -1,0 +1,671 @@
+74869 execve("/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3", ["python3", "/tmp/tmp.J15wrqv3rq/tests/modes."..., "hosted"], 0x7ffddebe9540 /* 70 vars */) = 0
+74869 vfork( <unfinished ...>
+74909 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "config", "hosted"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 74909
+74909 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=74909, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+74910 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "init", "/tmp/tmp7l_6fs4i/store", "hosted"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 74910
+74910 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=74910, si_uid=1000, si_status=0, si_utime=1 /* 0.01 s */, si_stime=1 /* 0.01 s */} ---
+74869 vfork( <unfinished ...>
+74925 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "check", "/tmp/tmp7l_6fs4i/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 74925
+74925 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=74925, si_uid=1000, si_status=0, si_utime=1 /* 0.01 s */, si_stime=0} ---
+74869 vfork( <unfinished ...>
+74927 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "migrate", "/tmp/tmp7l_6fs4i/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 74927
+74927 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=74927, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+74928 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "user-add", "/tmp/tmp7l_6fs4i/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 74928
+74928 <... execve resumed>)             = 0
+74928 clone3({flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, child_tid=0x7fe69ad67990, parent_tid=0x7fe69ad67990, exit_signal=0, stack=0x7fe69ab67000, stack_size=0x1ffe00, tls=0x7fe69ad676c0}, 88) = -1 ENOSYS (Function not implemented)
+74928 clone(child_stack=0x7fe69ad66df0, flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, parent_tid=[74929], tls=0x7fe69ad676c0, child_tidptr=0x7fe69ad67990) = 74929
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=74928, si_uid=1000, si_status=0, si_utime=149 /* 1.49 s */, si_stime=8 /* 0.08 s */} ---
+74869 vfork( <unfinished ...>
+75086 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "user-add", "/tmp/tmp7l_6fs4i/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75086
+75086 <... execve resumed>)             = 0
+75086 clone3({flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, child_tid=0x7fe0f198a990, parent_tid=0x7fe0f198a990, exit_signal=0, stack=0x7fe0f178a000, stack_size=0x1ffe00, tls=0x7fe0f198a6c0}, 88) = -1 ENOSYS (Function not implemented)
+75086 clone(child_stack=0x7fe0f1989df0, flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, parent_tid=[75090], tls=0x7fe0f198a6c0, child_tidptr=0x7fe0f198a990) = 75090
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75086, si_uid=1000, si_status=0, si_utime=140 /* 1.40 s */, si_stime=3 /* 0.03 s */} ---
+74869 vfork( <unfinished ...>
+75268 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "serve", "/tmp/tmp7l_6fs4i/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75268
+75268 <... execve resumed>)             = 0
+75268 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 11
+75268 bind(11, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr("127.0.0.1")}, 16) = 0
+75268 listen(11, 128)                   = 0
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 5
+74869 connect(5, {sa_family=AF_INET, sin_port=htons(40233), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75268 accept4(11, {sa_family=AF_INET, sin_port=htons(53310), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 12
+75268 accept4(11, 0x7ffe6efdb378, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 5
+74869 connect(5, {sa_family=AF_INET, sin_port=htons(40233), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75268 accept4(11, {sa_family=AF_INET, sin_port=htons(53326), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 12
+75268 accept4(11, 0x7ffe6efdb378, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 5
+74869 connect(5, {sa_family=AF_INET, sin_port=htons(40233), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75268 accept4(11, {sa_family=AF_INET, sin_port=htons(53338), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 12
+75268 accept4(11, 0x7ffe6efdb378, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+75268 clone3({flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, child_tid=0x7ffbaf2c1990, parent_tid=0x7ffbaf2c1990, exit_signal=0, stack=0x7ffbaf0c1000, stack_size=0x1ffe00, tls=0x7ffbaf2c16c0}, 88) = -1 ENOSYS (Function not implemented)
+75268 clone(child_stack=0x7ffbaf2c0df0, flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, parent_tid=[75283], tls=0x7ffbaf2c16c0, child_tidptr=0x7ffbaf2c1990) = 75283
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 5
+74869 connect(5, {sa_family=AF_INET, sin_port=htons(40233), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75268 accept4(11, {sa_family=AF_INET, sin_port=htons(53354), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 12
+75268 accept4(11, 0x7ffe6efdb378, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 5
+74869 connect(5, {sa_family=AF_INET, sin_port=htons(40233), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75268 accept4(11, {sa_family=AF_INET, sin_port=htons(53366), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 13
+75268 accept4(11, 0x7ffe6efdb378, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 5
+74869 connect(5, {sa_family=AF_INET, sin_port=htons(40233), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75268 accept4(11, {sa_family=AF_INET, sin_port=htons(53370), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 12
+75268 accept4(11, 0x7ffe6efdb378, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 5
+74869 connect(5, {sa_family=AF_INET, sin_port=htons(40233), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75268 accept4(11, {sa_family=AF_INET, sin_port=htons(53380), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 13
+75268 accept4(11, 0x7ffe6efdb378, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 5
+74869 connect(5, {sa_family=AF_INET, sin_port=htons(40233), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75268 accept4(11, {sa_family=AF_INET, sin_port=htons(53386), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 12
+75268 accept4(11, 0x7ffe6efdb378, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 5
+74869 connect(5, {sa_family=AF_INET, sin_port=htons(40233), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75268 accept4(11, {sa_family=AF_INET, sin_port=htons(53398), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 12
+75268 accept4(11, 0x7ffe6efdb378, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 5
+74869 connect(5, {sa_family=AF_INET, sin_port=htons(40233), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75268 accept4(11, {sa_family=AF_INET, sin_port=htons(53404), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 12
+75268 accept4(11, 0x7ffe6efdb378, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 5
+74869 connect(5, {sa_family=AF_INET, sin_port=htons(40233), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75268 accept4(11, {sa_family=AF_INET, sin_port=htons(53412), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 12
+75268 accept4(11, 0x7ffe6efdb378, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 5
+74869 connect(5, {sa_family=AF_INET, sin_port=htons(40233), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75268 accept4(11, {sa_family=AF_INET, sin_port=htons(53426), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 12
+75268 accept4(11, 0x7ffe6efdb378, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 5
+74869 connect(5, {sa_family=AF_INET, sin_port=htons(40233), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75268 accept4(11, {sa_family=AF_INET, sin_port=htons(37076), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 12
+75268 accept4(11, 0x7ffe6efdb378, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 5
+74869 connect(5, {sa_family=AF_INET, sin_port=htons(40233), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75268 accept4(11, {sa_family=AF_INET, sin_port=htons(37090), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 12
+75268 accept4(11, 0x7ffe6efdb378, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 5
+74869 connect(5, {sa_family=AF_INET, sin_port=htons(40233), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75268 accept4(11, {sa_family=AF_INET, sin_port=htons(37094), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 12
+75268 accept4(11, 0x7ffe6efdb378, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 5
+74869 connect(5, {sa_family=AF_INET, sin_port=htons(40233), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75268 accept4(11, {sa_family=AF_INET, sin_port=htons(37110), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 12
+75268 accept4(11, 0x7ffe6efdb378, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 5
+74869 connect(5, {sa_family=AF_INET, sin_port=htons(40233), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75268 accept4(11, {sa_family=AF_INET, sin_port=htons(37126), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 12
+75268 accept4(11, 0x7ffe6efdb378, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 5
+74869 connect(5, {sa_family=AF_INET, sin_port=htons(40233), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75268 accept4(11, {sa_family=AF_INET, sin_port=htons(37142), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 12
+75268 accept4(11, 0x7ffe6efdb378, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 5
+74869 connect(5, {sa_family=AF_INET, sin_port=htons(40233), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75268 accept4(11, {sa_family=AF_INET, sin_port=htons(37154), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 12
+75268 accept4(11, 0x7ffe6efdb378, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 5
+74869 connect(5, {sa_family=AF_INET, sin_port=htons(40233), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75268 accept4(11, {sa_family=AF_INET, sin_port=htons(37166), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 12
+75268 accept4(11, 0x7ffe6efdb378, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 5
+74869 connect(5, {sa_family=AF_INET, sin_port=htons(40233), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75268 accept4(11, {sa_family=AF_INET, sin_port=htons(37170), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 12
+75268 accept4(11, 0x7ffe6efdb378, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+75268 --- SIGTERM {si_signo=SIGTERM, si_code=SI_USER, si_pid=74869, si_uid=1000} ---
+75283 +++ killed by SIGTERM +++
+75268 +++ killed by SIGTERM +++
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_KILLED, si_pid=75268, si_uid=1000, si_status=SIGTERM, si_utime=436 /* 4.36 s */, si_stime=14 /* 0.14 s */} ---
+74869 vfork( <unfinished ...>
+75673 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "backup-export", "/tmp/tmp7l_6fs4i/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75673
+75673 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75673, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75674 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "backup-import", "/tmp/tmp7l_6fs4i/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75674
+75674 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75674, si_uid=1000, si_status=1, si_utime=0, si_stime=1 /* 0.01 s */} ---
+74869 vfork( <unfinished ...>
+75675 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "serve", "/tmp/tmp7l_6fs4i/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75675
+75675 <... execve resumed>)             = 0
+75675 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 11
+75675 bind(11, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr("127.0.0.1")}, 16) = 0
+75675 listen(11, 128)                   = 0
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 5
+74869 connect(5, {sa_family=AF_INET, sin_port=htons(36239), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75675 accept4(11, {sa_family=AF_INET, sin_port=htons(41894), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 12
+75675 accept4(11, 0x7ffc331530d8, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 5
+74869 connect(5, {sa_family=AF_INET, sin_port=htons(36239), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75675 accept4(11, {sa_family=AF_INET, sin_port=htons(41902), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 12
+75675 accept4(11, 0x7ffc331530d8, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 5
+74869 connect(5, {sa_family=AF_INET, sin_port=htons(36239), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75675 accept4(11, {sa_family=AF_INET, sin_port=htons(41918), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 12
+75675 accept4(11, 0x7ffc331530d8, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 5
+74869 connect(5, {sa_family=AF_INET, sin_port=htons(36239), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75675 accept4(11, {sa_family=AF_INET, sin_port=htons(41922), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 12
+75675 accept4(11, 0x7ffc331530d8, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+75675 --- SIGTERM {si_signo=SIGTERM, si_code=SI_USER, si_pid=74869, si_uid=1000} ---
+75675 +++ killed by SIGTERM +++
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_KILLED, si_pid=75675, si_uid=1000, si_status=SIGTERM, si_utime=0, si_stime=1 /* 0.01 s */} ---
+74869 vfork( <unfinished ...>
+75676 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "serve", "/tmp/tmp7l_6fs4i/identity-checkp"...], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75676
+75676 <... execve resumed>)             = 0
+75676 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 11
+75676 bind(11, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr("127.0.0.1")}, 16) = 0
+75676 listen(11, 128)                   = 0
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 5
+74869 connect(5, {sa_family=AF_INET, sin_port=htons(39663), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75676 accept4(11, {sa_family=AF_INET, sin_port=htons(40310), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 12
+75676 accept4(11, 0x7ffc09eb6848, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 5
+74869 connect(5, {sa_family=AF_INET, sin_port=htons(39663), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75676 accept4(11, {sa_family=AF_INET, sin_port=htons(40324), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 13
+75676 accept4(11, 0x7ffc09eb6848, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+75676 clone3({flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, child_tid=0x7f6c852c9990, parent_tid=0x7f6c852c9990, exit_signal=0, stack=0x7f6c850c9000, stack_size=0x1ffe00, tls=0x7f6c852c96c0}, 88) = -1 ENOSYS (Function not implemented)
+75676 clone(child_stack=0x7f6c852c8df0, flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, parent_tid=[75677], tls=0x7f6c852c96c0, child_tidptr=0x7f6c852c9990) = 75677
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 5
+74869 connect(5, {sa_family=AF_INET, sin_port=htons(39663), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75676 accept4(11, {sa_family=AF_INET, sin_port=htons(40338), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 12
+75676 accept4(11, 0x7ffc09eb6848, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 5
+74869 connect(5, {sa_family=AF_INET, sin_port=htons(39663), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75676 accept4(11, {sa_family=AF_INET, sin_port=htons(40350), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 12
+75676 accept4(11, 0x7ffc09eb6848, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+75676 --- SIGTERM {si_signo=SIGTERM, si_code=SI_USER, si_pid=74869, si_uid=1000} ---
+75677 +++ killed by SIGTERM +++
+75676 +++ killed by SIGTERM +++
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_KILLED, si_pid=75676, si_uid=1000, si_status=SIGTERM, si_utime=152 /* 1.52 s */, si_stime=2 /* 0.02 s */} ---
+74869 vfork( <unfinished ...>
+75683 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "serve", "/tmp/tmp7l_6fs4i/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75683
+75683 <... execve resumed>)             = 0
+75683 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 11
+75683 bind(11, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr("127.0.0.1")}, 16) = 0
+75683 listen(11, 128)                   = 0
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 6
+74869 connect(6, {sa_family=AF_INET, sin_port=htons(36215), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75683 accept4(11, {sa_family=AF_INET, sin_port=htons(43746), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 12
+75683 accept4(11, 0x7ffd5f5fe088, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+75683 --- SIGTERM {si_signo=SIGTERM, si_code=SI_USER, si_pid=74869, si_uid=1000} ---
+75683 +++ killed by SIGTERM +++
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_KILLED, si_pid=75683, si_uid=1000, si_status=SIGTERM, si_utime=0, si_stime=1 /* 0.01 s */} ---
+74869 vfork( <unfinished ...>
+75684 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "backup-export", "/tmp/tmp7l_6fs4i/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75684
+75684 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75684, si_uid=1000, si_status=1, si_utime=0, si_stime=1 /* 0.01 s */} ---
+74869 vfork( <unfinished ...>
+75685 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "config", "hosted"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75685
+75685 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75685, si_uid=1000, si_status=0, si_utime=0, si_stime=1 /* 0.01 s */} ---
+74869 vfork( <unfinished ...>
+75686 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "init", "/tmp/tmphdiopm55/store", "hosted"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75686
+75686 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75686, si_uid=1000, si_status=0, si_utime=1 /* 0.01 s */, si_stime=1 /* 0.01 s */} ---
+74869 vfork( <unfinished ...>
+75688 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "check", "/tmp/tmphdiopm55/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75688
+75688 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75688, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75690 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "migrate", "/tmp/tmphdiopm55/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75690
+75690 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75690, si_uid=1000, si_status=0, si_utime=0, si_stime=1 /* 0.01 s */} ---
+74869 vfork( <unfinished ...>
+75691 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "config", "local"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75691
+75691 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75691, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75692 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "check", "/tmp/tmphdiopm55/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75692
+75692 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75692, si_uid=1000, si_status=1, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75693 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "check", "/tmp/tmphdiopm55/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75693
+75693 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75693, si_uid=1000, si_status=1, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75694 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "check", "/tmp/tmphdiopm55/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75694
+75694 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75694, si_uid=1000, si_status=1, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75695 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "check", "/tmp/tmphdiopm55/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75695
+75695 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75695, si_uid=1000, si_status=1, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75696 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "check", "/tmp/tmphdiopm55/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75696
+75696 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75696, si_uid=1000, si_status=1, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75697 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "check", "/tmp/tmphdiopm55/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75697
+75697 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75697, si_uid=1000, si_status=1, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75698 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "init", "/tmp/tmphdiopm55/0", "hosted"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75698
+75698 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75698, si_uid=1000, si_status=1, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75699 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "init", "/tmp/tmphdiopm55/1", "hosted"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75699
+75699 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75699, si_uid=1000, si_status=1, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75700 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "init", "/tmp/tmphdiopm55/2", "hosted"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75700
+75700 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75700, si_uid=1000, si_status=1, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75701 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "init", "/tmp/tmphdiopm55/3", "hosted"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75701
+75701 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75701, si_uid=1000, si_status=1, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75703 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "init", "/tmp/tmphdiopm55/proxy", "hosted"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75703
+75703 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75703, si_uid=1000, si_status=0, si_utime=1 /* 0.01 s */, si_stime=4 /* 0.04 s */} ---
+74869 vfork( <unfinished ...>
+75705 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "check", "/tmp/tmphdiopm55/proxy"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75705
+75705 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75705, si_uid=1000, si_status=0, si_utime=0, si_stime=4 /* 0.04 s */} ---
+74869 vfork( <unfinished ...>
+75707 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "serve", "/tmp/tmphdiopm55/proxy"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75707
+75707 <... execve resumed>)             = 0
+75707 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 11
+75707 bind(11, {sa_family=AF_INET, sin_port=htons(5001), sin_addr=inet_addr("127.0.0.1")}, 16) = 0
+75707 listen(11, 128)                   = 0
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 6
+74869 connect(6, {sa_family=AF_INET, sin_port=htons(5001), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75707 accept4(11, {sa_family=AF_INET, sin_port=htons(37050), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 12
+75707 accept4(11, 0x7ffcad7aa8d8, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 6
+74869 connect(6, {sa_family=AF_INET, sin_port=htons(5001), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75707 accept4(11, {sa_family=AF_INET, sin_port=htons(37062), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 12
+75707 accept4(11, 0x7ffcad7aa8d8, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 6
+74869 connect(6, {sa_family=AF_INET, sin_port=htons(5001), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75707 accept4(11, {sa_family=AF_INET, sin_port=htons(37066), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 12
+75707 accept4(11, 0x7ffcad7aa8d8, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+75707 --- SIGTERM {si_signo=SIGTERM, si_code=SI_USER, si_pid=74869, si_uid=1000} ---
+75707 +++ killed by SIGTERM +++
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_KILLED, si_pid=75707, si_uid=1000, si_status=SIGTERM, si_utime=3 /* 0.03 s */, si_stime=5 /* 0.05 s */} ---
+74869 vfork( <unfinished ...>
+75708 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "config", "hosted"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75708
+75708 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75708, si_uid=1000, si_status=0, si_utime=0, si_stime=3 /* 0.03 s */} ---
+74869 vfork( <unfinished ...>
+75709 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "init", "/tmp/tmp15j7fasr/store", "hosted"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75709
+75709 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75709, si_uid=1000, si_status=0, si_utime=0, si_stime=3 /* 0.03 s */} ---
+74869 vfork( <unfinished ...>
+75710 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "check", "/tmp/tmp15j7fasr/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75710
+75710 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75710, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75711 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "migrate", "/tmp/tmp15j7fasr/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75711
+75711 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75711, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75712 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "serve", "/tmp/tmp15j7fasr/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75712
+75712 <... execve resumed>)             = 0
+75712 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 11
+75712 bind(11, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr("127.0.0.1")}, 16) = 0
+75712 listen(11, 128)                   = 0
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 6
+74869 connect(6, {sa_family=AF_INET, sin_port=htons(34213), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75712 accept4(11, {sa_family=AF_INET, sin_port=htons(41850), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 12
+75712 accept4(11, 0x7fff6d4693a8, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 6
+74869 connect(6, {sa_family=AF_INET, sin_port=htons(34213), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75712 accept4(11, {sa_family=AF_INET, sin_port=htons(41854), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 12
+75712 accept4(11, 0x7fff6d4693a8, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 6
+74869 connect(6, {sa_family=AF_INET, sin_port=htons(34213), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75712 accept4(11, {sa_family=AF_INET, sin_port=htons(41870), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 12
+75712 accept4(11, 0x7fff6d4693a8, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 6
+74869 connect(6, {sa_family=AF_INET, sin_port=htons(34213), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75712 accept4(11, {sa_family=AF_INET, sin_port=htons(41876), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 12
+75712 accept4(11, 0x7fff6d4693a8, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 6
+74869 connect(6, {sa_family=AF_INET, sin_port=htons(34213), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75712 accept4(11, {sa_family=AF_INET, sin_port=htons(41878), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 12
+75712 accept4(11, 0x7fff6d4693a8, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 6
+74869 connect(6, {sa_family=AF_INET, sin_port=htons(34213), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75712 accept4(11, {sa_family=AF_INET, sin_port=htons(41882), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 12
+75712 accept4(11, 0x7fff6d4693a8, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 6
+74869 connect(6, {sa_family=AF_INET, sin_port=htons(34213), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75712 accept4(11, {sa_family=AF_INET, sin_port=htons(41886), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 12
+75712 accept4(11, 0x7fff6d4693a8, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 6
+74869 connect(6, {sa_family=AF_INET, sin_port=htons(34213), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75712 accept4(11, {sa_family=AF_INET, sin_port=htons(41896), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 12
+75712 accept4(11, 0x7fff6d4693a8, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 6
+74869 connect(6, {sa_family=AF_INET, sin_port=htons(34213), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75712 accept4(11, {sa_family=AF_INET, sin_port=htons(41902), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 12
+75712 accept4(11, 0x7fff6d4693a8, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 6
+74869 connect(6, {sa_family=AF_INET, sin_port=htons(34213), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75712 accept4(11, {sa_family=AF_INET, sin_port=htons(41912), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 12
+75712 accept4(11, 0x7fff6d4693a8, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+75712 --- SIGTERM {si_signo=SIGTERM, si_code=SI_USER, si_pid=74869, si_uid=1000} ---
+75712 +++ killed by SIGTERM +++
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_KILLED, si_pid=75712, si_uid=1000, si_status=SIGTERM, si_utime=1 /* 0.01 s */, si_stime=1 /* 0.01 s */} ---
+74869 vfork( <unfinished ...>
+75713 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "serve", "/tmp/tmp15j7fasr/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75713
+75713 <... execve resumed>)             = 0
+75713 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 11
+75713 bind(11, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr("127.0.0.1")}, 16) = 0
+75713 listen(11, 128)                   = 0
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 6
+74869 connect(6, {sa_family=AF_INET, sin_port=htons(46731), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75713 accept4(11, {sa_family=AF_INET, sin_port=htons(49318), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 12
+75713 accept4(11, 0x7ffe2299ea38, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+75713 --- SIGTERM {si_signo=SIGTERM, si_code=SI_USER, si_pid=74869, si_uid=1000} ---
+75713 +++ killed by SIGTERM +++
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_KILLED, si_pid=75713, si_uid=1000, si_status=SIGTERM, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75714 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "check", "/tmp/tmp15j7fasr/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75714
+75714 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75714, si_uid=1000, si_status=1, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75715 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "migrate", "/tmp/tmp15j7fasr/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75715
+75715 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75715, si_uid=1000, si_status=1, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75717 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "config", "local"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75717
+75717 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75717, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75718 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "init", "/tmp/tmpuax1cif_/store", "local"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75718
+75718 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75718, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75719 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "serve", "/tmp/tmpuax1cif_/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75719
+75719 <... execve resumed>)             = 0
+75719 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 10
+75719 bind(10, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr("127.0.0.1")}, 16) = 0
+75719 listen(10, 128)                   = 0
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 7
+74869 connect(7, {sa_family=AF_INET, sin_port=htons(41281), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75719 accept4(10, {sa_family=AF_INET, sin_port=htons(41938), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 11
+75719 accept4(10, 0x7fff44bd3c68, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 7
+74869 connect(7, {sa_family=AF_INET, sin_port=htons(41281), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75719 accept4(10, {sa_family=AF_INET, sin_port=htons(41952), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 11
+75719 accept4(10, 0x7fff44bd3c68, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+75719 --- SIGTERM {si_signo=SIGTERM, si_code=SI_USER, si_pid=74869, si_uid=1000} ---
+75719 +++ killed by SIGTERM +++
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_KILLED, si_pid=75719, si_uid=1000, si_status=SIGTERM, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75720 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "backup-export", "/tmp/tmpuax1cif_/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75720
+75720 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75720, si_uid=1000, si_status=0, si_utime=0, si_stime=1 /* 0.01 s */} ---
+74869 vfork( <unfinished ...>
+75721 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "init", "/tmp/tmpuax1cif_/other", "local"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75721
+75721 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75721, si_uid=1000, si_status=0, si_utime=0, si_stime=1 /* 0.01 s */} ---
+74869 vfork( <unfinished ...>
+75722 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "backup-import", "/tmp/tmpuax1cif_/other"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75722
+75722 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75722, si_uid=1000, si_status=1, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75723 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "backup-import", "/tmp/tmpuax1cif_/other"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75723
+75723 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75723, si_uid=1000, si_status=1, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75724 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "backup-import", "/tmp/tmpuax1cif_/other"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75724
+75724 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75724, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75726 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "backup-import", "/tmp/tmpuax1cif_/other"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75726
+75726 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75726, si_uid=1000, si_status=1, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75727 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "serve", "/tmp/tmpuax1cif_/other"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75727
+75727 <... execve resumed>)             = 0
+75727 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 10
+75727 bind(10, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr("127.0.0.1")}, 16) = 0
+75727 listen(10, 128)                   = 0
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 7
+74869 connect(7, {sa_family=AF_INET, sin_port=htons(35235), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75727 accept4(10, {sa_family=AF_INET, sin_port=htons(54566), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 11
+75727 accept4(10, 0x7fff07fd2a48, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 7
+74869 connect(7, {sa_family=AF_INET, sin_port=htons(35235), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75727 accept4(10, {sa_family=AF_INET, sin_port=htons(54570), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 11
+75727 accept4(10, 0x7fff07fd2a48, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 7
+74869 connect(7, {sa_family=AF_INET, sin_port=htons(35235), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75727 accept4(10, {sa_family=AF_INET, sin_port=htons(54576), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 11
+75727 accept4(10, 0x7fff07fd2a48, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+75727 --- SIGTERM {si_signo=SIGTERM, si_code=SI_USER, si_pid=74869, si_uid=1000} ---
+75727 +++ killed by SIGTERM +++
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_KILLED, si_pid=75727, si_uid=1000, si_status=SIGTERM, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75728 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "config", "local"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75728
+75728 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75728, si_uid=1000, si_status=0, si_utime=0, si_stime=1 /* 0.01 s */} ---
+74869 vfork( <unfinished ...>
+75729 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "init", "/tmp/tmplnwctnh3/store", "local"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75729
+75729 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75729, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75730 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "check", "/tmp/tmplnwctnh3/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75730
+75730 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75730, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75731 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "config", "local"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75731
+75731 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75731, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75733 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "check", "/tmp/tmplnwctnh3/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75733
+75733 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75733, si_uid=1000, si_status=1, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75734 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "check", "/tmp/tmplnwctnh3/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75734
+75734 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75734, si_uid=1000, si_status=1, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75735 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "check", "/tmp/tmplnwctnh3/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75735
+75735 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75735, si_uid=1000, si_status=1, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75736 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "check", "/tmp/tmplnwctnh3/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75736
+75736 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75736, si_uid=1000, si_status=1, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75737 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "check", "/tmp/tmplnwctnh3/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75737
+75737 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75737, si_uid=1000, si_status=1, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75738 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "check", "/tmp/tmplnwctnh3/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75738
+75738 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75738, si_uid=1000, si_status=1, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75739 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "check", "/tmp/tmplnwctnh3/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75739
+75739 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75739, si_uid=1000, si_status=1, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75740 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "serve", "/tmp/tmplnwctnh3/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75740
+75740 <... execve resumed>)             = 0
+75740 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 10
+75740 bind(10, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr("127.0.0.1")}, 16) = 0
+75740 listen(10, 128)                   = 0
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 7
+74869 connect(7, {sa_family=AF_INET, sin_port=htons(34301), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75740 accept4(10, {sa_family=AF_INET, sin_port=htons(39744), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 11
+75740 accept4(10, 0x7ffec1888f48, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 7
+74869 connect(7, {sa_family=AF_INET, sin_port=htons(34301), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75740 accept4(10, {sa_family=AF_INET, sin_port=htons(39750), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 11
+75740 accept4(10, 0x7ffec1888f48, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 7
+74869 connect(7, {sa_family=AF_INET, sin_port=htons(34301), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75740 accept4(10, {sa_family=AF_INET, sin_port=htons(39766), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 11
+75740 accept4(10, 0x7ffec1888f48, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 7
+74869 connect(7, {sa_family=AF_INET, sin_port=htons(34301), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75740 accept4(10, {sa_family=AF_INET, sin_port=htons(39778), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 11
+75740 accept4(10, 0x7ffec1888f48, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 7
+74869 connect(7, {sa_family=AF_INET, sin_port=htons(34301), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75740 accept4(10, {sa_family=AF_INET, sin_port=htons(39780), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 11
+75740 accept4(10, 0x7ffec1888f48, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 7
+74869 connect(7, {sa_family=AF_INET, sin_port=htons(34301), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75740 accept4(10, {sa_family=AF_INET, sin_port=htons(39786), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 11
+75740 accept4(10, 0x7ffec1888f48, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 7
+74869 connect(7, {sa_family=AF_INET, sin_port=htons(34301), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75740 accept4(10, {sa_family=AF_INET, sin_port=htons(39788), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 11
+75740 accept4(10, 0x7ffec1888f48, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 7
+74869 connect(7, {sa_family=AF_INET, sin_port=htons(34301), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75740 accept4(10, {sa_family=AF_INET, sin_port=htons(39798), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 11
+75740 accept4(10, 0x7ffec1888f48, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 7
+74869 connect(7, {sa_family=AF_INET, sin_port=htons(34301), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75740 accept4(10, {sa_family=AF_INET, sin_port=htons(39814), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 11
+75740 accept4(10, 0x7ffec1888f48, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+75740 --- SIGTERM {si_signo=SIGTERM, si_code=SI_USER, si_pid=74869, si_uid=1000} ---
+75740 +++ killed by SIGTERM +++
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_KILLED, si_pid=75740, si_uid=1000, si_status=SIGTERM, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75741 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "check", "/tmp/tmplnwctnh3/store", "extra"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75741
+75741 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75741, si_uid=1000, si_status=1, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75743 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "config", "local"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75743
+75743 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75743, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75744 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "init", "/tmp/tmp_4retlke/store", "local"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75744
+75744 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75744, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75745 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "serve", "/tmp/tmp_4retlke/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75745
+75745 <... execve resumed>)             = 0
+75745 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 10
+75745 bind(10, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr("127.0.0.1")}, 16) = 0
+75745 listen(10, 128)                   = 0
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 7
+74869 connect(7, {sa_family=AF_INET, sin_port=htons(40263), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75745 accept4(10, {sa_family=AF_INET, sin_port=htons(44856), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 11
+75745 accept4(10, 0x7fff3fcc2c18, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+75745 --- SIGTERM {si_signo=SIGTERM, si_code=SI_USER, si_pid=74869, si_uid=1000} ---
+75745 +++ killed by SIGTERM +++
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_KILLED, si_pid=75745, si_uid=1000, si_status=SIGTERM, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75746 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "status", "/tmp/tmp_4retlke/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75746
+75746 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75746, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75747 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "check", "/tmp/tmp_4retlke/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75747
+75747 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75747, si_uid=1000, si_status=1, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75748 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "migrate", "/tmp/tmp_4retlke/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75748
+75748 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75748, si_uid=1000, si_status=1, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75749 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "migrate", "/tmp/tmp_4retlke/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75749
+75749 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75749, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75750 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "migrate", "/tmp/tmp_4retlke/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75750
+75750 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75750, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75751 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "status", "/tmp/tmp_4retlke/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75751
+75751 <... execve resumed>)             = 0
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=75751, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---
+74869 vfork( <unfinished ...>
+75753 execve("/tmp/tmp.J15wrqv3rq/target/debug/minimal-cloud", ["/tmp/tmp.J15wrqv3rq/target/debug"..., "serve", "/tmp/tmp_4retlke/store"], 0x7fff0b17c658 /* 70 vars */ <unfinished ...>
+74869 <... vfork resumed>)              = 75753
+75753 <... execve resumed>)             = 0
+75753 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC|SOCK_NONBLOCK, IPPROTO_IP) = 10
+75753 bind(10, {sa_family=AF_INET, sin_port=htons(0), sin_addr=inet_addr("127.0.0.1")}, 16) = 0
+75753 listen(10, 128)                   = 0
+74869 socket(AF_INET, SOCK_STREAM|SOCK_CLOEXEC, IPPROTO_TCP) = 8
+74869 connect(8, {sa_family=AF_INET, sin_port=htons(43135), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)
+75753 accept4(10, {sa_family=AF_INET, sin_port=htons(42620), sin_addr=inet_addr("127.0.0.1")}, [128 => 16], SOCK_CLOEXEC|SOCK_NONBLOCK) = 11
+75753 accept4(10, 0x7ffc6b98f478, [128], SOCK_CLOEXEC|SOCK_NONBLOCK) = -1 EAGAIN (Resource temporarily unavailable)
+75753 --- SIGTERM {si_signo=SIGTERM, si_code=SI_USER, si_pid=74869, si_uid=1000} ---
+75753 +++ killed by SIGTERM +++
+74869 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_KILLED, si_pid=75753, si_uid=1000, si_status=SIGTERM, si_utime=0, si_stime=0} ---

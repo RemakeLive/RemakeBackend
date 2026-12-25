@@ -9,7 +9,7 @@ import time
 sys.path.insert(0, str(pathlib.Path("minimal/tests").resolve()))
 entry = importlib.import_module("entry")
 binaries = {
-    "durable": pathlib.Path(sys.argv[1]).resolve(),
+    "prior": pathlib.Path(sys.argv[1]).resolve(),
     "current": pathlib.Path(sys.argv[2]).resolve(),
 }
 samples = {name: [] for name in binaries}

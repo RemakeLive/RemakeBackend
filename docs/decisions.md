@@ -1,6 +1,6 @@
 # Why this service is small
 
-The experimental branch targets one private self-hosted instance. It replaces the server on this branch only. It cannot serve a deployed desktop's existing v2 or v3 traffic. No old database is opened and no production state is migrated. The [last combined checkout](https://github.com/RemakeLive/RemakeBackend/tree/86e45f7bb92e06cf753efcf83daf2a72ac7b34e9) retains the previous service, operational guides, tests, migrations and measurements.
+The experimental branch targets a small operator-controlled instance. It replaces the server on this branch only. It cannot serve a deployed desktop's existing v2 or v3 traffic. No old database is opened and no production state is migrated. The [last combined checkout](https://github.com/RemakeLive/RemakeBackend/tree/86e45f7bb92e06cf753efcf83daf2a72ac7b34e9) retains the previous service, operational guides, tests, migrations and measurements.
 
 ## What the app actually consumes
 
@@ -12,15 +12,27 @@ The inventory was taken from [TikTools-app 52b72ad](https://github.com/RemakeLiv
 | tiktools-cloud-sync/src/portable_adapters.rs | Retain theme and reduced motion. The client maps reducedMotion to reduced_motion. Keep locale, update channel and unknown native fields local. Omit plugin-settings because projecting arbitrary native maps can expose private values. |
 | tiktools-core/src/tests/v2_variables_sync.rs | Only explicit non-secret values belong in the API. No host variable discovery. Exclude secret and fractional values and bound strings and lists. |
 | tiktools-cloud-sync/src/workspace and coordinator | Replace epoch, cursor and outbox protocols with explicit reads and compare-and-write. Do not reconnect old queues or infer consent. |
-| tiktools-cloud-auth/src/account.rs and tiktools-core/src/control/cloud_account.rs | Operator-provisioned local identities replace browser handoff for this experiment. One authenticated envelope replaces named server backups. Desktop login, account administration and legacy recovery stay with the previous service. |
+| tiktools-cloud-auth/src/account.rs and tiktools-core/src/control/cloud_account.rs | Private single-owner access and hosted Better Auth sessions replace browser handoff for this experiment. One authenticated envelope replaces named server backups. Desktop login, account administration and legacy recovery stay with the previous service. |
 | tiktools-core/src/control/cloud_catalog.rs and tiktools-control-api/src/modules/registry.rs | Display reviewed references. A selection cannot publish, fetch, activate or confer trust. Installer and package verification remain independent. |
 
 ## Disposition
 
 - **Retain** owner isolation, fail-closed verification, portable user IDs, local recovery and explicit review. Keep SDK execution in a separately built opt-in test. A clean core has no provider-specific route, dependency, credentials or default package.
-- **Consolidate** one tagged Rust enum, one bounded authenticated envelope per owner, one database bootstrap, one reviewed catalog and seven explicit HTTP operations. A single deletion revision floor prevents stale edits after recreation without accumulating deleted document contents.
+- **Consolidate** one tagged Rust enum, one bounded authenticated envelope per owner, one database bootstrap, one reviewed catalog and seven data operations plus three hosted session operations. A single deletion revision floor prevents stale edits after recreation without accumulating deleted document contents.
 - **Deprecate for new work** the prototype's single slot, unconditional writes, anonymous backup/v1, inline catalog configuration and storage version 1. Preserve the durable prototype's HTTP shapes and backup/v2. Add the two product variants, individual GET and conditional DELETE. Fresh restore refuses a previously used owner even after the final deletion.
 - **Retire from this checkout** the legacy ten-crate workspace, database migration tree, browser panels, embedded signers, hosted publication pipeline, remote control, relays, media, overlays, billing, old deployment files and CI jobs. The new service does not provide those capabilities. The old test inventory remains [pinned by target and ID](https://github.com/RemakeLive/RemakeBackend/blob/86e45f7bb92e06cf753efcf83daf2a72ac7b34e9/docs/minimal/evidence/original.tsv). Test totals from different services are separate.
+
+## Storage and authentication decision
+
+Use [Drizzle RS 0.5.0](https://docs.rs/drizzle/0.5.0/drizzle/) for the four typed tables. Both drivers share models and transactional edits. The run and atomic macros bridge synchronous and async execution. Reviewed SQL preserves strict checks beyond the ORM models. Review models and migrations together.
+
+SeaORM 2.0.4 in the original service provides SQLx SQLite. We found no first-party libSQL driver there. Drizzle supports both drivers. Its rusqlite constraint is >=0.36 and <0.41. The pinned [Better Auth manifest](https://github.com/RemakeLive/better-auth-rs/blob/a2bfb5d8a06e28cfb9bd09c40925a0470078586c/Cargo.toml) requires rusqlite 0.43 for its SQLite adapter. These native link constraints are incompatible. Choose one engine per binary.
+
+- Default uses bundled SQLite via rusqlite 0.40.2. It compiles no Better Auth runtime and rejects hosted config.
+- Hosted uses embedded libsql 0.10.0 for Drizzle and Better Auth, with separate connections to the same private file. The CLI accepts no remote URL, cloud credentials or replica sync configuration. An [independent transport test](testing.md) exercises both remote adapters against a disposable loopback sqld.
+- PostgreSQL needs Drizzle PostgreSQL models and dialect migrations, row locking or conditional updates, and Better Auth's SQLx PostgreSQL adapter. Reuse the bounded document and backup contracts. Run contention, isolation, crash and restore tests before claiming support.
+
+Automation retains the previous native SDK fixture and explicit machine access. It has no session endpoint. A profile mismatch stops the process. The service never retries using another method. The private local profile trusts native processes on a single-user host. Use hosted for shared machines.
 
 ## Cutover boundaries
 

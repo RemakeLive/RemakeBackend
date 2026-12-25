@@ -1,55 +1,50 @@
 # RemakeBackend
 
-An experimental Rust service for a small, private TikTools workspace. It stores typed documents, exports authenticated backups and lists reviewed plugin metadata. A clean instance starts one local process, with no providers, downloads, account signup or background jobs.
+Run a small Rust service for TikTools documents, authenticated exports and reviewed plugin references. Start with a new private directory on a trusted Linux host. No providers, remote storage, downloads, signup page or background services start by default.
 
-**Scope** — Use a trusted Linux machine and disposable local data. The listener is IPv4 loopback only. No public deployment, old database upgrade or desktop client switch is part of this branch. [Read the migration decision](docs/decisions.md) before planning a cutover.
+| Choose a profile | Who can access it | Build |
+|---|---|---|
+| Local | One owner, no login. Any native process on this machine can act as that owner. | `make build` |
+| Hosted | Operator-provisioned Better Auth users with revocable bearer sessions | `make build MODE=hosted` |
+| Automation | Preconfigured machine tokens on a separate private instance | Either build |
+
+**Experimental.** Each listener binds only to 127.0.0.1. Never proxy the local or automation profiles. Hosted public access requires a separately managed TLS gateway. No production cutover or in-place upgrade from another service is supported.
 
 ## First run
 
-Use Rust 1.101 with Cargo, a C compiler, make, Python 3.11+ and curl. SQLite builds with the binary. The default build needs crates.io access on first use. It does not require the TikTools repositories. Start in the repository root.
+Use Rust 1.101, Cargo, Git, make, a C compiler, Python 3.11+ and curl. The hosted driver additionally needs a C++ toolchain, CMake, pkg-config and libclang. Cargo may fetch the pinned optional Better Auth Git dependency even for the default build. Only the hosted build compiles it. Use separate copies of the executable if running both builds.
+
+From the repository root in a fresh shell run the following. Keep the generated configuration private. Losing it can make the data unrecoverable.
 
 ```sh
 make build
 umask 077
 mkdir .local
-minimal/target/debug/minimal-cloud init .local/store
+bin=minimal/target/debug/minimal-cloud
+"$bin" config local > .local/config.json
+"$bin" init .local/store local < .local/config.json
+"$bin" status .local/store
+"$bin" check .local/store < .local/config.json
+"$bin" serve .local/store < .local/config.json
 ```
 
-The last command creates a new directory. If it already exists, stop and use a different path for a fresh trial. Never point the command at existing service data. The following example creates one synthetic account and a private curl header file. It refuses to overwrite either file.
+Copy the printed address to a second terminal. Replace the example port and use a fresh ID.
 
 ```sh
-python3 - <<'PY'
-import hashlib, json, secrets
-token = secrets.token_hex(32)
-account = dict(owner="demo", token_sha256=hashlib.sha256(token.encode()).hexdigest(),
-               recovery_key=secrets.token_hex(32))
-with open(".local/config.json", "x") as config:
-    json.dump({"accounts": [account]}, config)
-with open(".local/header", "x") as header:
-    header.write("Authorization: Bearer " + token + "\n")
-PY
-minimal/target/debug/minimal-cloud serve .local/store < .local/config.json
-```
-
-Copy the printed `127.0.0.1:PORT` address. In a second terminal at the repository root, replace the example port with the printed port. The first request creates a non-secret counter and returns its server-issued revision.
-
-```sh
-umask 077
 origin=http://127.0.0.1:49152
-curl --fail-with-body -H @.local/header -X PUT "$origin/v1/documents/counter" \
-  --json '{"expected_revision":0,"document":{"schema":"variable/v1","name":"counter","value":42}}'
-curl --fail-with-body -H @.local/header "$origin/v1/documents"
-curl --fail-with-body -H @.local/header "$origin/v1/backup" -o .local/export.json
+curl --noproxy '*' --fail-with-body -X PUT --json '{"expected_revision":0,"document":{"schema":"preferences/v1","theme":"dark","reduced_motion":true}}' "$origin/v1/documents/desktop"
+curl --noproxy '*' --fail-with-body "$origin/v1/documents"
 ```
 
-Stop with Ctrl+C. Only repeat the serve command to restart. The port can change. Keep the owner name and recovery key stable. Losing the recovery key makes the stored records and exports unreadable by the service. The token and recovery key must stay private.
+Stop the server with Ctrl-C. Run the same serve command to reopen the data. Follow the [restore exercise](docs/storage.md) before keeping anything valuable.
 
-## Where to go next
+## Operator guide
 
-- [Storage, identities and restore](docs/storage.md) covers a fresh-destination restore and key rotation limits.
-- [HTTP client guide](minimal/README.md) defines the seven operations, record kinds, errors and exact SDK pin. [OpenAPI](minimal/openapi.json) and [JSON Schema](minimal/schemas.json) ship with the source.
-- [Catalog and optional providers](docs/extensions.md) explains publisher verification and the separate synthetic SDK test.
-- [Migration decisions](docs/decisions.md) maps retained TikTools workflows and the retired service surface.
-- [Testing and measurements](docs/testing.md) describes local test requirements, observed behavior and timing.
+- [Profiles, signup by the operator and public gateway configuration](minimal/modes.md)
+- [CLI, migrations, backup and restore](docs/storage.md)
+- [Client examples](minimal/README.md), [OpenAPI 1.1](minimal/openapi.json) and [data schemas](minimal/schemas.json)
+- [Reviewed catalog and isolated provider SDK](docs/extensions.md)
+- [Architecture and cutover decisions](docs/decisions.md)
+- [Tests, feedback time and limits](docs/testing.md)
 
-There is no need for Docker, a database daemon, a provider process or a web panel. For Cargo directly, work in `minimal/` and run `cargo build --locked`.
+Use `minimal/target/debug/minimal-cloud --help` for command syntax. Keep JSON inputs out of shell arguments, logs and version control. Use separate credentials and directories for every profile.
