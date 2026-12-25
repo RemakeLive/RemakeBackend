@@ -7,6 +7,9 @@ permissions:
 jobs:
   local:
     runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        mode: [sqlite, hosted]
     steps:
       - uses: actions/checkout@v6
         with:
@@ -15,6 +18,6 @@ jobs:
       - run: python3 -m venv .venv && .venv/bin/pip install -r minimal/tests/requirements.txt
       - run: |
           source .venv/bin/activate
-          make check
+          make check MODE=${{ matrix.mode }}
         env:
           RUSTUP_TOOLCHAIN: 1.101.0

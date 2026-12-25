@@ -1,4 +1,4 @@
-"""Warm, matched local iterations against the durable prototype. Run from repo root."""
+"""Warm, matched local iterations against the pre-ORM service. Run from repo root."""
 
 import contextlib
 import pathlib
@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 import time
 
-baseline = "3f4b3539934e73680d0fece4fa73252b942919c4"
+baseline = "53169f4df50bd739cdf0df23cff31e330c1cf7f0"
 case = """
 #[test]
 fn matched_preferences() {
@@ -20,7 +20,7 @@ fn matched_preferences() {
 samples = {}
 with contextlib.ExitStack() as cleanup:
     folders = {}
-    for name in ("durable", "current"):
+    for name in ("prior", "current"):
         folder = pathlib.Path(
             cleanup.enter_context(tempfile.TemporaryDirectory(dir="."))
         ).resolve()
@@ -32,10 +32,22 @@ with contextlib.ExitStack() as cleanup:
             "src/lib.rs",
             "src/catalog.rs",
             "src/storage.rs",
+            *(
+                [
+                    "src/access.rs",
+                    "src/hosted.rs",
+                    "src/remote.rs",
+                    "src/cli.rs",
+                    "migrations/003.sql",
+                    "migrations/004.sql",
+                ]
+                if name == "current"
+                else []
+            ),
         ):
             dest = folder / src
             dest.parent.mkdir(exist_ok=True)
-            if name == "durable":
+            if name == "prior":
                 dest.write_bytes(
                     subprocess.check_output(
                         ["git", "show", baseline + ":minimal/" + src]

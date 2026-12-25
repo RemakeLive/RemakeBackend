@@ -3,132 +3,132 @@ GET documents 200
 GET backup 200
 POST backup 201
 GET backup 200
-durable 0 59.632 ms
+prior 0 57.523 ms
 PUT documents/desktop 200
 GET documents 200
 GET backup 200
 POST backup 201
 GET backup 200
-current 0 34.656 ms
+current 0 33.517 ms
 PUT documents/desktop 200
 GET documents 200
 GET backup 200
 POST backup 201
 GET backup 200
-current 1 38.276 ms
+current 1 30.409 ms
 PUT documents/desktop 200
 GET documents 200
 GET backup 200
 POST backup 201
 GET backup 200
-durable 1 40.693 ms
+prior 1 25.555 ms
 PUT documents/desktop 200
 GET documents 200
 GET backup 200
 POST backup 201
 GET backup 200
-durable 2 24.805 ms
+prior 2 22.671 ms
 PUT documents/desktop 200
 GET documents 200
 GET backup 200
 POST backup 201
 GET backup 200
-current 2 24.178 ms
+current 2 28.427 ms
 PUT documents/desktop 200
 GET documents 200
 GET backup 200
 POST backup 201
 GET backup 200
-current 3 24.360 ms
+current 3 33.793 ms
 PUT documents/desktop 200
 GET documents 200
 GET backup 200
 POST backup 201
 GET backup 200
-durable 3 28.498 ms
+prior 3 22.440 ms
 PUT documents/desktop 200
 GET documents 200
 GET backup 200
 POST backup 201
 GET backup 200
-durable 4 24.364 ms
+prior 4 28.799 ms
 PUT documents/desktop 200
 GET documents 200
 GET backup 200
 POST backup 201
 GET backup 200
-current 4 25.239 ms
+current 4 36.975 ms
 PUT documents/desktop 200
 GET documents 200
 GET backup 200
 POST backup 201
 GET backup 200
-current 5 25.660 ms
+current 5 30.116 ms
 PUT documents/desktop 200
 GET documents 200
 GET backup 200
 POST backup 201
 GET backup 200
-durable 5 25.492 ms
+prior 5 23.100 ms
 PUT documents/desktop 200
 GET documents 200
 GET backup 200
 POST backup 201
 GET backup 200
-durable 6 27.006 ms
+prior 6 25.521 ms
 PUT documents/desktop 200
 GET documents 200
 GET backup 200
 POST backup 201
 GET backup 200
-current 6 27.996 ms
+current 6 32.910 ms
 PUT documents/desktop 200
 GET documents 200
 GET backup 200
 POST backup 201
 GET backup 200
-current 7 25.927 ms
+current 7 36.119 ms
 PUT documents/desktop 200
 GET documents 200
 GET backup 200
 POST backup 201
 GET backup 200
-durable 7 46.335 ms
+prior 7 24.411 ms
 PUT documents/desktop 200
 GET documents 200
 GET backup 200
 POST backup 201
 GET backup 200
-durable 8 30.514 ms
+prior 8 24.574 ms
 PUT documents/desktop 200
 GET documents 200
 GET backup 200
 POST backup 201
 GET backup 200
-current 8 28.007 ms
+current 8 31.673 ms
 PUT documents/desktop 200
 GET documents 200
 GET backup 200
 POST backup 201
 GET backup 200
-current 9 24.928 ms
+current 9 31.610 ms
 PUT documents/desktop 200
 GET documents 200
 GET backup 200
 POST backup 201
 GET backup 200
-durable 9 27.421 ms
+prior 9 27.405 ms
 PUT documents/desktop 200
 GET documents 200
 GET backup 200
 POST backup 201
 GET backup 200
-durable 10 28.847 ms
+prior 10 23.222 ms
 PUT documents/desktop 200
 GET documents 200
 GET backup 200
 POST backup 201
 GET backup 200
-current 10 47.920 ms
-durable median ms 27.959
-current median ms 25.794
+current 10 30.508 ms
+prior median ms 24.493
+current median ms 31.641

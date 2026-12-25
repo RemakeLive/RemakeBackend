@@ -1,162 +1,285 @@
-//! A single bounded, authenticated envelope per owner. No runtime schema input.
+//! Drizzle models shared by both drivers. Only bootstrap, schema checks and connection settings use SQL.
+use crate::ResultBox;
 use axum::http::StatusCode as Code;
+use drizzle::{
+    core::expr::eq,
+    sqlite::{TransactionConfig, prelude::*},
+};
 use minimal_cloud::{Account, Backup, Snapshot};
-use rusqlite::{Connection, OpenFlags, OptionalExtension, TransactionBehavior, params};
-use std::{fs, io::Read, os::unix::fs::DirBuilderExt, path::Path};
+use std::{
+    fs,
+    io::Read,
+    os::unix::fs::{DirBuilderExt, PermissionsExt},
+    path::Path,
+};
 
-const FILE: &str = "minimal-v2.sqlite3";
+#[cfg(feature = "embedded")]
+use drizzle::sqlite::libsql::Drizzle;
+#[cfg(feature = "sqlite")]
+use drizzle::sqlite::rusqlite::Drizzle;
 
-pub fn init(root: &Path) -> Result<(), Box<dyn std::error::Error>> {
-    fs::DirBuilder::new().mode(0o700).create(root)?;
-    let db = Connection::open_with_flags(
-        root.join(FILE),
-        OpenFlags::SQLITE_OPEN_CREATE
-            | OpenFlags::SQLITE_OPEN_READ_WRITE
-            | OpenFlags::SQLITE_OPEN_NOFOLLOW,
-    )?;
-    db.execute_batch(
-        "
-        BEGIN IMMEDIATE;
-        PRAGMA application_id=0x4D434C44;
-        PRAGMA user_version=2;
-        CREATE TABLE snapshots(
-            owner TEXT PRIMARY KEY CHECK(length(owner) BETWEEN 1 AND 64),
-            envelope TEXT NOT NULL CHECK(length(CAST(envelope AS BLOB)) <= 262144
-              AND json_valid(envelope)
-              AND json_extract(envelope,'$.schema') IS 'backup/v2'
-              AND json_extract(envelope,'$.snapshot.owner') IS owner
-              AND json_type(envelope,'$.snapshot.records') IS 'array'
-              AND json_array_length(envelope,'$.snapshot.records') BETWEEN 1 AND 64)
-        ) STRICT;
-        CREATE TABLE deleted_revision(
-            owner TEXT PRIMARY KEY CHECK(length(owner) BETWEEN 1 AND 64),
-            floor INTEGER NOT NULL CHECK(floor BETWEEN 1 AND 9007199254740991)
-        ) STRICT;
-        CREATE TABLE catalog(
-            singleton INTEGER PRIMARY KEY CHECK(singleton=1),
-            reviews BLOB NOT NULL CHECK(length(reviews)<=1048576)
-        ) STRICT;
-        COMMIT;",
-    )?;
-    Ok(())
+#[SQLiteTable]
+pub struct Snapshots {
+    #[column(primary)]
+    pub owner: String,
+    pub envelope: String,
+}
+#[SQLiteTable]
+pub struct DeletedRevision {
+    #[column(primary)]
+    pub owner: String,
+    pub floor: i64,
+}
+#[SQLiteTable]
+pub struct Catalog {
+    #[column(primary)]
+    pub singleton: i64,
+    pub reviews: String,
+}
+#[SQLiteTable]
+pub struct Instance {
+    #[column(primary)]
+    pub singleton: i64,
+    pub binding: String,
+    pub engine: String,
+}
+#[derive(SQLiteSchema)]
+pub struct Schema {
+    snapshots: Snapshots,
+    deleted_revision: DeletedRevision,
+    catalog: Catalog,
+    instance: Instance,
+}
+pub type Db = Drizzle<Schema>;
+pub const FILE: &str = "minimal-v4.sqlite3";
+pub const ENGINE: &str = if cfg!(feature = "sqlite") {
+    "sqlite"
+} else {
+    "libsql"
+};
+
+// Same typed operations, synchronous for rusqlite and async for libSQL.
+#[cfg(feature = "sqlite")]
+macro_rules! run {
+    ($q:expr) => {
+        $q
+    };
+}
+#[cfg(feature = "embedded")]
+macro_rules! run {
+    ($q:expr) => {
+        $q.await
+    };
+}
+macro_rules! atomic {
+    ($db:expr, $tx:ident, $body:block) => {{
+        #[cfg(feature = "sqlite")]
+        let result = $db.transaction(TransactionConfig::Immediate, |$tx| $body);
+        #[cfg(feature = "embedded")]
+        let result = $db
+            .transaction(TransactionConfig::Immediate, async |$tx| $body)
+            .await;
+        result
+    }};
 }
 
-pub fn open(root: &Path) -> Result<Connection, Box<dyn std::error::Error>> {
+pub fn version(root: &Path) -> ResultBox<u32> {
+    let dir = root.symlink_metadata()?;
+    if !dir.is_dir() || dir.permissions().mode() & 0o077 != 0 {
+        return Err("expected private directory".into());
+    }
     let path = root.join(FILE);
     if !path.symlink_metadata()?.is_file() {
         return Err("expected local store".into());
     }
     let mut header = [0; 72];
-    fs::File::open(&path)?.read_exact(&mut header)?;
+    fs::File::open(path)?.read_exact(&mut header)?;
+    let version = u32::from_be_bytes(header[60..64].try_into()?);
     if &header[..16] != b"SQLite format 3\0"
         || &header[68..] != b"MCLD"
-        || header[60..64] != 2u32.to_be_bytes()
+        || !matches!(version, 3 | 4)
     {
         return Err("unknown database or schema".into());
     }
-    let db = Connection::open_with_flags(
-        path,
-        OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NOFOLLOW,
-    )?;
-    db.execute_batch("PRAGMA trusted_schema=OFF; PRAGMA synchronous=FULL;")?;
-    Ok(db)
+    Ok(version)
 }
 
-fn database(_: rusqlite::Error) -> Code {
-    Code::INTERNAL_SERVER_ERROR
-}
-
-pub fn read(db: &Connection, account: &Account) -> Result<Option<Backup>, Code> {
-    let json: Option<String> = db
-        .query_row(
-            "SELECT envelope FROM snapshots WHERE owner=?1",
-            [&account.owner],
-            |r| r.get(0),
-        )
-        .optional()
-        .map_err(database)?;
-    json.map(|s| {
-        let backup = serde_json::from_str(&s).map_err(|_| Code::INTERNAL_SERVER_ERROR)?;
-        if !account.verify(&backup) {
-            return Err(Code::INTERNAL_SERVER_ERROR);
+async fn connect(root: &Path, create: bool) -> ResultBox<Db> {
+    let path = root.join(FILE);
+    #[cfg(feature = "sqlite")]
+    let conn = {
+        use rusqlite::{Connection, OpenFlags};
+        let mut flags = OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NOFOLLOW;
+        if create {
+            flags |= OpenFlags::SQLITE_OPEN_CREATE;
         }
-        Ok(backup)
-    })
-    .transpose()
+        Connection::open_with_flags(path, flags)?
+    };
+    #[cfg(feature = "embedded")]
+    let conn = {
+        use libsql::{Builder, OpenFlags};
+        let mut flags = OpenFlags::SQLITE_OPEN_READ_WRITE;
+        if create {
+            flags |= OpenFlags::SQLITE_OPEN_CREATE;
+        }
+        Builder::new_local(path)
+            .flags(flags)
+            .build()
+            .await?
+            .connect()?
+    };
+    conn.busy_timeout(std::time::Duration::from_secs(5))?;
+    run!(conn.execute_batch("PRAGMA trusted_schema=OFF; PRAGMA synchronous=FULL;"))?;
+    Ok(Db::new(conn).0)
 }
 
-pub fn update<T>(
-    db: &mut Connection,
-    account: &Account,
-    edit: impl FnOnce(&mut Snapshot, &mut u64) -> Result<T, Code>,
-) -> Result<T, Code> {
-    let tx = db
-        .transaction_with_behavior(TransactionBehavior::Immediate)
-        .map_err(database)?;
-    let mut snapshot = read(&tx, account)?
-        .map(|b| b.snapshot)
-        .unwrap_or_else(|| Snapshot {
-            owner: account.owner.clone(),
-            records: Vec::new(),
-        });
-    // A single high-water mark prevents stale writes to recreated IDs without
-    // retaining deleted payloads or an unbounded tombstone per ID.
-    let old_floor: u64 = tx
-        .query_row(
-            "SELECT floor FROM deleted_revision WHERE owner=?1",
-            [&account.owner],
-            |row| row.get::<_, i64>(0),
-        )
-        .optional()
-        .map_err(database)?
-        .unwrap_or(0)
-        .try_into()
-        .map_err(|_| Code::INTERNAL_SERVER_ERROR)?;
-    let mut floor = old_floor;
-    let result = edit(&mut snapshot, &mut floor)?;
-    if floor > old_floor {
-        tx.execute(
-            "INSERT INTO deleted_revision(owner,floor) VALUES(?1,?2)
-            ON CONFLICT(owner) DO UPDATE SET floor=excluded.floor",
-            params![
-                account.owner,
-                i64::try_from(floor).map_err(|_| Code::INTERNAL_SERVER_ERROR)?
-            ],
-        )
-        .map_err(database)?;
-    }
-    if snapshot.records.is_empty() {
-        tx.execute("DELETE FROM snapshots WHERE owner=?1", [&account.owner])
-            .map_err(database)?;
-        tx.commit().map_err(database)?;
-        return Ok(result);
-    }
-    if !snapshot.valid() || snapshot.owner != account.owner {
-        return Err(Code::UNPROCESSABLE_ENTITY);
-    }
-    let json = serde_json::to_string(&account.export(snapshot))
-        .map_err(|_| Code::INTERNAL_SERVER_ERROR)?;
-    tx.execute(
-        "INSERT INTO snapshots(owner,envelope) VALUES(?1,?2)
-        ON CONFLICT(owner) DO UPDATE SET envelope=excluded.envelope",
-        params![account.owner, json],
-    )
-    .map_err(database)?;
-    tx.commit().map_err(database)?;
-    Ok(result)
-}
-
-pub fn replace_catalog(db: &Connection, bytes: &[u8]) -> rusqlite::Result<()> {
-    db.execute(
-        "INSERT INTO catalog(singleton,reviews) VALUES(1,?1)
-        ON CONFLICT(singleton) DO UPDATE SET reviews=excluded.reviews",
-        [bytes],
+pub async fn init(root: &Path, binding: &str) -> ResultBox<()> {
+    fs::DirBuilder::new().mode(0o700).create(root)?;
+    let db = connect(root, true).await?;
+    run!(
+        db.conn()
+            .execute_batch(include_str!("../migrations/003.sql"))
+    )?;
+    run!(
+        db.insert(db.schema().instance)
+            .values([InsertInstance::new(binding, ENGINE)])
+            .execute()
     )?;
     Ok(())
 }
 
-pub fn catalog(db: &Connection) -> rusqlite::Result<Vec<u8>> {
-    db.query_row("SELECT reviews FROM catalog WHERE singleton=1", [], |row| {
-        row.get(0)
+pub async fn open(root: &Path, binding: Option<&str>, migrate: bool) -> ResultBox<Db> {
+    let version = version(root)?;
+    let db = connect(root, false).await?;
+    let rows: Vec<SelectInstance> = run!(db.select(()).from(db.schema().instance).all())?;
+    if rows.len() != 1 || rows[0].engine != ENGINE || binding.is_some_and(|b| b != rows[0].binding)
+    {
+        return Err("instance mismatch".into());
+    }
+    if version == 3 && !migrate {
+        return Err("run migrate".into());
+    }
+    Ok(db)
+}
+
+pub async fn finish(db: &Db, pending: bool) -> ResultBox<()> {
+    if pending {
+        run!(
+            db.conn()
+                .execute_batch(include_str!("../migrations/004.sql"))
+        )?;
+    }
+    for check in [
+        "SELECT owner,envelope FROM snapshots LIMIT 0",
+        "SELECT owner,floor FROM deleted_revision LIMIT 0",
+        "SELECT singleton,reviews FROM catalog LIMIT 0",
+    ] {
+        #[cfg(feature = "sqlite")]
+        db.conn().prepare(check)?;
+        #[cfg(feature = "embedded")]
+        db.conn().query(check, ()).await?.next().await?;
+    }
+    Ok(())
+}
+
+fn decode(rows: Vec<SelectSnapshots>, account: &Account) -> Result<Option<Backup>, Code> {
+    rows.into_iter()
+        .next()
+        .map(|row| {
+            let backup =
+                serde_json::from_str(&row.envelope).map_err(|_| Code::INTERNAL_SERVER_ERROR)?;
+            if !account.verify(&backup) {
+                return Err(Code::INTERNAL_SERVER_ERROR);
+            }
+            Ok(backup)
+        })
+        .transpose()
+}
+
+pub async fn read(db: &mut Db, account: &Account) -> Result<Option<Backup>, Code> {
+    let s = db.schema().snapshots;
+    let rows = run!(
+        db.select(())
+            .from(s)
+            .r#where(eq(s.owner, account.owner.as_str()))
+            .all()
+    )
+    .map_err(|_| Code::INTERNAL_SERVER_ERROR)?;
+    decode(rows, account)
+}
+
+pub async fn update<T>(
+    db: &mut Db,
+    account: &Account,
+    edit: impl FnOnce(&mut Snapshot, &mut u64) -> Result<T, Code>,
+) -> Result<T, Code> {
+    let Schema {
+        snapshots: s,
+        deleted_revision: d,
+        ..
+    } = *db.schema();
+    let owner = account.owner.as_str();
+    atomic!(db, tx, {
+        let rows = run!(tx.select(()).from(s).r#where(eq(s.owner, owner)).all())?;
+        let mut snapshot = match decode(rows, account) {
+            Ok(Some(b)) => b.snapshot,
+            Ok(None) => Snapshot {
+                owner: account.owner.clone(),
+                records: vec![],
+            },
+            Err(e) => return Ok(Err(e)),
+        };
+        let deleted: Vec<SelectDeletedRevision> =
+            run!(tx.select(()).from(d).r#where(eq(d.owner, owner)).all())?;
+        let old = deleted.first().map_or(0, |r| r.floor as u64);
+        let mut floor = old;
+        let result = match edit(&mut snapshot, &mut floor) {
+            Ok(v) => v,
+            Err(e) => return Ok(Err(e)),
+        };
+        if !snapshot.records.is_empty() && (!snapshot.valid() || snapshot.owner != owner) {
+            return Ok(Err(Code::UNPROCESSABLE_ENTITY));
+        }
+        if floor > old {
+            run!(tx.delete(d).r#where(eq(d.owner, owner)).execute())?;
+            run!(
+                tx.insert(d)
+                    .values([InsertDeletedRevision::new(owner, floor as i64)])
+                    .execute()
+            )?;
+        }
+        run!(tx.delete(s).r#where(eq(s.owner, owner)).execute())?;
+        if !snapshot.records.is_empty() {
+            let json =
+                serde_json::to_string(&account.export(snapshot)).expect("bounded JSON records");
+            run!(
+                tx.insert(s)
+                    .values([InsertSnapshots::new(owner, json)])
+                    .execute()
+            )?;
+        }
+        Ok(Ok(result))
     })
+    .map_err(|_| Code::INTERNAL_SERVER_ERROR)?
+}
+
+pub async fn replace_catalog(db: &mut Db, bytes: &[u8]) -> ResultBox<()> {
+    let c = db.schema().catalog;
+    let reviews = std::str::from_utf8(bytes)?;
+    atomic!(db, tx, {
+        run!(tx.delete(c).r#where(eq(c.singleton, 1i64)).execute())?;
+        run!(tx.insert(c).values([InsertCatalog::new(reviews)]).execute())?;
+        Ok(())
+    })?;
+    Ok(())
+}
+
+pub async fn catalog(db: &mut Db) -> ResultBox<Vec<u8>> {
+    let rows: Vec<SelectCatalog> = run!(db.select(()).from(db.schema().catalog).all())?;
+    Ok(rows
+        .into_iter()
+        .next()
+        .ok_or("missing catalog")?
+        .reviews
+        .into_bytes())
 }

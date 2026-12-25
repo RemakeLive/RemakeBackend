@@ -16,9 +16,39 @@ semver = "1"
 hex = "0.4"
 schemars = "1.2"
 ring = "0.17"
-rusqlite = { default-features = false, version = "0.44.0", features = ["bundled"] }
 
 [profile.dev.package."*"]
 debug = false
 [profile.dev]
 debug = "line-tables-only"
+
+[features]
+default = ["sqlite"]
+sqlite = ["dep:rusqlite", "drizzle/rusqlite"]
+embedded = ["dep:libsql", "drizzle/libsql"]
+hosted = ["embedded", "libsql/remote", "libsql/tls", "dep:better-auth", "dep:url"]
+
+[dependencies.drizzle]
+version = "=0.5.0"
+
+[dependencies.rusqlite]
+version = "0.40"
+optional = true
+features = ["bundled"]
+
+[dependencies.libsql]
+version = "=0.10.0"
+optional = true
+default-features = false
+features = ["core"]
+
+[dependencies.better-auth]
+git = "https://github.com/RemakeLive/better-auth-rs.git"
+rev = "a2bfb5d8a06e28cfb9bd09c40925a0470078586c"
+optional = true
+default-features = false
+features = ["libsql"]
+
+[dependencies.url]
+version = "2"
+optional = true
