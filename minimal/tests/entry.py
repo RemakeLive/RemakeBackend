@@ -13,6 +13,7 @@ import time
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
+from copy import deepcopy
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
@@ -64,7 +65,8 @@ def running(settings, root):
                 headers = {"Content-Type": "application/json", **(extra or {})}
                 if token:
                     headers["Authorization"] = "Bearer " + token
-                client.request(method, "/v1/" + path, json.dumps(data), headers)
+                body = data if isinstance(data, bytes) else json.dumps(data)
+                client.request(method, "/v1/" + path, body, headers)
                 try:
                     response = client.getresponse()
                     body = response.read()
@@ -109,6 +111,79 @@ class Entry(unittest.TestCase):
         self.root = pathlib.Path(folder.name) / "fresh"
         subprocess.run([BIN, "init", self.root], check=True)
         self.file = self.root / "minimal-v4.sqlite3"
+
+    def test_maximum_checkpoint_can_be_imported_and_restored(self):
+        cfg, (owner, other) = config()
+
+        def compact(value):
+            return json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode()
+
+        envelope_limit = 256 * 1024
+        record_count = 64
+        empty_bytes = len(compact(signed(cfg, [])))
+        commas = record_count - 1
+        record_bytes, remainder = divmod(envelope_limit - empty_bytes - commas, record_count)
+        records = []
+        with server(cfg, self.root) as call:
+            for index in range(record_count):
+                layers = [
+                    dict(id=f"layer-{i}", component="label", text="é" * 512 if i < 3 else "")
+                    for i in range(4)
+                ]
+                document = dict(
+                    schema="overlay/v1",
+                    local_id=f"overlay-{index}",
+                    stage=dict(
+                        version=1, width=1280, height=720, scenes=[dict(id="live", layers=layers)]
+                    ),
+                )
+                id_ = f"overlay-{index:056d}"
+                record = dict(id=id_, revision=1, document=document)
+                chars, odd = divmod(record_bytes + (index < remainder) - len(compact(record)), 2)
+                self.assertIn(chars, range(1, 512))
+                layers[-1]["text"] = "é" * chars + "x" * odd
+                path = f"documents/{id_}"
+                self.assertEqual(call(owner, "PUT", path, 200, compact(write(document))), record)
+                records.append(record)
+
+            checkpoint = call(owner, "GET", "backup", 200)
+            self.assertEqual(checkpoint["snapshot"]["records"], records)
+            self.assertEqual(len(compact(checkpoint)), envelope_limit)
+            self.assertGreater(len(json.dumps(checkpoint).encode()), 512 * 1024)
+
+            last = records[-1]
+            path = f"documents/{last['id']}"
+            restore = dict(source_revision=1, expected_revision=2, backup=checkpoint)
+            oversized = deepcopy(last)
+            oversized["document"]["stage"]["scenes"][0]["layers"][-1]["text"] += "x"
+            call(owner, "PUT", path, 413, compact(write(oversized["document"], 1)))
+            self.assertEqual(call(owner, "GET", "backup", 200), checkpoint)
+            oversized_checkpoint = signed(cfg, [*records[:-1], oversized])
+            self.assertEqual(len(compact(oversized_checkpoint)), envelope_limit + 1)
+
+            document = deepcopy(last["document"])
+            document["stage"]["scenes"][0]["layers"][-1]["text"] = "changed"
+            call(owner, "PUT", path, 200, compact(write(document, 1)))
+            call(other, "GET", "backup", 404)
+            call(other, "POST", path, 422, restore)
+            call(owner, "POST", path, 413, dict(restore, backup=oversized_checkpoint))
+            self.assertEqual(call(owner, "GET", path, 200)["document"], document)
+            restored = dict(checkpoint["snapshot"]["records"][-1], revision=3)
+            self.assertEqual(call(owner, "POST", path, 200, restore), restored)
+            self.assertEqual(call(owner, "GET", path, 200), restored)
+            self.assertEqual(len(compact(call(owner, "GET", "backup", 200))), envelope_limit)
+
+            for recovery_path, payload in (("backup", checkpoint), (path, restore)):
+                body = compact(payload)
+                above_limit = body + b" " * (1024 * 1024 + 1 - len(body))
+                call(owner, "POST", recovery_path, 413, above_limit)
+
+        with server(cfg) as destination:
+            destination(other, "POST", "backup", 422, checkpoint)
+            destination(owner, "POST", "backup", 413, oversized_checkpoint)
+            destination(owner, "GET", "backup", 404)
+            destination(owner, "POST", "backup", 201, checkpoint)
+            self.assertEqual(destination(owner, "GET", "backup", 200), checkpoint)
 
     def test_auth_schema_and_zero_providers(self):
         cfg, (a, _) = config()

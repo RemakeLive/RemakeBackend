@@ -1,6 +1,6 @@
-# Native client contract 1.1
+# Native client profiles
 
-All seven existing operations and five data variants retain their wire format. For a private instance use the exact loopback address printed by serve. For a configured gateway use the approved HTTPS origin. Never retry anonymously after a failed login. Send JSON with Content-Type application/json. Do not send cookies, Origin or browser fetch headers. Keep credentials out of URLs, logs and argv.
+All profiles share the [native document and backup contract](README.md). For a private instance use the exact loopback address printed by serve. For a configured gateway use the approved HTTPS origin. Never retry anonymously after a failed login. Send JSON with Content-Type application/json. Do not send cookies, Origin or browser fetch headers. Keep credentials out of URLs, logs and argv.
 
 | Profile | Initialize | JSON on stdin for serve, check and migrate | Client |
 |---|---|---|---|

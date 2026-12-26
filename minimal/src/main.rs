@@ -100,29 +100,59 @@ async fn put(
         return Err(Code::UNPROCESSABLE_ENTITY);
     }
     storage::update(&mut *app.db.lock().await, &account, |snapshot, floor| {
-        let current = snapshot.records.iter_mut().find(|r| r.id == id);
-        let revision = current.as_ref().map_or(0, |r| r.revision);
-        if revision != write.expected_revision {
-            return Err(Code::CONFLICT);
+        if let Some(current) = snapshot.records.iter_mut().find(|r| r.id == id) {
+            if current.revision != write.expected_revision || !current.replace(write.document) {
+                return Err(Code::CONFLICT);
+            }
+            return Ok(Json(current.clone()));
         }
-        let revision = if current.is_none() { *floor } else { revision };
-        if revision == MAX_REVISION {
+        if write.expected_revision != 0 || *floor == MAX_REVISION {
             return Err(Code::CONFLICT);
         }
         let record = Record {
             id,
-            revision: revision + 1,
+            revision: *floor + 1,
             document: write.document,
         };
-        if let Some(old) = current {
-            if std::mem::discriminant(&old.document) != std::mem::discriminant(&record.document) {
-                return Err(Code::CONFLICT);
-            }
-            *old = record.clone();
-        } else {
-            snapshot.records.push(record.clone());
-        }
+        snapshot.records.push(record.clone());
         Ok(Json(record))
+    })
+    .await
+}
+
+async fn restore(
+    State(app): State<App>,
+    Extension(account): Extension<Arc<Account>>,
+    Path(id): Path<String>,
+    Json(request): Json<Restore>,
+) -> Result<Json<Record>, Code> {
+    if !catalog::component(&id)
+        || !(1..=MAX_REVISION).contains(&request.source_revision)
+        || !(1..MAX_REVISION).contains(&request.expected_revision)
+        || !account.verify(&request.backup)
+    {
+        return Err(Code::UNPROCESSABLE_ENTITY);
+    }
+    let saved = request
+        .backup
+        .snapshot
+        .records
+        .into_iter()
+        .find(|r| r.id == id && r.revision == request.source_revision)
+        .ok_or(Code::NOT_FOUND)?;
+    storage::update(&mut *app.db.lock().await, &account, |snapshot, _| {
+        let current = snapshot
+            .records
+            .iter_mut()
+            .find(|r| r.id == id)
+            .ok_or(Code::NOT_FOUND)?;
+        if current.revision != request.expected_revision
+            || saved.revision > current.revision
+            || !current.replace(saved.document)
+        {
+            return Err(Code::CONFLICT);
+        }
+        Ok(Json(current.clone()))
     })
     .await
 }
@@ -230,6 +260,10 @@ async fn catalog_list(State(app): State<App>) -> Result<Json<Vec<Listing>>, Code
 
 type ResultBox<T> = Result<T, Box<dyn std::error::Error>>;
 
+// Non-ASCII code points can triple the size of the compact UTF-8 envelope
+// when escaped. Allow that expansion plus the restore wrapper and whitespace.
+const RECOVERY_BODY_LIMIT: usize = 1024 * 1024;
+
 fn read_bounded(reader: impl Read, limit: u64) -> ResultBox<Vec<u8>> {
     let mut bytes = vec![];
     reader.take(limit + 1).read_to_end(&mut bytes)?;
@@ -248,10 +282,11 @@ async fn serve(state: App, port: u16, host: Option<String>) -> ResultBox<()> {
                 .delete(remove)
                 .layer(DefaultBodyLimit::max(8192)),
         )
+        .route("/v1/documents/{id}", axum::routing::post(restore))
         .route("/v1/documents", get(list))
         .route("/v1/backup", get(export).post(import))
         .route("/v1/catalog", get(catalog_list))
-        .layer(DefaultBodyLimit::max(512 * 1024))
+        .layer(DefaultBodyLimit::max(RECOVERY_BODY_LIMIT))
         .layer(middleware::from_fn_with_state(state.clone(), authenticate))
         .with_state(state.clone());
     #[cfg(feature = "hosted")]

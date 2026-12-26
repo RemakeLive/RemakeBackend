@@ -68,6 +68,7 @@ pub async fn run() -> ResultBox<()> {
                 "backup":schemars::schema_for!(Backup),
                 "catalog":schemars::schema_for!(Listing),
                 "document":schemars::schema_for!(Document),
+                "restore":schemars::schema_for!(Restore),
                 "write":schemars::schema_for!(Write),
                 "record":schemars::schema_for!(Record)
             }))?

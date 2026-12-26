@@ -1,13 +1,8 @@
-# Native client contract 1.1.0
+# Native client contract 1.2.0
 
 [Setup](../README.md) · [OpenAPI 3.1](openapi.json) · [JSON Schema](schemas.json) · [Storage](../docs/storage.md)
 
-[Server pin 2426b4e](https://github.com/RemakeLive/RemakeBackend/tree/2426b4eb70168214370a7b61aed1dbe36b128b47/minimal) implements the [published 1.1 contract](https://github.com/RemakeLive/RemakeBackend/blob/fbcdd257fd427dbc9acd12c07d0913cf2b3bdad9/minimal/openapi.json). The seven existing operations and data schemas remain stable.
-
-| File | SHA-256 |
-|---|---|
-| openapi.json | `d0bb933aa1054d6cb350d611c2df05ed103c4722ce1b1d19d543d180b68571ed` |
-| schemas.json | `ca14e129330a9273e6d97905c713d9ba0ed0f39b8419bd746e7537fce5f56539` |
+Pin the server commit and both contract files together. The [published 1.1 contract](https://github.com/RemakeLive/RemakeBackend/blob/fbcdd257fd427dbc9acd12c07d0913cf2b3bdad9/minimal/openapi.json) is available for clients targeting [server 2426b4e](https://github.com/RemakeLive/RemakeBackend/tree/2426b4eb70168214370a7b61aed1dbe36b128b47/minimal). Update strict document readers before writing the new kind to a shared owner account.
 
 ## Transport
 
@@ -18,12 +13,13 @@ Select the [profile](modes.md) explicitly. The private local owner sends no Auth
 | GET /v1/documents | 200 Record[] | All live records for this owner in insertion order. Empty means []. |
 | GET /v1/documents/{id} | 200 Record | Missing or another owner's record returns 404. |
 | PUT /v1/documents/{id} | 200 Record | Use expected_revision 0 to create, or the observed positive revision to update. Body limit 8 KiB. |
+| POST /v1/documents/{id} | 200 Record | After owner confirmation, restore one record from an intact owned backup. Body limit 1 MiB. |
 | DELETE /v1/documents/{id}?expected_revision=N | 204 empty | Send exactly one positive decimal revision. A missing record returns 404. |
 | GET /v1/backup | 200 Backup | Copy the entire envelope as opaque JSON. Empty account returns 404. |
-| POST /v1/backup | 201 empty | Same owner and recovery key, fresh destination, maximum 512 KiB. |
+| POST /v1/backup | 201 empty | Same owner and recovery key, fresh destination. Body limit 1 MiB. |
 | GET /v1/catalog | 200 Listing[] | Approved references only. The default response is []. |
 
-A 409 means stale revision, attempted type change or occupied restore destination. Refetch before presenting a conflict. After a timeout read back state before deciding whether the request succeeded. Never force a retry using a newer revision without reviewing the intervening edit. A 401 requires a valid credential. Correct malformed requests (400), size (413), media type (415) and schema or integrity errors (422) locally. Stop using a listing on 503. On 500 keep local edits and ask the operator to check storage.
+A 409 means stale revision, attempted type change or occupied restore destination. Refetch before presenting a conflict. After a timeout read back state before deciding whether the request succeeded. Never force a retry using a newer revision without reviewing the intervening edit. A 401 requires a valid credential. A 413 means the HTTP body or the resulting compact signed checkpoint exceeds its limit. Each owner's stored checkpoint is capped at 256 KiB, including its signature and JSON encoding. An oversized edit, restore or import leaves stored data intact. Correct malformed requests (400), media type (415) and schema or integrity errors (422) locally. Stop using a listing on 503. On 500 keep local edits and ask the operator to check storage.
 
 ## Example workflow
 
@@ -52,9 +48,23 @@ The path ID is a client-chosen stable key matching `^[a-z][a-z0-9-]{0,63}$`. Kee
 | variable/v1 | name matches `^[A-Za-z_][A-Za-z0-9_.-]{0,63}$`. value is a boolean, integer in ±9007199254740991, string up to 512 characters or up to 16 strings of at most 32 characters each. |
 | note/v1 | text contains 1–512 characters and some non-whitespace. |
 | task/v1 | title follows note text limits. done is boolean. |
+| overlay/v1 | Immutable local_id, plus a portable stage with version 1, canvas dimensions, scenes and layers. |
 
 Use integer JSON syntax for integers. Text lengths count Unicode scalar values. NUL is forbidden in document text. Never submit secrets, executable settings or session data. The server cannot identify a secret disguised as ordinary text. A producer must exclude secret variables **before serialization**.
 
 The [Document enum](src/lib.rs) defines the kinds once. Generated JSON Schema describes structural constraints. Runtime checks additionally enforce semantic versioning, text rules, owner binding, unique IDs, revisions and MACs. The OpenAPI backup example uses a fixed public test key purely for interoperability testing. Never use it as an operator credential.
+
+## Overlay recovery
+
+Keep a native mapping from the Cloud record ID to the overlay's existing local ID. The `local_id` field accepts 1–64 ASCII letters, digits, underscores or hyphens and stays fixed while the Cloud record exists. Use the existing local ID and browser URL when saving, reopening or rebuilding output.
+
+An `overlay/v1` stage is a declarative subset for version 1. It has integer dimensions from 1 to 16384, up to 16 scenes and up to 32 layers per scene, with at least one scene and one layer in each scene. Scene IDs are unique within the stage and layer IDs are unique within their scene. A layer names a host-approved component and can include plain text and a lowercase SHA-256 asset reference. Resolve components and verify asset bytes against the digest in the native host. Treat text as text. Templates, scripts, styles, asset URLs and bytes stay in the appropriate owner-local or reviewed component workflow. A host adapter maps the supported fields into a renderable document.
+
+1. Save the live document with PUT and take a checkpoint with GET /v1/backup. Keep the complete signed response in owner-private storage. It includes all of the owner's live documents. List, read and delete retained checkpoints in that private store. The service retains the live records and exports checkpoints on demand.
+2. Select the document and source revision in a retained checkpoint. Read the live record and show the owner the target and the revision being replaced. Require explicit confirmation before sending the restore request.
+3. POST to the same document ID with `backup` set to the intact checkpoint, `source_revision` set to the selected record's revision, and `expected_revision` set to the observed live revision. An incompatible, future or stale revision returns 409. A missing live or selected record returns 404. An invalid or foreign checkpoint returns 422. Successful restore advances the live revision by one and leaves other records intact.
+4. Use the returned record to rebuild the existing local publication from trusted components and verified assets. Confirm that the original browser URL renders. After a timeout, read the live record before offering another restore.
+
+Confirm a live deletion separately and send its current revision. A deleted record cannot be restored in place through POST. Use the account recovery procedure for a fresh destination when recovering a whole checkpoint.
 
 To extend the contract, review a versioned enum variant, semantic tests and recovery fixtures together. Build from this directory, run `python3 tests/contract.py --write` and review the generated diff. Each schemas.json top-level value resolves its own definitions. An incompatible persisted format needs a separately reviewed offline converter. There is no schema upload panel or runtime DDL.

@@ -7,6 +7,7 @@ use std::sync::Arc;
 use subtle::ConstantTimeEq;
 
 pub mod catalog;
+mod overlay;
 
 const MAX_TEXT: usize = 512;
 pub const MAX_RECORDS: usize = 64;
@@ -81,6 +82,12 @@ pub enum Document {
         title: String,
         done: bool,
     },
+    #[serde(rename = "overlay/v1")]
+    Overlay {
+        #[schemars(regex(pattern = r"^[A-Za-z0-9_-]{1,64}$"))]
+        local_id: String,
+        stage: overlay::Stage,
+    },
 }
 
 impl Document {
@@ -109,6 +116,19 @@ impl Document {
             Self::Note { text } | Self::Task { title: text, .. } => {
                 !text.trim().is_empty() && text.chars().count() <= MAX_TEXT && !text.contains('\0')
             }
+            Self::Overlay { local_id, stage } => overlay::valid_local_id(local_id) && stage.valid(),
+        }
+    }
+
+    fn same_identity(&self, other: &Self) -> bool {
+        match (self, other) {
+            (
+                Self::Overlay { local_id, .. },
+                Self::Overlay {
+                    local_id: other_id, ..
+                },
+            ) => local_id == other_id,
+            _ => std::mem::discriminant(self) == std::mem::discriminant(other),
         }
     }
 }
@@ -122,6 +142,16 @@ pub struct Write {
     pub document: Document,
 }
 
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Restore {
+    #[schemars(range(min = 1, max = MAX_REVISION))]
+    pub source_revision: u64,
+    #[schemars(range(min = 1, max = 9007199254740990u64))]
+    pub expected_revision: u64,
+    pub backup: Backup,
+}
+
 #[derive(Serialize, Deserialize, JsonSchema, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct Record {
@@ -130,6 +160,17 @@ pub struct Record {
     #[schemars(range(min = 1, max = MAX_REVISION))]
     pub revision: u64,
     pub document: Document,
+}
+
+impl Record {
+    pub fn replace(&mut self, document: Document) -> bool {
+        if self.revision == MAX_REVISION || !self.document.same_identity(&document) {
+            return false;
+        }
+        self.revision += 1;
+        self.document = document;
+        true
+    }
 }
 
 #[derive(Serialize, Deserialize, JsonSchema)]

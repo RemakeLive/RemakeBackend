@@ -44,7 +44,7 @@ Stop the server with Ctrl-C. Run the same serve command to reopen the data. Foll
 - [Profiles, signup by the operator and public gateway configuration](minimal/modes.md)
 - [Optional hosted libSQL and Turso transport](docs/remote.md) uses explicit HTTPS credentials and a separate database binding.
 - [CLI, migrations, backup and restore](docs/storage.md)
-- [Client examples](minimal/README.md), [OpenAPI 1.1](minimal/openapi.json) and [data schemas](minimal/schemas.json)
+- [Client examples](minimal/README.md), [OpenAPI contract](minimal/openapi.json) and [data schemas](minimal/schemas.json)
 - [Reviewed catalog and isolated provider SDK](docs/extensions.md)
 - [Architecture and cutover decisions](docs/decisions.md)
 - [Tests, feedback time and limits](docs/testing.md)
