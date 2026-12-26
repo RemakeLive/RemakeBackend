@@ -13,13 +13,13 @@ Select the [profile](modes.md) explicitly. The private local owner sends no Auth
 | GET /v1/documents | 200 Record[] | All live records for this owner in insertion order. Empty means []. |
 | GET /v1/documents/{id} | 200 Record | Missing or another owner's record returns 404. |
 | PUT /v1/documents/{id} | 200 Record | Use expected_revision 0 to create, or the observed positive revision to update. Body limit 8 KiB. |
-| POST /v1/documents/{id} | 200 Record | After owner confirmation, restore one record from an intact owned backup. Body limit 512 KiB. |
+| POST /v1/documents/{id} | 200 Record | After owner confirmation, restore one record from an intact owned backup. Body limit 1 MiB. |
 | DELETE /v1/documents/{id}?expected_revision=N | 204 empty | Send exactly one positive decimal revision. A missing record returns 404. |
 | GET /v1/backup | 200 Backup | Copy the entire envelope as opaque JSON. Empty account returns 404. |
-| POST /v1/backup | 201 empty | Same owner and recovery key, fresh destination, maximum 512 KiB. |
+| POST /v1/backup | 201 empty | Same owner and recovery key, fresh destination. Body limit 1 MiB. |
 | GET /v1/catalog | 200 Listing[] | Approved references only. The default response is []. |
 
-A 409 means stale revision, attempted type change or occupied restore destination. Refetch before presenting a conflict. After a timeout read back state before deciding whether the request succeeded. Never force a retry using a newer revision without reviewing the intervening edit. A 401 requires a valid credential. Correct malformed requests (400), size (413), media type (415) and schema or integrity errors (422) locally. Stop using a listing on 503. On 500 keep local edits and ask the operator to check storage.
+A 409 means stale revision, attempted type change or occupied restore destination. Refetch before presenting a conflict. After a timeout read back state before deciding whether the request succeeded. Never force a retry using a newer revision without reviewing the intervening edit. A 401 requires a valid credential. A 413 means the HTTP body or the resulting compact signed checkpoint exceeds its limit. Each owner's stored checkpoint is capped at 256 KiB, including its signature and JSON encoding. An oversized edit, restore or import leaves stored data intact. Correct malformed requests (400), media type (415) and schema or integrity errors (422) locally. Stop using a listing on 503. On 500 keep local edits and ask the operator to check storage.
 
 ## Example workflow
 

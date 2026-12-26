@@ -92,7 +92,7 @@ reasons = {
     401: "Missing or invalid bearer token",
     404: "No record or backup",
     409: "Revision, kind or destination conflict",
-    413: "Body too large",
+    413: "Request body or resulting signed checkpoint too large",
     415: "Expected JSON",
     422: "Invalid document, ID or backup",
     500: "Storage or integrity error",
@@ -131,14 +131,14 @@ paths = {
         ),
         "put": op(
             "putDocument",
-            "Zero creates. Otherwise match the current revision and retain kind. 8192 bytes. Use the returned revision.",
+            "Zero creates. Otherwise match the current revision and retain kind. Body limit 8192 bytes. The owner's resulting signed checkpoint must fit in 262144 bytes. Use the returned revision.",
             result=(ref("Record"), records[1]),
             body=(ref("Write"), dict(expected_revision=0, document=docs[1])),
             errors=[400, 409, 413, 415, 422],
         ),
         "post": op(
             "restoreDocument",
-            "After owner confirmation, restore the matching record and source revision from an intact owned backup. Compare the live revision and write its successor at the same ID. 524288 bytes.",
+            "After owner confirmation, restore the matching record and source revision from an intact owned backup. Compare the live revision and write its successor at the same ID. Body limit 1048576 bytes. The owner's resulting signed checkpoint must fit in 262144 bytes.",
             result=(ref("Record"), dict(overlay, revision=3)),
             body=(
                 ref("Restore"),
@@ -165,7 +165,7 @@ paths = {
         ),
         "post": op(
             "importBackup",
-            "Same owner and recovery key, fresh destination only. 524288 bytes. No success body.",
+            "Same owner and recovery key, fresh destination only. Body limit 1048576 bytes. The compact signed checkpoint must fit in 262144 bytes. No success body.",
             201,
             body=(ref("Backup"), backup),
             errors=[400, 409, 413, 415, 422],

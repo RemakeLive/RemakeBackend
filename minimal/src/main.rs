@@ -260,6 +260,10 @@ async fn catalog_list(State(app): State<App>) -> Result<Json<Vec<Listing>>, Code
 
 type ResultBox<T> = Result<T, Box<dyn std::error::Error>>;
 
+// Non-ASCII code points can triple the size of the compact UTF-8 envelope
+// when escaped. Allow that expansion plus the restore wrapper and whitespace.
+const RECOVERY_BODY_LIMIT: usize = 1024 * 1024;
+
 fn read_bounded(reader: impl Read, limit: u64) -> ResultBox<Vec<u8>> {
     let mut bytes = vec![];
     reader.take(limit + 1).read_to_end(&mut bytes)?;
@@ -282,7 +286,7 @@ async fn serve(state: App, port: u16, host: Option<String>) -> ResultBox<()> {
         .route("/v1/documents", get(list))
         .route("/v1/backup", get(export).post(import))
         .route("/v1/catalog", get(catalog_list))
-        .layer(DefaultBodyLimit::max(512 * 1024))
+        .layer(DefaultBodyLimit::max(RECOVERY_BODY_LIMIT))
         .layer(middleware::from_fn_with_state(state.clone(), authenticate))
         .with_state(state.clone());
     #[cfg(feature = "hosted")]

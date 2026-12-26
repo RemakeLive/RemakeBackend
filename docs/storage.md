@@ -29,7 +29,7 @@ Keep legacy data and binaries together. Unknown versions, nonprivate directories
 
 ## Consistency
 
-A single signed JSON envelope per owner keeps the stored data identical to the export. Each read verifies the owner, types, bounds, unique IDs and MAC. An immediate SQLite transaction checks the revision before writing. The response follows commit with synchronous FULL. The strict tables constrain the stored envelope to 256 KiB and the instance catalog to 1 MiB. Each edit rewrites one bounded envelope. The single-threaded process can stall on database contention. This tradeoff suits small local workspaces.
+A single signed JSON envelope per owner keeps the stored data identical to the export. Each read verifies the owner, types, bounds, unique IDs and MAC. An immediate SQLite transaction checks the revision and serialized envelope size before writing. The response follows commit with synchronous FULL. The strict tables constrain the stored envelope to 256 KiB and the instance catalog to 1 MiB. A write that would exceed the envelope limit returns HTTP 413 without changing the records. The 1 MiB HTTP recovery limit accommodates re-encoding the signed JSON with Unicode escapes and wrapping it in a document restore request. Each edit rewrites one bounded envelope. The single-threaded process can stall on database contention. This tradeoff suits small local workspaces.
 
 Deletes remove the live record. One integer per owner remembers the highest deleted revision so recreating an ID cannot reuse an old revision. This local guard remains after the last deletion. It is separate from the portable live records. Deletion is not secure erasure of filesystem history or exported files.
 

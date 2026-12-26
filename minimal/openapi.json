@@ -152,7 +152,7 @@
       },
       "put": {
         "operationId": "putDocument",
-        "description": "Zero creates. Otherwise match the current revision and retain kind. 8192 bytes. Use the returned revision.",
+        "description": "Zero creates. Otherwise match the current revision and retain kind. Body limit 8192 bytes. The owner's resulting signed checkpoint must fit in 262144 bytes. Use the returned revision.",
         "responses": {
           "200": {
             "description": "Success",
@@ -187,7 +187,7 @@
             "description": "Revision, kind or destination conflict"
           },
           "413": {
-            "description": "Body too large"
+            "description": "Request body or resulting signed checkpoint too large"
           },
           "415": {
             "description": "Expected JSON"
@@ -224,7 +224,7 @@
       },
       "post": {
         "operationId": "restoreDocument",
-        "description": "After owner confirmation, restore the matching record and source revision from an intact owned backup. Compare the live revision and write its successor at the same ID. 524288 bytes.",
+        "description": "After owner confirmation, restore the matching record and source revision from an intact owned backup. Compare the live revision and write its successor at the same ID. Body limit 1048576 bytes. The owner's resulting signed checkpoint must fit in 262144 bytes.",
         "responses": {
           "200": {
             "description": "Success",
@@ -277,7 +277,7 @@
             "description": "Revision, kind or destination conflict"
           },
           "413": {
-            "description": "Body too large"
+            "description": "Request body or resulting signed checkpoint too large"
           },
           "415": {
             "description": "Expected JSON"
@@ -477,7 +477,7 @@
       },
       "post": {
         "operationId": "importBackup",
-        "description": "Same owner and recovery key, fresh destination only. 524288 bytes. No success body.",
+        "description": "Same owner and recovery key, fresh destination only. Body limit 1048576 bytes. The compact signed checkpoint must fit in 262144 bytes. No success body.",
         "responses": {
           "201": {
             "description": "Success"
@@ -495,7 +495,7 @@
             "description": "Revision, kind or destination conflict"
           },
           "413": {
-            "description": "Body too large"
+            "description": "Request body or resulting signed checkpoint too large"
           },
           "415": {
             "description": "Expected JSON"
@@ -640,7 +640,7 @@
             "description": "Malformed request or invalid revision query"
           },
           "413": {
-            "description": "Body too large"
+            "description": "Request body or resulting signed checkpoint too large"
           },
           "415": {
             "description": "Expected JSON"

@@ -52,6 +52,8 @@ pub struct Schema {
 }
 pub type Db = Drizzle<Schema>;
 pub const FILE: &str = "minimal-v4.sqlite3";
+// Keep this in sync with the snapshots CHECK in migration 003.
+const MAX_ENVELOPE_BYTES: usize = 256 * 1024;
 pub const ENGINE: &str = if cfg!(feature = "sqlite") {
     "sqlite"
 } else {
@@ -237,9 +239,19 @@ pub async fn update<T>(
             Ok(v) => v,
             Err(e) => return Ok(Err(e)),
         };
-        if !snapshot.records.is_empty() && (!snapshot.valid() || snapshot.owner != owner) {
-            return Ok(Err(Code::UNPROCESSABLE_ENTITY));
-        }
+        let envelope = if snapshot.records.is_empty() {
+            None
+        } else {
+            if !snapshot.valid() || snapshot.owner != owner {
+                return Ok(Err(Code::UNPROCESSABLE_ENTITY));
+            }
+            let json =
+                serde_json::to_string(&account.export(snapshot)).expect("bounded JSON records");
+            if json.len() > MAX_ENVELOPE_BYTES {
+                return Ok(Err(Code::PAYLOAD_TOO_LARGE));
+            }
+            Some(json)
+        };
         if floor > old {
             run!(tx.delete(d).r#where(eq(d.owner, owner)).execute())?;
             run!(
@@ -249,9 +261,7 @@ pub async fn update<T>(
             )?;
         }
         run!(tx.delete(s).r#where(eq(s.owner, owner)).execute())?;
-        if !snapshot.records.is_empty() {
-            let json =
-                serde_json::to_string(&account.export(snapshot)).expect("bounded JSON records");
+        if let Some(json) = envelope {
             run!(
                 tx.insert(s)
                     .values([InsertSnapshots::new(owner, json)])
