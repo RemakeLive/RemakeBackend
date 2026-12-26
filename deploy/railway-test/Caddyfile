@@ -1,0 +1,36 @@
+{
+  auto_https off
+  admin off
+}
+:8080 {
+  @health path /healthz
+  handle @health {
+    # Only return ready if the hosted native listener is responding.
+    rewrite * /v1/session
+    reverse_proxy 127.0.0.1:3001 {
+      header_up Host api-test.remakelive.stream
+      header_up X-Forwarded-Proto https
+      header_up -Authorization
+      @ready status 401
+      handle_response @ready {
+        respond "ok" 200
+      }
+    }
+  }
+  @native {
+    host remakebackend-test-testing.up.railway.app api-test.remakelive.stream
+    path /v1/*
+  }
+  handle @native {
+    reverse_proxy 127.0.0.1:3001 {
+      header_up Host api-test.remakelive.stream
+      header_up X-Forwarded-Proto https
+      header_up -Forwarded
+      header_up -X-Forwarded-Host
+      header_up -X-Forwarded-For
+    }
+  }
+  handle {
+    respond 404
+  }
+}
