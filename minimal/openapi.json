@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Remake minimal local API",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "description": "Native clients only. Private local mode requires no credentials and rejects Authorization. Automation requires a 64-hex bearer. Hosted requires the opaque session bearer. /v1/session exists only in hosted mode. Treat errors as status only. No secrets in documents. Text excludes NUL. Notes and task titles require non-whitespace. Versions use SemVer. Integers must use integer JSON syntax. IDs must be unique per owner."
   },
   "security": [
@@ -216,6 +216,125 @@
                   "plugin_id": "acme.clock",
                   "version": "1.2.3",
                   "enabled": true
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "restoreDocument",
+        "description": "After owner confirmation, restore the matching record and source revision from an intact owned backup. Compare the live revision and write its successor at the same ID. 524288 bytes.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Record"
+                },
+                "example": {
+                  "id": "reveal-live",
+                  "revision": 3,
+                  "document": {
+                    "schema": "overlay/v1",
+                    "local_id": "reveal-live",
+                    "stage": {
+                      "version": 1,
+                      "width": 1280,
+                      "height": 720,
+                      "scenes": [
+                        {
+                          "id": "live",
+                          "layers": [
+                            {
+                              "id": "title",
+                              "component": "label",
+                              "text": "Winner"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "400": {
+            "description": "Malformed request or invalid revision query"
+          },
+          "404": {
+            "description": "No record or backup"
+          },
+          "409": {
+            "description": "Revision, kind or destination conflict"
+          },
+          "413": {
+            "description": "Body too large"
+          },
+          "415": {
+            "description": "Expected JSON"
+          },
+          "422": {
+            "description": "Invalid document, ID or backup"
+          },
+          "403": {
+            "description": "Origin, host or proxy rejected"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Restore"
+              },
+              "example": {
+                "source_revision": 1,
+                "expected_revision": 2,
+                "backup": {
+                  "schema": "backup/v2",
+                  "snapshot": {
+                    "owner": "alice",
+                    "records": [
+                      {
+                        "id": "reveal-live",
+                        "revision": 1,
+                        "document": {
+                          "schema": "overlay/v1",
+                          "local_id": "reveal-live",
+                          "stage": {
+                            "version": 1,
+                            "width": 1280,
+                            "height": 720,
+                            "scenes": [
+                              {
+                                "id": "live",
+                                "layers": [
+                                  {
+                                    "id": "title",
+                                    "component": "label",
+                                    "text": "Winner"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "mac": "5a1af1d863d80d39848f14839f7d72e299fb83c8b47e6d7d772ca2d7bac0bf1c"
                 }
               }
             }
@@ -750,12 +869,69 @@
               "done"
             ],
             "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "local_id": {
+                "pattern": "^[A-Za-z0-9_-]{1,64}$",
+                "type": "string"
+              },
+              "schema": {
+                "const": "overlay/v1",
+                "type": "string"
+              },
+              "stage": {
+                "$ref": "#/components/schemas/Stage"
+              }
+            },
+            "required": [
+              "schema",
+              "local_id",
+              "stage"
+            ],
+            "type": "object"
           }
         ]
       },
       "Item": {
         "maxLength": 32,
         "type": "string"
+      },
+      "Layer": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_sha256": {
+            "description": "Reference to an asset already available to the host.",
+            "pattern": "^[a-f0-9]{64}$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "component": {
+            "description": "Key of a component already approved by the host.",
+            "pattern": "^[a-z][a-z0-9-]{0,63}$",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[a-z][a-z0-9-]{0,63}$",
+            "type": "string"
+          },
+          "text": {
+            "description": "Plain text. A host must render this as text.",
+            "maxLength": 512,
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "component"
+        ],
+        "type": "object"
       },
       "Record": {
         "additionalProperties": false,
@@ -779,7 +955,28 @@
           "revision",
           "document"
         ],
-        "title": "Record",
+        "type": "object"
+      },
+      "Scene": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^[a-z][a-z0-9-]{0,63}$",
+            "type": "string"
+          },
+          "layers": {
+            "items": {
+              "$ref": "#/components/schemas/Layer"
+            },
+            "maxItems": 32,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "layers"
+        ],
         "type": "object"
       },
       "Snapshot": {
@@ -801,6 +998,44 @@
         "required": [
           "owner",
           "records"
+        ],
+        "type": "object"
+      },
+      "Stage": {
+        "additionalProperties": false,
+        "properties": {
+          "height": {
+            "format": "uint16",
+            "maximum": 16384,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "scenes": {
+            "items": {
+              "$ref": "#/components/schemas/Scene"
+            },
+            "maxItems": 16,
+            "minItems": 1,
+            "type": "array"
+          },
+          "version": {
+            "format": "uint8",
+            "maximum": 1,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "width": {
+            "format": "uint16",
+            "maximum": 16384,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "width",
+          "height",
+          "scenes"
         ],
         "type": "object"
       },
@@ -856,7 +1091,6 @@
           "snapshot",
           "mac"
         ],
-        "title": "Backup",
         "type": "object"
       },
       "Release": {
@@ -932,6 +1166,33 @@
           "review"
         ],
         "title": "Listing",
+        "type": "object"
+      },
+      "Restore": {
+        "additionalProperties": false,
+        "properties": {
+          "backup": {
+            "$ref": "#/components/schemas/Backup"
+          },
+          "expected_revision": {
+            "format": "uint64",
+            "maximum": 9007199254740990,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "source_revision": {
+            "format": "uint64",
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "source_revision",
+          "expected_revision",
+          "backup"
+        ],
+        "title": "Restore",
         "type": "object"
       },
       "Write": {

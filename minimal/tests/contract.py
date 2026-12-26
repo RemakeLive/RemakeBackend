@@ -28,19 +28,42 @@ docs = [
     dict(schema="note/v1", text="Rehearsal"),
     dict(schema="task/v1", title="Check microphone", done=False),
 ]
+overlay = dict(
+    id="reveal-live",
+    revision=1,
+    document=dict(
+        schema="overlay/v1",
+        local_id="reveal-live",
+        stage=dict(
+            version=1,
+            width=1280,
+            height=720,
+            scenes=[
+                dict(id="live", layers=[dict(id="title", component="label", text="Winner")])
+            ],
+        ),
+    ),
+)
 records = [
     dict(id=id_, revision=1, document=doc)
     for id_, doc in zip(["desktop", "clock", "counter", "ideas", "check"], docs)
 ]
-snapshot = dict(owner="alice", records=records)
-data = (
-    b"minimal-cloud/backup/v2\0" + json.dumps(snapshot, separators=(",", ":")).encode()
-)
-backup = dict(
-    schema="backup/v2",
-    snapshot=snapshot,
-    mac=hmac.digest(bytes(range(32)), data, "sha256").hex(),
-)
+
+
+def sign_example(records):
+    snapshot = dict(owner="alice", records=records)
+    data = (
+        b"minimal-cloud/backup/v2\0"
+        + json.dumps(snapshot, separators=(",", ":")).encode()
+    )
+    return dict(
+        schema="backup/v2",
+        snapshot=snapshot,
+        mac=hmac.digest(bytes(range(32)), data, "sha256").hex(),
+    )
+
+
+backup = sign_example(records)
 
 
 def ref(name):
@@ -112,6 +135,16 @@ paths = {
             result=(ref("Record"), records[1]),
             body=(ref("Write"), dict(expected_revision=0, document=docs[1])),
             errors=[400, 409, 413, 415, 422],
+        ),
+        "post": op(
+            "restoreDocument",
+            "After owner confirmation, restore the matching record and source revision from an intact owned backup. Compare the live revision and write its successor at the same ID. 524288 bytes.",
+            result=(ref("Record"), dict(overlay, revision=3)),
+            body=(
+                ref("Restore"),
+                dict(source_revision=1, expected_revision=2, backup=sign_example([overlay])),
+            ),
+            errors=[400, 404, 409, 413, 415, 422],
         ),
         "delete": dict(
             op(
@@ -205,7 +238,7 @@ spec = dict(
     openapi="3.1.0",
     info=dict(
         title="Remake minimal local API",
-        version="1.1.0",
+        version="1.2.0",
         description="Native clients only. Private local mode requires no credentials and rejects Authorization. Automation requires a 64-hex bearer. Hosted requires the opaque session bearer. /v1/session exists only in hosted mode. Treat errors as status only. No secrets in documents. Text excludes NUL. Notes and task titles require non-whitespace. Versions use SemVer. Integers must use integer JSON syntax. IDs must be unique per owner.",
     ),
     security=[{"bearer": []}, {}],

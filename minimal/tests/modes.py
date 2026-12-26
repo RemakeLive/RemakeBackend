@@ -39,12 +39,94 @@ def fresh():
     return tmp, pathlib.Path(tmp.name) / "store"
 
 
+def overlay():
+    return dict(
+        schema="overlay/v1",
+        local_id="Reveal_2026",
+        stage=dict(
+            version=1,
+            width=1280,
+            height=720,
+            scenes=[
+                dict(
+                    id="live",
+                    layers=[
+                        dict(id="title", component="label", text="Winner"),
+                        dict(id="badge", component="image", asset_sha256="a" * 64),
+                    ],
+                )
+            ],
+        ),
+    )
+
+
+def overlay_roundtrip(test, call, owner, other=None):
+    path = "documents/reveal"
+    document = overlay()
+    stage = document["stage"]
+    scene = stage["scenes"][0]
+    label = scene["layers"][0]
+    for invalid in (
+        dict(document, local_id="../reveal"),
+        dict(document, stage=dict(stage, version=2)),
+        dict(document, stage=dict(stage, scenes=[])),
+        dict(document, stage=dict(stage, scenes=[dict(scene, layers=[])])),
+        dict(document, stage=dict(stage, scenes=[scene, scene])),
+        dict(document, stage=dict(stage, scenes=[dict(scene, layers=[label, label])])),
+        dict(document, stage=dict(stage, scenes=[dict(scene, layers=[
+            dict(label, asset_sha256="https://example.invalid/image.png")
+        ])])),
+        dict(document, stage=dict(stage, scenes=[dict(scene, layers=[
+            dict(label, source="<script></script>")
+        ])])),
+    ):
+        call(owner, "PUT", path, 422, write(invalid))
+    test.assertEqual(call(owner, "GET", "documents", 200), [])
+    first = call(owner, "PUT", path, 200, write(document))
+    backup = call(owner, "GET", "backup", 200)
+    test.assertEqual(backup["snapshot"]["records"], [first])
+    call(owner, "PUT", path, 409, write(dict(document, local_id="Different"), first["revision"]))
+    next_doc = dict(document, stage=dict(stage, width=1920))
+    current = call(owner, "PUT", path, 200, write(next_doc, first["revision"]))
+    unrelated = call(owner, "PUT", "documents/other", 200, write(DOC))
+    request = dict(
+        source_revision=first["revision"], expected_revision=current["revision"], backup=backup
+    )
+    if other is not None:
+        call(None, "POST", path, 401, request)
+        test.assertEqual(call(other, "GET", "documents", 200), [])
+        call(other, "GET", path, 404)
+        call(other, "DELETE", f"{path}?expected_revision={current['revision']}", 404)
+        call(other, "POST", path, 422, request)
+        call(other, "PUT", path, 200, write(next_doc))
+        call(other, "POST", path, 422, request)
+        test.assertEqual(call(other, "GET", path, 200)["document"], next_doc)
+    call(owner, "POST", path, 422, dict(request, source_revision=0))
+    call(owner, "POST", path, 404, dict(request, source_revision=99))
+    call(owner, "POST", path, 422, dict(request, backup=dict(backup, mac="0" * 64)))
+    restored = call(owner, "POST", path, 200, request)
+    test.assertEqual(restored, dict(first, revision=current["revision"] + 1))
+    call(owner, "POST", path, 409, request)
+    test.assertEqual(call(owner, "GET", path, 200), restored)
+    again = call(owner, "POST", path, 200, dict(request, expected_revision=restored["revision"]))
+    test.assertEqual(again, dict(restored, revision=restored["revision"] + 1))
+    test.assertEqual(call(owner, "GET", "documents", 200), [again, unrelated])
+    call(owner, "DELETE", f"{path}?expected_revision={again['revision']}", 204)
+    call(owner, "GET", path, 404)
+    call(owner, "POST", path, 404, dict(request, expected_revision=again["revision"]))
+    test.assertEqual(call(owner, "GET", "documents", 200), [unrelated])
+
+
 class Local(unittest.TestCase):
     def setUp(self):
         folder, self.root = fresh()
         self.addCleanup(folder.cleanup)
         self.cfg = json.loads(cli("config", "local"))
         cli("init", self.root, "local", data=self.cfg)
+
+    def test_overlay_recovery(self):
+        with server(self.cfg, self.root) as call:
+            overlay_roundtrip(self, call, None)
 
     def test_private_boundary_and_binding(self):
         cli("check", self.root, data=self.cfg)
@@ -137,6 +219,17 @@ class Hosted(unittest.TestCase):
         cli("init", self.root, "hosted", data=self.cfg)
         cli("check", self.root, data=self.cfg)
         cli("migrate", self.root, data=self.cfg)
+
+    def test_overlay_recovery(self):
+        users = [
+            dict(email=name + "@example.invalid", password=secrets.token_hex(24))
+            for name in ("one", "two")
+        ]
+        for user in users:
+            cli("user-add", self.root, data=dict(config=self.cfg, credentials=user))
+        with server(self.cfg, self.root) as call:
+            tokens = [call(None, "POST", "session", 200, user)["token"] for user in users]
+            overlay_roundtrip(self, call, *tokens)
 
     def test_unicode_password_and_partial_cleanup(self):
         credentials = dict(email="operator@example.invalid", password="é" * 11)

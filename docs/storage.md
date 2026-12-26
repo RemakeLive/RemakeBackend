@@ -56,4 +56,6 @@ Local and hosted profiles derive owner keys using HMAC-SHA256 and stable IDs. Ho
 
 Restore preserves record IDs, order, kinds and revisions. It requires a never-used destination for that owner. Other accounts may exist. Existing records or deletion history produce 409. Never replay pending writes from an old instance onto a restored instance. Stale queues must be reconciled by the client. The service accepts an authentic historical export on a fresh destination and cannot prove freshness. No merge, automatic mirror, backup retention or point-in-time recovery is provided.
 
+For an active workspace, the [document restore API](../minimal/README.md#overlay-recovery) accepts the same signed backup format and copies one selected record's content into a new revision at its live ID. The native client retains checkpoints privately and confirms the rollback with the owner. The existing SQLite and libSQL schema applies to both workflows.
+
 A failed integrity check on stored data returns 500 and blocks writes for that owner. Preserve the directory, check the configured owner and key, then restore a verified export to another directory. Do not edit SQLite rows manually. Keep the database volume, operator keys, exports and review policy separately protected. The local trust model assumes the OS account and operator are trusted.
