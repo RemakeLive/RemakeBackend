@@ -234,7 +234,7 @@ class Hosted(unittest.TestCase):
             overlay_roundtrip(self, call, *tokens)
 
     def test_unicode_password_and_partial_cleanup(self):
-        credentials = dict(email="operator@example.invalid", password="é" * 11)
+        credentials = dict(email="operator@example.invalid", password="é" * 7)
         request = dict(config=self.cfg, credentials=credentials)
         cli("user-add", self.root, data=request, ok=False)
         file = self.root / "minimal-v4.sqlite3"
@@ -244,7 +244,7 @@ class Hosted(unittest.TestCase):
             db.execute(
                 "CREATE TRIGGER cleanup_failure BEFORE DELETE ON session BEGIN SELECT RAISE(ABORT,'test cleanup failure'); END"
             )
-        credentials["password"] = "é" * 12
+        credentials["password"] = "é" * 8
         result = subprocess.run(
             [BIN, "user-add", self.root],
             input=json.dumps(request).encode(),

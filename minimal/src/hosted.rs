@@ -98,9 +98,8 @@ impl Hosted {
         })
     }
     async fn signup(&self, input: Credentials) -> Result<better_auth::AuthResult, AuthError> {
-        if !(12..=128).contains(&input.password.chars().count()) {
-            return Err(AuthError::InvalidRequest("invalid password length".into()));
-        }
+        // Keep operator provisioning and opt-in registration on Better Auth's
+        // shared password policy for new credentials.
         self.auth
             .sign_up(
                 SignUpInput {

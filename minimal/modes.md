@@ -24,7 +24,7 @@ A directory selects the existing file-backed store. Only hosted accepts a remote
 
 ## Run hosted on loopback
 
-Use an empty directory and a dedicated account on a trusted host. The pinned [Rust Better Auth implementation](https://github.com/RemakeLive/better-auth-rs/tree/a2bfb5d8a06e28cfb9bd09c40925a0470078586c) owns password hashing, user IDs, credential verification, session expiry and revocation. The operator approves membership. There is no public registration, browser cookie transport, password reset or email delivery.
+Use an empty directory and a dedicated account on a trusted host. The pinned [Rust Better Auth implementation](https://github.com/RemakeLive/better-auth-rs/tree/a2bfb5d8a06e28cfb9bd09c40925a0470078586c) owns the password policy, hashing, user IDs, credential verification, session expiry and revocation. The operator approves membership by default. This service exposes no password change or reset endpoints, email delivery or browser cookie transport.
 
 ```sh
 make build MODE=hosted
@@ -42,12 +42,12 @@ print("Approved email:",file=sys.stderr)
 with open("/dev/tty") as tty:
     email = tty.readline().strip()
 print(json.dumps(dict(config=config, credentials=dict(email=email,
-    password=getpass.getpass("New password (12 to 128 characters): ")))))
+    password=getpass.getpass("New password (8 to 128 characters): ")))))
 PY
 "$bin" serve .hosted/store < .hosted/config.json
 ```
 
-When provisioning, enter the approved email, then a unique password at the hidden prompt. Use 12 to 128 Unicode scalar values. Each accented letter written as a single code point counts once. Combining marks count separately.
+When provisioning, enter the approved email, then a unique password at the hidden prompt. Both `user-add` and opt-in `POST /v1/register` accept 8 to 128 Unicode scalar values. Each accented letter written as a single code point counts once. Combining marks count separately.
 
 On success, user-add confirms revocation of the signup session and prints the stable owner ID. **Exit code 2** means the account was created but session revocation could not be confirmed. The CLI reports the owner ID on stderr and leaves stdout empty. Do not repeat user-add. Keep enrollment offline, investigate the identity store and confirm revocation or expiry before opening access. A process interruption can leave the outcome unknown. Check the identity store before retrying. Signing in can identify the account but does not revoke earlier sessions.
 

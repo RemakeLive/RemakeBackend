@@ -10,6 +10,7 @@ Select the [profile](modes.md) explicitly. The private local owner sends no Auth
 
 | Request | Success | Client behavior |
 |---|---|---|
+| POST /v1/register | 200 SignedIn | Hosted only, disabled by default (404). When enabled, submit email and a new password of 8 to 128 Unicode scalar values. |
 | GET /v1/documents | 200 Record[] | All live records for this owner in insertion order. Empty means []. |
 | GET /v1/documents/{id} | 200 Record | Missing or another owner's record returns 404. |
 | PUT /v1/documents/{id} | 200 Record | Use expected_revision 0 to create, or the observed positive revision to update. Body limit 8 KiB. |

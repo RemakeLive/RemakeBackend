@@ -1153,7 +1153,7 @@
     "/v1/register": {
       "post": {
         "operationId": "register",
-        "description": "Hosted only with allow_registration enabled. Create an account and sign in. Use 12 to 128 Unicode scalar values for the password.",
+        "description": "Hosted only with allow_registration enabled. Create an account and sign in. Use 8 to 128 Unicode scalar values for the password.",
         "responses": {
           "200": {
             "description": "Success",
@@ -1206,7 +1206,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Credentials"
+                "$ref": "#/components/schemas/RegistrationCredentials"
               },
               "example": {
                 "email": "demo@example.invalid",
@@ -1859,6 +1859,25 @@
           "password": {
             "type": "string",
             "writeOnly": true
+          }
+        }
+      },
+      "RegistrationCredentials": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "email",
+          "password"
+        ],
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string",
+            "writeOnly": true,
+            "minLength": 8,
+            "maxLength": 128
           }
         }
       },
