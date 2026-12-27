@@ -14,7 +14,19 @@ assert "Ran 8 tests" in sessions and "\nOK\n" in sessions
 for path, operations in spec["paths"].items():
     for method, operation in operations.items():
         # These recorded traces predate document restore. The live mode suite tests it.
-        if method == "parameters" or operation["operationId"] == "restoreDocument":
+        if method == "parameters" or operation["operationId"] in {
+            "restoreDocument",
+            "listCapabilities",
+            "liveRelay",
+            "listOverlayTokens",
+            "issueOverlayToken",
+            "rotateOverlayToken",
+            "revokeOverlayToken",
+            "publishOverlayEvent",
+            "overlayDocument",
+            "overlayEvents",
+            "overlayPlayer",
+        }:
             continue
         (success,) = [s for s in operation["responses"] if s.startswith("2")]
         pattern = path.removeprefix("/v1/").replace("{id}", "[a-z0-9-]+")

@@ -20,6 +20,7 @@ mod access;
 mod cli;
 #[cfg(feature = "hosted")]
 mod hosted;
+mod relay;
 #[cfg(feature = "hosted")]
 mod remote;
 use access::*;
@@ -79,6 +80,8 @@ struct App {
     db: Arc<Mutex<storage::Db>>,
     catalog: Arc<Vec<Listing>>,
     pin: Option<String>,
+    relay: relay::Relay,
+    live_relay_origin: String,
 }
 
 async fn authenticate(
@@ -245,7 +248,7 @@ async fn import(
     .await
 }
 
-async fn catalog_list(State(app): State<App>) -> Result<Json<Vec<Listing>>, Code> {
+async fn catalog_list(State(app): State<App>, req: Request) -> Result<Json<Vec<Listing>>, Code> {
     // A withdrawal must also invalidate already running processes.
     if let Some(pin) = app.pin {
         let bytes = storage::catalog(&mut *app.db.lock().await)
@@ -255,7 +258,51 @@ async fn catalog_list(State(app): State<App>) -> Result<Json<Vec<Listing>>, Code
             return Err(Code::SERVICE_UNAVAILABLE);
         }
     }
-    Ok(Json((*app.catalog).clone()))
+    let web = req.headers().contains_key(header::ORIGIN);
+    let target = req.uri().query().and_then(|query| {
+        query
+            .split('&')
+            .find_map(|pair| pair.strip_prefix("target="))
+    });
+    if target.is_some_and(|value| !matches!(value, "web" | "desktop")) {
+        return Err(Code::BAD_REQUEST);
+    }
+    Ok(Json(
+        app.catalog
+            .iter()
+            .filter(|listing| match target {
+                Some("web") => listing.web,
+                Some("desktop") => listing.targets.iter().any(|value| value == "desktop"),
+                _ => true,
+            })
+            .map(|listing| listing.for_client(web))
+            .collect(),
+    ))
+}
+
+async fn capabilities(req: Request) -> Json<serde_json::Value> {
+    let web = req.headers().contains_key(header::ORIGIN);
+    Json(serde_json::json!({
+        "client": if web { "web" } else { "native" },
+        "plugin_execution": false,
+        "plugin_distribution": false,
+        "plugin_selection": "intent",
+        "targets": ["web", "desktop"],
+    }))
+}
+
+async fn live_config(State(app): State<App>) -> Json<serde_json::Value> {
+    Json(serde_json::json!({
+        "origin": app.live_relay_origin,
+        "health": format!("{}/healthz", app.live_relay_origin),
+        "transport": "external",
+        "overlay_relay": {
+            "transport": "sse",
+            "player": "/overlay/{token}",
+            "document": "/v1/overlay-access/{token}",
+            "events": "/v1/overlay-access/{token}/events",
+        }
+    }))
 }
 
 type ResultBox<T> = Result<T, Box<dyn std::error::Error>>;
@@ -273,7 +320,7 @@ fn read_bounded(reader: impl Read, limit: u64) -> ResultBox<Vec<u8>> {
     Ok(bytes)
 }
 
-async fn serve(state: App, port: u16, host: Option<String>) -> ResultBox<()> {
+async fn serve(state: App, port: u16, host: Option<String>, state_web: WebPolicy) -> ResultBox<()> {
     let router = Router::new()
         .route(
             "/v1/documents/{id}",
@@ -286,9 +333,33 @@ async fn serve(state: App, port: u16, host: Option<String>) -> ResultBox<()> {
         .route("/v1/documents", get(list))
         .route("/v1/backup", get(export).post(import))
         .route("/v1/catalog", get(catalog_list))
+        .route("/v1/capabilities", get(capabilities))
+        .route("/v1/live", get(live_config))
+        .route(
+            "/v1/overlays/{id}/tokens",
+            get(relay::list_tokens).post(relay::issue),
+        )
+        .route(
+            "/v1/overlays/{id}/tokens/{token_id}/rotate",
+            axum::routing::post(relay::rotate),
+        )
+        .route(
+            "/v1/overlays/{id}/tokens/{token_id}",
+            axum::routing::delete(relay::revoke),
+        )
+        .route(
+            "/v1/overlays/{id}/events",
+            axum::routing::post(relay::publish),
+        )
         .layer(DefaultBodyLimit::max(RECOVERY_BODY_LIMIT))
         .layer(middleware::from_fn_with_state(state.clone(), authenticate))
         .with_state(state.clone());
+    let public_overlay = Router::new()
+        .route("/overlay/{token}", get(relay::player))
+        .route("/v1/overlay-access/{token}", get(relay::document))
+        .route("/v1/overlay-access/{token}/events", get(relay::events))
+        .with_state(state.clone());
+    let router = router.merge(public_overlay);
     #[cfg(feature = "hosted")]
     let router = match &*state.store {
         Identity::Hosted(h) => {
@@ -308,7 +379,11 @@ async fn serve(state: App, port: u16, host: Option<String>) -> ResultBox<()> {
     let addr = socket.local_addr()?;
     let public = host.is_some();
     let router = router.layer(middleware::from_fn_with_state(
-        (host.unwrap_or_else(|| addr.to_string()), public),
+        Gate {
+            host: host.unwrap_or_else(|| addr.to_string()),
+            public,
+            web: state_web.clone(),
+        },
         boundary,
     ));
     println!("{addr}");

@@ -12,6 +12,7 @@ test: build
 	cd minimal && python3 tests/contract.py
 	cd minimal && python3 tests/entry.py
 	cd minimal && python3 tests/modes.py $(MODE)
+	cd minimal && python3 tests/web.py $(MODE)
 check: test
 	cd minimal && cargo fmt --check
 	cd minimal && cargo clippy --locked$(if $(FLAGS), $(FLAGS)) --all-targets -- -D warnings

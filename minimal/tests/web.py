@@ -1,0 +1,374 @@
+"""Web origin, overlay relay and catalog capability checks on a disposable instance."""
+
+import hashlib
+import http.client
+import json
+import pathlib
+import secrets
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import unittest
+from contextlib import contextmanager
+
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from entry import BIN, DOC, config, write
+from modes import cli, overlay
+
+WEB = "https://remakelive.github.io"
+EVIL = "https://evil.example"
+
+
+def browser(origin=WEB, **extra):
+    headers = {
+        "Origin": origin,
+        "Referer": origin + "/TikTools-app/",
+        "Sec-Fetch-Site": "cross-site",
+        "Sec-Fetch-Mode": "cors",
+        "Sec-Fetch-Dest": "empty",
+    }
+    headers.update(extra)
+    return headers
+
+
+@contextmanager
+def running(settings, root):
+    with subprocess.Popen(
+        [BIN, "serve", root], stdin=subprocess.PIPE, stdout=subprocess.PIPE
+    ) as process:
+        try:
+            process.stdin.write(json.dumps(settings).encode())
+            process.stdin.close()
+            host, port = process.stdout.readline().decode().strip().split(":")
+            assert host == "127.0.0.1"
+
+            def request(token, method, path, status, data=None, extra=None, raw=False):
+                client = http.client.HTTPConnection(host, int(port), timeout=15)
+                headers = {"Content-Type": "application/json", **(extra or {})}
+                if token:
+                    headers["Authorization"] = "Bearer " + token
+                body = None if data is None else (
+                    data if isinstance(data, bytes) else json.dumps(data)
+                )
+                url = path if path.startswith("/") else "/v1/" + path
+                client.request(method, url, body, headers)
+                try:
+                    response = client.getresponse()
+                    payload = response.read()
+                    headers_out = {k.lower(): v for k, v in response.getheaders()}
+                finally:
+                    client.close()
+                if response.status not in (
+                    status if isinstance(status, tuple) else (status,)
+                ):
+                    raise AssertionError((method, path, response.status, status, payload[:200]))
+                if raw:
+                    return response.status, headers_out, payload
+                if response.status == 200 and payload:
+                    return json.loads(payload)
+                return None
+
+            request.host = host
+            request.port = int(port)
+            yield request
+        finally:
+            process.terminate()
+            process.wait(timeout=3)
+
+
+def sse_collect(host, port, path, bucket, stop, last_id=None):
+    client = http.client.HTTPConnection(host, port, timeout=20)
+    headers = {"Accept": "text/event-stream"}
+    if last_id is not None:
+        headers["Last-Event-ID"] = str(last_id)
+    client.request("GET", path, headers=headers)
+    response = client.getresponse()
+    bucket["status"] = response.status
+    if response.status != 200:
+        bucket["body"] = response.read()
+        client.close()
+        return
+    data = b""
+    try:
+        while not stop.is_set():
+            try:
+                chunk = response.read(1)
+            except (http.client.IncompleteRead, ValueError, OSError):
+                break
+            if not chunk:
+                break
+            data += chunk
+            while b"\n\n" in data:
+                frame, data = data.split(b"\n\n", 1)
+                bucket.setdefault("frames", []).append(frame.decode())
+    finally:
+        client.close()
+
+
+def wait_for(bucket, predicate, timeout=5):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if predicate(bucket):
+            return
+        time.sleep(0.05)
+    raise AssertionError(bucket)
+
+
+class LocalWeb(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = pathlib.Path(folder.name) / "store"
+        self.cfg = json.loads(cli("config", "local"))
+        cli("init", self.root, "local", data=self.cfg)
+
+    def test_native_clients_still_reject_unlisted_browser_headers(self):
+        with running(self.cfg, self.root) as call:
+            call(None, "GET", "documents", 200)
+            call(None, "GET", "documents", 403, extra={"Origin": EVIL})
+            call(None, "GET", "documents", 403, extra={"Sec-Fetch-Site": "same-origin"})
+            call(None, "GET", "documents", 403, extra={"Cookie": "session=unused"})
+
+    def test_allowlisted_origin_cors_and_documents(self):
+        cfg = dict(self.cfg, web_origins=[WEB])
+        with running(cfg, self.root) as call:
+            status, headers, _ = call(
+                None, "OPTIONS", "documents", 204, extra=browser(), raw=True
+            )
+            self.assertEqual(status, 204)
+            self.assertEqual(headers["access-control-allow-origin"], WEB)
+            self.assertIn("authorization", headers["access-control-allow-headers"])
+            listed = call(None, "GET", "documents", 200, extra=browser())
+            self.assertEqual(listed, [])
+            call(None, "PUT", "documents/desktop", 200, write(DOC), extra=browser())
+            self.assertEqual(
+                call(None, "GET", "documents", 200, extra=browser())[0]["document"], DOC
+            )
+            call(None, "GET", "documents", 403, extra=browser(EVIL))
+            call(None, "GET", "documents", 401, extra=browser(**{"Authorization": "Bearer deadbeef"}))
+
+    def test_dev_profile_allows_localhost(self):
+        cfg = dict(self.cfg, web_dev=True)
+        with running(cfg, self.root) as call:
+            call(None, "GET", "documents", 200, extra=browser("http://localhost:5173"))
+            call(None, "GET", "documents", 403, extra=browser(EVIL))
+
+    def test_overlay_relay_token_reconnect_and_revocation(self):
+        cfg = dict(self.cfg, web_origins=[WEB])
+        with running(cfg, self.root) as call:
+            call(None, "PUT", "documents/reveal", 200, write(overlay()), extra=browser())
+            issued = call(
+                None,
+                "POST",
+                "overlays/reveal/tokens",
+                200,
+                dict(scene="live"),
+                extra=browser(),
+            )
+            token = issued["token"]
+            document = call(None, "GET", f"/v1/overlay-access/{token}", 200)
+            self.assertEqual(document["document"]["schema"], "overlay/v1")
+            player = call(None, "GET", f"/overlay/{token}", 200, raw=True)
+            self.assertIn(b"EventSource", player[2])
+            self.assertIn(token.encode(), player[2])
+            call(None, "GET", "/v1/overlay-access/" + "0" * 64, 401)
+            call(None, "GET", "/overlay/" + "0" * 64, 401)
+
+            bucket = {}
+            stop = threading.Event()
+            worker = threading.Thread(
+                target=sse_collect,
+                args=(call.host, call.port, issued["events_path"], bucket, stop),
+            )
+            worker.start()
+            wait_for(bucket, lambda item: item.get("status") == 200)
+            call(
+                None,
+                "POST",
+                "overlays/reveal/events",
+                204,
+                dict(kind="test", text="Test"),
+                extra=browser(),
+            )
+            wait_for(
+                bucket,
+                lambda item: any("event: alert" in frame and "Test" in frame for frame in item.get("frames", [])),
+            )
+            stop.set()
+            worker.join(timeout=3)
+
+            replay = {}
+            stop_replay = threading.Event()
+            reconnect = threading.Thread(
+                target=sse_collect,
+                args=(
+                    call.host,
+                    call.port,
+                    issued["events_path"],
+                    replay,
+                    stop_replay,
+                    0,
+                ),
+            )
+            reconnect.start()
+            wait_for(replay, lambda item: item.get("status") == 200)
+            call(
+                None,
+                "POST",
+                "overlays/reveal/events",
+                204,
+                dict(kind="test", text="Again"),
+                extra=browser(),
+            )
+            wait_for(
+                replay,
+                lambda item: any("Again" in frame for frame in item.get("frames", [])),
+            )
+            stop_replay.set()
+            reconnect.join(timeout=3)
+
+            rotated = call(
+                None,
+                "POST",
+                f"overlays/reveal/tokens/{issued['id']}/rotate",
+                200,
+                extra=browser(),
+            )
+            call(None, "GET", f"/v1/overlay-access/{token}", 401)
+            call(None, "GET", f"/v1/overlay-access/{rotated['token']}", 200)
+            call(
+                None,
+                "DELETE",
+                f"overlays/reveal/tokens/{rotated['id']}",
+                204,
+                extra=browser(),
+            )
+            call(None, "GET", f"/v1/overlay-access/{rotated['token']}", 401)
+            denied = {}
+            stop_denied = threading.Event()
+            sse_collect(
+                call.host,
+                call.port,
+                f"/v1/overlay-access/{rotated['token']}/events",
+                denied,
+                stop_denied,
+            )
+            self.assertEqual(denied["status"], 401)
+
+    def test_catalog_targets_live_metadata_and_portable_selection(self):
+        key = Ed25519PrivateKey.generate()
+        cfg = dict(
+            self.cfg,
+            web_origins=[WEB],
+            publishers={"fixture": key.public_key().public_bytes_raw().hex()},
+        )
+
+        def signed(plugin, targets=None):
+            release = dict(
+                publisher="fixture",
+                plugin=plugin,
+                version=[1, 0, 0],
+                commit="a" * 40,
+                sha256=hashlib.sha256(plugin.encode()).hexdigest(),
+            )
+            review = dict(
+                release=release,
+                signature=key.sign(
+                    b"minimal-cloud/release/v1\0"
+                    + json.dumps(release, separators=(",", ":")).encode()
+                ).hex(),
+                approved=True,
+            )
+            if targets is not None:
+                review["targets"] = targets
+            return review
+
+        pin = cli(
+            "review",
+            self.root,
+            data=dict(publishers=cfg["publishers"], reviews=[signed("stage", ["web"]), signed("hotkeys")]),
+        ).decode().strip()
+        cfg["catalog_sha256"] = pin
+        with running(cfg, self.root) as call:
+            native = call(None, "GET", "catalog", 200)
+            web = call(None, "GET", "catalog?target=web", 200, extra=browser())
+            desktop = call(None, "GET", "catalog?target=desktop", 200)
+            self.assertEqual({item["review"]["release"]["plugin"] for item in native}, {"stage", "hotkeys"})
+            self.assertEqual([item["review"]["release"]["plugin"] for item in web], ["stage"])
+            self.assertTrue(all(item["web"] is (item["review"]["release"]["plugin"] == "stage") for item in native))
+            self.assertTrue(web[0]["artifact"].startswith("https://github.com/fixture/stage/"))
+            hotkeys = next(item for item in call(None, "GET", "catalog", 200, extra=browser()) if item["review"]["release"]["plugin"] == "hotkeys")
+            self.assertEqual(hotkeys["artifact"], "")
+            self.assertEqual(hotkeys["targets"], ["desktop"])
+            self.assertEqual({item["review"]["release"]["plugin"] for item in desktop}, {"hotkeys"})
+            caps = call(None, "GET", "capabilities", 200, extra=browser())
+            self.assertEqual(caps["client"], "web")
+            self.assertFalse(caps["plugin_execution"])
+            self.assertFalse(caps["plugin_distribution"])
+            self.assertEqual(caps["plugin_selection"], "intent")
+            live = call(None, "GET", "live", 200, extra=browser())
+            self.assertEqual(live["origin"], "https://live.remakelive.stream")
+            self.assertEqual(live["transport"], "external")
+            selection = dict(
+                schema="plugin-selection/v1",
+                plugin_id="acme.hotkeys",
+                version="1.0.0",
+                enabled=True,
+            )
+            saved = call(None, "PUT", "documents/hotkeys", 200, write(selection), extra=browser())
+            self.assertEqual(saved["document"], selection)
+            call(None, "GET", "providers", 404, extra=browser())
+
+
+class HostedWeb(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = pathlib.Path(folder.name) / "store"
+        self.cfg = json.loads(cli("config", "hosted"))
+        cli("init", self.root, "hosted", data=self.cfg)
+        self.user = dict(email="web@example.invalid", password=secrets.token_hex(24))
+        cli("user-add", self.root, data=dict(config=self.cfg, credentials=self.user))
+
+    def test_web_login_documents_and_live_sync(self):
+        cfg = dict(self.cfg, web_origins=[WEB], live_relay_origin="https://live.remakelive.stream")
+        with running(cfg, self.root) as call:
+            call(None, "POST", "session", 403, self.user, extra=browser(EVIL))
+            session = call(None, "POST", "session", 200, self.user, extra=browser())
+            self.assertEqual(call(session["token"], "GET", "session", 200, extra=browser())["owner"], session["owner"])
+            self.assertEqual(call(session["token"], "GET", "documents", 200, extra=browser()), [])
+            call(None, "GET", "documents", 401, extra=browser())
+            call(session["token"], "PUT", "documents/desktop", 200, write(DOC), extra=browser())
+            live = call(session["token"], "GET", "live", 200, extra=browser())
+            self.assertEqual(live["origin"], "https://live.remakelive.stream")
+            selection = dict(
+                schema="plugin-selection/v1",
+                plugin_id="acme.stage",
+                version="1.0.0",
+                enabled=True,
+            )
+            call(session["token"], "PUT", "documents/stage", 200, write(selection), extra=browser())
+            call(session["token"], "PUT", "documents/reveal", 200, write(overlay()), extra=browser())
+            call(None, "PUT", "documents/reveal", 401, write(overlay()), extra=browser())
+            issued = call(
+                session["token"],
+                "POST",
+                "overlays/reveal/tokens",
+                200,
+                dict(scene="live"),
+                extra=browser(),
+            )
+            self.assertEqual(
+                call(None, "GET", issued["document_path"], 200)["document"]["schema"],
+                "overlay/v1",
+            )
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["sqlite"]:
+        unittest.main(argv=sys.argv[:1], defaultTest="LocalWeb", verbosity=2)
+    else:
+        assert sys.argv[1:] == ["hosted"]
+        unittest.main(argv=sys.argv[:1], verbosity=2)

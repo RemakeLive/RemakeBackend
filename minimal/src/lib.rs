@@ -299,6 +299,10 @@ impl Store {
             .find(|a| bool::from(a.token_sha256.as_bytes().ct_eq(hash.as_bytes())))
             .cloned()
     }
+
+    pub fn by_owner(&self, owner: &str) -> Option<Arc<Account>> {
+        self.accounts.iter().find(|a| a.owner == owner).cloned()
+    }
 }
 
 #[cfg(test)]

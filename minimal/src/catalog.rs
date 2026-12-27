@@ -32,6 +32,9 @@ pub struct Review {
     pub release: Release,
     pub signature: String,
     pub approved: bool,
+    /// Operator-assigned runtime targets. Unsigned. Defaults to desktop-only.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub targets: Option<Vec<String>>,
 }
 
 #[derive(Serialize, JsonSchema, Clone)]
@@ -39,6 +42,26 @@ pub struct Listing {
     pub source: String,
     pub artifact: String,
     pub review: Review,
+    pub targets: Vec<String>,
+    pub web: bool,
+}
+
+pub fn targets(review: &Review) -> Option<Vec<String>> {
+    let values = review
+        .targets
+        .clone()
+        .unwrap_or_else(|| vec!["desktop".into()]);
+    if values.is_empty() || values.len() > 2 {
+        return None;
+    }
+    let mut seen = std::collections::HashSet::new();
+    if values
+        .iter()
+        .any(|value| !matches!(value.as_str(), "web" | "desktop") || !seen.insert(value))
+    {
+        return None;
+    }
+    Some(values)
 }
 
 impl Review {
@@ -65,17 +88,29 @@ impl Review {
         signature::UnparsedPublicKey::new(&signature::ED25519, pinned_key)
             .verify(&self.signed_bytes(), &hex::decode(&self.signature).ok()?)
             .ok()?;
+        let targets = targets(self)?;
         let repo = format!("https://github.com/{}/{}", r.publisher, r.plugin);
         let [a, b, c] = r.version;
         Some(Listing {
             source: format!("{repo}/tree/{}", r.commit),
             artifact: format!("{repo}/releases/download/v{a}.{b}.{c}/{}.plugin", r.plugin),
             review: self.clone(),
+            web: targets.iter().any(|target| target == "web"),
+            targets,
         })
     }
 }
 
 impl Listing {
+    /// Web sessions receive metadata only. Native artifact URLs stay desktop-only.
+    pub fn for_client(&self, web_session: bool) -> Listing {
+        let mut listing = self.clone();
+        if web_session && !listing.web {
+            listing.artifact.clear();
+        }
+        listing
+    }
+
     pub fn matches(&self, bytes: &[u8]) -> bool {
         hex::encode(digest::digest(&digest::SHA256, bytes)) == self.review.release.sha256
     }

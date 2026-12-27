@@ -43,12 +43,23 @@ pub struct Instance {
     pub binding: String,
     pub engine: String,
 }
+#[SQLiteTable]
+pub struct OverlayTokens {
+    #[column(primary)]
+    pub token_sha256: String,
+    pub id: String,
+    pub owner: String,
+    pub overlay_id: String,
+    pub scene: String,
+    pub revoked: i64,
+}
 #[derive(SQLiteSchema)]
 pub struct Schema {
     snapshots: Snapshots,
     deleted_revision: DeletedRevision,
     catalog: Catalog,
     instance: Instance,
+    overlay_tokens: OverlayTokens,
 }
 pub type Db = Drizzle<Schema>;
 pub const FILE: &str = "minimal-v4.sqlite3";
@@ -99,7 +110,7 @@ pub fn version(root: &Path) -> ResultBox<u32> {
     let version = u32::from_be_bytes(header[60..64].try_into()?);
     if &header[..16] != b"SQLite format 3\0"
         || &header[68..] != b"MCLD"
-        || !matches!(version, 3 | 4)
+        || !matches!(version, 3..=5)
     {
         return Err("unknown database or schema".into());
     }
@@ -158,23 +169,32 @@ pub async fn open(root: &Path, binding: Option<&str>, migrate: bool) -> ResultBo
     {
         return Err("instance mismatch".into());
     }
-    if version == 3 && !migrate {
+    if version < 5 && !migrate {
         return Err("run migrate".into());
     }
     Ok(db)
 }
 
-pub async fn finish(db: &Db, pending: bool) -> ResultBox<()> {
-    if pending {
-        run!(
-            db.conn()
-                .execute_batch(include_str!("../migrations/004.sql"))
-        )?;
+pub async fn finish(db: &Db, from_version: Option<u32>) -> ResultBox<()> {
+    if let Some(version) = from_version {
+        if version <= 3 {
+            run!(
+                db.conn()
+                    .execute_batch(include_str!("../migrations/004.sql"))
+            )?;
+        }
+        if version <= 4 {
+            run!(
+                db.conn()
+                    .execute_batch(include_str!("../migrations/005.sql"))
+            )?;
+        }
     }
     for check in [
         "SELECT owner,envelope FROM snapshots LIMIT 0",
         "SELECT owner,floor FROM deleted_revision LIMIT 0",
         "SELECT singleton,reviews FROM catalog LIMIT 0",
+        "SELECT token_sha256,id,owner,overlay_id,scene,revoked FROM overlay_tokens LIMIT 0",
     ] {
         #[cfg(feature = "sqlite")]
         db.conn().prepare(check)?;
@@ -292,4 +312,133 @@ pub async fn catalog(db: &mut Db) -> ResultBox<Vec<u8>> {
         .ok_or("missing catalog")?
         .reviews
         .into_bytes())
+}
+
+#[derive(Clone)]
+pub struct OverlayAccess {
+    pub owner: String,
+    pub overlay_id: String,
+    pub scene: String,
+    pub revoked: bool,
+}
+
+#[derive(Clone)]
+pub struct OverlayTokenRow {
+    pub id: String,
+    pub overlay_id: String,
+    pub scene: String,
+    pub revoked: bool,
+}
+
+fn token_row(row: SelectOverlayTokens) -> OverlayTokenRow {
+    OverlayTokenRow {
+        id: row.id,
+        overlay_id: row.overlay_id,
+        scene: row.scene,
+        revoked: row.revoked != 0,
+    }
+}
+
+pub async fn insert_overlay_token(
+    db: &mut Db,
+    owner: &str,
+    overlay_id: &str,
+    scene: &str,
+    id: &str,
+    token_sha256: &str,
+) -> Result<(), Code> {
+    let table = db.schema().overlay_tokens;
+    run!(
+        db.insert(table)
+            .values([InsertOverlayTokens::new(
+                token_sha256,
+                id,
+                owner,
+                overlay_id,
+                scene,
+                0
+            )])
+            .execute()
+    )
+    .map_err(|_| Code::INTERNAL_SERVER_ERROR)?;
+    Ok(())
+}
+
+pub async fn list_overlay_tokens(
+    db: &mut Db,
+    owner: &str,
+    overlay_id: &str,
+) -> Result<Vec<OverlayTokenRow>, Code> {
+    let table = db.schema().overlay_tokens;
+    let rows: Vec<SelectOverlayTokens> =
+        run!(db.select(()).from(table).all()).map_err(|_| Code::INTERNAL_SERVER_ERROR)?;
+    Ok(rows
+        .into_iter()
+        .filter(|row| row.owner == owner && row.overlay_id == overlay_id)
+        .map(token_row)
+        .collect())
+}
+
+pub async fn overlay_token_by_id(
+    db: &mut Db,
+    owner: &str,
+    id: &str,
+) -> Result<Option<OverlayTokenRow>, Code> {
+    let table = db.schema().overlay_tokens;
+    let rows: Vec<SelectOverlayTokens> =
+        run!(db.select(()).from(table).all()).map_err(|_| Code::INTERNAL_SERVER_ERROR)?;
+    Ok(rows
+        .into_iter()
+        .find(|row| row.owner == owner && row.id == id)
+        .map(token_row))
+}
+
+pub async fn revoke_overlay_token(db: &mut Db, owner: &str, id: &str) -> Result<(), Code> {
+    let table = db.schema().overlay_tokens;
+    let rows: Vec<SelectOverlayTokens> =
+        run!(db.select(()).from(table).all()).map_err(|_| Code::INTERNAL_SERVER_ERROR)?;
+    let row = rows
+        .into_iter()
+        .find(|row| row.owner == owner && row.id == id)
+        .ok_or(Code::NOT_FOUND)?;
+    run!(
+        db.delete(table)
+            .r#where(eq(table.token_sha256, row.token_sha256.as_str()))
+            .execute()
+    )
+    .map_err(|_| Code::INTERNAL_SERVER_ERROR)?;
+    run!(
+        db.insert(table)
+            .values([InsertOverlayTokens::new(
+                row.token_sha256,
+                row.id,
+                row.owner,
+                row.overlay_id,
+                row.scene,
+                1
+            )])
+            .execute()
+    )
+    .map_err(|_| Code::INTERNAL_SERVER_ERROR)?;
+    Ok(())
+}
+
+pub async fn overlay_access(
+    db: &mut Db,
+    token_sha256: &str,
+) -> Result<Option<OverlayAccess>, Code> {
+    let table = db.schema().overlay_tokens;
+    let rows: Vec<SelectOverlayTokens> = run!(
+        db.select(())
+            .from(table)
+            .r#where(eq(table.token_sha256, token_sha256))
+            .all()
+    )
+    .map_err(|_| Code::INTERNAL_SERVER_ERROR)?;
+    Ok(rows.into_iter().next().map(|row| OverlayAccess {
+        owner: row.owner,
+        overlay_id: row.overlay_id,
+        scene: row.scene,
+        revoked: row.revoked != 0,
+    }))
 }
