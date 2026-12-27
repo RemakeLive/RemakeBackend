@@ -2,13 +2,13 @@
 name = "cloud-client"
 version = "0.1.0"
 edition = "2021"
-rust-version = "1.95"
+rust-version = "1.100"
 license = "MIT"
 
 [features]
 default = []
 system-browser = ["dep:open"]
-os-keychain = ["dep:keyring-core", "dep:dbus-secret-service-keyring-store", "dep:apple-native-keyring-store", "dep:windows-native-keyring-store"]
+os-keychain = ["dep:remakelive-keyring"]
 
 [dependencies]
 cloud-contracts = { path = "../cloud-contracts" }
@@ -34,14 +34,5 @@ uuid = { workspace = true, features = ["serde"] }
 reqwest = { workspace = true, features = ["rustls"] }
 tokio = { workspace = true, features = ["macros", "rt", "net", "io-util", "time"] }
 
-[target.'cfg(target_os = "linux")'.dependencies]
-keyring-core = { version = "1", optional = true }
-dbus-secret-service-keyring-store = { version = "1", default-features = false, features = ["crypto-rust", "vendored"], optional = true }
-
-[target.'cfg(target_os = "macos")'.dependencies]
-keyring-core = { version = "1", optional = true }
-apple-native-keyring-store = { version = "1", features = ["keychain"], optional = true }
-
-[target.'cfg(target_os = "windows")'.dependencies]
-keyring-core = { version = "1", optional = true }
-windows-native-keyring-store = { version = "1", optional = true }
+[target.'cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))'.dependencies]
+remakelive-keyring = { git = "https://github.com/RemakeLive/host-runtime", rev = "68ade858bb89bc441ca947fe05fdd94a8d2773c5", optional = true }
