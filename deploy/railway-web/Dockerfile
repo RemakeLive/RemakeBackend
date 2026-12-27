@@ -1,5 +1,5 @@
 # Build with the repository root and the allowlist in Dockerfile.dockerignore.
-FROM rust:1.101.0-bookworm AS builder
+FROM rust:1.100.1-bookworm AS builder
 RUN apt-get update && apt-get install -y --no-install-recommends clang libclang-dev cmake pkg-config g++ && rm -rf /var/lib/apt/lists/*
 WORKDIR /src/minimal
 COPY minimal/Cargo.toml minimal/Cargo.lock ./
