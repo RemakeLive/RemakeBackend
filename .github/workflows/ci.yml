@@ -19,6 +19,7 @@ jobs:
       - uses: actions/checkout@v6
       # The Forge backend is compiled for Rust 1.100.1, not this MSRV.
       - uses: dtolnay/rust-toolchain@1.100.0
+      - run: sudo apt-get update && sudo apt-get install -y libsecret-1-0
       - run: cargo check --workspace --locked
       - run: cargo check -p cloud-client --all-features --locked
   test:
@@ -61,7 +62,7 @@ jobs:
       - name: Install PostgreSQL 18 archive clients from PGDG
         run: |
           sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends curl ca-certificates
+          sudo apt-get install --yes --no-install-recommends curl ca-certificates libsecret-1-0 gnome-keyring dbus-x11
           sudo install -d /usr/share/postgresql-common/pgdg
           sudo curl --fail --silent --show-error --location \
             --output /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
@@ -89,9 +90,21 @@ jobs:
       # Keep the standard harness and doctests; --fast has different semantics.
       - run: forge test --no-store --workspace --locked
       - run: forge test --no-store -p cloud-client --all-features --locked
-      - run: forge test --no-store --workspace --locked -- --ignored --skip google_jwks_live_refresh_smoke --skip staging_official_packages_install_with_pinned_client --skip real_clamav_scans_staging_packages --skip actual_app_sdk_epoch_contract_against_postgres --skip real_backend_epoch_contract
+      - run: forge test --no-store --workspace --locked -- --ignored --skip google_jwks_live_refresh_smoke --skip staging_official_packages_install_with_pinned_client --skip real_clamav_scans_staging_packages --skip actual_app_sdk_epoch_contract_against_postgres --skip real_backend_epoch_contract --skip storage_uses_the_credential_backend
         env:
           CLOUD_TEST_DATABASE_URL: postgres://cloud:test-only@127.0.0.1:5432/cloud_test
+      - name: Verify cloud-client credential storage in an isolated native session
+        shell: bash
+        run: |
+          set -euo pipefail
+          isolated="$(mktemp -d)"
+          trap 'rm -rf "$isolated"' EXIT
+          export XDG_DATA_HOME="$isolated/data" XDG_CONFIG_HOME="$isolated/config" XDG_RUNTIME_DIR="$isolated/run"
+          mkdir -m 700 -p "$XDG_DATA_HOME" "$XDG_CONFIG_HOME" "$XDG_RUNTIME_DIR"
+          dbus-run-session -- bash -euc '
+            printf %s synthetic-test-unlock | gnome-keyring-daemon --unlock --components=secrets
+            cargo test --locked -p cloud-client --features os-keychain --lib keychain::tests::storage_uses_the_credential_backend -- --ignored --exact
+          '
       - name: Verify the shared desktop SDK against PostgreSQL
         env:
           CLOUD_TEST_DATABASE_URL: postgres://cloud:test-only@127.0.0.1:5432/cloud_test

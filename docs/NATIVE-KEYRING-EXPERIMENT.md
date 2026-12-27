@@ -21,6 +21,6 @@ cargo tree --locked -p cloud-client --features os-keychain --target x86_64-unkno
 cargo test --locked -p cloud-client --features os-keychain --lib
 ```
 
-86 unit tests passed in cloud Linux; the native credential roundtrip in cloud-client is opt-in and ignored by default. A dedicated native host-runtime CI suite tests synthetic entries only, including cross-adapter read/write/delete (in progress at the time of writing). No real credential migration or production changes.
+86 unit tests passed in cloud Linux; the native credential roundtrip in cloud-client is opt-in and ignored by default. A dedicated native host-runtime CI suite tests synthetic entries only, including cross-adapter read/write/delete in both directions (Linux GNOME Secret Service and Windows Credential Manager passed in Host run 52144710109; macOS remains manual). No real credential migration or production changes.
 
 Before integration: require exact-head CI, verify bidirectional compatibility with the prior adapter on Linux and Windows (macOS manual), locked and absent stores, package runtime requirements, and a disposable app profile. Do not fall back to plaintext or silently lose stored sessions.
