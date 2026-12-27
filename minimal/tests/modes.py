@@ -201,7 +201,7 @@ class Local(unittest.TestCase):
             record = call(None, "PUT", "documents/ui", 200, write(DOC))
         with sqlite3.connect(self.root / "minimal-v4.sqlite3") as db:
             db.executescript(
-                "DROP TABLE catalog; DROP TABLE IF EXISTS overlay_tokens; PRAGMA user_version=3;"
+                "DROP TABLE catalog; DROP TABLE IF EXISTS overlay_tokens; DROP TABLE IF EXISTS overlay_events; PRAGMA user_version=3;"
             )
         self.assertTrue(json.loads(cli("status", self.root))["pending"])
         cli("check", self.root, data=self.cfg, ok=False)

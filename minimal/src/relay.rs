@@ -10,18 +10,22 @@ use axum::{
 use ring::{digest, rand::SystemRandom};
 use serde::Serialize;
 use std::{
-    collections::{HashMap, VecDeque},
+    collections::HashMap,
     convert::Infallible,
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
-use tokio::sync::broadcast;
-use tokio_stream::{StreamExt, wrappers::BroadcastStream};
+use std::{
+    pin::Pin,
+    task::{Context, Poll},
+};
+use tokio::time::{Sleep, sleep};
+use tokio_stream::Stream;
 
 const TOKEN_BYTES: usize = 32;
-const REPLAY: usize = 32;
 const PUBLISH_LIMIT: usize = 30;
 const CONNECT_LIMIT: usize = 60;
 const WINDOW: Duration = Duration::from_secs(60);
+const POLL: Duration = Duration::from_millis(200);
 
 #[derive(Clone)]
 pub struct Relay {
@@ -29,9 +33,6 @@ pub struct Relay {
 }
 
 struct Inner {
-    channels: HashMap<(String, String), broadcast::Sender<RelayEvent>>,
-    history: HashMap<(String, String), VecDeque<RelayEvent>>,
-    next_id: u64,
     publish: HashMap<String, Vec<Instant>>,
     connect: HashMap<String, Vec<Instant>>,
 }
@@ -81,9 +82,6 @@ impl Relay {
     pub fn new() -> Self {
         Self {
             inner: Arc::new(Mutex::new(Inner {
-                channels: HashMap::new(),
-                history: HashMap::new(),
-                next_id: 1,
                 publish: HashMap::new(),
                 connect: HashMap::new(),
             })),
@@ -109,7 +107,16 @@ fn token_hash(token: &str) -> Option<String> {
     catalog::hash(token).then(|| hex::encode(digest::digest(&digest::SHA256, token.as_bytes())))
 }
 
+fn prune(bucket: &mut HashMap<String, Vec<Instant>>) {
+    let now = Instant::now();
+    bucket.retain(|_, stamps| {
+        stamps.retain(|stamp| now.duration_since(*stamp) < WINDOW);
+        !stamps.is_empty()
+    });
+}
+
 fn limited(bucket: &mut HashMap<String, Vec<Instant>>, key: &str, limit: usize) -> bool {
+    prune(bucket);
     let now = Instant::now();
     let entries = bucket.entry(key.to_owned()).or_default();
     entries.retain(|stamp| now.duration_since(*stamp) < WINDOW);
@@ -118,6 +125,10 @@ fn limited(bucket: &mut HashMap<String, Vec<Instant>>, key: &str, limit: usize) 
     }
     entries.push(now);
     false
+}
+
+fn overlay_scenes(record: &Record) -> Vec<String> {
+    record.document.overlay_scene_ids()
 }
 
 async fn overlay_record(app: &App, account: &Account, id: &str) -> Result<Record, Code> {
@@ -143,7 +154,7 @@ pub async fn issue(
     Path(id): Path<String>,
     body: Result<Json<TokenRequest>, axum::extract::rejection::JsonRejection>,
 ) -> Result<Json<IssuedToken>, Code> {
-    overlay_record(&app, &account, &id).await?;
+    let record = overlay_record(&app, &account, &id).await?;
     let scene = match body {
         Ok(Json(request)) => request.scene,
         Err(_) => String::new(),
@@ -153,6 +164,7 @@ pub async fn issue(
             .bytes()
             .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
         || (!scene.is_empty() && !catalog::component(&scene))
+        || (!scene.is_empty() && !overlay_scenes(&record).iter().any(|item| item == &scene))
     {
         return Err(Code::UNPROCESSABLE_ENTITY);
     }
@@ -276,31 +288,45 @@ pub async fn publish(
         "at": now(),
     })
     .to_string();
-    app.relay
-        .emit(&account.owner, &id, event.kind, payload)
-        .await;
+    storage::append_overlay_event(
+        &mut *app.db.lock().await,
+        &account.owner,
+        &id,
+        &event.kind,
+        &payload,
+    )
+    .await?;
     Ok(Code::NO_CONTENT)
 }
 
-async fn resolve_access(app: &App, token: &str) -> Result<storage::OverlayAccess, Code> {
+async fn resolve_access(app: &App, token: &str) -> Result<(String, storage::OverlayAccess), Code> {
     let hash = token_hash(token).ok_or(Code::UNAUTHORIZED)?;
+    let access = storage::overlay_access(&mut *app.db.lock().await, &hash)
+        .await?
+        .filter(|access| !access.revoked)
+        .ok_or(Code::UNAUTHORIZED)?;
     {
         let mut relay = app.relay.inner.lock().await;
         if limited(&mut relay.connect, &hash, CONNECT_LIMIT) {
             return Err(Code::TOO_MANY_REQUESTS);
         }
     }
-    storage::overlay_access(&mut *app.db.lock().await, &hash)
-        .await?
-        .filter(|access| !access.revoked)
-        .ok_or(Code::UNAUTHORIZED)
+    Ok((hash, access))
+}
+
+async fn token_active(app: &App, hash: &str) -> bool {
+    storage::overlay_access(&mut *app.db.lock().await, hash)
+        .await
+        .ok()
+        .flatten()
+        .is_some_and(|access| !access.revoked)
 }
 
 pub async fn document(
     State(app): State<App>,
     Path(token): Path<String>,
 ) -> Result<Json<Record>, Code> {
-    let access = resolve_access(&app, &token).await?;
+    let (_, access) = resolve_access(&app, &token).await?;
     let account = app
         .store
         .overlay_account(&access.owner)
@@ -312,7 +338,12 @@ pub async fn document(
 
 pub async fn player(State(app): State<App>, Path(token): Path<String>) -> Response {
     match resolve_access(&app, &token).await {
-        Ok(_) => Html(PLAYER.replace("{{TOKEN}}", &token)).into_response(),
+        Ok((_, access)) => Html(
+            PLAYER
+                .replace("{{TOKEN}}", &token)
+                .replace("{{SCENE}}", &access.scene),
+        )
+        .into_response(),
         Err(code) => code.into_response(),
     }
 }
@@ -322,13 +353,13 @@ pub async fn events(
     Path(token): Path<String>,
     headers: axum::http::HeaderMap,
 ) -> Result<Sse<impl tokio_stream::Stream<Item = Result<Event, Infallible>>>, Code> {
-    let access = resolve_access(&app, &token).await?;
+    let (hash, access) = resolve_access(&app, &token).await?;
     let last = headers
         .get("last-event-id")
         .and_then(|value| value.to_str().ok())
         .and_then(|value| value.parse::<u64>().ok())
         .unwrap_or(0);
-    let hello = RelayEvent {
+    let hello = (last == 0).then(|| RelayEvent {
         id: 0,
         kind: "hello".into(),
         payload: serde_json::json!({
@@ -336,22 +367,113 @@ pub async fn events(
             "scene": access.scene,
         })
         .to_string(),
-    };
-    let (mut replay, rx) = app
-        .relay
-        .subscribe(&access.owner, &access.overlay_id, last)
-        .await;
-    if last == 0 {
-        replay.insert(0, hello);
-    }
-    let stream = tokio_stream::iter(replay.into_iter().map(|event| Ok(to_sse(event)))).chain(
-        BroadcastStream::new(rx).filter_map(|item| item.ok().map(|event| Ok(to_sse(event)))),
-    );
-    Ok(Sse::new(stream).keep_alive(
+    });
+    Ok(Sse::new(EventStream {
+        app,
+        hash,
+        owner: access.owner,
+        overlay_id: access.overlay_id,
+        last,
+        hello,
+        pending: Vec::new(),
+        sleep: None,
+        lookup: None,
+        closed: false,
+    })
+    .keep_alive(
         KeepAlive::new()
             .interval(Duration::from_secs(15))
             .text("ping"),
     ))
+}
+
+type Lookup =
+    Pin<Box<dyn std::future::Future<Output = Option<Vec<storage::OverlayEventRow>>> + Send>>;
+
+struct EventStream {
+    app: App,
+    hash: String,
+    owner: String,
+    overlay_id: String,
+    last: u64,
+    hello: Option<RelayEvent>,
+    pending: Vec<RelayEvent>,
+    sleep: Option<Pin<Box<Sleep>>>,
+    lookup: Option<Lookup>,
+    closed: bool,
+}
+
+impl EventStream {
+    fn start_lookup(&mut self) {
+        let app = self.app.clone();
+        let hash = self.hash.clone();
+        let owner = self.owner.clone();
+        let overlay_id = self.overlay_id.clone();
+        let last = self.last;
+        self.lookup = Some(Box::pin(async move {
+            if !token_active(&app, &hash).await {
+                return None;
+            }
+            storage::overlay_events_after(&mut *app.db.lock().await, &owner, &overlay_id, last)
+                .await
+                .ok()
+        }));
+    }
+}
+
+impl Stream for EventStream {
+    type Item = Result<Event, Infallible>;
+
+    fn poll_next(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Option<Self::Item>> {
+        if self.closed {
+            return Poll::Ready(None);
+        }
+        if let Some(event) = self.hello.take() {
+            return Poll::Ready(Some(Ok(to_sse(event))));
+        }
+        if let Some(event) = self.pending.first().cloned() {
+            self.pending.remove(0);
+            self.last = event.id;
+            return Poll::Ready(Some(Ok(to_sse(event))));
+        }
+        if let Some(delay) = self.sleep.as_mut() {
+            if delay.as_mut().poll(cx).is_pending() {
+                return Poll::Pending;
+            }
+            self.sleep = None;
+        }
+        if self.lookup.is_none() {
+            self.start_lookup();
+        }
+        match self.lookup.as_mut().unwrap().as_mut().poll(cx) {
+            Poll::Pending => Poll::Pending,
+            Poll::Ready(None) => {
+                self.lookup = None;
+                self.closed = true;
+                Poll::Ready(None)
+            }
+            Poll::Ready(Some(events)) => {
+                self.lookup = None;
+                self.pending = events
+                    .into_iter()
+                    .map(|event| RelayEvent {
+                        id: event.id,
+                        kind: event.kind,
+                        payload: event.payload,
+                    })
+                    .collect();
+                if let Some(event) = self.pending.first().cloned() {
+                    self.pending.remove(0);
+                    self.last = event.id;
+                    Poll::Ready(Some(Ok(to_sse(event))))
+                } else {
+                    self.sleep = Some(Box::pin(sleep(POLL)));
+                    cx.waker().wake_by_ref();
+                    Poll::Pending
+                }
+            }
+        }
+    }
 }
 
 fn to_sse(event: RelayEvent) -> Event {
@@ -363,55 +485,6 @@ fn to_sse(event: RelayEvent) -> Event {
             "alert"
         })
         .data(event.payload)
-}
-
-impl Relay {
-    async fn emit(&self, owner: &str, overlay_id: &str, kind: String, payload: String) {
-        let mut inner = self.inner.lock().await;
-        let id = inner.next_id;
-        inner.next_id += 1;
-        let event = RelayEvent { id, kind, payload };
-        let key = (owner.to_owned(), overlay_id.to_owned());
-        inner
-            .history
-            .entry(key.clone())
-            .or_default()
-            .push_back(event.clone());
-        if let Some(history) = inner.history.get_mut(&key)
-            && history.len() > REPLAY
-        {
-            history.pop_front();
-        }
-        let sender = inner
-            .channels
-            .entry(key)
-            .or_insert_with(|| broadcast::channel(64).0);
-        let _ = sender.send(event);
-    }
-
-    async fn subscribe(
-        &self,
-        owner: &str,
-        overlay_id: &str,
-        last: u64,
-    ) -> (Vec<RelayEvent>, broadcast::Receiver<RelayEvent>) {
-        let mut inner = self.inner.lock().await;
-        let key = (owner.to_owned(), overlay_id.to_owned());
-        let sender = inner
-            .channels
-            .entry(key.clone())
-            .or_insert_with(|| broadcast::channel(64).0)
-            .clone();
-        let replay = inner
-            .history
-            .get(&key)
-            .into_iter()
-            .flatten()
-            .filter(|event| event.id > last)
-            .cloned()
-            .collect();
-        (replay, sender.subscribe())
-    }
 }
 
 const PLAYER: &str = r#"<!doctype html>
@@ -433,6 +506,7 @@ background:#111c;color:#fff;padding:12px 20px;border-radius:8px;font-size:28px}
 <div id="alert"></div>
 <script>
 const token = "{{TOKEN}}";
+const scene = "{{SCENE}}";
 const alertBox = document.getElementById("alert");
 async function load() {
   const response = await fetch("/v1/overlay-access/" + token);
@@ -442,7 +516,9 @@ async function load() {
   const root = document.getElementById("stage");
   root.replaceChildren();
   if (!stage) return;
-  (stage.scenes[0].layers || []).forEach((layer, index) => {
+  const scenes = stage.scenes || [];
+  const selected = (scene && scenes.find((item) => item.id === scene)) || scenes[0];
+  ((selected && selected.layers) || []).forEach((layer, index) => {
     if (!layer.text) return;
     const node = document.createElement("div");
     node.className = "layer";
@@ -460,7 +536,6 @@ function connect() {
   source.addEventListener("alert", (event) => {
     try { show(JSON.parse(event.data).text); } catch (_) { show("Test"); }
   });
-  source.onerror = () => { source.close(); setTimeout(connect, 1000); };
 }
 load();
 connect();
@@ -468,3 +543,26 @@ connect();
 </body>
 </html>
 "#;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn limiter_prunes_expired_keys_and_stays_bounded() {
+        let mut bucket = HashMap::new();
+        assert!(!limited(&mut bucket, "alive", 60));
+        bucket.insert(
+            "stale".into(),
+            vec![Instant::now() - WINDOW - Duration::from_secs(1)],
+        );
+        prune(&mut bucket);
+        assert_eq!(bucket.len(), 1);
+        assert!(bucket.contains_key("alive"));
+        for index in 0..8 {
+            assert!(!limited(&mut bucket, &format!("k{index}"), 60));
+        }
+        prune(&mut bucket);
+        assert!(bucket.len() <= 9);
+    }
+}

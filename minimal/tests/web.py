@@ -257,6 +257,167 @@ class LocalWeb(unittest.TestCase):
             )
             self.assertEqual(denied["status"], 401)
 
+    def test_open_sse_stops_after_revoke_or_rotate(self):
+        cfg = dict(self.cfg, web_origins=[WEB])
+        with running(cfg, self.root) as call:
+            call(None, "PUT", "documents/reveal", 200, write(overlay()), extra=browser())
+            issued = call(
+                None, "POST", "overlays/reveal/tokens", 200, dict(scene="live"), extra=browser()
+            )
+            bucket = {}
+            stop = threading.Event()
+            worker = threading.Thread(
+                target=sse_collect,
+                args=(call.host, call.port, issued["events_path"], bucket, stop),
+            )
+            worker.start()
+            wait_for(bucket, lambda item: item.get("status") == 200)
+            call(None, "POST", "overlays/reveal/events", 204, dict(kind="test", text="Live"), extra=browser())
+            wait_for(bucket, lambda item: any("Live" in frame for frame in item.get("frames", [])))
+            call(None, "DELETE", f"overlays/reveal/tokens/{issued['id']}", 204, extra=browser())
+            worker.join(timeout=3)
+            self.assertFalse(worker.is_alive())
+            frames = list(bucket.get("frames", []))
+            call(None, "POST", "overlays/reveal/events", 204, dict(kind="test", text="After"), extra=browser())
+            time.sleep(0.4)
+            self.assertEqual(bucket.get("frames", []), frames)
+            self.assertFalse(any("After" in frame for frame in bucket.get("frames", [])))
+
+            rotated_src = call(
+                None, "POST", "overlays/reveal/tokens", 200, dict(scene="live"), extra=browser()
+            )
+            live = {}
+            stop_live = threading.Event()
+            watcher = threading.Thread(
+                target=sse_collect,
+                args=(call.host, call.port, rotated_src["events_path"], live, stop_live),
+            )
+            watcher.start()
+            wait_for(live, lambda item: item.get("status") == 200)
+            call(
+                None,
+                "POST",
+                f"overlays/reveal/tokens/{rotated_src['id']}/rotate",
+                200,
+                extra=browser(),
+            )
+            watcher.join(timeout=3)
+            self.assertFalse(watcher.is_alive())
+            call(None, "POST", "overlays/reveal/events", 204, dict(kind="test", text="Rotated"), extra=browser())
+            time.sleep(0.4)
+            self.assertFalse(any("Rotated" in frame for frame in live.get("frames", [])))
+
+    def test_unknown_tokens_do_not_grow_connect_limiter(self):
+        cfg = dict(self.cfg, web_origins=[WEB])
+        with running(cfg, self.root) as call:
+            call(None, "PUT", "documents/reveal", 200, write(overlay()), extra=browser())
+            issued = call(None, "POST", "overlays/reveal/tokens", 200, dict(scene="live"), extra=browser())
+            for index in range(80):
+                fake = f"{index:064x}"
+                call(None, "GET", f"/v1/overlay-access/{fake}", 401)
+                call(None, "GET", f"/v1/overlay-access/{fake}/events", 401)
+            self.assertEqual(
+                call(None, "GET", issued["document_path"], 200)["document"]["schema"],
+                "overlay/v1",
+            )
+            bucket = {}
+            stop = threading.Event()
+            worker = threading.Thread(
+                target=sse_collect,
+                args=(call.host, call.port, issued["events_path"], bucket, stop),
+            )
+            worker.start()
+            wait_for(bucket, lambda item: item.get("status") == 200)
+            stop.set()
+            worker.join(timeout=3)
+
+    def test_scene_token_renders_selected_scene(self):
+        cfg = dict(self.cfg, web_origins=[WEB])
+        document = overlay()
+        document["stage"]["scenes"].append(
+            dict(id="credits", layers=[dict(id="bye", component="label", text="Credits")])
+        )
+        with running(cfg, self.root) as call:
+            call(None, "PUT", "documents/reveal", 200, write(document), extra=browser())
+            first = call(None, "POST", "overlays/reveal/tokens", 200, dict(scene="live"), extra=browser())
+            second = call(
+                None, "POST", "overlays/reveal/tokens", 200, dict(scene="credits"), extra=browser()
+            )
+            default = call(None, "POST", "overlays/reveal/tokens", 200, dict(scene=""), extra=browser())
+            live_page = call(None, "GET", first["player_path"], 200, raw=True)[2].decode()
+            credits_page = call(None, "GET", second["player_path"], 200, raw=True)[2].decode()
+            default_page = call(None, "GET", default["player_path"], 200, raw=True)[2].decode()
+            self.assertIn('const scene = "live";', live_page)
+            self.assertIn('const scene = "credits";', credits_page)
+            self.assertIn('const scene = "";', default_page)
+            self.assertIn("scenes.find((item) => item.id === scene)", credits_page)
+            self.assertIn("scenes[0]", credits_page)
+            call(None, "POST", "overlays/reveal/tokens", 422, dict(scene="missing"), extra=browser())
+
+    def test_last_event_id_skips_replayed_alerts(self):
+        cfg = dict(self.cfg, web_origins=[WEB])
+        with running(cfg, self.root) as call:
+            call(None, "PUT", "documents/reveal", 200, write(overlay()), extra=browser())
+            issued = call(None, "POST", "overlays/reveal/tokens", 200, dict(scene="live"), extra=browser())
+            player = call(None, "GET", issued["player_path"], 200, raw=True)[2].decode()
+            self.assertNotIn("source.close()", player)
+            self.assertIn("new EventSource", player)
+            first = {}
+            stop = threading.Event()
+            worker = threading.Thread(
+                target=sse_collect,
+                args=(call.host, call.port, issued["events_path"], first, stop),
+            )
+            worker.start()
+            wait_for(first, lambda item: item.get("status") == 200)
+            call(None, "POST", "overlays/reveal/events", 204, dict(kind="test", text="First"), extra=browser())
+            wait_for(first, lambda item: any("First" in frame for frame in item.get("frames", [])))
+            alert = next(frame for frame in first["frames"] if "First" in frame)
+            event_id = next(
+                line.split(":", 1)[1].strip()
+                for line in alert.splitlines()
+                if line.startswith("id:")
+            )
+            stop.set()
+            worker.join(timeout=3)
+            replay = {}
+            stop_replay = threading.Event()
+            reconnect = threading.Thread(
+                target=sse_collect,
+                args=(call.host, call.port, issued["events_path"], replay, stop_replay, event_id),
+            )
+            reconnect.start()
+            wait_for(replay, lambda item: item.get("status") == 200)
+            time.sleep(0.4)
+            self.assertFalse(any("First" in frame for frame in replay.get("frames", [])))
+            call(None, "POST", "overlays/reveal/events", 204, dict(kind="test", text="Second"), extra=browser())
+            wait_for(replay, lambda item: any("Second" in frame for frame in replay.get("frames", [])))
+            stop_replay.set()
+            reconnect.join(timeout=3)
+
+    def test_two_servers_share_overlay_events_and_revocation(self):
+        cfg = dict(self.cfg, web_origins=[WEB])
+        with running(cfg, self.root) as first, running(cfg, self.root) as second:
+            first(None, "PUT", "documents/reveal", 200, write(overlay()), extra=browser())
+            issued = first(None, "POST", "overlays/reveal/tokens", 200, dict(scene="live"), extra=browser())
+            bucket = {}
+            stop = threading.Event()
+            worker = threading.Thread(
+                target=sse_collect,
+                args=(second.host, second.port, issued["events_path"], bucket, stop),
+            )
+            worker.start()
+            wait_for(bucket, lambda item: item.get("status") == 200)
+            first(None, "POST", "overlays/reveal/events", 204, dict(kind="test", text="Cross"), extra=browser())
+            wait_for(bucket, lambda item: any("Cross" in frame for frame in item.get("frames", [])))
+            first(None, "DELETE", f"overlays/reveal/tokens/{issued['id']}", 204, extra=browser())
+            worker.join(timeout=3)
+            self.assertFalse(worker.is_alive())
+            first(None, "POST", "overlays/reveal/events", 204, dict(kind="test", text="Gone"), extra=browser())
+            time.sleep(0.4)
+            self.assertFalse(any("Gone" in frame for frame in bucket.get("frames", [])))
+            second(None, "GET", issued["document_path"], 401)
+
     def test_catalog_targets_live_metadata_and_portable_selection(self):
         key = Ed25519PrivateKey.generate()
         cfg = dict(

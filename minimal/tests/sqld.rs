@@ -28,6 +28,7 @@ async fn loopback_sqld() -> ResultBox<()> {
         include_str!("../migrations/003.sql"),
         include_str!("../migrations/004.sql"),
         include_str!("../migrations/005.sql"),
+        include_str!("../migrations/006.sql"),
     ] {
         let ddl = migration
             .lines()

@@ -120,6 +120,13 @@ impl Document {
         }
     }
 
+    pub fn overlay_scene_ids(&self) -> Vec<String> {
+        match self {
+            Self::Overlay { stage, .. } => stage.scene_ids(),
+            _ => Vec::new(),
+        }
+    }
+
     fn same_identity(&self, other: &Self) -> bool {
         match (self, other) {
             (

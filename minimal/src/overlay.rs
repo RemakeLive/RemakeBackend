@@ -57,6 +57,10 @@ pub(crate) fn valid_local_id(id: &str) -> bool {
 }
 
 impl Stage {
+    pub(crate) fn scene_ids(&self) -> Vec<String> {
+        self.scenes.iter().map(|scene| scene.id.clone()).collect()
+    }
+
     pub(crate) fn valid(&self) -> bool {
         let mut scene_ids = HashSet::new();
         self.version == 1

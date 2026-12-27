@@ -143,7 +143,7 @@ def runtime(temp, port, token, rotated):
             print("Interrupted migration kept the pending marker", flush=True)
             for _ in range(2):
                 cli("migrate", target, data=cfg)
-            assert json.loads(cli("status", target, data=cfg))["version"] == 5
+            assert json.loads(cli("status", target, data=cfg))["version"] == 6
             cli("check", target, data=cfg)
             with (
                 tls_gateway(temp, port) as (other, other_ca, _),

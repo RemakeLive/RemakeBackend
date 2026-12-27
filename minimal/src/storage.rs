@@ -5,7 +5,7 @@ use drizzle::{
     core::expr::eq,
     sqlite::{TransactionConfig, prelude::*},
 };
-use minimal_cloud::{Account, Backup, Snapshot};
+use minimal_cloud::{Account, Backup, MAX_REVISION, Snapshot};
 use std::{
     fs,
     io::Read,
@@ -53,6 +53,15 @@ pub struct OverlayTokens {
     pub scene: String,
     pub revoked: i64,
 }
+#[SQLiteTable]
+pub struct OverlayEvents {
+    #[column(primary)]
+    pub id: i64,
+    pub owner: String,
+    pub overlay_id: String,
+    pub kind: String,
+    pub payload: String,
+}
 #[derive(SQLiteSchema)]
 pub struct Schema {
     snapshots: Snapshots,
@@ -60,6 +69,7 @@ pub struct Schema {
     catalog: Catalog,
     instance: Instance,
     overlay_tokens: OverlayTokens,
+    overlay_events: OverlayEvents,
 }
 pub type Db = Drizzle<Schema>;
 pub const FILE: &str = "minimal-v4.sqlite3";
@@ -110,7 +120,7 @@ pub fn version(root: &Path) -> ResultBox<u32> {
     let version = u32::from_be_bytes(header[60..64].try_into()?);
     if &header[..16] != b"SQLite format 3\0"
         || &header[68..] != b"MCLD"
-        || !matches!(version, 3..=5)
+        || !matches!(version, 3..=6)
     {
         return Err("unknown database or schema".into());
     }
@@ -169,7 +179,7 @@ pub async fn open(root: &Path, binding: Option<&str>, migrate: bool) -> ResultBo
     {
         return Err("instance mismatch".into());
     }
-    if version < 5 && !migrate {
+    if version < 6 && !migrate {
         return Err("run migrate".into());
     }
     Ok(db)
@@ -189,12 +199,19 @@ pub async fn finish(db: &Db, from_version: Option<u32>) -> ResultBox<()> {
                     .execute_batch(include_str!("../migrations/005.sql"))
             )?;
         }
+        if version <= 5 {
+            run!(
+                db.conn()
+                    .execute_batch(include_str!("../migrations/006.sql"))
+            )?;
+        }
     }
     for check in [
         "SELECT owner,envelope FROM snapshots LIMIT 0",
         "SELECT owner,floor FROM deleted_revision LIMIT 0",
         "SELECT singleton,reviews FROM catalog LIMIT 0",
         "SELECT token_sha256,id,owner,overlay_id,scene,revoked FROM overlay_tokens LIMIT 0",
+        "SELECT id,owner,overlay_id,kind,payload FROM overlay_events LIMIT 0",
     ] {
         #[cfg(feature = "sqlite")]
         db.conn().prepare(check)?;
@@ -441,4 +458,77 @@ pub async fn overlay_access(
         scene: row.scene,
         revoked: row.revoked != 0,
     }))
+}
+
+#[derive(Clone)]
+pub struct OverlayEventRow {
+    pub id: u64,
+    pub kind: String,
+    pub payload: String,
+}
+
+const MAX_OVERLAY_EVENTS: usize = 32;
+
+pub async fn append_overlay_event(
+    db: &mut Db,
+    owner: &str,
+    overlay_id: &str,
+    kind: &str,
+    payload: &str,
+) -> Result<OverlayEventRow, Code> {
+    let table = db.schema().overlay_events;
+    atomic!(db, tx, {
+        let rows: Vec<SelectOverlayEvents> = run!(tx.select(()).from(table).all())?;
+        let next = rows.iter().map(|row| row.id).max().unwrap_or(0) + 1;
+        if !(1..=MAX_REVISION).contains(&(next as u64)) {
+            return Ok(Err(Code::INTERNAL_SERVER_ERROR));
+        }
+        run!(
+            tx.insert(table)
+                .values([InsertOverlayEvents::new(owner, overlay_id, kind, payload)])
+                .execute()
+        )?;
+        let stored: Vec<SelectOverlayEvents> = run!(tx.select(()).from(table).all())?;
+        let next = stored.iter().map(|row| row.id).max().unwrap_or(next);
+        let mut owned: Vec<_> = rows
+            .into_iter()
+            .filter(|row| row.owner == owner && row.overlay_id == overlay_id)
+            .collect();
+        owned.sort_by_key(|row| row.id);
+        let overflow = owned
+            .len()
+            .saturating_add(1)
+            .saturating_sub(MAX_OVERLAY_EVENTS);
+        for row in owned.into_iter().take(overflow) {
+            run!(tx.delete(table).r#where(eq(table.id, row.id)).execute())?;
+        }
+        Ok(Ok(OverlayEventRow {
+            id: next as u64,
+            kind: kind.to_owned(),
+            payload: payload.to_owned(),
+        }))
+    })
+    .map_err(|_| Code::INTERNAL_SERVER_ERROR)?
+}
+
+pub async fn overlay_events_after(
+    db: &mut Db,
+    owner: &str,
+    overlay_id: &str,
+    last: u64,
+) -> Result<Vec<OverlayEventRow>, Code> {
+    let table = db.schema().overlay_events;
+    let rows: Vec<SelectOverlayEvents> =
+        run!(db.select(()).from(table).all()).map_err(|_| Code::INTERNAL_SERVER_ERROR)?;
+    let mut events: Vec<_> = rows
+        .into_iter()
+        .filter(|row| row.owner == owner && row.overlay_id == overlay_id && (row.id as u64) > last)
+        .map(|row| OverlayEventRow {
+            id: row.id as u64,
+            kind: row.kind,
+            payload: row.payload,
+        })
+        .collect();
+    events.sort_by_key(|event| event.id);
+    Ok(events)
 }

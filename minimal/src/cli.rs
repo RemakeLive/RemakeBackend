@@ -85,7 +85,7 @@ pub async fn run() -> ResultBox<()> {
         let version = storage::version(root)?;
         println!(
             "{}",
-            serde_json::json!({"version":version,"target":5,"pending":version<5})
+            serde_json::json!({"version":version,"target":6,"pending":version<6})
         );
         return Ok(());
     }
@@ -185,13 +185,13 @@ pub async fn run() -> ResultBox<()> {
     }
     let migrate = matches!(command.as_str(), "init" | "migrate");
     let (mut db, version) = open_store(root, &config, &command).await?;
-    let pending = version < 5;
+    let pending = version < 6;
     #[cfg(feature = "hosted")]
     let auth_pending = version == 3;
     if command == "status" || (network && command == "init") {
         println!(
             "{}",
-            serde_json::json!({"version":version,"target":5,"pending":pending})
+            serde_json::json!({"version":version,"target":6,"pending":pending})
         );
         return Ok(());
     }
@@ -235,7 +235,7 @@ pub async fn run() -> ResultBox<()> {
     }
     if migrate || command == "check" {
         println!(
-            "{} schema 5 ready",
+            "{} schema 6 ready",
             if network {
                 "libsql-remote"
             } else {
@@ -313,7 +313,7 @@ async fn open_store(
             remote::migrate(&db, &key, true).await?;
         }
         let version = remote::version(db.conn(), &key).await?;
-        if version < 5 && !matches!(command, "init" | "status" | "migrate") {
+        if version < 6 && !matches!(command, "init" | "status" | "migrate") {
             return Err("pending remote migration".into());
         }
         return Ok((db, version));
