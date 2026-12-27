@@ -68,3 +68,9 @@ Terminate TLS on the same trusted host. Enforce the exact hostname and HTTPS at 
 ## Automation
 
 The separate automation profile keeps [SDK #529](https://github.com/RemakeLive/TikTools-app/pull/529) usable. Its only selector is the accounts array, without a mode field. Accounts require distinct owner IDs, recovery keys and token digests. Hash the ASCII bytes of the 64-character random token with SHA-256. Store only the lowercase hex digest in the operator file. To rotate access, replace the digest and restart all processes. Preserve the owner and recovery key. Never reassign an identity. No profile accepts another profile's credentials or shares its store.
+
+## Live overlay playback
+
+Publish display text to `POST /v1/overlays/{id}/events` with `kind` set to `test` or `alert`. A player may select a template using an optional `signal` name, for example `{"kind":"alert","signal":"follow","text":"Welcome, Ana!"}`. Send only the intended public text. The relay retains up to 32 events for each owner and overlay.
+
+Append `?live=1` to the issued events path to start at the current position. Wait for the initial `hello` before testing a new player. Its event ID marks the last retained event, or zero on an empty overlay. On transient failure keep the same EventSource so the browser resumes from Last-Event-ID. A fresh page skips old alerts. Leave the query off for clients that explicitly need retained playback.

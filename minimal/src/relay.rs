@@ -82,6 +82,7 @@ pub struct OverlayEvent {
     kind: String,
     #[serde(default)]
     text: String,
+    signal: Option<String>,
 }
 
 impl Relay {
@@ -278,6 +279,10 @@ pub async fn publish(
 ) -> Result<Code, Code> {
     overlay_record(&app, &account, &id).await?;
     if !matches!(event.kind.as_str(), "test" | "alert")
+        || event
+            .signal
+            .as_deref()
+            .is_some_and(|name| !catalog::component(name))
         || event.text.chars().count() > 512
         || event.text.contains('\0')
     {
@@ -289,13 +294,16 @@ pub async fn publish(
             return Err(Code::TOO_MANY_REQUESTS);
         }
     }
-    let payload = serde_json::json!({
+    let mut payload = serde_json::json!({
         "kind": event.kind,
         "text": if event.kind == "test" && event.text.is_empty() { "Test".into() } else { event.text },
         "overlay_id": id,
         "at": now(),
-    })
-    .to_string();
+    });
+    if let Some(signal) = event.signal {
+        payload["signal"] = signal.into();
+    }
+    let payload = payload.to_string();
     storage::append_overlay_event(
         &mut *app.db.lock().await,
         &account.owner,
@@ -353,16 +361,29 @@ pub async fn events(
     State(app): State<App>,
     Path(token): Path<String>,
     headers: axum::http::HeaderMap,
+    RawQuery(query): RawQuery,
 ) -> Result<Sse<impl tokio_stream::Stream<Item = Result<Event, Infallible>>>, Code> {
     let (hash, access) = resolve_access(&app, &token).await?;
-    let last = headers
+    let live = query.as_deref() == Some("live=1");
+    let cursor = headers
         .get("last-event-id")
         .and_then(|value| value.to_str().ok())
         .and_then(|value| value.parse::<i64>().ok())
-        .filter(|value| *value >= 0)
-        .unwrap_or(0);
-    let hello = (last == 0).then(|| RelayEvent {
-        id: 0,
+        .filter(|value| *value >= 0);
+    // Snapshot this token's bounded history before sending hello. A reconnect
+    // with an explicit zero cursor must still receive the first event.
+    let fresh = live && cursor.is_none();
+    let last = if fresh {
+        storage::overlay_event_batch(&mut *app.db.lock().await, &hash, 0)
+            .await?
+            .ok_or(Code::UNAUTHORIZED)?
+            .last()
+            .map_or(0, |row| row.id)
+    } else {
+        cursor.unwrap_or(0)
+    };
+    let hello = (fresh || (!live && last == 0)).then(|| RelayEvent {
+        id: last,
         kind: "hello".into(),
         payload: serde_json::json!({
             "overlay_id": access.overlay_id,
@@ -534,7 +555,7 @@ function show(text) {
   alertBox.style.display = "block";
 }
 function connect() {
-  const source = new EventSource("/v1/overlay-access/" + token + "/events");
+  const source = new EventSource("/v1/overlay-access/" + token + "/events?live=1");
   source.addEventListener("alert", (event) => {
     try { show(JSON.parse(event.data).text); } catch (_) { show("Test"); }
   });

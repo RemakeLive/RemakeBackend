@@ -937,7 +937,7 @@
       ],
       "post": {
         "operationId": "publishOverlayEvent",
-        "description": "Publish a test or alert for that overlay. Servers sharing the database retain the latest 32 events per owner and overlay.",
+        "description": "Publish a test or alert with an optional signal name for that overlay. Servers sharing the database retain the latest 32 events per owner and overlay.",
         "responses": {
           "204": {
             "description": "Success"
@@ -1076,7 +1076,7 @@
       ],
       "get": {
         "operationId": "overlayEvents",
-        "description": "SSE stream of overlay alerts. Heartbeats keep the connection alive. Last-Event-ID resumes after the last received ID within retained history, including across servers sharing the database.",
+        "description": "SSE stream of overlay alerts. Set live=1 to skip retained history on initial connection. Last-Event-ID resumes after the last received ID within retained history, including across servers sharing the database.",
         "responses": {
           "200": {
             "description": "Success"
@@ -1097,6 +1097,18 @@
             "description": "Service unavailable"
           }
         },
+        "parameters": [
+          {
+            "name": "live",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
         "security": []
       }
     },
@@ -1943,6 +1955,10 @@
           },
           "text": {
             "type": "string"
+          },
+          "signal": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,63}$"
           }
         }
       },
