@@ -18,18 +18,24 @@ use std::{
     pin::Pin,
     task::{Context, Poll},
 };
-use tokio::time::{Sleep, sleep};
+use tokio::{
+    sync::{OwnedSemaphorePermit, Semaphore},
+    time::{Sleep, sleep},
+};
 use tokio_stream::Stream;
 
 const TOKEN_BYTES: usize = 32;
 const PUBLISH_LIMIT: usize = 30;
 const CONNECT_LIMIT: usize = 60;
 const WINDOW: Duration = Duration::from_secs(60);
-const POLL: Duration = Duration::from_millis(200);
+const POLL: Duration = Duration::from_secs(1);
+const MAX_LIMITER_KEYS: usize = 1024;
+const MAX_STREAMS: usize = 128;
 
 #[derive(Clone)]
 pub struct Relay {
     inner: Arc<Mutex<Inner>>,
+    streams: Arc<Semaphore>,
 }
 
 struct Inner {
@@ -39,7 +45,7 @@ struct Inner {
 
 #[derive(Clone)]
 struct RelayEvent {
-    id: u64,
+    id: i64,
     kind: String,
     payload: String,
 }
@@ -85,6 +91,7 @@ impl Relay {
                 publish: HashMap::new(),
                 connect: HashMap::new(),
             })),
+            streams: Arc::new(Semaphore::new(MAX_STREAMS)),
         }
     }
 }
@@ -107,17 +114,18 @@ fn token_hash(token: &str) -> Option<String> {
     catalog::hash(token).then(|| hex::encode(digest::digest(&digest::SHA256, token.as_bytes())))
 }
 
-fn prune(bucket: &mut HashMap<String, Vec<Instant>>) {
-    let now = Instant::now();
-    bucket.retain(|_, stamps| {
-        stamps.retain(|stamp| now.duration_since(*stamp) < WINDOW);
-        !stamps.is_empty()
-    });
-}
-
 fn limited(bucket: &mut HashMap<String, Vec<Instant>>, key: &str, limit: usize) -> bool {
-    prune(bucket);
     let now = Instant::now();
+    if !bucket.contains_key(key) {
+        bucket.retain(|_, entries| {
+            entries
+                .last()
+                .is_some_and(|stamp| now.duration_since(*stamp) < WINDOW)
+        });
+        if bucket.len() >= MAX_LIMITER_KEYS {
+            return true;
+        }
+    }
     let entries = bucket.entry(key.to_owned()).or_default();
     entries.retain(|stamp| now.duration_since(*stamp) < WINDOW);
     if entries.len() >= limit {
@@ -314,14 +322,6 @@ async fn resolve_access(app: &App, token: &str) -> Result<(String, storage::Over
     Ok((hash, access))
 }
 
-async fn token_active(app: &App, hash: &str) -> bool {
-    storage::overlay_access(&mut *app.db.lock().await, hash)
-        .await
-        .ok()
-        .flatten()
-        .is_some_and(|access| !access.revoked)
-}
-
 pub async fn document(
     State(app): State<App>,
     Path(token): Path<String>,
@@ -338,12 +338,13 @@ pub async fn document(
 
 pub async fn player(State(app): State<App>, Path(token): Path<String>) -> Response {
     match resolve_access(&app, &token).await {
-        Ok((_, access)) => Html(
+        Ok((_, access)) if access.scene.is_empty() || catalog::component(&access.scene) => Html(
             PLAYER
                 .replace("{{TOKEN}}", &token)
                 .replace("{{SCENE}}", &access.scene),
         )
         .into_response(),
+        Ok(_) => Code::INTERNAL_SERVER_ERROR.into_response(),
         Err(code) => code.into_response(),
     }
 }
@@ -357,7 +358,8 @@ pub async fn events(
     let last = headers
         .get("last-event-id")
         .and_then(|value| value.to_str().ok())
-        .and_then(|value| value.parse::<u64>().ok())
+        .and_then(|value| value.parse::<i64>().ok())
+        .filter(|value| *value >= 0)
         .unwrap_or(0);
     let hello = (last == 0).then(|| RelayEvent {
         id: 0,
@@ -368,11 +370,16 @@ pub async fn events(
         })
         .to_string(),
     });
+    let permit = app
+        .relay
+        .streams
+        .clone()
+        .try_acquire_owned()
+        .map_err(|_| Code::TOO_MANY_REQUESTS)?;
     Ok(Sse::new(EventStream {
         app,
         hash,
-        owner: access.owner,
-        overlay_id: access.overlay_id,
+        _permit: permit,
         last,
         hello,
         pending: Vec::new(),
@@ -393,9 +400,8 @@ type Lookup =
 struct EventStream {
     app: App,
     hash: String,
-    owner: String,
-    overlay_id: String,
-    last: u64,
+    _permit: OwnedSemaphorePermit,
+    last: i64,
     hello: Option<RelayEvent>,
     pending: Vec<RelayEvent>,
     sleep: Option<Pin<Box<Sleep>>>,
@@ -407,16 +413,12 @@ impl EventStream {
     fn start_lookup(&mut self) {
         let app = self.app.clone();
         let hash = self.hash.clone();
-        let owner = self.owner.clone();
-        let overlay_id = self.overlay_id.clone();
         let last = self.last;
         self.lookup = Some(Box::pin(async move {
-            if !token_active(&app, &hash).await {
-                return None;
-            }
-            storage::overlay_events_after(&mut *app.db.lock().await, &owner, &overlay_id, last)
+            storage::overlay_event_batch(&mut *app.db.lock().await, &hash, last)
                 .await
                 .ok()
+                .flatten()
         }));
     }
 }
@@ -517,7 +519,7 @@ async function load() {
   root.replaceChildren();
   if (!stage) return;
   const scenes = stage.scenes || [];
-  const selected = (scene && scenes.find((item) => item.id === scene)) || scenes[0];
+  const selected = scene ? scenes.find((item) => item.id === scene) : scenes[0];
   ((selected && selected.layers) || []).forEach((layer, index) => {
     if (!layer.text) return;
     const node = document.createElement("div");
@@ -549,20 +551,15 @@ mod tests {
     use super::*;
 
     #[test]
-    fn limiter_prunes_expired_keys_and_stays_bounded() {
-        let mut bucket = HashMap::new();
-        assert!(!limited(&mut bucket, "alive", 60));
-        bucket.insert(
-            "stale".into(),
-            vec![Instant::now() - WINDOW - Duration::from_secs(1)],
-        );
-        prune(&mut bucket);
-        assert_eq!(bucket.len(), 1);
-        assert!(bucket.contains_key("alive"));
-        for index in 0..8 {
-            assert!(!limited(&mut bucket, &format!("k{index}"), 60));
-        }
-        prune(&mut bucket);
-        assert!(bucket.len() <= 9);
+    fn limiter_bounds_keys_and_reclaims_expired_entries() {
+        let mut bucket: HashMap<_, _> = (0..MAX_LIMITER_KEYS)
+            .map(|n| (n.to_string(), vec![Instant::now()]))
+            .collect();
+        assert!(limited(&mut bucket, "next", CONNECT_LIMIT));
+        assert_eq!(bucket.len(), MAX_LIMITER_KEYS);
+        bucket.get_mut("0").unwrap()[0] -= WINDOW;
+        assert!(!limited(&mut bucket, "next", CONNECT_LIMIT));
+        assert!(!bucket.contains_key("0"));
+        assert_eq!(bucket.len(), MAX_LIMITER_KEYS);
     }
 }

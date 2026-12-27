@@ -5,13 +5,14 @@ import http.client
 import json
 import pathlib
 import secrets
+import sqlite3
 import subprocess
 import sys
 import tempfile
 import threading
 import time
 import unittest
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from entry import BIN, DOC, config, write
@@ -114,6 +115,59 @@ def wait_for(bucket, predicate, timeout=5):
             return
         time.sleep(0.05)
     raise AssertionError(bucket)
+
+
+@contextmanager
+def event_stream(call, issued, after=None):
+    with closing(http.client.HTTPConnection(call.host, call.port, timeout=8)) as connection:
+        headers = {} if after is None else {"Last-Event-ID": str(after)}
+        connection.request("GET", issued["events_path"], headers=headers)
+        with connection.getresponse() as response:
+            assert response.status == 200, response.status
+            yield response
+
+
+def next_event(stream):
+    fields = {}
+    while line := stream.readline():
+        if line == b"\n":
+            if fields:
+                return int(fields["id"]), fields["event"], json.loads(fields["data"])
+        elif not line.startswith(b":"):
+            key, value = line.decode().split(":", 1)
+            fields[key] = value.strip()
+    return None
+
+
+def cross_process_relay(first, second, owner, other=None):
+    first(owner, "PUT", "documents/relay", 200, write(overlay()))
+    if other is not None:
+        second(other, "PUT", "documents/relay", 200, write(overlay()))
+    issued = first(owner, "POST", "overlays/relay/tokens", 200, {"scene": "live"})
+    with event_stream(second, issued) as stream:
+        assert next_event(stream) == (0, "hello", {"overlay_id": "relay", "scene": "live"})
+        if other is not None:
+            first(other, "POST", "overlays/relay/events", 204, {"kind": "alert", "text": "Private"})
+        first(owner, "POST", "overlays/relay/events", 204, {"kind": "alert", "text": "First"})
+        cursor, kind, payload = next_event(stream)
+        assert kind == "alert" and payload["text"] == "First"
+
+    # The next shared event is replayed once after the saved cursor.
+    first(owner, "POST", "overlays/relay/events", 204, {"kind": "alert", "text": "Second"})
+    with event_stream(second, issued, cursor) as stream:
+        next_id, kind, payload = next_event(stream)
+        assert next_id > cursor and kind == "alert" and payload["text"] == "Second"
+        rotated = first(owner, "POST", f"overlays/relay/tokens/{issued['id']}/rotate", 200)
+        first(owner, "POST", "overlays/relay/events", 204, {"kind": "alert", "text": "Third"})
+        assert next_event(stream) is None
+
+    with event_stream(second, rotated, next_id) as stream:
+        _, kind, payload = next_event(stream)
+        assert kind == "alert" and payload["text"] == "Third"
+        first(owner, "DELETE", f"overlays/relay/tokens/{rotated['id']}", 204)
+        assert next_event(stream) is None
+    second(None, "GET", issued["events_path"], 401)
+    second(None, "GET", rotated["events_path"], 401)
 
 
 class LocalWeb(unittest.TestCase):
@@ -257,6 +311,42 @@ class LocalWeb(unittest.TestCase):
             )
             self.assertEqual(denied["status"], 401)
 
+    def test_shared_relay_prunes_to_latest_32_events(self):
+        with running(self.cfg, self.root) as first, running(self.cfg, self.root) as second:
+            first(None, "PUT", "documents/reveal", 200, write(overlay()))
+            issued = first(None, "POST", "overlays/reveal/tokens", 200, {})
+            for index in range(34):
+                call = first if index % 2 == 0 else second
+                call(None, "POST", "overlays/reveal/events", 204, dict(kind="alert", text=str(index)))
+        with running(self.cfg, self.root) as restarted, event_stream(restarted, issued) as stream:
+            self.assertEqual(next_event(stream)[1], "hello")
+            self.assertEqual([next_event(stream)[2]["text"] for _ in range(32)], [
+                str(index) for index in range(2, 34)
+            ])
+
+    def test_relay_keeps_valid_text_after_json_encoding(self):
+        with running(self.cfg, self.root) as call:
+            call(None, "PUT", "documents/reveal", 200, write(overlay()))
+            issued = call(None, "POST", "overlays/reveal/tokens", 200, {})
+            text = chr(1) * 512
+            call(None, "POST", "overlays/reveal/events", 204, {"kind": "alert", "text": text})
+            with event_stream(call, issued) as stream:
+                self.assertEqual(next_event(stream)[1], "hello")
+                self.assertEqual(next_event(stream)[2]["text"], text)
+
+    def test_schema_five_upgrade_keeps_issued_tokens(self):
+        with running(self.cfg, self.root) as call:
+            call(None, "PUT", "documents/reveal", 200, write(overlay()))
+            issued = call(None, "POST", "overlays/reveal/tokens", 200, {"scene": "live"})
+        with sqlite3.connect(self.root / "minimal-v4.sqlite3") as db:
+            db.executescript("DROP TABLE overlay_events; PRAGMA user_version=5;")
+        self.assertTrue(json.loads(cli("status", self.root))["pending"])
+        cli("migrate", self.root, data=self.cfg)
+        with running(self.cfg, self.root) as call:
+            call(None, "GET", issued["document_path"], 200)
+            with event_stream(call, issued) as stream:
+                self.assertEqual(next_event(stream)[1], "hello")
+
     def test_open_sse_stops_after_revoke_or_rotate(self):
         cfg = dict(self.cfg, web_origins=[WEB])
         with running(cfg, self.root) as call:
@@ -312,6 +402,8 @@ class LocalWeb(unittest.TestCase):
         with running(cfg, self.root) as call:
             call(None, "PUT", "documents/reveal", 200, write(overlay()), extra=browser())
             issued = call(None, "POST", "overlays/reveal/tokens", 200, dict(scene="live"), extra=browser())
+            for _ in range(61):
+                call(None, "GET", "/v1/overlay-access/" + "0" * 64, 401)
             for index in range(80):
                 fake = f"{index:064x}"
                 call(None, "GET", f"/v1/overlay-access/{fake}", 401)
@@ -350,8 +442,7 @@ class LocalWeb(unittest.TestCase):
             self.assertIn('const scene = "live";', live_page)
             self.assertIn('const scene = "credits";', credits_page)
             self.assertIn('const scene = "";', default_page)
-            self.assertIn("scenes.find((item) => item.id === scene)", credits_page)
-            self.assertIn("scenes[0]", credits_page)
+            self.assertIn("scene ? scenes.find((item) => item.id === scene) : scenes[0]", credits_page)
             call(None, "POST", "overlays/reveal/tokens", 422, dict(scene="missing"), extra=browser())
 
     def test_last_event_id_skips_replayed_alerts(self):

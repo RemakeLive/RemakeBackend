@@ -2,10 +2,10 @@
 use crate::ResultBox;
 use axum::http::StatusCode as Code;
 use drizzle::{
-    core::expr::eq,
+    core::expr::{and, eq, lte},
     sqlite::{TransactionConfig, prelude::*},
 };
-use minimal_cloud::{Account, Backup, MAX_REVISION, Snapshot};
+use minimal_cloud::{Account, Backup, Snapshot};
 use std::{
     fs,
     io::Read,
@@ -402,41 +402,31 @@ pub async fn overlay_token_by_id(
     id: &str,
 ) -> Result<Option<OverlayTokenRow>, Code> {
     let table = db.schema().overlay_tokens;
-    let rows: Vec<SelectOverlayTokens> =
-        run!(db.select(()).from(table).all()).map_err(|_| Code::INTERNAL_SERVER_ERROR)?;
-    Ok(rows
-        .into_iter()
-        .find(|row| row.owner == owner && row.id == id)
-        .map(token_row))
+    let rows: Vec<SelectOverlayTokens> = run!(
+        db.select(())
+            .from(table)
+            .r#where(and(eq(table.owner, owner), eq(table.id, id)))
+            .all()
+    )
+    .map_err(|_| Code::INTERNAL_SERVER_ERROR)?;
+    Ok(rows.into_iter().next().map(token_row))
 }
 
 pub async fn revoke_overlay_token(db: &mut Db, owner: &str, id: &str) -> Result<(), Code> {
     let table = db.schema().overlay_tokens;
-    let rows: Vec<SelectOverlayTokens> =
-        run!(db.select(()).from(table).all()).map_err(|_| Code::INTERNAL_SERVER_ERROR)?;
-    let row = rows
-        .into_iter()
-        .find(|row| row.owner == owner && row.id == id)
-        .ok_or(Code::NOT_FOUND)?;
-    run!(
-        db.delete(table)
-            .r#where(eq(table.token_sha256, row.token_sha256.as_str()))
+    let changed = run!(
+        db.update(table)
+            .set(UpdateOverlayTokens::default().with_revoked(1))
+            .r#where(and(
+                and(eq(table.owner, owner), eq(table.id, id)),
+                eq(table.revoked, 0),
+            ))
             .execute()
     )
     .map_err(|_| Code::INTERNAL_SERVER_ERROR)?;
-    run!(
-        db.insert(table)
-            .values([InsertOverlayTokens::new(
-                row.token_sha256,
-                row.id,
-                row.owner,
-                row.overlay_id,
-                row.scene,
-                1
-            )])
-            .execute()
-    )
-    .map_err(|_| Code::INTERNAL_SERVER_ERROR)?;
+    if changed == 0 {
+        return Err(Code::NOT_FOUND);
+    }
     Ok(())
 }
 
@@ -460,14 +450,19 @@ pub async fn overlay_access(
     }))
 }
 
-#[derive(Clone)]
 pub struct OverlayEventRow {
-    pub id: u64,
+    pub id: i64,
     pub kind: String,
     pub payload: String,
 }
 
-const MAX_OVERLAY_EVENTS: usize = 32;
+struct RawOverlayEvent {
+    id: Option<i64>,
+    kind: String,
+    payload: String,
+}
+
+const OVERLAY_REPLAY_LIMIT: i32 = 32;
 
 pub async fn append_overlay_event(
     db: &mut Db,
@@ -475,60 +470,99 @@ pub async fn append_overlay_event(
     overlay_id: &str,
     kind: &str,
     payload: &str,
-) -> Result<OverlayEventRow, Code> {
+) -> Result<(), Code> {
     let table = db.schema().overlay_events;
+    let route = || and(eq(table.owner, owner), eq(table.overlay_id, overlay_id));
     atomic!(db, tx, {
-        let rows: Vec<SelectOverlayEvents> = run!(tx.select(()).from(table).all())?;
-        let next = rows.iter().map(|row| row.id).max().unwrap_or(0) + 1;
-        if !(1..=MAX_REVISION).contains(&(next as u64)) {
-            return Ok(Err(Code::INTERNAL_SERVER_ERROR));
-        }
         run!(
             tx.insert(table)
                 .values([InsertOverlayEvents::new(owner, overlay_id, kind, payload)])
                 .execute()
         )?;
-        let stored: Vec<SelectOverlayEvents> = run!(tx.select(()).from(table).all())?;
-        let next = stored.iter().map(|row| row.id).max().unwrap_or(next);
-        let mut owned: Vec<_> = rows
-            .into_iter()
-            .filter(|row| row.owner == owner && row.overlay_id == overlay_id)
-            .collect();
-        owned.sort_by_key(|row| row.id);
-        let overflow = owned
-            .len()
-            .saturating_add(1)
-            .saturating_sub(MAX_OVERLAY_EVENTS);
-        for row in owned.into_iter().take(overflow) {
-            run!(tx.delete(table).r#where(eq(table.id, row.id)).execute())?;
+        let excess: Vec<i64> = run!(
+            tx.select(table.id)
+                .from(table)
+                .r#where(route())
+                .order_by(desc(table.id))
+                .limit(1)
+                .offset(OVERLAY_REPLAY_LIMIT)
+                .all()
+        )?;
+        if let Some(oldest_excess) = excess.first() {
+            run!(
+                tx.delete(table)
+                    .r#where(and(route(), lte(table.id, *oldest_excess)))
+                    .execute()
+            )?;
         }
-        Ok(Ok(OverlayEventRow {
-            id: next as u64,
-            kind: kind.to_owned(),
-            payload: payload.to_owned(),
-        }))
+        Ok(())
     })
-    .map_err(|_| Code::INTERNAL_SERVER_ERROR)?
+    .map_err(|_| Code::INTERNAL_SERVER_ERROR)
 }
 
-pub async fn overlay_events_after(
+// A left join distinguishes an active token with an empty batch from a
+// revoked token. Authorization and the events are read in one SQL snapshot.
+const OVERLAY_EVENT_BATCH: &str = "
+    SELECT event.id,event.kind,event.payload FROM overlay_tokens AS token
+    LEFT JOIN overlay_events AS event
+      ON event.owner=token.owner AND event.overlay_id=token.overlay_id AND event.id>?2
+    WHERE token.token_sha256=?1 AND token.revoked=0
+    ORDER BY event.id";
+
+pub async fn overlay_event_batch(
     db: &mut Db,
-    owner: &str,
-    overlay_id: &str,
-    last: u64,
-) -> Result<Vec<OverlayEventRow>, Code> {
-    let table = db.schema().overlay_events;
-    let rows: Vec<SelectOverlayEvents> =
-        run!(db.select(()).from(table).all()).map_err(|_| Code::INTERNAL_SERVER_ERROR)?;
-    let mut events: Vec<_> = rows
-        .into_iter()
-        .filter(|row| row.owner == owner && row.overlay_id == overlay_id && (row.id as u64) > last)
-        .map(|row| OverlayEventRow {
-            id: row.id as u64,
-            kind: row.kind,
-            payload: row.payload,
-        })
-        .collect();
-    events.sort_by_key(|event| event.id);
-    Ok(events)
+    hash: &str,
+    after: i64,
+) -> Result<Option<Vec<OverlayEventRow>>, Code> {
+    let rows = read_overlay_event_rows(db, hash, after)
+        .await
+        .map_err(|_| Code::INTERNAL_SERVER_ERROR)?;
+    Ok((!rows.is_empty()).then(|| {
+        rows.into_iter()
+            .filter_map(|row| {
+                row.id.map(|id| OverlayEventRow {
+                    id,
+                    kind: row.kind,
+                    payload: row.payload,
+                })
+            })
+            .collect()
+    }))
+}
+
+#[cfg(feature = "sqlite")]
+async fn read_overlay_event_rows(
+    db: &mut Db,
+    hash: &str,
+    after: i64,
+) -> ResultBox<Vec<RawOverlayEvent>> {
+    let conn = db.conn();
+    let mut stmt = conn.prepare(OVERLAY_EVENT_BATCH)?;
+    Ok(stmt
+        .query_map((hash, after), |row| {
+            Ok(RawOverlayEvent {
+                id: row.get(0)?,
+                kind: row.get::<_, Option<String>>(1)?.unwrap_or_default(),
+                payload: row.get::<_, Option<String>>(2)?.unwrap_or_default(),
+            })
+        })?
+        .collect::<Result<_, _>>()?)
+}
+
+#[cfg(feature = "embedded")]
+async fn read_overlay_event_rows(
+    db: &mut Db,
+    hash: &str,
+    after: i64,
+) -> ResultBox<Vec<RawOverlayEvent>> {
+    let mut rows = db.conn().query(OVERLAY_EVENT_BATCH, (hash, after)).await?;
+    let mut batch = Vec::new();
+    while let Some(row) = rows.next().await? {
+        batch.push(RawOverlayEvent {
+            id: row.get(0)?,
+            kind: row.get::<Option<String>>(1)?.unwrap_or_default(),
+            payload: row.get::<Option<String>>(2)?.unwrap_or_default(),
+        });
+    }
+    Ok(batch)
 }

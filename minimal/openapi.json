@@ -747,7 +747,7 @@
       },
       "post": {
         "operationId": "issueOverlayToken",
-        "description": "Issue a read-only overlay token for OBS Browser Source URLs. Body may include an optional scene.",
+        "description": "Issue a read-only overlay token for OBS Browser Source URLs. An optional scene must exist in the overlay.",
         "responses": {
           "200": {
             "description": "Success",
@@ -833,7 +833,7 @@
       ],
       "post": {
         "operationId": "rotateOverlayToken",
-        "description": "Revoke the current overlay token and issue a replacement.",
+        "description": "Revoke the current overlay token and issue a replacement. Existing streams using the old token close on their next poll.",
         "responses": {
           "200": {
             "description": "Success",
@@ -897,7 +897,7 @@
       ],
       "delete": {
         "operationId": "revokeOverlayToken",
-        "description": "Revoke a read-only overlay token.",
+        "description": "Revoke a read-only overlay token, including its open event streams on their next poll.",
         "responses": {
           "204": {
             "description": "Success"
@@ -937,7 +937,7 @@
       ],
       "post": {
         "operationId": "publishOverlayEvent",
-        "description": "Fan out a test or alert event to subscribers of that overlay.",
+        "description": "Publish a test or alert for that overlay. Servers sharing the database retain the latest 32 events per owner and overlay.",
         "responses": {
           "204": {
             "description": "Success"
@@ -1076,7 +1076,7 @@
       ],
       "get": {
         "operationId": "overlayEvents",
-        "description": "SSE stream of overlay alerts. Heartbeats keep the connection alive. Last-Event-ID replays missed events.",
+        "description": "SSE stream of overlay alerts. Heartbeats keep the connection alive. Last-Event-ID resumes after the last received ID within retained history, including across servers sharing the database.",
         "responses": {
           "200": {
             "description": "Success"
@@ -1114,7 +1114,7 @@
       ],
       "get": {
         "operationId": "overlayPlayer",
-        "description": "Public HTML player for OBS Browser Source. Loads the overlay document and subscribes with the read-only token.",
+        "description": "Public HTML player for OBS Browser Source. Renders the token's selected scene or defaults to the first scene when no selection was supplied.",
         "responses": {
           "200": {
             "description": "Success"

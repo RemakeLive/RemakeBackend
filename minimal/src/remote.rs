@@ -101,7 +101,7 @@ async fn tables(conn: &Connection, migration: &'static str) -> ResultBox<()> {
             | "PRAGMA user_version=4"
             | "PRAGMA user_version=5"
             | "PRAGMA user_version=6" => {}
-            _ if sql.starts_with("CREATE TABLE ") => {
+            _ if sql.starts_with("CREATE TABLE ") || sql.starts_with("CREATE INDEX ") => {
                 conn.execute(sql, ()).await?;
             }
             _ => return Err("unreviewed remote migration".into()),

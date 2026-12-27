@@ -10,6 +10,7 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from modes import cli
 from entry import server, write, DOC, config
+from web import cross_process_relay
 
 
 @contextmanager
@@ -213,6 +214,10 @@ def runtime(temp, port, token, rotated):
                 assert not fail_once
                 assert second(a, "GET", "backup", 200) == backup
                 print("Interrupted write retained the previous authenticated snapshot")
+                cross_process_relay(first, second, a, b)
+                for token in (a, b):
+                    first(token, "DELETE", "documents/relay?expected_revision=1", 204)
+                print("Shared relay delivery, replay, rotation and revocation passed across servers")
                 first.process.kill()
                 first.process.wait(timeout=5)
             cfg["remote"]["token"] = rotated

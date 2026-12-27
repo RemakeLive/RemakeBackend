@@ -234,7 +234,7 @@ paths = {
         ),
         "post": op(
             "issueOverlayToken",
-            "Issue a read-only overlay token for OBS Browser Source URLs. Body may include an optional scene.",
+            "Issue a read-only overlay token for OBS Browser Source URLs. An optional scene must exist in the overlay.",
             result=(
                 ref("IssuedOverlayToken"),
                 dict(
@@ -268,7 +268,7 @@ paths = {
         ],
         "post": op(
             "rotateOverlayToken",
-            "Revoke the current overlay token and issue a replacement.",
+            "Revoke the current overlay token and issue a replacement. Existing streams using the old token close on their next poll.",
             result=(
                 ref("IssuedOverlayToken"),
                 dict(
@@ -301,7 +301,7 @@ paths = {
         ],
         "delete": op(
             "revokeOverlayToken",
-            "Revoke a read-only overlay token.",
+            "Revoke a read-only overlay token, including its open event streams on their next poll.",
             204,
             errors=[404, 422],
         ),
@@ -317,7 +317,7 @@ paths = {
         ],
         "post": op(
             "publishOverlayEvent",
-            "Fan out a test or alert event to subscribers of that overlay.",
+            "Publish a test or alert for that overlay. Servers sharing the database retain the latest 32 events per owner and overlay.",
             204,
             body=(ref("OverlayEvent"), dict(kind="test", text="Test")),
             errors=[400, 404, 413, 415, 422, 429],
@@ -350,7 +350,7 @@ paths = {
         ],
         "get": op(
             "overlayEvents",
-            "SSE stream of overlay alerts. Heartbeats keep the connection alive. Last-Event-ID replays missed events.",
+            "SSE stream of overlay alerts. Heartbeats keep the connection alive. Last-Event-ID resumes after the last received ID within retained history, including across servers sharing the database.",
             errors=[401, 429],
         ),
     },
@@ -365,7 +365,7 @@ paths = {
         ],
         "get": op(
             "overlayPlayer",
-            "Public HTML player for OBS Browser Source. Loads the overlay document and subscribes with the read-only token.",
+            "Public HTML player for OBS Browser Source. Renders the token's selected scene or defaults to the first scene when no selection was supplied.",
             errors=[401, 429],
         ),
     },

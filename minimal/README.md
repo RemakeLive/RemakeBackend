@@ -58,6 +58,10 @@ Use integer JSON syntax for integers. Text lengths count Unicode scalar values. 
 
 The [Document enum](src/lib.rs) defines the kinds once. Generated JSON Schema describes structural constraints. Runtime checks additionally enforce semantic versioning, text rules, owner binding, unique IDs, revisions and MACs. The OpenAPI backup example uses a fixed public test key purely for interoperability testing. Never use it as an operator credential.
 
+## Overlay relay
+
+An overlay token can select an existing scene. The player uses the first scene when the token has no selection. The browser reconnects with its native EventSource cursor, and the relay replays retained events after `Last-Event-ID`. Servers sharing the same database share the latest 32 events for each owner and overlay. The event history and tokens are separate from document backups. Open streams check token access on each poll, normally once per second, and close when the token is revoked or rotated. Each server bounds its rate-limit state and concurrent streams. Public requests using unknown or revoked tokens do not allocate limiter entries.
+
 ## Overlay recovery
 
 Keep a native mapping from the Cloud record ID to the overlay's existing local ID. The `local_id` field accepts 1–64 ASCII letters, digits, underscores or hyphens and stays fixed while the Cloud record exists. Use the existing local ID and browser URL when saving, reopening or rebuilding output.
