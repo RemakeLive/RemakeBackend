@@ -27,6 +27,8 @@ async fn loopback_sqld() -> ResultBox<()> {
     for migration in [
         include_str!("../migrations/003.sql"),
         include_str!("../migrations/004.sql"),
+        include_str!("../migrations/005.sql"),
+        include_str!("../migrations/006.sql"),
     ] {
         let ddl = migration
             .lines()
@@ -35,7 +37,7 @@ async fn loopback_sqld() -> ResultBox<()> {
             .join("\n");
         db.conn().execute_batch(&ddl).await?;
     }
-    storage::finish(&db, false).await?;
+    storage::finish(&db, None).await?;
     println!("Drizzle remote schema applied");
 
     let adapter = Arc::new(LibSqlDbAdapter::remote(url, token).await?);

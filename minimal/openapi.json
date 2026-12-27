@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Remake minimal local API",
-    "version": "1.2.0",
-    "description": "Native clients only. Private local mode requires no credentials and rejects Authorization. Automation requires a 64-hex bearer. Hosted requires the opaque session bearer. /v1/session exists only in hosted mode. Treat errors as status only. No secrets in documents. Text excludes NUL. Notes and task titles require non-whitespace. Versions use SemVer. Integers must use integer JSON syntax. IDs must be unique per owner."
+    "version": "1.3.0",
+    "description": "Native clients omit browser headers. Allowlisted web origins may send Origin, Referer, cookies and Fetch metadata. Private local mode requires no credentials and rejects Authorization. Automation requires a 64-hex bearer. Hosted requires the opaque session bearer. /v1/session exists only in hosted mode. Overlay player and read-only overlay tokens are documented separately. Treat errors as status only. No secrets in documents. Text excludes NUL. Notes and task titles require non-whitespace. Versions use SemVer. Integers must use integer JSON syntax. IDs must be unique per owner."
   },
   "security": [
     {
@@ -579,7 +579,7 @@
     "/v1/catalog": {
       "get": {
         "operationId": "listCatalog",
-        "description": "Approved metadata only. No installation authority.",
+        "description": "Approved metadata only. No installation authority. Each listing includes deterministic targets and web. Optional target=web|desktop filters the list. Browser sessions never receive native artifact URLs for desktop-only plugins.",
         "responses": {
           "200": {
             "description": "Success",
@@ -601,6 +601,9 @@
           "500": {
             "description": "Storage or integrity error"
           },
+          "400": {
+            "description": "Malformed request or invalid revision query"
+          },
           "503": {
             "description": "Catalog or identity store unavailable"
           },
@@ -608,6 +611,531 @@
             "description": "Origin, host or proxy rejected"
           }
         }
+      }
+    },
+    "/v1/capabilities": {
+      "get": {
+        "operationId": "listCapabilities",
+        "description": "Reports that plugin-selection is portable intent only. The backend never executes or distributes plugin binaries.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Capabilities"
+                },
+                "example": {
+                  "client": "native",
+                  "plugin_execution": false,
+                  "plugin_distribution": false,
+                  "plugin_selection": "intent",
+                  "targets": [
+                    "web",
+                    "desktop"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "403": {
+            "description": "Origin, host or proxy rejected"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        }
+      }
+    },
+    "/v1/live": {
+      "get": {
+        "operationId": "liveRelay",
+        "description": "Authenticated orchestration metadata for the external LIVE relay and the overlay SSE contract.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveRelay"
+                },
+                "example": {
+                  "origin": "https://live.remakelive.stream",
+                  "health": "https://live.remakelive.stream/healthz",
+                  "transport": "external",
+                  "overlay_relay": {
+                    "transport": "sse",
+                    "player": "/overlay/{token}",
+                    "document": "/v1/overlay-access/{token}",
+                    "events": "/v1/overlay-access/{token}/events"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "403": {
+            "description": "Origin, host or proxy rejected"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        }
+      }
+    },
+    "/v1/overlays/{id}/tokens": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "example": "reveal",
+          "schema": {
+            "pattern": "^[a-z][a-z0-9-]{0,63}$",
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "listOverlayTokens",
+        "description": "List overlay token metadata. Secrets are never returned after issuance.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OverlayTokenInfo"
+                  }
+                },
+                "example": []
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "404": {
+            "description": "No record or backup"
+          },
+          "422": {
+            "description": "Invalid document, ID or backup"
+          },
+          "403": {
+            "description": "Origin, host or proxy rejected"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        }
+      },
+      "post": {
+        "operationId": "issueOverlayToken",
+        "description": "Issue a read-only overlay token for OBS Browser Source URLs. An optional scene must exist in the overlay.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssuedOverlayToken"
+                },
+                "example": {
+                  "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "token": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                  "overlay_id": "reveal",
+                  "scene": "live",
+                  "player_path": "/overlay/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                  "document_path": "/v1/overlay-access/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                  "events_path": "/v1/overlay-access/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb/events"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "400": {
+            "description": "Malformed request or invalid revision query"
+          },
+          "404": {
+            "description": "No record or backup"
+          },
+          "413": {
+            "description": "Request body or resulting signed checkpoint too large"
+          },
+          "415": {
+            "description": "Expected JSON"
+          },
+          "422": {
+            "description": "Invalid document, ID or backup"
+          },
+          "403": {
+            "description": "Origin, host or proxy rejected"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OverlayTokenRequest"
+              },
+              "example": {
+                "scene": "live"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/overlays/{id}/tokens/{token_id}/rotate": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "pattern": "^[a-z][a-z0-9-]{0,63}$",
+            "type": "string"
+          }
+        },
+        {
+          "name": "token_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "operationId": "rotateOverlayToken",
+        "description": "Revoke the current overlay token and issue a replacement. Existing streams using the old token close on their next poll.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssuedOverlayToken"
+                },
+                "example": {
+                  "id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                  "token": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+                  "overlay_id": "reveal",
+                  "scene": "live",
+                  "player_path": "/overlay/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+                  "document_path": "/v1/overlay-access/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+                  "events_path": "/v1/overlay-access/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd/events"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "404": {
+            "description": "No record or backup"
+          },
+          "422": {
+            "description": "Invalid document, ID or backup"
+          },
+          "403": {
+            "description": "Origin, host or proxy rejected"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        }
+      }
+    },
+    "/v1/overlays/{id}/tokens/{token_id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "pattern": "^[a-z][a-z0-9-]{0,63}$",
+            "type": "string"
+          }
+        },
+        {
+          "name": "token_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "delete": {
+        "operationId": "revokeOverlayToken",
+        "description": "Revoke a read-only overlay token, including its open event streams on their next poll.",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Missing or invalid bearer token"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "404": {
+            "description": "No record or backup"
+          },
+          "422": {
+            "description": "Invalid document, ID or backup"
+          },
+          "403": {
+            "description": "Origin, host or proxy rejected"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        }
+      }
+    },
+    "/v1/overlays/{id}/events": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "pattern": "^[a-z][a-z0-9-]{0,63}$",
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "operationId": "publishOverlayEvent",
+        "description": "Publish a test or alert for that overlay. Servers sharing the database retain the latest 32 events per owner and overlay.",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Missing or invalid bearer token"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "400": {
+            "description": "Malformed request or invalid revision query"
+          },
+          "404": {
+            "description": "No record or backup"
+          },
+          "413": {
+            "description": "Request body or resulting signed checkpoint too large"
+          },
+          "415": {
+            "description": "Expected JSON"
+          },
+          "422": {
+            "description": "Invalid document, ID or backup"
+          },
+          "429": {
+            "description": "Sign-in or relay throttled"
+          },
+          "403": {
+            "description": "Origin, host or proxy rejected"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OverlayEvent"
+              },
+              "example": {
+                "kind": "test",
+                "text": "Test"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/overlay-access/{token}": {
+      "parameters": [
+        {
+          "name": "token",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "overlayDocument",
+        "description": "Read the overlay/v1 record using only a read-only overlay token.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Record"
+                },
+                "example": {
+                  "id": "reveal-live",
+                  "revision": 1,
+                  "document": {
+                    "schema": "overlay/v1",
+                    "local_id": "reveal-live",
+                    "stage": {
+                      "version": 1,
+                      "width": 1280,
+                      "height": 720,
+                      "scenes": [
+                        {
+                          "id": "live",
+                          "layers": [
+                            {
+                              "id": "title",
+                              "component": "label",
+                              "text": "Winner"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "404": {
+            "description": "No record or backup"
+          },
+          "429": {
+            "description": "Sign-in or relay throttled"
+          },
+          "403": {
+            "description": "Origin, host or proxy rejected"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/overlay-access/{token}/events": {
+      "parameters": [
+        {
+          "name": "token",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "overlayEvents",
+        "description": "SSE stream of overlay alerts. Heartbeats keep the connection alive. Last-Event-ID resumes after the last received ID within retained history, including across servers sharing the database.",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Missing or invalid bearer token"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "429": {
+            "description": "Sign-in or relay throttled"
+          },
+          "403": {
+            "description": "Origin, host or proxy rejected"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        },
+        "security": []
+      }
+    },
+    "/overlay/{token}": {
+      "parameters": [
+        {
+          "name": "token",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "overlayPlayer",
+        "description": "Public HTML player for OBS Browser Source. Renders the token's selected scene or defaults to the first scene when no selection was supplied.",
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Missing or invalid bearer token"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "429": {
+            "description": "Sign-in or relay throttled"
+          },
+          "403": {
+            "description": "Origin, host or proxy rejected"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        },
+        "security": []
       }
     },
     "/v1/session": {
@@ -1139,6 +1667,16 @@
           },
           "signature": {
             "type": "string"
+          },
+          "targets": {
+            "description": "Operator-assigned runtime targets. Unsigned. Defaults to desktop-only.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
           }
         },
         "required": [
@@ -1158,12 +1696,23 @@
           },
           "source": {
             "type": "string"
+          },
+          "targets": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "web": {
+            "type": "boolean"
           }
         },
         "required": [
           "source",
           "artifact",
-          "review"
+          "review",
+          "targets",
+          "web"
         ],
         "title": "Listing",
         "type": "object"
@@ -1230,6 +1779,170 @@
           "password": {
             "type": "string",
             "writeOnly": true
+          }
+        }
+      },
+      "Capabilities": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "client",
+          "plugin_execution",
+          "plugin_distribution",
+          "plugin_selection",
+          "targets"
+        ],
+        "properties": {
+          "client": {
+            "type": "string"
+          },
+          "plugin_execution": {
+            "type": "boolean"
+          },
+          "plugin_distribution": {
+            "type": "boolean"
+          },
+          "plugin_selection": {
+            "type": "string"
+          },
+          "targets": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "LiveRelay": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "origin",
+          "health",
+          "transport",
+          "overlay_relay"
+        ],
+        "properties": {
+          "origin": {
+            "type": "string"
+          },
+          "health": {
+            "type": "string"
+          },
+          "transport": {
+            "type": "string"
+          },
+          "overlay_relay": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "transport",
+              "player",
+              "document",
+              "events"
+            ],
+            "properties": {
+              "transport": {
+                "type": "string"
+              },
+              "player": {
+                "type": "string"
+              },
+              "document": {
+                "type": "string"
+              },
+              "events": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "OverlayTokenRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scene"
+        ],
+        "properties": {
+          "scene": {
+            "type": "string"
+          }
+        }
+      },
+      "IssuedOverlayToken": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "token",
+          "overlay_id",
+          "scene",
+          "player_path",
+          "document_path",
+          "events_path"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          },
+          "overlay_id": {
+            "type": "string"
+          },
+          "scene": {
+            "type": "string"
+          },
+          "player_path": {
+            "type": "string"
+          },
+          "document_path": {
+            "type": "string"
+          },
+          "events_path": {
+            "type": "string"
+          }
+        }
+      },
+      "OverlayTokenInfo": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "overlay_id",
+          "scene",
+          "revoked"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "overlay_id": {
+            "type": "string"
+          },
+          "scene": {
+            "type": "string"
+          },
+          "revoked": {
+            "type": "boolean"
+          }
+        }
+      },
+      "OverlayEvent": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "text"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
           }
         }
       },

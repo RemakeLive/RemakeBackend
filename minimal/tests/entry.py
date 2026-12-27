@@ -66,7 +66,8 @@ def running(settings, root):
                 if token:
                     headers["Authorization"] = "Bearer " + token
                 body = data if isinstance(data, bytes) else json.dumps(data)
-                client.request(method, "/v1/" + path, body, headers)
+                url = path if path.startswith("/") else "/v1/" + path
+                client.request(method, url, body, headers)
                 try:
                     response = client.getresponse()
                     body = response.read()
@@ -82,6 +83,8 @@ def running(settings, root):
                     return json.loads(body)
 
             request.process = p
+            request.host = host
+            request.port = int(port)
             yield request
         finally:
             p.terminate()

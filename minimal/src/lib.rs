@@ -120,6 +120,13 @@ impl Document {
         }
     }
 
+    pub fn overlay_scene_ids(&self) -> Vec<String> {
+        match self {
+            Self::Overlay { stage, .. } => stage.scene_ids(),
+            _ => Vec::new(),
+        }
+    }
+
     fn same_identity(&self, other: &Self) -> bool {
         match (self, other) {
             (
@@ -298,6 +305,10 @@ impl Store {
             .iter()
             .find(|a| bool::from(a.token_sha256.as_bytes().ct_eq(hash.as_bytes())))
             .cloned()
+    }
+
+    pub fn by_owner(&self, owner: &str) -> Option<Arc<Account>> {
+        self.accounts.iter().find(|a| a.owner == owner).cloned()
     }
 }
 

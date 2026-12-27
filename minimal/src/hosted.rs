@@ -18,6 +18,12 @@ pub struct Hosted {
     recovery: String,
     pub binding: Option<String>,
 }
+
+impl Hosted {
+    pub fn recovery(&self) -> &str {
+        &self.recovery
+    }
+}
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Credentials {

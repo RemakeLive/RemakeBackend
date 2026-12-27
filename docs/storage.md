@@ -23,7 +23,7 @@ Commands exit nonzero on failure. Pipe private JSON into stdin, limited to 1 MiB
 
 ## Versions
 
-[003](../minimal/migrations/003.sql) bootstraps snapshots, deletion history and the instance binding. Hosted initialization applies Better Auth's pinned migration plan and secondary storage before [004](../minimal/migrations/004.sql) adds the catalog. A pending version requires explicit migrate. Migrating a current store checks the schema and refuses to recreate a missing identity table. Serve never upgrades a store. There is no SQL endpoint.
+[003](../minimal/migrations/003.sql) bootstraps snapshots, deletion history and the instance binding. Hosted initialization applies Better Auth's pinned migration plan and secondary storage before [004](../minimal/migrations/004.sql) adds the catalog, [005](../minimal/migrations/005.sql) adds hashed overlay tokens and [006](../minimal/migrations/006.sql) adds the bounded overlay event log. A pending version requires explicit migrate. Migrating a current store checks the schema and refuses to recreate a missing identity table. Serve never upgrades a store. There is no SQL endpoint.
 
 Keep legacy data and binaries together. Unknown versions, nonprivate directories and mismatched engines or modes are refused. Use fresh directories. Existing automation backup/v2 exports can be tested with the original owner and keys. Roll back offline with a complete pre-upgrade directory, matching binary and keys.
 

@@ -85,14 +85,14 @@ pub async fn run() -> ResultBox<()> {
         let version = storage::version(root)?;
         println!(
             "{}",
-            serde_json::json!({"version":version,"target":4,"pending":version<4})
+            serde_json::json!({"version":version,"target":6,"pending":version<6})
         );
         return Ok(());
     }
     if !network && command == "init" && args.len() == 0 {
         storage::init(root, "automation").await?;
         let db = storage::open(root, Some("automation"), true).await?;
-        storage::finish(&db, true).await?;
+        storage::finish(&db, Some(3)).await?;
         return Ok(());
     }
     if std::io::stdin().is_terminal() {
@@ -167,6 +167,8 @@ pub async fn run() -> ResultBox<()> {
     }
     let binding = config.binding()?;
     let host = config.public_host();
+    let _ = WebPolicy::from_config(&config)?;
+    let _ = live_relay_origin(&config)?;
     if command == "init" {
         let mode = args.next().ok_or("profile required")?;
         if !matches!(mode.as_str(), "local" | "hosted") || !binding.starts_with(&format!("{mode}:"))
@@ -183,14 +185,18 @@ pub async fn run() -> ResultBox<()> {
     }
     let migrate = matches!(command.as_str(), "init" | "migrate");
     let (mut db, version) = open_store(root, &config, &command).await?;
-    let pending = version == 3;
+    let pending = version < 6;
+    #[cfg(feature = "hosted")]
+    let auth_pending = version == 3;
     if command == "status" || (network && command == "init") {
         println!(
             "{}",
-            serde_json::json!({"version":version,"target":4,"pending":pending})
+            serde_json::json!({"version":version,"target":6,"pending":pending})
         );
         return Ok(());
     }
+    let web = WebPolicy::from_config(&config)?;
+    let live = live_relay_origin(&config)?;
     let identity = match config.profile {
         Profile::Private { recovery_key, .. } => {
             Identity::Local(Account::bound("local".into(), &recovery_key))
@@ -200,7 +206,7 @@ pub async fn run() -> ResultBox<()> {
         }
         #[cfg(feature = "hosted")]
         Profile::Hosted(h) => {
-            let auth = hosted::Hosted::open(root, &db, &h, &binding, pending).await?;
+            let auth = hosted::Hosted::open(root, &db, &h, &binding, auth_pending).await?;
             if pending && let Some(key) = &auth.binding {
                 remote::migrate(&db, key, false).await?;
             }
@@ -211,7 +217,7 @@ pub async fn run() -> ResultBox<()> {
             Identity::Hosted(Arc::new(auth))
         }
     };
-    storage::finish(&db, pending && !network).await?;
+    storage::finish(&db, (pending && !network).then_some(version)).await?;
     // Backup envelopes contain documents only. A fresh destination may not
     // have the operator's pinned catalog until after restoration.
     let catalog = if matches!(command.as_str(), "serve" | "check" | "verify") {
@@ -229,7 +235,7 @@ pub async fn run() -> ResultBox<()> {
     }
     if migrate || command == "check" {
         println!(
-            "{} schema 4 ready",
+            "{} schema 6 ready",
             if network {
                 "libsql-remote"
             } else {
@@ -256,9 +262,11 @@ pub async fn run() -> ResultBox<()> {
         store: Arc::new(identity),
         catalog: Arc::new(catalog),
         pin: config.catalog_sha256,
+        relay: relay::Relay::new(),
+        live_relay_origin: live,
     };
     if command == "serve" {
-        return serve(app, config.port, host).await;
+        return serve(app, config.port, host, web).await;
     }
     let mut headers = axum::http::HeaderMap::new();
     if let Some(t) = token {
@@ -305,7 +313,7 @@ async fn open_store(
             remote::migrate(&db, &key, true).await?;
         }
         let version = remote::version(db.conn(), &key).await?;
-        if version == 3 && !matches!(command, "init" | "status" | "migrate") {
+        if version < 6 && !matches!(command, "init" | "status" | "migrate") {
             return Err("pending remote migration".into());
         }
         return Ok((db, version));

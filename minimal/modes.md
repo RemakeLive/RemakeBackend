@@ -1,6 +1,6 @@
 # Native client profiles
 
-All profiles share the [native document and backup contract](README.md). For a private instance use the exact loopback address printed by serve. For a configured gateway use the approved HTTPS origin. Never retry anonymously after a failed login. Send JSON with Content-Type application/json. Do not send cookies, Origin or browser fetch headers. Keep credentials out of URLs, logs and argv.
+All profiles share the [native document and backup contract](README.md). For a private instance use the exact loopback address printed by serve. For a configured gateway use the approved HTTPS origin. Never retry anonymously after a failed login. Send JSON with Content-Type application/json. Native clients omit cookies, Origin and browser fetch headers. Allowlisted web origins may send those headers and use the same hosted bearer session. Keep account credentials out of URLs, logs and argv. Read-only overlay tokens are the only secrets intended for OBS Browser Source URLs.
 
 | Profile | Initialize | JSON on stdin for serve, check and migrate | Client |
 |---|---|---|---|
@@ -52,6 +52,12 @@ When provisioning, enter the approved email, then a unique password at the hidde
 On success, user-add confirms revocation of the signup session and prints the stable owner ID. **Exit code 2** means the account was created but session revocation could not be confirmed. The CLI reports the owner ID on stderr and leaves stdout empty. Do not repeat user-add. Keep enrollment offline, investigate the identity store and confirm revocation or expiry before opening access. A process interruption can leave the outcome unknown. Check the identity store before retrying. Signing in can identify the account but does not revoke earlier sessions.
 
 The server checks the database on every bearer request. Ten sign-in attempts per instance per minute are allowed, including successes. A shared limit is deliberately conservative and can block other users. Plan additional gateway limits, monitoring and an enrollment and recovery policy before wider use.
+
+## Web origins, overlay relay and LIVE metadata
+
+Set `web_origins` to canonical HTTPS origins such as `https://remakelive.github.io`. `REMAKE_WEB_ORIGINS` appends a comma-separated list. `web_dev` or `REMAKE_WEB_DEV=1` also allows `localhost` and `127.0.0.1`. Unlisted browser origins stay `403`. Preflight `OPTIONS` is answered for allowlisted origins. Hosted web login remains `POST /v1/session` with the opaque bearer.
+
+`GET /v1/live` returns the configured LIVE relay origin (`live_relay_origin` or `REMAKE_LIVE_RELAY_ORIGIN`, default `https://live.remakelive.stream`) and the overlay SSE paths. Overlay tokens are created at `POST /v1/overlays/{id}/tokens`, rotated, and revoked. The player is `GET /overlay/{token}`.
 
 ## Public origin configuration
 

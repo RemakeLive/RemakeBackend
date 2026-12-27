@@ -397,6 +397,16 @@
           },
           "signature": {
             "type": "string"
+          },
+          "targets": {
+            "description": "Operator-assigned runtime targets. Unsigned. Defaults to desktop-only.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
           }
         },
         "required": [
@@ -417,12 +427,23 @@
       },
       "source": {
         "type": "string"
+      },
+      "targets": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "web": {
+        "type": "boolean"
       }
     },
     "required": [
       "source",
       "artifact",
-      "review"
+      "review",
+      "targets",
+      "web"
     ],
     "title": "Listing",
     "type": "object"

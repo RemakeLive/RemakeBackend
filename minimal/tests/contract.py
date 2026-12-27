@@ -97,6 +97,7 @@ reasons = {
     422: "Invalid document, ID or backup",
     500: "Storage or integrity error",
     503: "Catalog or identity store unavailable",
+    429: "Sign-in or relay throttled",
 }
 query = {
     "name": "expected_revision",
@@ -174,10 +175,199 @@ paths = {
     "/v1/catalog": {
         "get": op(
             "listCatalog",
-            "Approved metadata only. No installation authority.",
+            "Approved metadata only. No installation authority. Each listing includes deterministic targets and web. Optional target=web|desktop filters the list. Browser sessions never receive native artifact URLs for desktop-only plugins.",
             result=({"type": "array", "items": ref("Listing")}, []),
-            errors=[503],
+            errors=[400, 503],
         )
+    },
+    "/v1/capabilities": {
+        "get": op(
+            "listCapabilities",
+            "Reports that plugin-selection is portable intent only. The backend never executes or distributes plugin binaries.",
+            result=(
+                ref("Capabilities"),
+                dict(
+                    client="native",
+                    plugin_execution=False,
+                    plugin_distribution=False,
+                    plugin_selection="intent",
+                    targets=["web", "desktop"],
+                ),
+            ),
+        )
+    },
+    "/v1/live": {
+        "get": op(
+            "liveRelay",
+            "Authenticated orchestration metadata for the external LIVE relay and the overlay SSE contract.",
+            result=(
+                ref("LiveRelay"),
+                dict(
+                    origin="https://live.remakelive.stream",
+                    health="https://live.remakelive.stream/healthz",
+                    transport="external",
+                    overlay_relay=dict(
+                        transport="sse",
+                        player="/overlay/{token}",
+                        document="/v1/overlay-access/{token}",
+                        events="/v1/overlay-access/{token}/events",
+                    ),
+                ),
+            ),
+        )
+    },
+    "/v1/overlays/{id}/tokens": {
+        "parameters": [
+            {
+                "name": "id",
+                "in": "path",
+                "required": True,
+                "example": "reveal",
+                "schema": defs["Record"]["properties"]["id"],
+            }
+        ],
+        "get": op(
+            "listOverlayTokens",
+            "List overlay token metadata. Secrets are never returned after issuance.",
+            result=({"type": "array", "items": ref("OverlayTokenInfo")}, []),
+            errors=[404, 422],
+        ),
+        "post": op(
+            "issueOverlayToken",
+            "Issue a read-only overlay token for OBS Browser Source URLs. An optional scene must exist in the overlay.",
+            result=(
+                ref("IssuedOverlayToken"),
+                dict(
+                    id="a" * 64,
+                    token="b" * 64,
+                    overlay_id="reveal",
+                    scene="live",
+                    player_path="/overlay/" + "b" * 64,
+                    document_path="/v1/overlay-access/" + "b" * 64,
+                    events_path="/v1/overlay-access/" + "b" * 64 + "/events",
+                ),
+            ),
+            body=(ref("OverlayTokenRequest"), dict(scene="live")),
+            errors=[400, 404, 413, 415, 422],
+        ),
+    },
+    "/v1/overlays/{id}/tokens/{token_id}/rotate": {
+        "parameters": [
+            {
+                "name": "id",
+                "in": "path",
+                "required": True,
+                "schema": defs["Record"]["properties"]["id"],
+            },
+            {
+                "name": "token_id",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "string"},
+            },
+        ],
+        "post": op(
+            "rotateOverlayToken",
+            "Revoke the current overlay token and issue a replacement. Existing streams using the old token close on their next poll.",
+            result=(
+                ref("IssuedOverlayToken"),
+                dict(
+                    id="c" * 64,
+                    token="d" * 64,
+                    overlay_id="reveal",
+                    scene="live",
+                    player_path="/overlay/" + "d" * 64,
+                    document_path="/v1/overlay-access/" + "d" * 64,
+                    events_path="/v1/overlay-access/" + "d" * 64 + "/events",
+                ),
+            ),
+            errors=[404, 422],
+        ),
+    },
+    "/v1/overlays/{id}/tokens/{token_id}": {
+        "parameters": [
+            {
+                "name": "id",
+                "in": "path",
+                "required": True,
+                "schema": defs["Record"]["properties"]["id"],
+            },
+            {
+                "name": "token_id",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "string"},
+            },
+        ],
+        "delete": op(
+            "revokeOverlayToken",
+            "Revoke a read-only overlay token, including its open event streams on their next poll.",
+            204,
+            errors=[404, 422],
+        ),
+    },
+    "/v1/overlays/{id}/events": {
+        "parameters": [
+            {
+                "name": "id",
+                "in": "path",
+                "required": True,
+                "schema": defs["Record"]["properties"]["id"],
+            }
+        ],
+        "post": op(
+            "publishOverlayEvent",
+            "Publish a test or alert for that overlay. Servers sharing the database retain the latest 32 events per owner and overlay.",
+            204,
+            body=(ref("OverlayEvent"), dict(kind="test", text="Test")),
+            errors=[400, 404, 413, 415, 422, 429],
+        ),
+    },
+    "/v1/overlay-access/{token}": {
+        "parameters": [
+            {
+                "name": "token",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+            }
+        ],
+        "get": op(
+            "overlayDocument",
+            "Read the overlay/v1 record using only a read-only overlay token.",
+            result=(ref("Record"), overlay),
+            errors=[401, 404, 429],
+        ),
+    },
+    "/v1/overlay-access/{token}/events": {
+        "parameters": [
+            {
+                "name": "token",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+            }
+        ],
+        "get": op(
+            "overlayEvents",
+            "SSE stream of overlay alerts. Heartbeats keep the connection alive. Last-Event-ID resumes after the last received ID within retained history, including across servers sharing the database.",
+            errors=[401, 429],
+        ),
+    },
+    "/overlay/{token}": {
+        "parameters": [
+            {
+                "name": "token",
+                "in": "path",
+                "required": True,
+                "schema": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+            }
+        ],
+        "get": op(
+            "overlayPlayer",
+            "Public HTML player for OBS Browser Source. Renders the token's selected scene or defaults to the first scene when no selection was supplied.",
+            errors=[401, 429],
+        ),
     },
 }
 
@@ -193,6 +383,35 @@ def obj(**properties):
 
 string = {"type": "string"}
 defs["Credentials"] = obj(email=string, password=dict(type="string", writeOnly=True))
+defs["Capabilities"] = obj(
+    client=string,
+    plugin_execution={"type": "boolean"},
+    plugin_distribution={"type": "boolean"},
+    plugin_selection=string,
+    targets={"type": "array", "items": string},
+)
+defs["LiveRelay"] = obj(
+    origin=string,
+    health=string,
+    transport=string,
+    overlay_relay=obj(
+        transport=string, player=string, document=string, events=string
+    ),
+)
+defs["OverlayTokenRequest"] = obj(scene=string)
+defs["IssuedOverlayToken"] = obj(
+    id=string,
+    token=string,
+    overlay_id=string,
+    scene=string,
+    player_path=string,
+    document_path=string,
+    events_path=string,
+)
+defs["OverlayTokenInfo"] = obj(
+    id=string, overlay_id=string, scene=string, revoked={"type": "boolean"}
+)
+defs["OverlayEvent"] = obj(kind=string, text=string)
 defs["Session"] = obj(
     owner=defs["Snapshot"]["properties"]["owner"], expires_at={"type": "integer"}
 )
@@ -230,6 +449,8 @@ for path, operations in paths.items():
             operation["responses"]["403"] = {
                 "description": "Origin, host or proxy rejected"
             }
+            if path.startswith("/v1/overlay-access/") or path.startswith("/overlay/"):
+                operation["security"] = []
             operation["responses"].setdefault(
                 "503", {"description": "Service unavailable"}
             )
@@ -238,8 +459,8 @@ spec = dict(
     openapi="3.1.0",
     info=dict(
         title="Remake minimal local API",
-        version="1.2.0",
-        description="Native clients only. Private local mode requires no credentials and rejects Authorization. Automation requires a 64-hex bearer. Hosted requires the opaque session bearer. /v1/session exists only in hosted mode. Treat errors as status only. No secrets in documents. Text excludes NUL. Notes and task titles require non-whitespace. Versions use SemVer. Integers must use integer JSON syntax. IDs must be unique per owner.",
+        version="1.3.0",
+        description="Native clients omit browser headers. Allowlisted web origins may send Origin, Referer, cookies and Fetch metadata. Private local mode requires no credentials and rejects Authorization. Automation requires a 64-hex bearer. Hosted requires the opaque session bearer. /v1/session exists only in hosted mode. Overlay player and read-only overlay tokens are documented separately. Treat errors as status only. No secrets in documents. Text excludes NUL. Notes and task titles require non-whitespace. Versions use SemVer. Integers must use integer JSON syntax. IDs must be unique per owner.",
     ),
     security=[{"bearer": []}, {}],
     paths=paths,

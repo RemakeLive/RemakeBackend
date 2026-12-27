@@ -69,6 +69,8 @@ impl Remote {
 
 const V3: &str = "libsql-remote-v3";
 const V4: &str = "libsql-remote-v4";
+const V5: &str = "libsql-remote-v5";
+const V6: &str = "libsql-remote-v6";
 
 pub async fn version(conn: &Connection, binding: &str) -> ResultBox<u32> {
     let mut rows = conn
@@ -81,6 +83,8 @@ pub async fn version(conn: &Connection, binding: &str) -> ResultBox<u32> {
     match row.get::<String>(1)?.as_str() {
         V3 => Ok(3),
         V4 => Ok(4),
+        V5 => Ok(5),
+        V6 => Ok(6),
         _ => Err("unknown remote version".into()),
     }
 }
@@ -94,8 +98,10 @@ async fn tables(conn: &Connection, migration: &'static str) -> ResultBox<()> {
             | "COMMIT"
             | "PRAGMA application_id=0x4D434C44"
             | "PRAGMA user_version=3"
-            | "PRAGMA user_version=4" => {}
-            _ if sql.starts_with("CREATE TABLE ") => {
+            | "PRAGMA user_version=4"
+            | "PRAGMA user_version=5"
+            | "PRAGMA user_version=6" => {}
+            _ if sql.starts_with("CREATE TABLE ") || sql.starts_with("CREATE INDEX ") => {
                 conn.execute(sql, ()).await?;
             }
             _ => return Err("unreviewed remote migration".into()),
@@ -127,19 +133,50 @@ pub async fn migrate(db: &Db, binding: &str, init: bool) -> ResultBox<()> {
             )
             .await?;
         } else {
-            if version(&tx, binding).await? != 3 {
-                return Err("migration state changed".into());
-            }
-            tables(&tx, include_str!("../migrations/004.sql")).await?;
-            if tx
-                .execute(
-                    "UPDATE instance SET engine=? WHERE singleton=1 AND binding=? AND engine=?",
-                    (V4, binding, V3),
-                )
-                .await?
-                != 1
-            {
-                return Err("remote binding changed".into());
+            match version(&tx, binding).await? {
+                3 => {
+                    tables(&tx, include_str!("../migrations/004.sql")).await?;
+                    tables(&tx, include_str!("../migrations/005.sql")).await?;
+                    tables(&tx, include_str!("../migrations/006.sql")).await?;
+                    if tx
+                        .execute(
+                            "UPDATE instance SET engine=? WHERE singleton=1 AND binding=? AND engine=?",
+                            (V6, binding, V3),
+                        )
+                        .await?
+                        != 1
+                    {
+                        return Err("remote binding changed".into());
+                    }
+                }
+                4 => {
+                    tables(&tx, include_str!("../migrations/005.sql")).await?;
+                    tables(&tx, include_str!("../migrations/006.sql")).await?;
+                    if tx
+                        .execute(
+                            "UPDATE instance SET engine=? WHERE singleton=1 AND binding=? AND engine=?",
+                            (V6, binding, V4),
+                        )
+                        .await?
+                        != 1
+                    {
+                        return Err("remote binding changed".into());
+                    }
+                }
+                5 => {
+                    tables(&tx, include_str!("../migrations/006.sql")).await?;
+                    if tx
+                        .execute(
+                            "UPDATE instance SET engine=? WHERE singleton=1 AND binding=? AND engine=?",
+                            (V6, binding, V5),
+                        )
+                        .await?
+                        != 1
+                    {
+                        return Err("remote binding changed".into());
+                    }
+                }
+                _ => return Err("migration state changed".into()),
             }
         }
         Ok(())
@@ -167,7 +204,7 @@ pub async fn guard(
         let db = db.lock().await;
         version(db.conn(), &key).await.ok()
     };
-    if current != Some(4) {
+    if current != Some(6) {
         return Err(axum::http::StatusCode::SERVICE_UNAVAILABLE);
     }
     Ok(next.run(request).await)

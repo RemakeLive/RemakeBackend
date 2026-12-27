@@ -1,4 +1,4 @@
-# Native client contract 1.2.0
+# Native client contract 1.3.0
 
 [Setup](../README.md) · [OpenAPI 3.1](openapi.json) · [JSON Schema](schemas.json) · [Storage](../docs/storage.md)
 
@@ -17,7 +17,11 @@ Select the [profile](modes.md) explicitly. The private local owner sends no Auth
 | DELETE /v1/documents/{id}?expected_revision=N | 204 empty | Send exactly one positive decimal revision. A missing record returns 404. |
 | GET /v1/backup | 200 Backup | Copy the entire envelope as opaque JSON. Empty account returns 404. |
 | POST /v1/backup | 201 empty | Same owner and recovery key, fresh destination. Body limit 1 MiB. |
-| GET /v1/catalog | 200 Listing[] | Approved references only. The default response is []. |
+| GET /v1/catalog | 200 Listing[] | Approved references only. The default response is []. Each listing includes `targets` and `web`. |
+| GET /v1/capabilities | 200 Capabilities | Plugin selection is intent only. No execution or binary distribution. |
+| GET /v1/live | 200 LiveRelay | External LIVE relay origin and overlay SSE paths. |
+| POST /v1/overlays/{id}/tokens | 200 IssuedOverlayToken | Read-only overlay token for a stored overlay/v1 record. |
+| GET /overlay/{token} | 200 HTML | Public player for OBS Browser Source. |
 
 A 409 means stale revision, attempted type change or occupied restore destination. Refetch before presenting a conflict. After a timeout read back state before deciding whether the request succeeded. Never force a retry using a newer revision without reviewing the intervening edit. A 401 requires a valid credential. A 413 means the HTTP body or the resulting compact signed checkpoint exceeds its limit. Each owner's stored checkpoint is capped at 256 KiB, including its signature and JSON encoding. An oversized edit, restore or import leaves stored data intact. Correct malformed requests (400), media type (415) and schema or integrity errors (422) locally. Stop using a listing on 503. On 500 keep local edits and ask the operator to check storage.
 
@@ -53,6 +57,10 @@ The path ID is a client-chosen stable key matching `^[a-z][a-z0-9-]{0,63}$`. Kee
 Use integer JSON syntax for integers. Text lengths count Unicode scalar values. NUL is forbidden in document text. Never submit secrets, executable settings or session data. The server cannot identify a secret disguised as ordinary text. A producer must exclude secret variables **before serialization**.
 
 The [Document enum](src/lib.rs) defines the kinds once. Generated JSON Schema describes structural constraints. Runtime checks additionally enforce semantic versioning, text rules, owner binding, unique IDs, revisions and MACs. The OpenAPI backup example uses a fixed public test key purely for interoperability testing. Never use it as an operator credential.
+
+## Overlay relay
+
+An overlay token can select an existing scene. The player uses the first scene when the token has no selection. The browser reconnects with its native EventSource cursor, and the relay replays retained events after `Last-Event-ID`. Servers sharing the same database share the latest 32 events for each owner and overlay. The event history and tokens are separate from document backups. Open streams check token access on each poll, normally once per second, and close when the token is revoked or rotated. Each server bounds its rate-limit state and concurrent streams. Public requests using unknown or revoked tokens do not allocate limiter entries.
 
 ## Overlay recovery
 
