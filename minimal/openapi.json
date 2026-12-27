@@ -1150,6 +1150,74 @@
         "security": []
       }
     },
+    "/v1/register": {
+      "post": {
+        "operationId": "register",
+        "description": "Hosted only with allow_registration enabled. Create an account and sign in. Use 12 to 128 Unicode scalar values for the password.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignedIn"
+                },
+                "example": {
+                  "owner": "u-00000000-0000-4000-8000-000000000001",
+                  "expires_at": 2000000000,
+                  "token": "example-only"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "400": {
+            "description": "Malformed request or invalid revision query"
+          },
+          "404": {
+            "description": "No record or backup"
+          },
+          "413": {
+            "description": "Request body or resulting signed checkpoint too large"
+          },
+          "415": {
+            "description": "Expected JSON"
+          },
+          "422": {
+            "description": "Invalid document, ID or backup"
+          },
+          "429": {
+            "description": "Registration throttled"
+          },
+          "503": {
+            "description": "Catalog or identity store unavailable"
+          },
+          "403": {
+            "description": "Origin, host or proxy rejected"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Credentials"
+              },
+              "example": {
+                "email": "demo@example.invalid",
+                "password": "example-only"
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
     "/v1/session": {
       "post": {
         "operationId": "signIn",

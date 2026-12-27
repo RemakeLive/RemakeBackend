@@ -15,6 +15,7 @@ pub struct Hosted {
     auth: EmailPasswordService,
     limiter: RateLimiter,
     policy: RateLimitPolicy,
+    registration: Option<RateLimitPolicy>,
     recovery: String,
     pub binding: Option<String>,
 }
@@ -88,16 +89,19 @@ impl Hosted {
             auth: EmailPasswordService::new(context)?,
             limiter: RateLimiter::new(secondary, "minimal"),
             policy: RateLimitPolicy::new("signin", 10, std::time::Duration::from_secs(60))?,
+            registration: options
+                .allow_registration
+                .then(|| RateLimitPolicy::new("register", 5, std::time::Duration::from_secs(60)))
+                .transpose()?,
             recovery: options.recovery_key.clone(),
             binding: options.remote.as_ref().map(|r| r.binding(profile)),
         })
     }
-    pub async fn provision(&self, input: Credentials) -> ResultBox<String> {
-        if input.password.chars().count() < 12 {
-            return Err("password too short".into());
+    async fn signup(&self, input: Credentials) -> Result<better_auth::AuthResult, AuthError> {
+        if !(12..=128).contains(&input.password.chars().count()) {
+            return Err(AuthError::InvalidRequest("invalid password length".into()));
         }
-        let result = self
-            .auth
+        self.auth
             .sign_up(
                 SignUpInput {
                     name: "Member".into(),
@@ -106,7 +110,10 @@ impl Hosted {
                 },
                 true,
             )
-            .await?;
+            .await
+    }
+    pub async fn provision(&self, input: Credentials) -> ResultBox<String> {
+        let result = self.signup(input).await?;
         let owner = format!("u-{}", result.user.id);
         match self
             .auth
@@ -140,9 +147,32 @@ impl Hosted {
 
 pub fn routes(auth: Arc<Hosted>) -> Router {
     Router::new()
+        .route("/v1/register", axum::routing::post(register))
         .route("/v1/session", get(session).post(login).delete(logout))
         .layer(DefaultBodyLimit::max(4096))
         .with_state(auth)
+}
+
+fn signed_in(result: better_auth::AuthResult) -> Json<Value> {
+    Json(
+        json!({"token":result.session_token,"owner":format!("u-{}",result.user.id),"expires_at":result.session.expires_at}),
+    )
+}
+
+async fn register(
+    State(h): State<Arc<Hosted>>,
+    headers: HeaderMap,
+    body: Result<Json<Credentials>, axum::extract::rejection::JsonRejection>,
+) -> Result<Json<Value>, Code> {
+    let policy = h.registration.as_ref().ok_or(Code::NOT_FOUND)?;
+    let input = authenticate_request(&h, policy, headers, body).await?;
+    let result = h.signup(input).await.map_err(|error| match error {
+        AuthError::InvalidRequest(_) | AuthError::Unauthorized | AuthError::Forbidden(_) => {
+            Code::BAD_REQUEST
+        }
+        _ => Code::SERVICE_UNAVAILABLE,
+    })?;
+    Ok(signed_in(result))
 }
 
 async fn login(
@@ -150,19 +180,7 @@ async fn login(
     headers: HeaderMap,
     body: Result<Json<Credentials>, axum::extract::rejection::JsonRejection>,
 ) -> Result<Json<Value>, Code> {
-    if headers.contains_key(header::AUTHORIZATION) {
-        return Err(Code::UNAUTHORIZED);
-    }
-    let Json(input) = body.map_err(|e| e.status())?;
-    if !h
-        .limiter
-        .check(&h.policy, "instance")
-        .await
-        .map_err(|_| Code::SERVICE_UNAVAILABLE)?
-        .allowed
-    {
-        return Err(Code::TOO_MANY_REQUESTS);
-    }
+    let input = authenticate_request(&h, &h.policy, headers, body).await?;
     let result = h
         .auth
         .sign_in(
@@ -179,9 +197,7 @@ async fn login(
             }
             _ => Code::SERVICE_UNAVAILABLE,
         })?;
-    Ok(Json(
-        json!({"token":result.session_token,"owner":format!("u-{}",result.user.id),"expires_at":result.session.expires_at}),
-    ))
+    Ok(signed_in(result))
 }
 async fn session(State(h): State<Arc<Hosted>>, headers: HeaderMap) -> Result<Json<Value>, Code> {
     let (a, expires) = h.resolve(&headers).await?;
@@ -199,4 +215,26 @@ async fn logout(State(h): State<Arc<Hosted>>, headers: HeaderMap) -> Result<Code
         return Err(Code::UNAUTHORIZED);
     }
     Ok(Code::NO_CONTENT)
+}
+
+async fn authenticate_request(
+    h: &Hosted,
+    policy: &RateLimitPolicy,
+    headers: HeaderMap,
+    body: Result<Json<Credentials>, axum::extract::rejection::JsonRejection>,
+) -> Result<Credentials, Code> {
+    if headers.contains_key(header::AUTHORIZATION) {
+        return Err(Code::UNAUTHORIZED);
+    }
+    let Json(input) = body.map_err(|e| e.status())?;
+    if !h
+        .limiter
+        .check(policy, "instance")
+        .await
+        .map_err(|_| Code::SERVICE_UNAVAILABLE)?
+        .allowed
+    {
+        return Err(Code::TOO_MANY_REQUESTS);
+    }
+    Ok(input)
 }

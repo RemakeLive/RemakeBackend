@@ -617,6 +617,28 @@ class HostedWeb(unittest.TestCase):
         self.user = dict(email="web@example.invalid", password=secrets.token_hex(24))
         cli("user-add", self.root, data=dict(config=self.cfg, credentials=self.user))
 
+    def test_self_registration_is_opt_in_and_issues_a_revocable_session(self):
+        cfg = dict(self.cfg, web_origins=[WEB])
+        user = dict(email="signup@example.invalid", password=secrets.token_hex(24))
+        with running(cfg, self.root) as call:
+            call(None, "POST", "register", 404, user, extra=browser())
+        with running(dict(cfg, allow_registration=True), self.root) as call:
+            call(None, "POST", "register", 403, user, extra=browser(EVIL))
+            call("unauthorized", "POST", "register", 401, user, extra=browser())
+            call(None, "POST", "register", 422, dict(user, owner="other"), extra=browser())
+            call(None, "POST", "register", 400, dict(user, password="a"*11), extra=browser())
+            call(None, "POST", "register", 400, dict(user, password="a"*129), extra=browser())
+            session = call(None, "POST", "register", 200, user, extra=browser())
+            self.assertEqual(set(session), {"token", "owner", "expires_at"})
+            self.assertEqual(call(session["token"], "GET", "documents", 200, extra=browser()), [])
+            call(session["token"], "DELETE", "session", 204, extra=browser())
+            call(session["token"], "GET", "session", 401, extra=browser())
+            for _ in range(2):
+                call(None, "POST", "register", 400, user, extra=browser())
+            call(None, "POST", "register", 429, user, extra=browser())
+            restored = call(None, "POST", "session", 200, user, extra=browser())
+            self.assertEqual(restored["owner"], session["owner"])
+
     def test_web_login_documents_and_live_sync(self):
         cfg = dict(self.cfg, web_origins=[WEB], live_relay_origin="https://live.remakelive.stream")
         with running(cfg, self.root) as call:

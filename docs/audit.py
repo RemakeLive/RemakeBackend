@@ -16,6 +16,7 @@ for path, operations in spec["paths"].items():
         # These recorded traces predate document restore. The live mode suite tests it.
         if method == "parameters" or operation["operationId"] in {
             "restoreDocument",
+            "register",  # Covered by the hosted web suite after these traces.
             "listCapabilities",
             "liveRelay",
             "listOverlayTokens",
