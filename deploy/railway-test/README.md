@@ -3,7 +3,7 @@ This is a disposable native-client test deployment, not production. It uses the 
 
 Create an empty testing environment and service. Set PORT=8080 and the following private variables:
 - REMAKE_TEST_SECRET and REMAKE_TEST_RECOVERY_KEY: distinct random 32-byte hex strings
-- REMAKE_TEST_EMAIL and REMAKE_TEST_PASSWORD: dedicated test identity, password >=12 characters
+- REMAKE_TEST_EMAIL and REMAKE_TEST_PASSWORD: dedicated test identity. Use a long, randomly generated password. Hosted accounts accept 8 to 128 Unicode scalar values.
 - REMAKE_TEST_ORIGIN=https://api-test.remakelive.stream
 
 Deploy this directory using the Dockerfile. The Caddy gateway exposes only the native API and readiness endpoint; the backend stays on loopback. The Cloudflare Worker routes the custom test hostname to Railway's generated TLS domain. There is no browser access to native document APIs; LIVE widgets use the separate signer.

@@ -10,15 +10,7 @@ if (( EUID == 0 )); then
   exec gosu remake bash "$0"
 fi
 
-# Never inherit a wildcard, dev override or extra browser origins.
-unset REMAKE_WEB_DEV REMAKE_WEB_ORIGINS
-config() {
-  jq -nc '{
-    mode:"hosted",port:3001,public_origin:("https://" + env.RAILWAY_PUBLIC_DOMAIN),
-    web_origins:["https://remakelive.github.io"],allow_registration:false,
-    secret:env.REMAKE_WEB_SECRET,recovery_key:env.REMAKE_WEB_RECOVERY_KEY
-  }'
-}
+source "$(dirname "${BASH_SOURCE[0]}")/config.sh"
 store=/data/web/store
 if [[ -n "${REMAKE_WEB_CHECK_PASSWORD:-}" ]]; then
   # A commissioning check is only possible before opening a persistent store.

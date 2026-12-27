@@ -383,6 +383,9 @@ def obj(**properties):
 
 string = {"type": "string"}
 defs["Credentials"] = obj(email=string, password=dict(type="string", writeOnly=True))
+defs["RegistrationCredentials"] = obj(
+    email=string, password=dict(type="string", writeOnly=True, minLength=8, maxLength=128)
+)
 defs["Capabilities"] = obj(
     client=string,
     plugin_execution={"type": "boolean"},
@@ -432,9 +435,9 @@ login = op(
 login["security"] = []
 paths["/v1/register"] = {"post": op(
     "register",
-    "Hosted only with allow_registration enabled. Create an account and sign in. Use 12 to 128 Unicode scalar values for the password.",
+    "Hosted only with allow_registration enabled. Create an account and sign in. Use 8 to 128 Unicode scalar values for the password.",
     result=(ref("SignedIn"), dict(session, token="example-only")),
-    body=(ref("Credentials"), dict(email="demo@example.invalid", password="example-only")),
+    body=(ref("RegistrationCredentials"), dict(email="demo@example.invalid", password="example-only")),
     errors=[400, 404, 413, 415, 422, 429, 503],
 )}
 paths["/v1/register"]["post"]["security"] = []

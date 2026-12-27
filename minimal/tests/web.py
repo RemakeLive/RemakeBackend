@@ -619,15 +619,15 @@ class HostedWeb(unittest.TestCase):
 
     def test_self_registration_is_opt_in_and_issues_a_revocable_session(self):
         cfg = dict(self.cfg, web_origins=[WEB])
-        user = dict(email="signup@example.invalid", password=secrets.token_hex(24))
+        user = dict(email="signup@example.invalid", password=secrets.token_hex(4))
         with running(cfg, self.root) as call:
             call(None, "POST", "register", 404, user, extra=browser())
         with running(dict(cfg, allow_registration=True), self.root) as call:
             call(None, "POST", "register", 403, user, extra=browser(EVIL))
             call("unauthorized", "POST", "register", 401, user, extra=browser())
             call(None, "POST", "register", 422, dict(user, owner="other"), extra=browser())
-            call(None, "POST", "register", 400, dict(user, password="a"*11), extra=browser())
-            call(None, "POST", "register", 400, dict(user, password="a"*129), extra=browser())
+            call(None, "POST", "register", 400, dict(user, password="é" * 7), extra=browser())
+            call(None, "POST", "register", 400, dict(user, password="a" * 129), extra=browser())
             session = call(None, "POST", "register", 200, user, extra=browser())
             self.assertEqual(set(session), {"token", "owner", "expires_at"})
             self.assertEqual(call(session["token"], "GET", "documents", 200, extra=browser()), [])
@@ -638,6 +638,15 @@ class HostedWeb(unittest.TestCase):
             call(None, "POST", "register", 429, user, extra=browser())
             restored = call(None, "POST", "session", 200, user, extra=browser())
             self.assertEqual(restored["owner"], session["owner"])
+
+    def test_registration_accepts_longer_passwords_through_128_unicode_scalars(self):
+        cfg = dict(self.cfg, web_origins=[WEB], allow_registration=True)
+        with running(cfg, self.root) as call:
+            for length in (9, 128):
+                user = dict(email=f"length-{length}@example.invalid", password="𐐀" * length)
+                session = call(None, "POST", "register", 200, user, extra=browser())
+                restored = call(None, "POST", "session", 200, user, extra=browser())
+                self.assertEqual(restored["owner"], session["owner"])
 
     def test_web_login_documents_and_live_sync(self):
         cfg = dict(self.cfg, web_origins=[WEB], live_relay_origin="https://live.remakelive.stream")

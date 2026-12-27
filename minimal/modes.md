@@ -10,7 +10,7 @@ All profiles share the [native document and backup contract](README.md). For a p
 
 Generate each secret from 32 independent random bytes. The optional port is an integer from 0 (ephemeral, default) through 65535. All listeners bind 127.0.0.1 only. Only hosted accepts an optional public_origin such as https://cloud.example.org with a fixed nonzero port, behind a trusted TLS proxy preserving the exact public Host and setting X-Forwarded-Proto to https. Never expose the private profiles through a proxy. All profiles accept the existing publishers and catalog_sha256 settings.
 
-Provision via `user-add DIR` with stdin JSON containing config and credentials objects. Self-registration is disabled by default. An operator may enable it for a trusted hosted test instance by setting `allow_registration` to true in the serve configuration. POST /v1/register uses the same credentials and successful session response as POST /v1/session. It returns 404 when disabled, 400 for invalid or existing credentials and 429 after five attempts per instance per minute, independently of sign-in. Email ownership is not verified. Do not use the email as proof of identity or expose open enrollment without an abuse and recovery policy. A failed response may follow account creation. Try signing in before retrying. Hosted native clients use these [OpenAPI](openapi.json) operations.
+Provision via `user-add DIR` with stdin JSON containing config and credentials objects. Self-registration is disabled by default. An operator may enable it for a hosted service by setting `allow_registration` to true in the serve configuration. For the [dedicated Railway service](../deploy/railway-web/README.md#public-registration), set `REMAKE_WEB_ALLOW_REGISTRATION=true` after commissioning. POST /v1/register uses the same credentials and successful session response as POST /v1/session. It returns 404 when disabled, 400 for invalid or existing credentials and 429 after five attempts per instance per minute, independently of sign-in. Email ownership is not verified. Do not use the email as proof of identity or expose open enrollment without an abuse and recovery policy. A failed response may follow account creation. Try signing in before retrying. Hosted native clients use these [OpenAPI](openapi.json) operations.
 
 1. POST /v1/session without Authorization with `{"email":"demo@example.invalid","password":"<password>"}`. Success returns 200 with token, owner and expires_at (Unix seconds). Treat token as opaque. Owner is u- followed by the Better Auth UUID.
 2. Send Authorization using Bearer, a space and that exact token. GET /v1/session returns owner and expires_at. A 401 requires new credentials. A 429 requires backoff.
@@ -24,7 +24,7 @@ A directory selects the existing file-backed store. Only hosted accepts a remote
 
 ## Run hosted on loopback
 
-Use an empty directory and a dedicated account on a trusted host. The pinned [Rust Better Auth implementation](https://github.com/RemakeLive/better-auth-rs/tree/a2bfb5d8a06e28cfb9bd09c40925a0470078586c) owns password hashing, user IDs, credential verification, session expiry and revocation. The operator approves membership. There is no public registration, browser cookie transport, password reset or email delivery.
+Use an empty directory and a dedicated account on a trusted host. The pinned [Rust Better Auth implementation](https://github.com/RemakeLive/better-auth-rs/tree/a2bfb5d8a06e28cfb9bd09c40925a0470078586c) owns the password policy, hashing, user IDs, credential verification, session expiry and revocation. The operator approves membership by default. This service exposes no password change or reset endpoints, email delivery or browser cookie transport.
 
 ```sh
 make build MODE=hosted
@@ -42,12 +42,12 @@ print("Approved email:",file=sys.stderr)
 with open("/dev/tty") as tty:
     email = tty.readline().strip()
 print(json.dumps(dict(config=config, credentials=dict(email=email,
-    password=getpass.getpass("New password (12 to 128 characters): ")))))
+    password=getpass.getpass("New password (8 to 128 characters): ")))))
 PY
 "$bin" serve .hosted/store < .hosted/config.json
 ```
 
-When provisioning, enter the approved email, then a unique password at the hidden prompt. Use 12 to 128 Unicode scalar values. Each accented letter written as a single code point counts once. Combining marks count separately.
+When provisioning, enter the approved email, then a unique password at the hidden prompt. Both `user-add` and opt-in `POST /v1/register` accept 8 to 128 Unicode scalar values. Each accented letter written as a single code point counts once. Combining marks count separately.
 
 On success, user-add confirms revocation of the signup session and prints the stable owner ID. **Exit code 2** means the account was created but session revocation could not be confirmed. The CLI reports the owner ID on stderr and leaves stdout empty. Do not repeat user-add. Keep enrollment offline, investigate the identity store and confirm revocation or expiry before opening access. A process interruption can leave the outcome unknown. Check the identity store before retrying. Signing in can identify the account but does not revoke earlier sessions.
 
@@ -63,7 +63,7 @@ Set `web_origins` to canonical HTTPS origins such as `https://remakelive.github.
 
 Only hosted supports a public origin. Before initialization set `public_origin` to the canonical HTTPS origin with no path, trailing slash or credentials, and `port` to a dedicated fixed loopback port. Use a DNS name. Keep the generated secret and recovery_key. Changing the origin or either key later fails the store binding check.
 
-Terminate TLS on the same trusted host. Enforce the exact hostname and HTTPS at the edge, strip client-supplied forwarding headers, set Host to the public authority and X-Forwarded-Proto to https, and pass Authorization unchanged. Do not log bodies or credentials. Forward only the documented native API. Restrict backend access with OS controls. The header checks cannot authenticate a proxy. Loopback clients still require a valid hosted session. The server rejects browser-origin requests, cookies and incorrect hosts. There is no direct public bind, TLS listener or trusted client IP feature. Only loopback header behavior has been exercised.
+Terminate TLS on the same trusted host. Enforce the exact hostname and HTTPS at the edge, strip client-supplied forwarding headers, set Host to the public authority and X-Forwarded-Proto to https, and pass Authorization unchanged. Do not log bodies or credentials. Forward only the documented API. Restrict backend access with OS controls. The header checks cannot authenticate a proxy. Protected routes require a valid hosted session even on loopback. Browser requests to the account API must have an allowed origin. Cookies do not authenticate a session. There is no direct public bind, TLS listener or trusted client IP feature.
 
 ## Automation
 
