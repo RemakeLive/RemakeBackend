@@ -317,7 +317,7 @@ paths = {
         ],
         "post": op(
             "publishOverlayEvent",
-            "Publish a test or alert for that overlay. Servers sharing the database retain the latest 32 events per owner and overlay.",
+            "Publish a test or alert with an optional signal name for that overlay. Servers sharing the database retain the latest 32 events per owner and overlay.",
             204,
             body=(ref("OverlayEvent"), dict(kind="test", text="Test")),
             errors=[400, 404, 413, 415, 422, 429],
@@ -350,9 +350,9 @@ paths = {
         ],
         "get": op(
             "overlayEvents",
-            "SSE stream of overlay alerts. Heartbeats keep the connection alive. Last-Event-ID resumes after the last received ID within retained history, including across servers sharing the database.",
+            "SSE stream of overlay alerts. Set live=1 to skip retained history on initial connection. Last-Event-ID resumes after the last received ID within retained history, including across servers sharing the database.",
             errors=[401, 429],
-        ),
+        ) | {"parameters": [{"name": "live", "in": "query", "schema": {"type": "string", "enum": ["1"]}}]},
     },
     "/overlay/{token}": {
         "parameters": [
@@ -412,6 +412,7 @@ defs["OverlayTokenInfo"] = obj(
     id=string, overlay_id=string, scene=string, revoked={"type": "boolean"}
 )
 defs["OverlayEvent"] = obj(kind=string, text=string)
+defs["OverlayEvent"]["properties"]["signal"] = {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,63}$"}
 defs["Session"] = obj(
     owner=defs["Snapshot"]["properties"]["owner"], expires_at={"type": "integer"}
 )

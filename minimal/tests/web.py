@@ -311,6 +311,39 @@ class LocalWeb(unittest.TestCase):
             )
             self.assertEqual(denied["status"], 401)
 
+    def test_live_stream_skips_retained_history_and_resumes_after_hello(self):
+        with running(self.cfg, self.root) as call:
+            call(None, "PUT", "documents/reveal", 200, write(overlay()))
+            issued = call(None, "POST", "overlays/reveal/tokens", 200, {})
+            issued["events_path"] += "?live=1"
+            publish = "overlays/reveal/events"
+            call(None, "POST", publish, 204, dict(kind="alert", text="Before"))
+            with event_stream(call, issued) as stream:
+                cursor, kind, _ = next_event(stream)
+                self.assertEqual(kind, "hello")
+                self.assertGreater(cursor, 0)
+                call(None, "POST", publish, 204, dict(kind="alert", text="After", signal="follow"))
+                current, _, payload = next_event(stream)
+                self.assertEqual((payload["text"], payload["signal"]), ("After", "follow"))
+            with event_stream(call, issued, cursor) as stream:
+                self.assertEqual(next_event(stream)[0], current)
+
+    def test_live_resume_from_empty_stream_keeps_first_event(self):
+        with running(self.cfg, self.root) as call:
+            call(None, "PUT", "documents/reveal", 200, write(overlay()))
+            issued = call(None, "POST", "overlays/reveal/tokens", 200, {})
+            issued["events_path"] += "?live=1"
+            with event_stream(call, issued) as stream:
+                self.assertEqual(next_event(stream)[0], 0)
+            publish = "overlays/reveal/events"
+            for invalid in ["", "bad signal", "a" * 65]:
+                call(None, "POST", publish, 422, dict(kind="alert", text="Bad", signal=invalid))
+            call(None, "POST", publish, 204, dict(kind="test", text="First"))
+            with event_stream(call, issued, 0) as stream:
+                _, kind, payload = next_event(stream)
+                self.assertEqual((kind, payload["text"]), ("alert", "First"))
+                self.assertNotIn("signal", payload)
+
     def test_shared_relay_prunes_to_latest_32_events(self):
         with running(self.cfg, self.root) as first, running(self.cfg, self.root) as second:
             first(None, "PUT", "documents/reveal", 200, write(overlay()))
