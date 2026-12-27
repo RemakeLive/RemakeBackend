@@ -96,6 +96,7 @@ test('reviewed catalog projection excludes artifact URLs and unsigned rows', () 
   const repo = 'https://github.com/fixture/clock';
   const listing = {
     source: `${repo}/tree/${'a'.repeat(40)}`, artifact: `${repo}/releases/download/v1.0.0/clock.plugin`,
+    targets: ['desktop'], web: false,
     review: {
       approved: true, signature: 'a'.repeat(128),
       release: { publisher: 'fixture', plugin: 'clock', version: [1, 0, 0], commit: 'a'.repeat(40), sha256: 'b'.repeat(64) },

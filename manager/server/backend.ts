@@ -13,9 +13,12 @@ const component = v.pipe(v.string(), v.regex(/^[a-z][a-z0-9-]{0,63}$/));
 const lowerHex = (length: number) => v.pipe(v.string(), v.regex(new RegExp(`^[a-f0-9]{${length}}$`)));
 const u32 = v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(4294967295));
 
+const pluginTarget = v.picklist(['web', 'desktop']);
 const ReviewedListing = v.strictObject({
   source: v.string(),
   artifact: v.string(),
+  targets: v.pipe(v.array(pluginTarget), v.minLength(1), v.maxLength(2)),
+  web: v.boolean(),
   review: v.strictObject({
     approved: v.literal(true),
     signature: v.pipe(v.string(), v.regex(/^[a-fA-F0-9]{128}$/)),
@@ -23,6 +26,7 @@ const ReviewedListing = v.strictObject({
       publisher: component, plugin: component, version: v.strictTuple([u32, u32, u32]),
       commit: lowerHex(40), sha256: lowerHex(64),
     }),
+    targets: v.optional(v.pipe(v.array(pluginTarget), v.minLength(1), v.maxLength(2))),
   }),
 });
 
