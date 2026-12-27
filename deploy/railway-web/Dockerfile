@@ -12,7 +12,7 @@ FROM debian:bookworm-slim
 RUN apt-get update && apt-get install -y --no-install-recommends bash ca-certificates jq gosu libgcc-s1 libstdc++6 && rm -rf /var/lib/apt/lists/* && useradd --create-home --system --uid 10001 remake
 COPY --from=builder /src/minimal/target/release/minimal-cloud /usr/local/bin/
 COPY --from=caddy /usr/bin/caddy /usr/local/bin/
-COPY deploy/railway-web/start.sh deploy/railway-web/Caddyfile /app/
+COPY deploy/railway-web/start.sh deploy/railway-web/config.sh deploy/railway-web/Caddyfile /app/
 WORKDIR /app
 EXPOSE 8080
 ENTRYPOINT ["bash", "/app/start.sh"]

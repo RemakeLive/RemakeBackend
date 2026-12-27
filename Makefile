@@ -8,6 +8,9 @@ endif
 build:
 	cd minimal && cargo build --locked$(if $(FLAGS), $(FLAGS))
 test: build
+ifeq ($(MODE),hosted)
+	bash deploy/railway-web/test-config.sh
+endif
 	cd minimal && cargo test --locked$(if $(FLAGS), $(FLAGS))
 	cd minimal && python3 tests/contract.py
 	cd minimal && python3 tests/entry.py
