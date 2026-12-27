@@ -1,0 +1,13 @@
+**
+!minimal/
+!minimal/Cargo.lock
+!minimal/Cargo.toml
+!minimal/src/
+!minimal/src/**
+!minimal/migrations/
+!minimal/migrations/**
+!deploy/
+!deploy/railway-web/
+!deploy/railway-web/start.sh
+!deploy/railway-web/Caddyfile
+**/.env*

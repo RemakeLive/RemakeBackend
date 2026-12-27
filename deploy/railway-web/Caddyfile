@@ -1,0 +1,35 @@
+{
+  admin off
+  auto_https off
+  persist_config off
+}
+:8080 {
+  handle /healthz {
+    rewrite * /v1/session
+    reverse_proxy 127.0.0.1:3001 {
+      header_up Host {$RAILWAY_PUBLIC_DOMAIN}
+      header_up X-Forwarded-Proto https
+      header_up -Authorization
+      @ready status 401
+      handle_response @ready {
+        respond "ok" 200
+      }
+    }
+  }
+  @web {
+    host {$RAILWAY_PUBLIC_DOMAIN}
+    path /v1/* /overlay/*
+  }
+  handle @web {
+    reverse_proxy 127.0.0.1:3001 {
+      header_up Host {$RAILWAY_PUBLIC_DOMAIN}
+      header_up X-Forwarded-Proto https
+      header_up -Forwarded
+      header_up -X-Forwarded-Host
+      header_up -X-Forwarded-For
+    }
+  }
+  handle {
+    respond 404
+  }
+}
