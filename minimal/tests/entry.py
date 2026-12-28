@@ -214,6 +214,67 @@ class Entry(unittest.TestCase):
             call(a, "PUT", "documents/home", 413, "x" * 9000)
             call(a, "GET", "backup", 404)
 
+    def test_automation_profile_upgrade_and_verified_restore(self):
+        cfg, (owner, other) = config()
+        path = "documents/automations"
+        rates = dict(chat=1, follow=1, gift=10, join=0, like=0, share=1)
+        rules = dict(actions=[], events=[], variables={}, rates=rates, stage=False)
+        plain = dict(schema="automation/v1", workspace=rules)
+        profiles = dict(activeId="default", packs=[])
+        current = dict(schema="automation/v2", workspace=dict(rules, profiles=profiles))
+        transitional = dict(current, schema="automation/v1")
+        with server(cfg, self.root) as call:
+            for invalid in [
+                transitional,
+                dict(plain, workspace=dict(rules, profiles=None)),
+                dict(current, workspace=rules),
+                dict(current, workspace=dict(rules, profiles=None)),
+            ]:
+                call(owner, "PUT", path, 422, write(invalid))
+            call(owner, "PUT", path, 200, write(plain))
+            call(owner, "PUT", path, 200, write(plain, 1))
+            backup = call(owner, "GET", "backup", 200)
+            call(owner, "PUT", path, 422, write(transitional, 2))
+            call(owner, "PUT", path, 409, write(current, 1))
+            call(owner, "PUT", path, 200, write(current, 2))
+            saved = call(owner, "PUT", path, 200, write(current, 3))
+            call(owner, "PUT", path, 409, write(plain, 4))
+            self.assertEqual(call(owner, "GET", path, 200), saved)
+            restore = dict(source_revision=2, expected_revision=4, backup=backup)
+            call(other, "POST", path, 422, restore)
+            restored = call(owner, "POST", path, 200, restore)
+            self.assertEqual(restored, dict(id="automations", revision=5, document=plain))
+
+            previous = dict(id="automations", revision=3, document=transitional)
+            restore = dict(source_revision=3, expected_revision=5, backup=signed(cfg, [previous]))
+            forged = deepcopy(restore)
+            forged["backup"]["snapshot"]["records"][0]["document"] = current
+            call(owner, "POST", path, 422, forged)
+            restored = call(owner, "POST", path, 200, restore)
+            self.assertEqual(restored, dict(id="automations", revision=6, document=current))
+            self.assertEqual(call(owner, "GET", "backup", 200), signed(cfg, [restored]))
+            call(owner, "PUT", path, 409, write(plain, 6))
+            call(owner, "PUT", path, 200, write(current, 6))
+
+    def test_verified_recovery_upgrades_only_catalog_bearing_v1(self):
+        cfg, (owner, _) = config()
+        rates = dict(chat=1, follow=1, gift=10, join=0, like=0, share=1)
+        rules = dict(actions=[], events=[], variables={}, rates=rates, stage=False)
+        plain = dict(schema="automation/v1", workspace=rules)
+        profiles = dict(activeId="default", packs=[])
+        catalog = dict(plain, workspace=dict(rules, profiles=profiles))
+        records = [
+            dict(id="plain", revision=2, document=plain),
+            dict(id="automations", revision=4, document=catalog),
+        ]
+        checkpoint = signed(cfg, records)
+        upgraded = deepcopy(records)
+        upgraded[1]["document"]["schema"] = "automation/v2"
+        with server(cfg, self.root) as call:
+            call(owner, "POST", "backup", 201, checkpoint)
+            self.assertEqual(call(owner, "GET", "documents", 200), upgraded)
+            self.assertEqual(call(owner, "GET", "backup", 200), signed(cfg, upgraded))
+
     def test_isolated_restore_and_restart(self):
         cfg, (a, b) = config()
         with server(cfg, self.root) as call:

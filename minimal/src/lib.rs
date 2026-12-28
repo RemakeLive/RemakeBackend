@@ -59,6 +59,11 @@ pub enum Document {
     Automation {
         workspace: Box<automation::Workspace>,
     },
+    #[serde(rename = "automation/v2")]
+    AutomationV2 {
+        #[schemars(extend("required" = ["profiles"]))]
+        workspace: Box<automation::Workspace>,
+    },
     #[serde(rename = "preferences/v1")]
     Preferences { theme: Theme, reduced_motion: bool },
     /// Desired state only. Does not grant installation or execution authority.
@@ -100,6 +105,7 @@ impl Document {
         match self {
             Self::Preferences { .. } => true,
             Self::Automation { workspace } => workspace.valid(),
+            Self::AutomationV2 { workspace } => workspace.has_profiles() && workspace.valid(),
             Self::PluginSelection {
                 plugin_id, version, ..
             } => {
@@ -135,6 +141,8 @@ impl Document {
 
     fn same_identity(&self, other: &Self) -> bool {
         match (self, other) {
+            (Self::Automation { .. }, Self::AutomationV2 { .. })
+            | (Self::AutomationV2 { .. }, Self::Automation { .. }) => true,
             (
                 Self::Overlay { local_id, .. },
                 Self::Overlay {
@@ -144,6 +152,16 @@ impl Document {
             _ => std::mem::discriminant(self) == std::mem::discriminant(other),
         }
     }
+
+    // The short-lived v1 profile format is readable for recovery and migration
+    // only. Older clients cannot distinguish it from an unscoped workspace.
+    fn legacy_profiles(&self) -> bool {
+        matches!(self, Self::Automation { workspace } if workspace.has_profiles())
+    }
+
+    pub fn valid_for_write(&self) -> bool {
+        !self.legacy_profiles() && self.valid()
+    }
 }
 
 #[derive(Deserialize, JsonSchema)]
@@ -152,6 +170,9 @@ pub struct Write {
     /// Zero creates a new ID. Updates require the last observed revision.
     #[schemars(range(max = 9007199254740990u64))]
     pub expected_revision: u64,
+    #[schemars(extend("not" = {
+        "properties": {"schema": {"const": "automation/v1"}, "workspace": {"required": ["profiles"]}}
+    }))]
     pub document: Document,
 }
 
@@ -177,9 +198,10 @@ pub struct Record {
 
 impl Record {
     pub fn replace(&mut self, document: Document) -> bool {
-        if let (Document::Automation { workspace }, Document::Automation { workspace: next }) =
-            (&self.document, &document)
-            && !workspace.preserves_profiles(next)
+        if matches!(document, Document::Automation { .. })
+            && (matches!(self.document, Document::AutomationV2 { .. })
+                || self.document.legacy_profiles()
+                || document.legacy_profiles())
         {
             return false;
         }
@@ -291,6 +313,29 @@ impl Account {
             && catalog::hash(&backup.mac)
             && hex::decode(&backup.mac)
                 .is_ok_and(|mac| hmac::verify(&self.key(), &authentication_bytes(s), &mac).is_ok())
+    }
+
+    /// Authenticate the exact stored format first. Older readers would execute
+    /// every profile if a transitional catalog were exposed under the v1 tag.
+    pub fn verified_backup(&self, mut backup: Backup) -> Option<Backup> {
+        if !self.verify(&backup) {
+            return None;
+        }
+        let mut upgraded = false;
+        for record in &mut backup.snapshot.records {
+            if let Document::Automation { workspace } = &record.document
+                && workspace.has_profiles()
+            {
+                record.document = Document::AutomationV2 {
+                    workspace: workspace.clone(),
+                };
+                upgraded = true;
+            }
+        }
+        if upgraded {
+            return Some(self.export(backup.snapshot));
+        }
+        Some(backup)
     }
 }
 

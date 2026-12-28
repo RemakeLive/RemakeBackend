@@ -136,7 +136,7 @@ paths = {
         ),
         "put": op(
             "putDocument",
-            "Zero creates. Otherwise match the current revision and retain kind. Body limit 8192 bytes. The owner's resulting signed checkpoint must fit in 262144 bytes. Use the returned revision.",
+            "Zero creates. Otherwise match the current revision and retain kind. Use automation/v2 for profile-aware workspaces. Only profile-free automation/v1 writes remain supported. An ordinary write cannot downgrade a profiled document. Body limit 8192 bytes. The owner's resulting signed checkpoint must fit in 262144 bytes. Use the returned revision.",
             result=(ref("Record"), records[1]),
             body=(ref("Write"), dict(expected_revision=0, document=docs[1])),
             errors=[400, 409, 413, 415, 422],
@@ -526,7 +526,7 @@ spec = dict(
     openapi="3.1.0",
     info=dict(
         title="Remake minimal local API",
-        version="1.3.0",
+        version="1.4.0",
         description="Native clients omit browser headers. Allowlisted web origins may send Origin, Referer, cookies and Fetch metadata. Private local mode requires no credentials and rejects Authorization. Automation requires a 64-hex bearer. Hosted requires the opaque session bearer. /v1/session exists only in hosted mode. Overlay player and read-only overlay tokens are documented separately. Treat errors as status only. No secrets in documents. Text excludes NUL. Notes and task titles require non-whitespace. Versions use SemVer. Integers must use integer JSON syntax. IDs must be unique per owner.",
     ),
     security=[{"bearer": []}, {}],

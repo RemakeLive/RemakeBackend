@@ -227,10 +227,9 @@ fn decode(rows: Vec<SelectSnapshots>, account: &Account) -> Result<Option<Backup
         .map(|row| {
             let backup =
                 serde_json::from_str(&row.envelope).map_err(|_| Code::INTERNAL_SERVER_ERROR)?;
-            if !account.verify(&backup) {
-                return Err(Code::INTERNAL_SERVER_ERROR);
-            }
-            Ok(backup)
+            account
+                .verified_backup(backup)
+                .ok_or(Code::INTERNAL_SERVER_ERROR)
         })
         .transpose()
 }
