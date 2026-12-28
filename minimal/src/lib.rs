@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use subtle::ConstantTimeEq;
 
+mod automation;
 pub mod catalog;
 mod overlay;
 
@@ -54,6 +55,10 @@ impl Variable {
 #[derive(Serialize, Deserialize, JsonSchema, Clone)]
 #[serde(tag = "schema", deny_unknown_fields)]
 pub enum Document {
+    #[serde(rename = "automation/v1")]
+    Automation {
+        workspace: Box<automation::Workspace>,
+    },
     #[serde(rename = "preferences/v1")]
     Preferences { theme: Theme, reduced_motion: bool },
     /// Desired state only. Does not grant installation or execution authority.
@@ -94,6 +99,7 @@ impl Document {
     pub fn valid(&self) -> bool {
         match self {
             Self::Preferences { .. } => true,
+            Self::Automation { workspace } => workspace.valid(),
             Self::PluginSelection {
                 plugin_id, version, ..
             } => {

@@ -1,0 +1,222 @@
+//! Portable browser rules. The relay stores data and never interprets it as code.
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
+use std::collections::{BTreeMap, HashSet};
+
+#[derive(Serialize, Deserialize, JsonSchema, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct Workspace {
+    #[schemars(length(max = 32))]
+    actions: Vec<Action>,
+    #[schemars(length(max = 32))]
+    events: Vec<Rule>,
+    variables: BTreeMap<String, PublicValue>,
+    rates: BTreeMap<String, u16>,
+    stage: bool,
+}
+
+#[derive(Serialize, Deserialize, JsonSchema, Clone)]
+#[serde(
+    tag = "type",
+    content = "value",
+    rename_all = "lowercase",
+    deny_unknown_fields
+)]
+enum PublicValue {
+    Text(String),
+    Number(f64),
+    Boolean(bool),
+    List(Vec<String>),
+}
+
+#[derive(Serialize, Deserialize, JsonSchema, Clone)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct Action {
+    schema_version: u8,
+    id: String,
+    name: String,
+    enabled: bool,
+    type_id: String,
+    config: BTreeMap<String, String>,
+}
+
+#[derive(Serialize, Deserialize, JsonSchema, Clone)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct Rule {
+    schema_version: u8,
+    id: String,
+    name: String,
+    trigger: String,
+    enabled: bool,
+    filters: Vec<Condition>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    match_mode: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    any_of: Option<Vec<Vec<Condition>>>,
+    cooldown_ms: u32,
+    cooldown_scope: String,
+    run_mode: String,
+    action_ids: Vec<String>,
+}
+
+#[derive(Serialize, Deserialize, JsonSchema, Clone)]
+#[serde(deny_unknown_fields)]
+struct Condition {
+    path: String,
+    operator: String,
+    value: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    values: Option<Vec<String>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    quantifier: Option<String>,
+    #[serde(rename = "as", default, skip_serializing_if = "Option::is_none")]
+    alias: Option<String>,
+}
+
+fn text(s: &str, max: usize) -> bool {
+    s.chars().count() <= max && !s.contains('\0')
+}
+fn name(s: &str) -> bool {
+    !s.trim().is_empty() && text(s, 200)
+}
+fn identifier(s: &str) -> bool {
+    (1..=128).contains(&s.len())
+        && s.bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"_.:-".contains(&b))
+}
+fn conditions(values: &[Condition]) -> bool {
+    values.len() <= 12
+        && values.iter().all(|item| {
+            name(&item.path)
+                && text(&item.value, 512)
+                && matches!(
+                    item.operator.as_str(),
+                    "eq" | "eq-text"
+                        | "neq"
+                        | "gt"
+                        | "lt"
+                        | "gte"
+                        | "lte"
+                        | "contains"
+                        | "starts-with"
+                        | "not-starts-with"
+                        | "in"
+                        | "is-true"
+                        | "is-false"
+                )
+                && item
+                    .values
+                    .as_ref()
+                    .is_none_or(|items| items.len() <= 32 && items.iter().all(|s| text(s, 512)))
+                && matches!(item.quantifier.as_deref(), None | Some("any" | "all"))
+                && item
+                    .alias
+                    .as_deref()
+                    .is_none_or(|s| s.is_empty() || identifier(s))
+        })
+}
+
+impl Workspace {
+    pub(crate) fn valid(&self) -> bool {
+        let mut actions = HashSet::new();
+        let mut events = HashSet::new();
+        const SOURCES: [&str; 6] = ["chat", "gift", "like", "share", "follow", "join"];
+        self.actions.len() <= 32
+            && self.events.len() <= 32
+            && self.variables.len() <= 32
+            && self.rates.len() == SOURCES.len()
+            && SOURCES
+                .iter()
+                .all(|k| self.rates.get(*k).is_some_and(|n| *n <= 10000))
+            && self.variables.iter().all(|(key, v)| {
+                key.len() <= 64
+                    && identifier(key)
+                    && !key.contains(':')
+                    && !key.as_bytes()[0].is_ascii_digit()
+                    && !matches!(key.as_str(), "__proto__" | "prototype" | "constructor")
+                    && match v {
+                        PublicValue::Text(s) => text(s, 512),
+                        PublicValue::Number(n) => {
+                            n.is_finite() && n.abs() <= 9_007_199_254_740_991.0
+                        }
+                        PublicValue::Boolean(_) => true,
+                        PublicValue::List(list) => {
+                            list.len() <= 32 && list.iter().all(|s| text(s, 128))
+                        }
+                    }
+            })
+            && self.actions.iter().all(|a| {
+                identifier(&a.id)
+                    && actions.insert(&a.id)
+                    && name(&a.name)
+                    && matches!(a.schema_version, 1 | 2)
+                    && match a.type_id.as_str() {
+                        "core.log" => {
+                            a.config.len() == 1
+                                && a.config.get("message").is_some_and(|s| text(s, 2000))
+                        }
+                        "overlay.show-alert" => {
+                            a.config.len() == 2
+                                && a.config.get("text").is_some_and(|s| text(s, 512))
+                                && a.config.get("document").is_some_and(|s| {
+                                    s == "main" || (s.starts_with("stage-alerts") && identifier(s))
+                                })
+                        }
+                        _ => false,
+                    }
+            })
+            && self.events.iter().all(|rule| {
+                identifier(&rule.id)
+                    && events.insert(&rule.id)
+                    && name(&rule.name)
+                    && rule.schema_version == 1
+                    && rule
+                        .trigger
+                        .strip_prefix("live.")
+                        .is_some_and(|s| SOURCES.contains(&s))
+                    && matches!(rule.run_mode.as_str(), "all" | "random")
+                    && matches!(rule.cooldown_scope.as_str(), "user" | "global")
+                    && matches!(rule.match_mode.as_deref(), None | Some("and" | "or"))
+                    && conditions(&rule.filters)
+                    && rule.any_of.as_ref().is_none_or(|groups| {
+                        groups.len() <= 4 && groups.iter().all(|g| !g.is_empty() && conditions(g))
+                    })
+                    && rule.action_ids.len() <= 16
+                    && rule.action_ids.iter().all(|id| actions.contains(id))
+            })
+            && serde_json::to_vec(self).is_ok_and(|body| body.len() <= 7950)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    #[test]
+    fn portable_rules_require_safe_sources_values_and_references() {
+        let doc = json!({"schema":"automation/v1","workspace":{
+            "actions":[{"schemaVersion":2,"typeId":"core.log","id":"log","name":"Welcome","enabled":true,"config":{"message":"Hello"}}],
+            "events":[{"schemaVersion":1,"id":"new","name":"New","trigger":"live.join","enabled":true,
+                "filters":[],"cooldownScope":"user","cooldownMs":500,"runMode":"all","actionIds":["log"]}],
+            "variables":{"score":{"type":"number","value":5.4}},
+            "rates":{"chat":1,"gift":1,"like":1,"share":1,"follow":1,"join":1},"stage":false
+        }});
+        let valid = |v| serde_json::from_value::<crate::Document>(v).is_ok_and(|doc| doc.valid());
+        assert!(valid(doc.clone()));
+        for (path, value) in [
+            ("/events/0/trigger", json!("shell.exec")),
+            ("/events/0/actionIds", json!(["missing"])),
+            ("/actions/0/typeId", json!("core.script")),
+            ("/actions/0/config", json!({"message":"Hi","script":"x"})),
+            (
+                "/variables/score",
+                json!({"type":"secret","value":"hidden"}),
+            ),
+            ("/rates/like", json!(10001)),
+        ] {
+            let mut bad = doc.clone();
+            *bad["workspace"].pointer_mut(path).unwrap() = value;
+            assert!(!valid(bad), "{path}");
+        }
+    }
+}
