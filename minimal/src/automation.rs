@@ -137,7 +137,7 @@ impl Action {
             }
             "web.speak" if profiled => self
                 .single("text")
-                .is_some_and(|s| !s.trim().is_empty() && text(s, 512)),
+                .is_some_and(|s| nonblank(s) && text(s, 512)),
             "web.bonus" if profiled => matches!(
                 self.single("amount"),
                 Some("1" | "5" | "10" | "25" | "50" | "100")
@@ -197,16 +197,16 @@ impl Rule {
                 if matches!(filter.operator.as_str(), "is-true" | "is-false") {
                     return false;
                 }
-                let nonblank = |v: &String| {
-                    !v.trim_matches(|c: char| c.is_whitespace() || c == '\u{feff}')
-                        .is_empty()
-                };
                 match &filter.values {
-                    Some(values) => !values.is_empty() && values.iter().all(nonblank),
+                    Some(values) => !values.is_empty() && values.iter().all(|v| nonblank(v)),
                     None => filter.operator != "in" && nonblank(&filter.value),
                 }
             })
     }
+}
+
+fn nonblank(s: &str) -> bool {
+    s.chars().any(|c| !c.is_whitespace() && c != '\u{feff}')
 }
 
 fn text(s: &str, max: usize) -> bool {
@@ -388,6 +388,7 @@ mod tests {
         assert!(valid(value.clone()));
         for (kind, config) in [
             ("web.speak", json!({"text":"  "})),
+            ("web.speak", json!({"text":"\u{85}\u{feff}"})),
             ("web.speak", json!({"text":"a".repeat(513)})),
             ("web.speak", json!({"text":"Hey", "voice":"remote"})),
             ("web.bonus", json!({"amount":"-1"})),
