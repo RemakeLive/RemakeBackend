@@ -201,3 +201,20 @@ fn browse_uses_guest_identity_and_the_desktop_discovery_default() {
         assert!(creator("", false).is_err());
     }
 }
+
+#[test]
+fn guest_pagination_uses_upstream_positions_even_after_filtering() {
+    let room = LiveRoom {
+        unique_id: "active".into(),
+        room_id: "123".into(),
+        nickname: String::new(),
+        title: String::new(),
+        viewers: 3,
+    };
+    let page = vec![room];
+    assert_eq!(directory_next(&page, 0), Some(20));
+    assert_eq!(directory_next(&page, 20), Some(40));
+    assert_eq!(directory_next(&page, 40), Some(60));
+    assert_eq!(directory_next(&page, 60), None);
+    assert_eq!(directory_next(&[], 0), None);
+}

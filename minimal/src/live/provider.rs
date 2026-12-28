@@ -204,6 +204,14 @@ fn guest_directory(keyword: &str, offset: usize) -> Request {
     }
 }
 
+// The upstream page has 20 positions, but the SDK filters expired rooms.
+// Only directory results can be paged. An exact handle lookup is terminal.
+fn directory_next(rooms: &[LiveRoom], offset: usize) -> Option<usize> {
+    (!rooms.is_empty())
+        .then_some(offset + PAGE_SIZE)
+        .filter(|next| *next <= MAX_OFFSET)
+}
+
 pub(super) async fn search(keyword: &str, offset: usize) -> Result<Value, Code> {
     let handle = creator(keyword, false).ok();
     let mut rooms = if keyword.starts_with('@') {
@@ -212,6 +220,7 @@ pub(super) async fn search(keyword: &str, offset: usize) -> Result<Value, Code> 
         let reply = request(guest_directory(keyword, offset)).await?.2;
         directory_rooms(reply)?
     };
+    let next = directory_next(&rooms, offset);
     // Public lookup is a separate read-only operation. Never open a feed,
     // retry a throttled search or use an account's credentials to browse.
     if rooms.is_empty()
@@ -225,8 +234,6 @@ pub(super) async fn search(keyword: &str, offset: usize) -> Result<Value, Code> 
         .2;
         rooms = direct_room(reply, id)?;
     }
-    let next = (rooms.len() == PAGE_SIZE && offset + PAGE_SIZE <= MAX_OFFSET)
-        .then_some(offset + PAGE_SIZE);
     Ok(json!({"rooms":rooms, "nextOffset":next}))
 }
 
