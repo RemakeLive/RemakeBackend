@@ -15,7 +15,7 @@ unset REMAKE_WEB_ALLOW_REGISTRATION REMAKE_WEB_TIKTOK_LIVE REMAKE_WEB_DEV REMAKE
 config() {
   jq -nc --argjson registration "$allow_registration" --argjson live "$allow_tiktok_live" '{
     mode:"hosted",port:3001,public_origin:("https://" + env.RAILWAY_PUBLIC_DOMAIN),
-    web_origins:["https://remakelive.github.io"],allow_registration:$registration,
+    web_origins:["https://remakelive.github.io","https://remakelive.stream"],allow_registration:$registration,
     allow_tiktok_live:$live,
     secret:env.REMAKE_WEB_SECRET,recovery_key:env.REMAKE_WEB_RECOVERY_KEY
   }'

@@ -13,7 +13,8 @@ the store binds to them. Preserve a private backup before migrations. On
 an existing volume the process checks the schema and fails closed on drift.
 It never runs an automatic migration or replaces an existing store.
 
-Only `https://remakelive.github.io` is a permitted browser origin. The backend
+The browser allowlist contains exactly `https://remakelive.stream` and the original
+`https://remakelive.github.io` host. Subdomains are excluded. The backend
 enforces the origin check, including on preflights. Caddy forwards the host
 and HTTPS scheme to the loopback server. Native clients can call the same
 hosted API without browser headers. See [client profiles](../../minimal/modes.md)
