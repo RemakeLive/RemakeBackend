@@ -13,6 +13,72 @@ pub struct Workspace {
     variables: BTreeMap<String, PublicValue>,
     rates: BTreeMap<String, u16>,
     stage: bool,
+    // Absent in earlier signed snapshots. Never synthesize a field on read.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    profiles: Option<Profiles>,
+}
+
+#[derive(Serialize, Deserialize, JsonSchema, Clone)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct Profiles {
+    active_id: String,
+    #[schemars(length(max = 32))]
+    packs: Vec<ProfilePack>,
+}
+
+#[derive(Serialize, Deserialize, JsonSchema, Clone)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct ProfilePack {
+    id: String,
+    name: String,
+    description: String,
+    event_ids: Vec<String>,
+    action_ids: Vec<String>,
+}
+
+impl Profiles {
+    fn valid(&self, workspace: &Workspace) -> bool {
+        let mut ids = HashSet::from(["default"]);
+        let mut events = BTreeMap::new();
+        let mut actions = BTreeMap::new();
+        if self.packs.len() > 32 {
+            return false;
+        }
+        for pack in &self.packs {
+            if pack.id.is_empty()
+                || pack.id.trim() != pack.id
+                || pack.id.chars().any(char::is_control)
+                || !text(&pack.id, 64)
+                || !ids.insert(&pack.id)
+                || pack.name.trim().is_empty()
+                || !text(&pack.name, 80)
+                || !text(&pack.description, 500)
+            {
+                return false;
+            }
+            for id in &pack.action_ids {
+                if !workspace.actions.iter().any(|a| &a.id == id)
+                    || actions.insert(id, &pack.id).is_some()
+                {
+                    return false;
+                }
+            }
+            for id in &pack.event_ids {
+                if !workspace.events.iter().any(|e| &e.id == id)
+                    || events.insert(id, &pack.id).is_some()
+                {
+                    return false;
+                }
+            }
+        }
+        // Unassigned records belong to the implicit default profile.
+        ids.contains(self.active_id.as_str())
+            && workspace.events.iter().all(|e| {
+                e.action_ids
+                    .iter()
+                    .all(|id| actions.get(id) == events.get(&e.id))
+            })
+    }
 }
 
 #[derive(Serialize, Deserialize, JsonSchema, Clone)]
@@ -156,6 +222,10 @@ fn conditions(trigger: &str, values: &[Condition]) -> bool {
 }
 
 impl Workspace {
+    pub(crate) fn preserves_profiles(&self, next: &Self) -> bool {
+        self.profiles.is_none() || next.profiles.is_some()
+    }
+
     pub(crate) fn valid(&self) -> bool {
         let mut actions = HashSet::new();
         let mut events = HashSet::new();
@@ -220,6 +290,7 @@ impl Workspace {
                     && rule.action_ids.len() <= 16
                     && rule.action_ids.iter().all(|id| actions.contains(id))
             })
+            && self.profiles.as_ref().is_none_or(|p| p.valid(self))
             && serde_json::to_vec(self).is_ok_and(|body| body.len() <= 7950)
     }
 }
@@ -240,6 +311,38 @@ mod tests {
 
     fn valid(v: Value) -> bool {
         serde_json::from_value::<crate::Document>(v).is_ok_and(|doc| doc.valid())
+    }
+
+    #[test]
+    fn profiles_are_atomic_and_older_clients_cannot_drop_them() {
+        let old = document();
+        let mut value = old.clone();
+        value["workspace"]["profiles"] = json!({"activeId":"show","packs":[{
+            "id":"show","name":"Show","description":"","actionIds":["log"],"eventIds":["new"]
+        }]});
+        assert!(valid(value.clone()));
+        let mut record = crate::Record {
+            id: "automations".into(),
+            revision: 1,
+            document: serde_json::from_value(old.clone()).unwrap(),
+        };
+        assert_eq!(serde_json::to_value(&record.document).unwrap(), old);
+        assert!(record.replace(serde_json::from_value(value.clone()).unwrap()));
+        assert!(!record.replace(serde_json::from_value(old).unwrap()));
+        assert_eq!(record.revision, 2);
+        for (path, replacement) in [
+            ("/activeId", json!("unknown")),
+            ("/packs/0/id", json!("default")),
+            ("/packs/0/name", json!(" ")),
+            ("/packs/0/actionIds", json!(["log", "log"])),
+            ("/packs/0/eventIds", json!(["missing"])),
+            ("/packs/0/eventIds", json!([])),
+            ("/packs/0/actionIds", json!([])),
+        ] {
+            let mut bad = value.clone();
+            *bad["workspace"]["profiles"].pointer_mut(path).unwrap() = replacement;
+            assert!(!valid(bad), "{path}");
+        }
     }
 
     #[test]

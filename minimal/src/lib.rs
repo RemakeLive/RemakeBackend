@@ -135,6 +135,9 @@ impl Document {
 
     fn same_identity(&self, other: &Self) -> bool {
         match (self, other) {
+            (Self::Automation { workspace }, Self::Automation { workspace: next }) => {
+                workspace.preserves_profiles(next)
+            }
             (
                 Self::Overlay { local_id, .. },
                 Self::Overlay {
