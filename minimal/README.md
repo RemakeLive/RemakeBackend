@@ -80,4 +80,6 @@ To extend the contract, review a versioned enum variant, semantic tests and reco
 
 ## Browser automations
 
+The optional `workspace.profiles` catalog keeps the active profile and up to 32 named packs in the same revision as the rules. Each pack owns explicit action and event IDs. The implicit `default` profile owns all unassigned records. Events can only reference actions in their own profile. Variables, point rates and the Stage installation apply to the account. Earlier documents load unchanged. Once the catalog is present, writes that omit it return 409 to prevent data loss from older clients.
+
 The signed-in browser saves a single `automation/v1` document named `automations` with the existing revision-checked document API. The workspace includes point rates, plugin selection, public variables, actions and events. A stale revision must be reviewed. The service never executes the stored rules. The browser evaluates them only during an active session and sends selected text to the cloud overlay API. Scripts, private variables, local files and credentials are outside this document format. The existing 8 KiB write limit applies to the entire request.

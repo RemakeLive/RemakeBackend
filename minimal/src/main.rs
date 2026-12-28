@@ -153,7 +153,7 @@ async fn restore(
             .ok_or(Code::NOT_FOUND)?;
         if current.revision != request.expected_revision
             || saved.revision > current.revision
-            || !current.replace(saved.document)
+            || !current.restore_verified(saved.document)
         {
             return Err(Code::CONFLICT);
         }

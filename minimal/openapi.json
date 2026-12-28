@@ -1851,6 +1851,60 @@
         ],
         "type": "object"
       },
+      "ProfilePack": {
+        "additionalProperties": false,
+        "properties": {
+          "actionIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "description": {
+            "type": "string"
+          },
+          "eventIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "eventIds",
+          "actionIds"
+        ],
+        "type": "object"
+      },
+      "Profiles": {
+        "additionalProperties": false,
+        "properties": {
+          "activeId": {
+            "type": "string"
+          },
+          "packs": {
+            "items": {
+              "$ref": "#/components/schemas/ProfilePack"
+            },
+            "maxItems": 32,
+            "type": "array"
+          }
+        },
+        "required": [
+          "activeId",
+          "packs"
+        ],
+        "type": "object"
+      },
       "PublicValue": {
         "oneOf": [
           {
@@ -2159,6 +2213,16 @@
             },
             "maxItems": 32,
             "type": "array"
+          },
+          "profiles": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Profiles"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "rates": {
             "additionalProperties": {
