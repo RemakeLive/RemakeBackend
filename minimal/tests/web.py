@@ -25,7 +25,7 @@ EVIL = "https://evil.example"
 def browser(origin=WEB, **extra):
     headers = {
         "Origin": origin,
-        "Referer": origin + "/TikTools-app/",
+        "Referer": origin + "/remakelive-studio/",
         "Sec-Fetch-Site": "cross-site",
         "Sec-Fetch-Mode": "cors",
         "Sec-Fetch-Dest": "empty",
