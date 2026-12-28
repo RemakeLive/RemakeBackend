@@ -1,6 +1,6 @@
 # RemakeBackend
 
-Run a small Rust service for TikTools documents, authenticated exports and reviewed plugin references. Start with a new private directory on a trusted Linux host. Storage defaults to local files. No providers, downloads, signup page or background services start by default.
+Run a small Rust service for RemakeLive Studio documents, authenticated exports and reviewed plugin references. Start with a new private directory on a trusted Linux host. Storage defaults to local files. No providers, downloads, signup page or background services start by default.
 
 | Choose a profile | Who can access it | Build |
 |---|---|---|
@@ -40,7 +40,7 @@ Stop the server with Ctrl-C. Run the same serve command to reopen the data. Foll
 
 ## Operator guide
 
-- [Shared Manager UI](manager/README.md) covers the standalone editor and TikTools iframe.
+- [Shared Manager UI](manager/README.md) covers the standalone editor and RemakeLive Studio iframe.
 - [Profiles, signup by the operator and public gateway configuration](minimal/modes.md)
 - [Optional signed TikTok guest relay](deploy/railway-web/README.md#tiktok-live)
 - [Optional hosted libSQL and Turso transport](docs/remote.md) uses explicit HTTPS credentials and a separate database binding.

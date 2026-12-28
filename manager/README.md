@@ -1,6 +1,6 @@
 # Manager
 
-One Vue build serves the standalone Manager and the TikTools iframe. It uses the same published [Remake UI release](https://github.com/RemakeLive/remake-ui/releases/tag/v0.5.0-dev.5) as TikTools. The two entry modes differ only in their data adapter.
+One Vue build serves the standalone Manager and the RemakeLive Studio iframe. It uses the same published [Remake UI release](https://github.com/RemakeLive/remake-ui/releases/tag/v0.5.0-dev.5) as RemakeLive Studio. The two entry modes differ only in their data adapter.
 
 | Section | Standalone backend | Embedded host |
 | --- | --- | --- |
@@ -9,7 +9,7 @@ One Vue build serves the standalone Manager and the TikTools iframe. It uses the
 | Profile templates | Unavailable | Version 1 portable profile summaries |
 | Plugin recommendations | Operator-reviewed releases | Reviewed or published, according to the host source |
 
-Select a recommendation to inspect its source metadata. Template application and installation use the relevant reviewed TikTools flow. The standalone Manager also edits explicitly configured preference and task records. The iframe exposes catalog browsing and details through its existing read contract.
+Select a recommendation to inspect its source metadata. Template application and installation use the relevant reviewed RemakeLive Studio flow. The standalone Manager also edits explicitly configured preference and task records. The iframe exposes catalog browsing and details through its existing read contract.
 
 ## Build and run
 
@@ -48,7 +48,7 @@ Seed a disposable account with a `preferences/v1` or `task/v1` record through th
 
 Open **Edit documents**, select a configured record and change its fields. **Review changes** shows the original and draft values. **Save changes** submits the positive revision returned by GET as the backend's expected revision. A successful response supplies the new revision. A stale or unconfirmed write keeps the draft and requires a fresh saved copy for comparison. Loading that copy discards the old draft after explicit confirmation. Creation, deletion, variables, notes and plugin selections are outside this editor's scope.
 
-The editor contract is exported as `@remakelive/manager/editor/v1` and uses `remakelive.manager-editor/v1` on the standalone gateway route. It has exact `targets`, `read` and `update` operations. The `remakelive.manager/v1` catalog bridge and its exports retain their existing shape. No iframe document editor is enabled because the current TikTools integration has no mapped revision-aware source for these document kinds.
+The editor contract is exported as `@remakelive/manager/editor/v1` and uses `remakelive.manager-editor/v1` on the standalone gateway route. It has exact `targets`, `read` and `update` operations. The `remakelive.manager/v1` catalog bridge and its exports retain their existing shape. No iframe document editor is enabled because the current RemakeLive Studio integration has no mapped revision-aware source for these document kinds.
 
 The existing automation profile is supported. The local and hosted profiles in the [native client guide](../minimal/modes.md) have separate native session requirements and are outside this web gateway's scope.
 
@@ -56,16 +56,16 @@ The existing automation profile is supported. The local and hosted profiles in t
 
 Build with `npm ci` and `npm run build`, then run `npm run pack:manager`. The pack command normalizes file permissions in a temporary staging directory. The CI artifact uses Node 24.22.3 and npm 11.19.1. The package includes the frontend in `dist/` and exports the bridge runtime and type declarations. Pin the source commit and the package SHA-256 in the consuming build. Package versions alone cannot identify experiment builds.
 
-1. Serve `dist/index.html` and `dist/assets/` from a dedicated origin distinct from the TikTools parent. For a loopback trial, use `localhost` for the parent and `127.0.0.1` for the iframe so host-scoped cookies stay separate. Serve `manager-embed.json` next to the index with exactly `{ "parentOrigin": "http://127.0.0.1:43100" }`, replacing the example with the exact trusted parent origin. Use `frame-ancestors` with that parent and a CSP limited to the bundled code and styles. The standalone web gateway is optional in this mode. For a local browser trial, `npm run serve -- --embed http://127.0.0.1:43100` serves the exact configuration and policy.
-2. Use the existing TikTools modal with a titled iframe and `sandbox="allow-scripts allow-same-origin"`. Keep the iframe on its dedicated origin. Attach the parent listener before assigning the exact pinned asset URL and dispose it when the modal closes. The packaged WebView must enforce that the iframe has no native IPC access. Verify that property on each supported native platform.
-3. In TikTools, implement the fixed `ManagerAdapter` using existing validated, capability-scoped data sources. The Manager displays only the domains the adapter enables.
+1. Serve `dist/index.html` and `dist/assets/` from a dedicated origin distinct from the RemakeLive Studio parent. For a loopback trial, use `localhost` for the parent and `127.0.0.1` for the iframe so host-scoped cookies stay separate. Serve `manager-embed.json` next to the index with exactly `{ "parentOrigin": "http://127.0.0.1:43100" }`, replacing the example with the exact trusted parent origin. Use `frame-ancestors` with that parent and a CSP limited to the bundled code and styles. The standalone web gateway is optional in this mode. For a local browser trial, `npm run serve -- --embed http://127.0.0.1:43100` serves the exact configuration and policy.
+2. Use the existing RemakeLive Studio modal with a titled iframe and `sandbox="allow-scripts allow-same-origin"`. Keep the iframe on its dedicated origin. Attach the parent listener before assigning the exact pinned asset URL and dispose it when the modal closes. The packaged WebView must enforce that the iframe has no native IPC access. Verify that property on each supported native platform.
+3. In RemakeLive Studio, implement the fixed `ManagerAdapter` using existing validated, capability-scoped data sources. The Manager displays only the domains the adapter enables.
 
 ```ts
 import type { ManagerAdapter } from '@remakelive/manager/contract/v1';
 import { attachManagerHost } from '@remakelive/manager/host/v1';
 
 function mountManager(frame: HTMLIFrameElement, managerUrl: URL, adapter: ManagerAdapter, close: () => void) {
-  // managerUrl comes from the packaged asset host configured by TikTools.
+  // managerUrl comes from the packaged asset host configured by RemakeLive Studio.
   const dispose = attachManagerHost({ frame, managerOrigin: managerUrl.origin, adapter, onDismiss: close });
   frame.src = managerUrl.href;
   return dispose;
@@ -76,7 +76,7 @@ function mountManager(frame: HTMLIFrameElement, managerUrl: URL, adapter: Manage
 
 The bridge also accepts one explicit native origin pair, with `tiktools://app` as the parent and `tiktools-manager://app` as the iframe. Both origins must be concrete in the running WebView. The native asset host registers the Manager's dedicated scheme and serves the same `dist/index.html` and `dist/assets/` with their content types. It pins the parent with `frame-ancestors tiktools://app`, and the parent allows only the intended Manager frame origin. For that exact pair, the bundle pins its parent internally. The `manager-embed.json` file configures HTTP(S) embedding only.
 
-The built Vue bundle and shared host adapter exchanged catalog data through the exact native pair in a WebKitGTK 2.54.5 probe. The TikTools desktop build must still enable this dedicated asset route and verify end-to-end owner IPC isolation and modal focus on its supported platforms before exposing it. Opaque frames and same-origin parent/frame pairs cannot use this bridge. A single-origin static demo needs a separate dedicated Manager origin.
+The built Vue bundle and shared host adapter exchanged catalog data through the exact native pair in a WebKitGTK 2.54.5 probe. The RemakeLive Studio desktop build must still enable this dedicated asset route and verify end-to-end owner IPC isolation and modal focus on its supported platforms before exposing it. Opaque frames and same-origin parent/frame pairs cannot use this bridge. A single-origin static demo needs a separate dedicated Manager origin.
 
 ## Shared schema and adapter API
 
@@ -92,14 +92,14 @@ The built Vue bundle and shared host adapter exchanged catalog data through the 
 
 | Domain | Source | Shared fields after canonical validation |
 | --- | --- | --- |
-| `actions` | TikTools `parseRuleTemplate` | Template ID, localized title and description, `templateVersion: 1`, action type IDs and event trigger |
-| `conditions` | TikTools `builtinConditionTemplates` | Preset ID, localized title and description, trigger IDs |
-| `profiles` | TikTools `parseRuleProfile` | Profile ID, name, description, `profileVersion: 1` and template count |
-| `plugins` | TikTools `parseCatalogItem` for published, non-yanked plugin releases, or minimal backend `Listing` for approved releases | Release ID, title, summary, publisher, version and `source: "published" \| "reviewed"` |
+| `actions` | RemakeLive Studio `parseRuleTemplate` | Template ID, localized title and description, `templateVersion: 1`, action type IDs and event trigger |
+| `conditions` | RemakeLive Studio `builtinConditionTemplates` | Preset ID, localized title and description, trigger IDs |
+| `profiles` | RemakeLive Studio `parseRuleProfile` | Profile ID, name, description, `profileVersion: 1` and template count |
+| `plugins` | RemakeLive Studio `parseCatalogItem` for published, non-yanked plugin releases, or minimal backend `Listing` for approved releases | Release ID, title, summary, publisher, version and `source: "published" \| "reviewed"` |
 
 Source projections carry display metadata. The original action config, condition values, profile parameters and release references stay at the source. Apply the canonical source parser there. Reuse the shared summary validation when crossing either transport.
 
-The source behavior was checked against [TikTools-app `52b72ad`](https://github.com/RemakeLive/TikTools-app/tree/52b72ad2dfa64d1029eb18cb37073e97c1a67889) and [RemakeBackend `462ce31`](https://github.com/RemakeLive/RemakeBackend/tree/462ce3119855e6247f858b76550b4068325d3f27).
+The source behavior was checked against [RemakeLive Studio `52b72ad`](https://github.com/RemakeLive/remakelive-studio/tree/52b72ad2dfa64d1029eb18cb37073e97c1a67889) and [RemakeBackend `462ce31`](https://github.com/RemakeLive/RemakeBackend/tree/462ce3119855e6247f858b76550b4068325d3f27).
 
 ## Verification
 

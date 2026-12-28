@@ -18,7 +18,7 @@ use tokio::process::{Child, ChildStdout, Command};
 
 const BINARY: &str = "tiktools-provider-tiktok";
 const ID: &str = "org.remakelive.tiktok";
-// RemakeLive/TikTools-app providers.lock, TikTok 1.0.8 linux-x86_64.
+// RemakeLive/remakelive-studio providers.lock, TikTok 1.0.8 linux-x86_64.
 const MANIFEST: &str = "efa4dc3c4d01509f408938cf0ad4cefac66e95f0f340b6fcf84dd00142a44e92";
 const KEY: &str = "ba55dbcf6ad8f932bf9ec414a19a6af465b8fccda1d85da8780a4bf88c5e04bd";
 

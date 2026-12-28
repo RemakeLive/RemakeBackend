@@ -29,8 +29,8 @@ const details = computed(() => {
         <dt>{{ label }}</dt><dd>{{ value }}</dd>
       </template>
     </dl>
-    <p v-if="'triggers' in row">Apply this preset in the TikTools event editor.</p>
-    <p v-else-if="!('source' in row)">Use the TikTools template or profile import flow to review and apply it.</p>
+    <p v-if="'triggers' in row">Apply this preset in the RemakeLive Studio event editor.</p>
+    <p v-else-if="!('source' in row)">Use the RemakeLive Studio template or profile import flow to review and apply it.</p>
     <template #footer>
       <Button @click="open = false">Close details</Button>
     </template>
