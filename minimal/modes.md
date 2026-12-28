@@ -59,6 +59,22 @@ Set `web_origins` to canonical HTTPS origins such as `https://remakelive.github.
 
 `GET /v1/live` returns the configured LIVE relay origin (`live_relay_origin` or `REMAKE_LIVE_RELAY_ORIGIN`, default `https://live.remakelive.stream`) and the overlay SSE paths. Overlay tokens are created at `POST /v1/overlays/{id}/tokens`, rotated, and revoked. The player is `GET /overlay/{token}`.
 
+### Authenticated TikTok LIVE
+
+Send `POST /v1/live/tiktok` to this hosted API using `Authorization: Bearer <session>`, `Content-Type: application/json` and `{"uniqueId":"creator"}`. The handle permits an optional leading @ and 1–24 ASCII letters, digits, underscores or dots. The last character cannot be a dot. Omit cookies, query parameters, room IDs and upstream credentials. Browser callers use `fetch` with `credentials: "omit"`, `redirect: "error"` and an AbortController. Abort when disconnecting or leaving the workspace. The endpoint is independent of the external relay metadata above.
+
+Read UTF-8 `application/x-ndjson` one line at a time, buffering split chunks. Each line has at most 8192 bytes including its newline. A stream has one room. A ping arrives every ten seconds. The following example shows three lines.
+
+```jsonl
+{"type":"connected","roomId":"123"}
+{"type":"event","event":{"type":"chat","msgId":"1","user":{"uniqueId":"ana","nickname":"Ana"},"isHistory":false,"comment":"hello"}}
+{"type":"ping"}
+```
+
+Event types include `chat` (comment), `gift` (giftName, repeatCount, streakable, repeatEnd), `social` (action 1 follows and 3 shares), `like` (likeCount), `member` and `roomUser` (viewerCount, totalUser, no user). Treat room and message IDs as strings. Discard duplicate IDs in the same room. Trigger streakable gifts only on repeatEnd. The relay never stores history or publishes alerts automatically. A `closed` line with a reason or end of stream means disconnected. Require a fresh user action to reconnect.
+
+The endpoint requires a hosted session even for local tests. With `web_dev: true`, a local database and no public origin, `local-test` cycles through a fictional chat, gift and follow every two seconds. This works with the ordinary hosted build. Other handles require the [signed provider and explicit operator consent](../deploy/railway-web/README.md#tiktok-live). Expect 401 for invalid sessions, 404 for unknown or offline creators, 409 for another stream on the same account, 424 when TikTok requires its own session or verification (suggest the desktop app), 429 for limits, 502 for upstream errors, 503 for disabled or unavailable providers and 504 for startup timeout.
+
 ## Public origin configuration
 
 Only hosted supports a public origin. Before initialization set `public_origin` to the canonical HTTPS origin with no path, trailing slash or credentials, and `port` to a dedicated fixed loopback port. Use a DNS name. Keep the generated secret and recovery_key. Changing the origin or either key later fails the store binding check.

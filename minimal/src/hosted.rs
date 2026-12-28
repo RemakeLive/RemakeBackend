@@ -12,6 +12,7 @@ use better_auth::{
 use serde_json::{Value, json};
 
 pub struct Hosted {
+    pub live: live::Relay,
     auth: EmailPasswordService,
     limiter: RateLimiter,
     policy: RateLimitPolicy,
@@ -54,6 +55,7 @@ impl Hosted {
         options: &Hosting,
         profile: &str,
         migrate: bool,
+        web_dev: bool,
     ) -> ResultBox<Self> {
         let database = Arc::new(match &options.remote {
             Some(r) => LibSqlDbAdapter::remote(r.url.clone(), r.token.clone()).await?,
@@ -86,6 +88,7 @@ impl Hosted {
             db.conn().query(check, ()).await?.next().await?;
         }
         Ok(Self {
+            live: live::Relay::new(options, web_dev)?,
             auth: EmailPasswordService::new(context)?,
             limiter: RateLimiter::new(secondary, "minimal"),
             policy: RateLimitPolicy::new("signin", 10, std::time::Duration::from_secs(60))?,
@@ -146,6 +149,7 @@ impl Hosted {
 
 pub fn routes(auth: Arc<Hosted>) -> Router {
     Router::new()
+        .route("/v1/live/tiktok", axum::routing::post(live::connect))
         .route("/v1/register", axum::routing::post(register))
         .route("/v1/session", get(session).post(login).delete(logout))
         .layer(DefaultBodyLimit::max(4096))

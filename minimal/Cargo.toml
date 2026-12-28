@@ -28,6 +28,12 @@ default = ["sqlite"]
 sqlite = ["dep:rusqlite", "drizzle/rusqlite"]
 embedded = ["dep:libsql", "drizzle/libsql"]
 hosted = ["embedded", "libsql/remote", "libsql/tls", "dep:better-auth", "dep:url"]
+tiktok-live = ["hosted", "dep:tiktools-provider-api", "tokio/process"]
+
+[dependencies.tiktools-provider-api]
+git = "https://github.com/RemakeLive/tiktools-provider-sdk"
+rev = "ab00a48c420ff8dd180ccb7439a48d9add266afa"
+optional = true
 
 [dependencies.drizzle]
 version = "=0.5.0"

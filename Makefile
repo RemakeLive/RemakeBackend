@@ -21,6 +21,10 @@ check: test
 	cd minimal && cargo clippy --locked$(if $(FLAGS), $(FLAGS)) --all-targets -- -D warnings
 	cd minimal && cargo tree --locked$(if $(FLAGS), $(FLAGS)) -e normal,build --prefix none > target/packages.txt
 	! grep -Ei '^(tiktools|ttl-|tiktok)' minimal/target/packages.txt
+ifeq ($(MODE),hosted)
+	cd minimal && cargo test --locked --no-default-features --features tiktok-live --bin minimal-cloud live::
+	cd minimal && cargo clippy --locked --no-default-features --features tiktok-live --all-targets -- -D warnings
+endif
 hosted-check:
 	$(MAKE) check MODE=hosted
 provider-test:

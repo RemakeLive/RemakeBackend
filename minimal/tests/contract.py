@@ -91,11 +91,15 @@ reasons = {
     400: "Malformed request or invalid revision query",
     401: "Missing or invalid bearer token",
     404: "No record or backup",
+    408: "Request body timed out",
     409: "Revision, kind or destination conflict",
     413: "Request body or resulting signed checkpoint too large",
     415: "Expected JSON",
     422: "Invalid document, ID or backup",
+    424: "TikTok requires a session or interactive verification",
     500: "Storage or integrity error",
+    502: "Provider could not start a stream",
+    504: "Provider startup timed out",
     503: "Catalog or identity store unavailable",
     429: "Sign-in or relay throttled",
 }
@@ -214,6 +218,17 @@ paths = {
                     ),
                 ),
             ),
+        )
+    },
+    "/v1/live/tiktok": {
+        "post": op(
+            "connectGuestTikTok",
+            "Hosted only. Use a session bearer and a TikTok handle. No cookies or query parameters. "
+            "The first NDJSON line identifies the room. Public events, pings and an optional close reason follow. "
+            "Abort the request to disconnect. Never retry an interrupted stream automatically.",
+            body=(dict(type="object", additionalProperties=False, required=["uniqueId"],
+                       properties={"uniqueId": dict(type="string", maxLength=25)}), dict(uniqueId="creator")),
+            errors=[400, 404, 408, 409, 413, 415, 422, 424, 429, 502, 503, 504],
         )
     },
     "/v1/overlays/{id}/tokens": {
@@ -421,6 +436,17 @@ defs["Session"] = obj(
 )
 defs["SignedIn"] = obj(**defs["Session"]["properties"], token=string)
 session = dict(owner="u-00000000-0000-4000-8000-000000000001", expires_at=2000000000)
+stream = paths["/v1/live/tiktok"]["post"]
+stream["security"] = [{"bearer": []}]
+stream["responses"]["200"]["content"] = {
+    "application/x-ndjson": {"schema": {"type": "string"},
+                            "example": '{"type":"connected","roomId":"123"}\n{"type":"ping"}\n'}
+}
+for status, description in {
+    "404": "Creator offline or unknown", "409": "An active stream already belongs to the account",
+    "429": "Connection limit reached", "503": "Provider disabled or unavailable"
+}.items():
+    stream["responses"][status]["description"] = description
 reasons[429] = "Sign-in throttled"
 login = op(
     "signIn",

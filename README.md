@@ -5,7 +5,7 @@ Run a small Rust service for TikTools documents, authenticated exports and revie
 | Choose a profile | Who can access it | Build |
 |---|---|---|
 | Local | One owner, no login. Any native process on this machine can act as that owner. | `make build` |
-| Hosted | Operator-provisioned Better Auth users with revocable bearer sessions | `make build MODE=hosted` |
+| Hosted | Better Auth users with revocable bearer sessions. Registration and guest LIVE are separately opt-in. | `make build MODE=hosted` |
 | Automation | Preconfigured machine tokens on a separate private instance | Either build |
 
 **Experimental.** Each listener binds only to 127.0.0.1. Never proxy the local or automation profiles. Hosted public access requires a separately managed TLS gateway. No production cutover or in-place upgrade from another service is supported.
@@ -42,6 +42,7 @@ Stop the server with Ctrl-C. Run the same serve command to reopen the data. Foll
 
 - [Shared Manager UI](manager/README.md) covers the standalone editor and TikTools iframe.
 - [Profiles, signup by the operator and public gateway configuration](minimal/modes.md)
+- [Optional signed TikTok guest relay](deploy/railway-web/README.md#tiktok-live)
 - [Optional hosted libSQL and Turso transport](docs/remote.md) uses explicit HTTPS credentials and a separate database binding.
 - [CLI, migrations, backup and restore](docs/storage.md)
 - [Client examples](minimal/README.md), [OpenAPI contract](minimal/openapi.json) and [data schemas](minimal/schemas.json)
