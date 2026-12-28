@@ -231,13 +231,18 @@ fn variable_key(key: &str) -> bool {
 }
 
 fn overlay_target(id: &str) -> bool {
-    matches!(id, "main" | "stage-alerts")
-        || (crate::overlay::valid_local_id(id)
-            && id.strip_prefix("stage-alerts-").is_some_and(|suffix| {
+    if matches!(id, "main" | "stage-alerts" | "overlay-caption") {
+        return true;
+    }
+    crate::overlay::valid_local_id(id)
+        && id
+            .strip_prefix("stage-alerts-")
+            .or_else(|| id.strip_prefix("overlay-caption-"))
+            .is_some_and(|suffix| {
                 !suffix.is_empty()
                     && !suffix.starts_with('0')
                     && suffix.bytes().all(|b| b.is_ascii_digit())
-            }))
+            })
 }
 
 // Only fields present in the public relay projection can drive a hosted rule.
@@ -546,11 +551,20 @@ mod tests {
     }
 
     #[test]
-    fn overlays_target_main_or_an_exact_stage_project_id() {
+    fn overlays_target_main_or_an_exact_project_id() {
         for (id, expected) in [
             ("main", true),
             ("stage-alerts", true),
             ("stage-alerts-12", true),
+            ("overlay-caption", true),
+            ("overlay-caption-12", true),
+            ("overlay-caption2", false),
+            ("overlay-caption-", false),
+            ("overlay-caption-0", false),
+            ("overlay-caption-01", false),
+            ("overlay-caption-7-copy", false),
+            (&format!("overlay-caption-{}", "1".repeat(48)), true),
+            (&format!("overlay-caption-{}", "1".repeat(49)), false),
             ("stage-alertsX", false),
             ("stage-alerts-", false),
             ("stage-alerts-0", false),
@@ -559,7 +573,7 @@ mod tests {
             (&format!("stage-alerts-{}", "1".repeat(52)), false),
         ] {
             let mut doc = document();
-            doc["workspace"]["stage"] = json!(true);
+            doc["workspace"]["stage"] = json!(!id.starts_with("overlay-caption"));
             let action = &mut doc["workspace"]["actions"][0];
             action["typeId"] = json!("overlay.show-alert");
             action["config"] = json!({"document":id, "text":"Hello"});
