@@ -52,6 +52,8 @@ The image targets Linux amd64. Its build downloads the official [TikTok provider
 
 Only public streams accessible to a guest are supported. Each stream holds one child process. The service permits one stream per account and four per instance, with 12 starts per account and 60 total per rolling minute. Startup is bounded to 35 seconds plus session verification.
 
+The same switch enables `POST /v1/live/tiktok/search`. Searches have separate limits of one concurrent search per account, four per instance, 30 searches per account and 180 total per rolling minute. Provider work expires after 12 seconds. Directory availability varies by region. A direct public lookup by handle remains available when TikTok declines guest browsing. The relay never substitutes a TikTok user's session.
+
 Each stream allows 256 KiB/s of NDJSON output with a 512 KiB burst. This counts UTF-8 bytes including control lines and newlines. Exceeding this budget ends the response before the next line. The stream checks for revocation every ten seconds and ends after two hours, on a provider gap, disconnect, sustained backpressure or more than 256 incoming events per second. No replay or automatic renewal occurs. Keep gateway buffering off for the streaming response and propagate client cancellation.
 
 ## Commissioning before first use

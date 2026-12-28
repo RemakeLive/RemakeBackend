@@ -61,6 +61,10 @@ Set `web_origins` to canonical HTTPS origins such as `https://remakelive.github.
 
 ### Authenticated TikTok LIVE
 
+Send `POST /v1/live/tiktok/search` with the hosted bearer and a JSON body such as `{"keyword":"music","offset":0}`. The keyword accepts up to 64 characters. Use an empty keyword to browse the public directory or `@creator` to check a public handle directly. Leave cookies, query parameters and provider credentials out of the request. Successful searches return up to 20 rooms and a nullable `nextOffset`. Pass that offset unchanged to request the next page, up to 60.
+
+Each result has a `uniqueId`, a decimal string `roomId`, a `nickname`, a `title` and a numeric `viewers`. When TikTok withholds its directory from guests, a valid handle can still match through the SDK's public room lookup. Such matches have empty metadata strings and a zero placeholder for the unknown audience. A blank or unmatched search may return no rooms. Searches neither subscribe to streams nor interrupt the current connection. Select a result's `uniqueId` to connect separately.
+
 Send `POST /v1/live/tiktok` to this hosted API using `Authorization: Bearer <session>`, `Content-Type: application/json` and `{"uniqueId":"creator"}`. The handle permits an optional leading @ and 1–24 ASCII letters, digits, underscores or dots. The last character cannot be a dot. Omit cookies, query parameters, room IDs and upstream credentials. Browser callers use `fetch` with `credentials: "omit"`, `redirect: "error"` and an AbortController. Abort when disconnecting or leaving the workspace. The endpoint is independent of the external relay metadata above.
 
 Read UTF-8 `application/x-ndjson` one line at a time, buffering split chunks. Each line has at most 8192 bytes including its newline. A stream has one room. A ping arrives every ten seconds. The following example shows three lines.

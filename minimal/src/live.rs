@@ -1,7 +1,7 @@
 //! Hosted-only guest LIVE. A request owns one stream for one verified account.
 use super::{Code, Hosting, Json, Request, Response, ResultBox, State, header, hosted::Hosted};
 use axum::{body::Body, extract::FromRequest, http::HeaderMap};
-use serde::Deserialize;
+use serde::{Deserialize, de::DeserializeOwned};
 use serde_json::{Value, json};
 use std::{
     collections::{HashSet, VecDeque},
@@ -23,6 +23,9 @@ const MAX_AGE: Duration = Duration::from_secs(2 * 60 * 60);
 const MAX_STREAMS: usize = 4;
 const MAX_STARTS: usize = 60;
 const OWNER_STARTS: usize = 12;
+const MAX_SEARCHES: usize = 180;
+const OWNER_SEARCHES: usize = 30;
+const MAX_OFFSET: usize = 60;
 const BYTES_PER_SECOND: usize = 256 * 1024;
 const BURST: usize = 2 * BYTES_PER_SECOND;
 const LOCAL: &str = "local-test";
@@ -73,6 +76,7 @@ impl Drop for Reservation {
 
 pub struct Relay {
     limits: Arc<Mutex<Limits>>,
+    searches: Arc<Mutex<Limits>>,
     fixture: bool,
     #[cfg(feature = "tiktok-live")]
     enabled: bool,
@@ -88,6 +92,7 @@ impl Relay {
         }
         Ok(Self {
             limits: Arc::default(),
+            searches: Arc::default(),
             fixture: web_dev && config.public_origin.is_none() && config.remote.is_none(),
             #[cfg(feature = "tiktok-live")]
             enabled: config.allow_tiktok_live,
@@ -95,31 +100,14 @@ impl Relay {
     }
 
     fn reserve(&self, owner: &str) -> Result<Reservation, Code> {
-        let mut limits = self.limits.lock().map_err(|_| Code::SERVICE_UNAVAILABLE)?;
-        if limits.active.contains(owner) {
-            return Err(Code::CONFLICT);
+        Reservation::acquire(&self.limits, owner, MAX_STARTS, OWNER_STARTS)
+    }
+
+    fn reserve_search(&self, owner: &str) -> Result<Reservation, Code> {
+        match Reservation::acquire(&self.searches, owner, MAX_SEARCHES, OWNER_SEARCHES) {
+            Err(Code::CONFLICT) => Err(Code::TOO_MANY_REQUESTS),
+            result => result,
         }
-        let now = Instant::now();
-        limits
-            .starts
-            .retain(|(at, _)| now.duration_since(*at) < WINDOW);
-        if limits.active.len() >= MAX_STREAMS
-            || limits.starts.len() >= MAX_STARTS
-            || limits
-                .starts
-                .iter()
-                .filter(|(_, user)| user == owner)
-                .count()
-                >= OWNER_STARTS
-        {
-            return Err(Code::TOO_MANY_REQUESTS);
-        }
-        limits.active.insert(owner.to_owned());
-        limits.starts.push_back((now, owner.to_owned()));
-        Ok(Reservation {
-            limits: self.limits.clone(),
-            owner: owner.to_owned(),
-        })
     }
 
     async fn open(&self, handle: &str) -> Result<(String, Source), Code> {
@@ -131,6 +119,60 @@ impl Relay {
             return provider::open(handle).await;
         }
         Err(Code::SERVICE_UNAVAILABLE)
+    }
+
+    async fn search(&self, keyword: &str, offset: usize) -> Result<Value, Code> {
+        if self.fixture {
+            let mut rooms = Vec::new();
+            if offset == 0 && LOCAL.contains(&keyword.trim_start_matches('@').to_ascii_lowercase())
+            {
+                rooms.push(
+                    json!({"uniqueId": LOCAL, "roomId":"123", "nickname":"Local test",
+                    "title":"", "viewers":0}),
+                );
+            }
+            return Ok(json!({"rooms":rooms, "nextOffset":null}));
+        }
+        #[cfg(feature = "tiktok-live")]
+        if self.enabled {
+            return provider::search(keyword, offset).await;
+        }
+        Err(Code::SERVICE_UNAVAILABLE)
+    }
+}
+
+impl Reservation {
+    fn acquire(
+        pool: &Arc<Mutex<Limits>>,
+        owner: &str,
+        total: usize,
+        per_owner: usize,
+    ) -> Result<Self, Code> {
+        let mut limits = pool.lock().map_err(|_| Code::SERVICE_UNAVAILABLE)?;
+        if limits.active.contains(owner) {
+            return Err(Code::CONFLICT);
+        }
+        let now = Instant::now();
+        limits
+            .starts
+            .retain(|(at, _)| now.duration_since(*at) < WINDOW);
+        if limits.active.len() >= MAX_STREAMS
+            || limits.starts.len() >= total
+            || limits
+                .starts
+                .iter()
+                .filter(|(_, user)| user == owner)
+                .count()
+                >= per_owner
+        {
+            return Err(Code::TOO_MANY_REQUESTS);
+        }
+        limits.active.insert(owner.to_owned());
+        limits.starts.push_back((now, owner.to_owned()));
+        Ok(Reservation {
+            limits: pool.clone(),
+            owner: owner.to_owned(),
+        })
     }
 }
 
@@ -144,6 +186,14 @@ enum Source {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct Input {
     unique_id: String,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Search {
+    keyword: String,
+    #[serde(default)]
+    offset: usize,
 }
 
 fn creator(input: &str, fixture: bool) -> Result<&str, Code> {
@@ -161,7 +211,10 @@ fn creator(input: &str, fixture: bool) -> Result<&str, Code> {
     }
 }
 
-pub async fn connect(State(host): State<Arc<Hosted>>, request: Request) -> Result<Response, Code> {
+async fn authenticated<T: DeserializeOwned>(
+    host: &Hosted,
+    request: Request,
+) -> Result<(String, HeaderMap, T), Code> {
     // Authenticate before inspecting the body. Only the bearer header is
     // retained for revocation checks. It never crosses the process boundary.
     let (account, _) = host.resolve(request.headers()).await?;
@@ -174,13 +227,41 @@ pub async fn connect(State(host): State<Arc<Hosted>>, request: Request) -> Resul
     headers.insert(header::AUTHORIZATION, auth);
     let Json(input) = time::timeout(
         Duration::from_secs(5),
-        Json::<Input>::from_request(request, &()),
+        Json::<T>::from_request(request, &()),
     )
     .await
     .map_err(|_| Code::REQUEST_TIMEOUT)?
     .map_err(|error| error.status())?;
+    Ok((account.owner.clone(), headers, input))
+}
+
+pub async fn search(
+    State(host): State<Arc<Hosted>>,
+    request: Request,
+) -> Result<Json<Value>, Code> {
+    let (owner, headers, input) = authenticated::<Search>(&host, request).await?;
+    if input.offset > MAX_OFFSET
+        || input.keyword.chars().count() > 64
+        || input.keyword.contains(char::is_control)
+    {
+        return Err(Code::BAD_REQUEST);
+    }
+    // A directory request never consumes the account's ongoing stream slot.
+    let _permit = host.live.reserve_search(&owner)?;
+    let page = time::timeout(
+        Duration::from_secs(12),
+        host.live.search(input.keyword.trim(), input.offset),
+    )
+    .await
+    .map_err(|_| Code::GATEWAY_TIMEOUT)??;
+    verify_session(&host, &headers, &owner).await?;
+    Ok(Json(page))
+}
+
+pub async fn connect(State(host): State<Arc<Hosted>>, request: Request) -> Result<Response, Code> {
+    let (owner, headers, input) = authenticated::<Input>(&host, request).await?;
     let handle = creator(&input.unique_id, host.live.fixture)?;
-    let permit = host.live.reserve(&account.owner)?;
+    let permit = host.live.reserve(&owner)?;
     let (room, source) = time::timeout(Duration::from_secs(35), host.live.open(handle))
         .await
         .map_err(|_| Code::GATEWAY_TIMEOUT)??;
@@ -337,9 +418,30 @@ mod tests {
     }
 
     #[test]
+    fn searches_have_a_separate_rate_limit_from_streams() {
+        let relay = Relay {
+            limits: Arc::default(),
+            searches: Arc::default(),
+            fixture: true,
+            #[cfg(feature = "tiktok-live")]
+            enabled: false,
+        };
+        let _stream = relay.reserve("user").unwrap();
+        let search = |id| relay.reserve_search(id);
+        for _ in 0..OWNER_SEARCHES {
+            let _permit = search("user").unwrap();
+            assert!(matches!(search("user"), Err(Code::TOO_MANY_REQUESTS)));
+        }
+        assert!(matches!(search("user"), Err(Code::TOO_MANY_REQUESTS)));
+        assert!(search("other").is_ok());
+        assert!(matches!(relay.reserve("user"), Err(Code::CONFLICT)));
+    }
+
+    #[test]
     fn dropping_one_stream_releases_only_its_slot_and_preserves_attempt_limits() {
         let relay = Relay {
             limits: Arc::default(),
+            searches: Arc::default(),
             fixture: true,
             #[cfg(feature = "tiktok-live")]
             enabled: false,

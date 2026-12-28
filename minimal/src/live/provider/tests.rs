@@ -16,6 +16,71 @@ fn item(base: Event) -> ProviderEvent {
 }
 
 #[test]
+fn searches_keep_only_distinct_public_live_handles_and_bound_fields() {
+    let room = |handle: &str, id: &str| LiveRoom {
+        unique_id: handle.to_owned(),
+        room_id: id.to_owned(),
+        nickname: "A\r\nB".into(),
+        title: "a".repeat(512),
+        viewers: u64::MAX,
+    };
+    let mut rows = vec![
+        room("offline", "0"),
+        room("bad", "1x"),
+        room("https://invalid", "2"),
+        room("@active", "123"),
+        room("duplicate", "123"),
+    ];
+    rows.extend((1..40).map(|i| room(&format!("creator{i}"), &i.to_string())));
+    let page = directory_rooms(Frame::Rooms { result: Ok(rows) }).unwrap();
+    assert_eq!(page.len(), PAGE_SIZE);
+    assert_eq!(page[0].unique_id, "active");
+    assert_eq!(page[0].nickname, "AB");
+    assert_eq!(page[0].title, "a".repeat(256));
+    assert_eq!(page[0].viewers, u64::from(u32::MAX));
+    assert_eq!(page[1].unique_id, "creator1");
+}
+
+#[test]
+fn guest_directory_refusal_allows_public_lookup_but_rate_limit_stops_it() {
+    let failure = |kind| Frame::Rooms {
+        result: Err(tiktools_provider_api::discovery::DiscoveryFailure {
+            kind,
+            message: "private upstream detail".into(),
+        }),
+    };
+    assert_eq!(
+        directory_rooms(failure(DiscoveryFailureKind::RateLimited)),
+        Err(Code::TOO_MANY_REQUESTS)
+    );
+    assert_eq!(
+        directory_rooms(failure(DiscoveryFailureKind::Transport)),
+        Err(Code::BAD_GATEWAY)
+    );
+    assert!(
+        directory_rooms(failure(DiscoveryFailureKind::AuthRequired))
+            .unwrap()
+            .is_empty()
+    );
+    let direct = |id: &str| {
+        direct_room(
+            Frame::Room {
+                room_id: Some(id.into()),
+            },
+            "creator",
+        )
+    };
+    assert_eq!(direct("123").unwrap()[0].room_id, "123");
+    assert_eq!(direct("-123"), Err(Code::BAD_GATEWAY));
+    assert_eq!(direct("0123"), Err(Code::BAD_GATEWAY));
+    assert!(
+        direct_room(Frame::Room { room_id: None }, "creator")
+            .unwrap()
+            .is_empty()
+    );
+}
+
+#[test]
 fn upstream_session_failures_do_not_sign_the_user_out() {
     for error in [
         ProviderError::EmptySession,
