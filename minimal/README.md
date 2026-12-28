@@ -87,3 +87,13 @@ Older clients can still create or update `automation/v1` documents without profi
 Reads, restore and recovery verify each original signed snapshot before upgrading any transitional v1 catalog to v2. The service signs the upgraded snapshot for the same owner. Profile-free v1 records retain their original format.
 
 The service never executes the stored rules. The browser evaluates them only during an active session and sends selected text to the cloud overlay API. Scripts, private variables, local files and credentials are outside this document format. The existing 8 KiB write limit applies to the entire request.
+
+Profiled workspaces also support three browser actions. Each takes exactly one string field.
+
+| Type | Config | Effect in the signed-in tab |
+| --- | --- | --- |
+| `web.speak` | `text` template, up to 512 characters | Speak up to 240 rendered characters with a local voice. |
+| `web.bonus` | `amount` of `1`, `5`, `10`, `25`, `50` or `100` | Add points to the triggering viewer for this session. |
+| `web.moderate` | `mode` of `hide` or `mute` | Drop the comment before processing or suppress speech only. |
+
+Moderation requires a `live.chat` event with at least one condition, `runMode` set to `all` and zero cooldown. A hidden comment earns no points and triggers no other effects. These decisions affect the local workspace only.

@@ -116,6 +116,38 @@ struct Action {
     config: BTreeMap<String, String>,
 }
 
+impl Action {
+    fn single(&self, key: &str) -> Option<&str> {
+        if self.config.len() != 1 {
+            return None;
+        }
+        self.config.get(key).map(String::as_str)
+    }
+
+    fn valid_config(&self, profiled: bool) -> bool {
+        match self.type_id.as_str() {
+            "core.log" => self.single("message").is_some_and(|s| text(s, 2000)),
+            "overlay.show-alert" => {
+                self.config.len() == 2
+                    && self.config.get("text").is_some_and(|s| text(s, 512))
+                    && self
+                        .config
+                        .get("document")
+                        .is_some_and(|s| overlay_target(s))
+            }
+            "web.speak" if profiled => self
+                .single("text")
+                .is_some_and(|s| !s.trim().is_empty() && text(s, 512)),
+            "web.bonus" if profiled => matches!(
+                self.single("amount"),
+                Some("1" | "5" | "10" | "25" | "50" | "100")
+            ),
+            "web.moderate" if profiled => matches!(self.single("mode"), Some("hide" | "mute")),
+            _ => false,
+        }
+    }
+}
+
 #[derive(Serialize, Deserialize, JsonSchema, Clone)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct Rule {
@@ -237,7 +269,7 @@ impl Workspace {
     }
 
     pub(crate) fn valid(&self) -> bool {
-        let mut actions = HashSet::new();
+        let mut actions = BTreeMap::new();
         let mut events = HashSet::new();
         const SOURCES: [&str; 6] = ["chat", "gift", "like", "share", "follow", "join"];
         self.actions.len() <= 32
@@ -262,21 +294,10 @@ impl Workspace {
             })
             && self.actions.iter().all(|a| {
                 identifier(&a.id)
-                    && actions.insert(&a.id)
+                    && actions.insert(&a.id, a.type_id.as_str()).is_none()
                     && name(&a.name)
                     && matches!(a.schema_version, 1 | 2)
-                    && match a.type_id.as_str() {
-                        "core.log" => {
-                            a.config.len() == 1
-                                && a.config.get("message").is_some_and(|s| text(s, 2000))
-                        }
-                        "overlay.show-alert" => {
-                            a.config.len() == 2
-                                && a.config.get("text").is_some_and(|s| text(s, 512))
-                                && a.config.get("document").is_some_and(|s| overlay_target(s))
-                        }
-                        _ => false,
-                    }
+                    && a.valid_config(self.has_profiles())
             })
             && self.events.iter().all(|rule| {
                 identifier(&rule.id)
@@ -298,7 +319,18 @@ impl Workspace {
                                 .all(|g| !g.is_empty() && conditions(&rule.trigger, g))
                     })
                     && rule.action_ids.len() <= 16
-                    && rule.action_ids.iter().all(|id| actions.contains(id))
+                    && rule.action_ids.iter().all(|id| match actions.get(id) {
+                        None => false,
+                        // Moderation runs before effects, on every matching comment.
+                        Some(&"web.moderate") => {
+                            rule.trigger == "live.chat"
+                                && rule.run_mode == "all"
+                                && rule.cooldown_ms == 0
+                                && (!rule.filters.is_empty()
+                                    || rule.any_of.as_ref().is_some_and(|g| !g.is_empty()))
+                        }
+                        Some(_) => true,
+                    })
             })
             && self.profiles.as_ref().is_none_or(|p| p.valid(self))
             && serde_json::to_vec(self).is_ok_and(|body| body.len() <= 7950)
@@ -321,6 +353,55 @@ mod tests {
 
     fn valid(v: Value) -> bool {
         serde_json::from_value::<crate::Document>(v).is_ok_and(|doc| doc.valid())
+    }
+
+    #[test]
+    fn browser_actions_accept_only_portable_values_and_filtered_chat_decisions() {
+        let mut value = document();
+        value["workspace"]["actions"][0]["typeId"] = json!("web.speak");
+        value["workspace"]["actions"][0]["config"] = json!({"text":"Hello"});
+        assert!(!valid(value.clone()));
+        value["schema"] = json!("automation/v2");
+        value["workspace"]["profiles"] = json!({"activeId":"default","packs":[]});
+        assert!(valid(value.clone()));
+        for (kind, config) in [
+            ("web.speak", json!({"text":"  "})),
+            ("web.speak", json!({"text":"a".repeat(513)})),
+            ("web.speak", json!({"text":"Hey", "voice":"remote"})),
+            ("web.bonus", json!({"amount":"-1"})),
+            ("web.bonus", json!({"amount":10})),
+            ("web.moderate", json!({"mode":"ban"})),
+            ("core.fetch", json!({"url":"https://example.org"})),
+        ] {
+            let mut bad = value.clone();
+            bad["workspace"]["actions"][0]["typeId"] = json!(kind);
+            bad["workspace"]["actions"][0]["config"] = config;
+            assert!(!valid(bad), "{kind}");
+        }
+        value["workspace"]["actions"][0]["typeId"] = json!("web.bonus");
+        value["workspace"]["actions"][0]["config"] = json!({"amount":"10"});
+        assert!(valid(value.clone()));
+        value["workspace"]["actions"][0]["typeId"] = json!("web.moderate");
+        value["workspace"]["actions"][0]["config"] = json!({"mode":"hide"});
+        let event = &mut value["workspace"]["events"][0];
+        event["trigger"] = json!("live.chat");
+        event["cooldownMs"] = json!(0);
+        assert!(!valid(value.clone()));
+        value["workspace"]["events"][0]["filters"] = json!([
+            {"path":"event.user.uniqueId","operator":"eq","value":"example"}
+        ]);
+        assert!(valid(value.clone()));
+        value["workspace"]["actions"][0]["config"] = json!({"mode":"mute"});
+        assert!(valid(value.clone()));
+        for (key, invalid) in [
+            ("trigger", json!("live.join")),
+            ("cooldownMs", json!(1)),
+            ("runMode", json!("random")),
+        ] {
+            let mut bad = value.clone();
+            bad["workspace"]["events"][0][key] = invalid;
+            assert!(!valid(bad), "{key}");
+        }
     }
 
     #[test]
