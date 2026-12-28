@@ -221,6 +221,8 @@ pub struct Hosting {
     pub public_origin: Option<String>,
     #[serde(default)]
     pub allow_registration: bool,
+    #[serde(default)]
+    pub allow_tiktok_live: bool,
     #[serde(default, deserialize_with = "non_null_remote")]
     pub remote: Option<remote::Remote>,
 }

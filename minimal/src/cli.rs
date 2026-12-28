@@ -31,6 +31,12 @@ pub async fn run() -> ResultBox<()> {
     let mut args = argv.into_iter();
     let command = args.next().unwrap_or_default();
     match (command.as_str(), args.len()) {
+        #[cfg(feature = "tiktok-live")]
+        ("verify-tiktok", 0) => {
+            live::verify()?;
+            println!("verified pinned TikTok LIVE provider");
+            return Ok(());
+        }
         ("help" | "--help" | "-h", 0) => {
             println!(
                 "minimal-cloud ({})\n  config local|hosted > PRIVATE.json\n  init DIR local|hosted < PRIVATE.json\n  init DIR                     private automation only\n  status DIR\n  check|migrate|serve DIR < PRIVATE.json\n  user-add DIR                 hosted JSON {{config,credentials}}\n  backup-export DIR            JSON {{config,token?}} > BACKUP.json\n  backup-import DIR            JSON {{config,token?,backup}}\n  review DIR < REVIEWS.json\n  verify DIR SHA256 FILE < PRIVATE.json\n  schema\nHosted libSQL: replace DIR with --remote and supply hosted config with remote.url and remote.token. Run init --remote hosted, then migrate --remote.\nKeep keys and passwords off argv. Use umask 077.",
@@ -206,7 +212,8 @@ pub async fn run() -> ResultBox<()> {
         }
         #[cfg(feature = "hosted")]
         Profile::Hosted(h) => {
-            let auth = hosted::Hosted::open(root, &db, &h, &binding, auth_pending).await?;
+            let auth =
+                hosted::Hosted::open(root, &db, &h, &binding, auth_pending, config.web_dev).await?;
             if pending && let Some(key) = &auth.binding {
                 remote::migrate(&db, key, false).await?;
             }

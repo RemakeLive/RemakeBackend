@@ -41,6 +41,17 @@ restrict which native clients can register.
 Run `bash deploy/railway-web/test-config.sh` from the repository root with
 Bash and jq to check the deployment settings without contacting Railway.
 
+## TikTok LIVE
+
+The image targets Linux amd64. Its build downloads the official [TikTok provider v1.0.7](https://github.com/RemakeLive/tiktools-provider-tiktok/releases/tag/v1.0.7) and checks the pinned manifest digest, Ed25519 signature and executable digest. Refresh the release URL and the pins in `minimal/src/live/provider.rs` together when upgrading. Keep `providers/org.remakelive.tiktok` next to `minimal-cloud`, root-owned, outside the account volume and read-only for the service user. Treat the native provider as trusted code running under the service user.
+
+1. Deploy the image with the current volume, domain and account secrets. No schema migration is required.
+2. After commissioning, set `REMAKE_WEB_TIKTOK_LIVE=true` on the dedicated service and redeploy. Other values leave it off. This switch is independent of registration. The service rechecks the signed release at startup when enabled.
+3. Sign in to TikTools web and connect a public creator using the [hosted stream endpoint](../../minimal/modes.md#authenticated-tiktok-live). The provider uses TikTok guest mode. A hosted session is mandatory. Browser and account credentials stay out of provider arguments, environment and protocol. Guest access depends on upstream availability from the deployment region.
+4. To stop future streams, unset the switch and redeploy. Existing streams end when the instance stops. No keys or account data need to change.
+
+Each stream holds one child process. The service permits one stream per account and four per instance, with four starts per owner and twelve total per rolling minute. Startup is bounded to 35 seconds plus session verification. The stream checks for revocation every ten seconds and ends after two hours, on a provider gap, disconnect, sustained backpressure or more than 256 incoming events per second. No replay or automatic renewal occurs. Keep gateway buffering off for the streaming response and propagate client cancellation.
+
 ## Commissioning before first use
 
 1. Optionally set a random one-time `REMAKE_WEB_CHECK_PASSWORD` as a secret

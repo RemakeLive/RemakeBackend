@@ -1,0 +1,309 @@
+//! Hosted-only guest LIVE. A request owns one stream for one verified account.
+use super::{Code, Hosting, Json, Request, Response, ResultBox, State, header, hosted::Hosted};
+use axum::{body::Body, extract::FromRequest, http::HeaderMap};
+use serde::Deserialize;
+use serde_json::{Value, json};
+use std::{
+    collections::{HashSet, VecDeque},
+    convert::Infallible,
+    sync::{Arc, Mutex},
+    time::{Duration, Instant},
+};
+use tokio::{sync::mpsc, time};
+use tokio_stream::{StreamExt, wrappers::ReceiverStream};
+
+#[cfg(feature = "tiktok-live")]
+mod provider;
+#[cfg(feature = "tiktok-live")]
+pub use provider::verify;
+
+const WINDOW: Duration = Duration::from_secs(60);
+const CHECK: Duration = Duration::from_secs(10);
+const MAX_AGE: Duration = Duration::from_secs(2 * 60 * 60);
+const MAX_STREAMS: usize = 4;
+const MAX_STARTS: usize = 12;
+const OWNER_STARTS: usize = 4;
+const LOCAL: &str = "local-test";
+
+#[derive(Default)]
+struct Limits {
+    active: HashSet<String>,
+    starts: VecDeque<(Instant, String)>,
+}
+
+struct Reservation {
+    limits: Arc<Mutex<Limits>>,
+    owner: String,
+}
+
+impl Drop for Reservation {
+    fn drop(&mut self) {
+        if let Ok(mut limits) = self.limits.lock() {
+            limits.active.remove(&self.owner);
+        }
+    }
+}
+
+pub struct Relay {
+    limits: Arc<Mutex<Limits>>,
+    fixture: bool,
+    #[cfg(feature = "tiktok-live")]
+    enabled: bool,
+}
+
+impl Relay {
+    pub fn new(config: &Hosting, web_dev: bool) -> ResultBox<Self> {
+        if config.allow_tiktok_live {
+            #[cfg(feature = "tiktok-live")]
+            provider::verify()?;
+            #[cfg(not(feature = "tiktok-live"))]
+            return Err("build with tiktok-live before enabling guest LIVE".into());
+        }
+        Ok(Self {
+            limits: Arc::default(),
+            fixture: web_dev && config.public_origin.is_none() && config.remote.is_none(),
+            #[cfg(feature = "tiktok-live")]
+            enabled: config.allow_tiktok_live,
+        })
+    }
+
+    fn reserve(&self, owner: &str) -> Result<Reservation, Code> {
+        let mut limits = self.limits.lock().map_err(|_| Code::SERVICE_UNAVAILABLE)?;
+        if limits.active.contains(owner) {
+            return Err(Code::CONFLICT);
+        }
+        let now = Instant::now();
+        limits
+            .starts
+            .retain(|(at, _)| now.duration_since(*at) < WINDOW);
+        if limits.active.len() >= MAX_STREAMS
+            || limits.starts.len() >= MAX_STARTS
+            || limits
+                .starts
+                .iter()
+                .filter(|(_, user)| user == owner)
+                .count()
+                >= OWNER_STARTS
+        {
+            return Err(Code::TOO_MANY_REQUESTS);
+        }
+        limits.active.insert(owner.to_owned());
+        limits.starts.push_back((now, owner.to_owned()));
+        Ok(Reservation {
+            limits: self.limits.clone(),
+            owner: owner.to_owned(),
+        })
+    }
+
+    async fn open(&self, handle: &str) -> Result<(String, Source), Code> {
+        if self.fixture && handle == LOCAL {
+            return Ok(("123".into(), Source::Fixture));
+        }
+        #[cfg(feature = "tiktok-live")]
+        if self.enabled {
+            return provider::open(handle).await;
+        }
+        Err(Code::SERVICE_UNAVAILABLE)
+    }
+}
+
+enum Source {
+    Fixture,
+    #[cfg(feature = "tiktok-live")]
+    Provider(Box<provider::Connection>),
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct Input {
+    unique_id: String,
+}
+
+fn creator(input: &str, fixture: bool) -> Result<&str, Code> {
+    let id = input.strip_prefix('@').unwrap_or(input);
+    if (fixture && id == LOCAL)
+        || ((1..=24).contains(&id.len())
+            && !id.ends_with('.')
+            && id
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'.')))
+    {
+        Ok(id)
+    } else {
+        Err(Code::BAD_REQUEST)
+    }
+}
+
+pub async fn connect(State(host): State<Arc<Hosted>>, request: Request) -> Result<Response, Code> {
+    // Authenticate before inspecting the body. Only the bearer header is
+    // retained for revocation checks. It never crosses the process boundary.
+    let (account, _) = host.resolve(request.headers()).await?;
+    if request.uri().query().is_some() || request.headers().contains_key(header::COOKIE) {
+        return Err(Code::BAD_REQUEST);
+    }
+    let mut headers = HeaderMap::new();
+    let mut auth = request.headers()[header::AUTHORIZATION].clone();
+    auth.set_sensitive(true);
+    headers.insert(header::AUTHORIZATION, auth);
+    let Json(input) = time::timeout(
+        Duration::from_secs(5),
+        Json::<Input>::from_request(request, &()),
+    )
+    .await
+    .map_err(|_| Code::REQUEST_TIMEOUT)?
+    .map_err(|error| error.status())?;
+    let handle = creator(&input.unique_id, host.live.fixture)?;
+    let permit = host.live.reserve(&account.owner)?;
+    let (room, source) = time::timeout(Duration::from_secs(35), host.live.open(handle))
+        .await
+        .map_err(|_| Code::GATEWAY_TIMEOUT)??;
+    // A slow bootstrap can outlive the session which started it.
+    verify_session(&host, &headers, &permit.owner).await?;
+    let (tx, rx) = mpsc::channel(16);
+    send(&tx, json!({"type":"connected","roomId":room}))
+        .await
+        .map_err(|_| Code::INTERNAL_SERVER_ERROR)?;
+    tokio::spawn(stream(host, headers, source, tx, permit));
+    Response::builder()
+        .header(header::CONTENT_TYPE, "application/x-ndjson")
+        .header(header::X_CONTENT_TYPE_OPTIONS, "nosniff")
+        .body(Body::from_stream(
+            ReceiverStream::new(rx).map(Ok::<_, Infallible>),
+        ))
+        .map_err(|_| Code::INTERNAL_SERVER_ERROR)
+}
+
+async fn verify_session(host: &Hosted, headers: &HeaderMap, owner: &str) -> Result<(), Code> {
+    let (account, _) = time::timeout(Duration::from_secs(3), host.resolve(headers))
+        .await
+        .map_err(|_| Code::SERVICE_UNAVAILABLE)??;
+    if account.owner != owner {
+        return Err(Code::UNAUTHORIZED);
+    }
+    Ok(())
+}
+
+type Output = mpsc::Sender<String>;
+
+async fn send(tx: &Output, value: Value) -> Result<(), &'static str> {
+    let mut line = value.to_string();
+    if line.len() >= 8192 {
+        return Err("oversize");
+    }
+    line.push('\n');
+    tx.send_timeout(line, Duration::from_secs(2))
+        .await
+        .map_err(|_| "backpressure")
+}
+
+async fn stream(
+    host: Arc<Hosted>,
+    headers: HeaderMap,
+    source: Source,
+    tx: Output,
+    permit: Reservation,
+) {
+    // Pin one reader for the entire connection. A ping must not cancel a
+    // partial length-prefixed frame or create a second upstream reader.
+    let read = async {
+        match source {
+            Source::Fixture => fixture(&tx).await,
+            #[cfg(feature = "tiktok-live")]
+            Source::Provider(connection) => connection.read(&tx).await,
+        }
+    };
+    tokio::pin!(read);
+    let mut checks = time::interval_at(time::Instant::now() + CHECK, CHECK);
+    let deadline = time::Instant::now() + MAX_AGE;
+    let reason = loop {
+        tokio::select! {
+            biased;
+            _ = tx.closed() => return,
+            _ = time::sleep_until(deadline) => break "timeout",
+            _ = checks.tick() => {
+                if verify_session(&host, &headers, &permit.owner).await.is_err() {
+                    break "session-ended";
+                }
+                if send(&tx, json!({"type":"ping"})).await.is_err() {
+                    break "backpressure";
+                }
+            }
+            result = &mut read => break result.unwrap_err(),
+        }
+    };
+    let _ = tx.try_send(format!("{}\n", json!({"type":"closed","reason":reason})));
+}
+
+async fn fixture(tx: &Output) -> Result<Infallible, &'static str> {
+    for id in 1u64.. {
+        time::sleep(Duration::from_secs(2)).await;
+        let mut event = match id % 3 {
+            1 => json!({"type":"chat","comment":"hello"}),
+            2 => {
+                json!({"type":"gift","giftName":"Rose","repeatCount":1,"streakable":false,"repeatEnd":true})
+            }
+            _ => json!({"type":"social","action":1}),
+        };
+        event["msgId"] = json!(id.to_string());
+        event["user"] = json!({"uniqueId":"ana","nickname":"Ana"});
+        event["isHistory"] = json!(false);
+        send(tx, json!({"type":"event","event":event})).await?;
+    }
+    unreachable!()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn handles_are_not_origins_and_local_test_is_reserved() {
+        for id in [
+            "",
+            "@@creator",
+            "creator.",
+            "u /x",
+            "https://example.test",
+            "local-test",
+            &"u".repeat(25),
+        ] {
+            assert_eq!(creator(id, false), Err(Code::BAD_REQUEST));
+        }
+        assert_eq!(creator("@Creator_1", false), Ok("Creator_1"));
+        assert_eq!(creator(LOCAL, true), Ok(LOCAL));
+    }
+
+    #[test]
+    fn dropping_one_stream_releases_only_its_slot_and_preserves_attempt_limits() {
+        let relay = Relay {
+            limits: Arc::default(),
+            fixture: true,
+            #[cfg(feature = "tiktok-live")]
+            enabled: false,
+        };
+        let mut holds: Vec<_> = (0..MAX_STREAMS)
+            .map(|i| relay.reserve(&i.to_string()).unwrap())
+            .collect();
+        assert!(matches!(relay.reserve("0"), Err(Code::CONFLICT)));
+        assert!(matches!(
+            relay.reserve("another"),
+            Err(Code::TOO_MANY_REQUESTS)
+        ));
+        holds.pop();
+        for _ in 0..OWNER_STARTS {
+            drop(relay.reserve("another").unwrap());
+        }
+        assert!(matches!(
+            relay.reserve("another"),
+            Err(Code::TOO_MANY_REQUESTS)
+        ));
+        assert!(matches!(relay.reserve("0"), Err(Code::CONFLICT)));
+        for i in MAX_STREAMS + OWNER_STARTS..MAX_STARTS {
+            drop(relay.reserve(&i.to_string()).unwrap());
+        }
+        assert!(matches!(
+            relay.reserve("extra"),
+            Err(Code::TOO_MANY_REQUESTS)
+        ));
+    }
+}

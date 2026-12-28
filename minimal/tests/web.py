@@ -617,6 +617,55 @@ class HostedWeb(unittest.TestCase):
         self.user = dict(email="web@example.invalid", password=secrets.token_hex(24))
         cli("user-add", self.root, data=dict(config=self.cfg, credentials=self.user))
 
+    def test_tiktok_requires_hosted_session_and_explicit_provider(self):
+        path = "live/tiktok"
+        data = dict(uniqueId="creator")
+        with running(dict(self.cfg, web_origins=[WEB]), self.root) as call:
+            call(None, "OPTIONS", path, 204, extra=browser())
+            call(None, "POST", path, 401, b"{", extra=browser())
+            token = call(None, "POST", "session", 200, self.user)["token"]
+            call(token, "POST", path, 403, data, extra=browser(EVIL))
+            call(token, "POST", path, 400, data, extra=browser(Cookie="fixture"))
+            call(token, "POST", path + "?extra=1", 400, data)
+            for field in ("origin", "roomId", "sessionCookie", "url"):
+                call(token, "POST", path, 422, dict(data, **{field: "ignored"}))
+            call(token, "POST", path, 400, dict(uniqueId="local-test"))
+            call(token, "POST", path, 400, dict(uniqueId="https://example.invalid"))
+            call(token, "POST", path, 503, data, extra=browser())
+
+    def test_tiktok_local_stream_is_exclusive_and_ends_on_revocation(self):
+        path = "live/tiktok"
+        data = dict(uniqueId="local-test")
+        cfg = dict(self.cfg, web_origins=[WEB], web_dev=True)
+        with running(cfg, self.root) as call:
+            token = call(None, "POST", "session", 200, self.user)["token"]
+            with closing(http.client.HTTPConnection(call.host, call.port, timeout=15)) as client:
+                headers = browser(Authorization="Bearer " + token)
+                headers["Content-Type"] = "application/json"
+                client.request("POST", "/v1/" + path, json.dumps(data), headers)
+                with client.getresponse() as response:
+                    self.assertEqual(response.status, 200)
+                    self.assertEqual(response.getheader("Content-Type"), "application/x-ndjson")
+                    self.assertEqual(response.getheader("Access-Control-Allow-Origin"), WEB)
+                    self.assertEqual(response.getheader("Cache-Control"), "no-store")
+                    def read():
+                        return json.loads(response.readline(8192))
+                    self.assertEqual(read(), dict(type="connected", roomId="123"))
+                    call(token, "POST", path, 409, data)
+                    for kind in ["chat", "gift", "social"]:
+                        line = read()
+                        self.assertEqual(line["type"], "event")
+                        self.assertEqual(line["event"]["type"], kind)
+                        self.assertFalse(line["event"]["isHistory"])
+                    call(token, "DELETE", "session", 204)
+                    for _ in range(8):
+                        line = read()
+                        if line["type"] == "closed":
+                            break
+                    self.assertEqual(line, dict(type="closed", reason="session-ended"))
+                    self.assertEqual(response.read(), b"")
+            call(token, "POST", path, 401, data)
+
     def test_self_registration_is_opt_in_and_issues_a_revocable_session(self):
         cfg = dict(self.cfg, web_origins=[WEB])
         user = dict(email="signup@example.invalid", password=secrets.token_hex(4))

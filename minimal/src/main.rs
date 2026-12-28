@@ -20,6 +20,8 @@ mod access;
 mod cli;
 #[cfg(feature = "hosted")]
 mod hosted;
+#[cfg(feature = "hosted")]
+mod live;
 mod relay;
 #[cfg(feature = "hosted")]
 mod remote;

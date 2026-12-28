@@ -694,6 +694,98 @@
         }
       }
     },
+    "/v1/live/tiktok": {
+      "post": {
+        "operationId": "connectGuestTikTok",
+        "description": "Hosted only. Use a session bearer and a TikTok handle. No cookies or query parameters. The first NDJSON line identifies the room. Public events, pings and an optional close reason follow. Abort the request to disconnect. Never retry an interrupted stream automatically.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/x-ndjson": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "{\"type\":\"connected\",\"roomId\":\"123\"}\n{\"type\":\"ping\"}\n"
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "400": {
+            "description": "Malformed request or invalid revision query"
+          },
+          "404": {
+            "description": "Creator offline or unknown"
+          },
+          "408": {
+            "description": "Request body timed out"
+          },
+          "409": {
+            "description": "An active stream already belongs to the account"
+          },
+          "413": {
+            "description": "Request body or resulting signed checkpoint too large"
+          },
+          "415": {
+            "description": "Expected JSON"
+          },
+          "422": {
+            "description": "Invalid document, ID or backup"
+          },
+          "424": {
+            "description": "TikTok requires a session or interactive verification"
+          },
+          "429": {
+            "description": "Connection limit reached"
+          },
+          "502": {
+            "description": "Provider could not start a stream"
+          },
+          "503": {
+            "description": "Provider disabled or unavailable"
+          },
+          "504": {
+            "description": "Provider startup timed out"
+          },
+          "403": {
+            "description": "Origin, host or proxy rejected"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "uniqueId"
+                ],
+                "properties": {
+                  "uniqueId": {
+                    "type": "string",
+                    "maxLength": 25
+                  }
+                }
+              },
+              "example": {
+                "uniqueId": "creator"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/v1/overlays/{id}/tokens": {
       "parameters": [
         {

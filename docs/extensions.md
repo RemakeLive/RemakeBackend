@@ -21,7 +21,9 @@ The service constructs GitHub source links at the exact commit and release links
 
 ## Optional SDK test
 
-The ordinary service has zero providers. It never reads a desktop registry, launches a sidecar or accepts provider credentials. The separate `minimal/providers` workspace needs Git access to the pinned app registry and host at 52b72ad and [provider SDK](https://github.com/RemakeLive/tiktools-provider-sdk/tree/8354e07e3cda414eb6bd8e132d23af0c0d2f1bf7) at 8354e07.
+The ordinary SQLite and hosted builds have zero providers. The optional `tiktok-live` feature adds only the official SDK frame and event contracts to the hosted dependency graph. Running the [fixed signed provider](../deploy/railway-web/README.md#tiktok-live) requires a separate operator opt-in. Neither catalog metadata nor a client request can install code, select a binary or supply upstream credentials.
+
+The separate `minimal/providers` workspace needs Git access to the pinned app registry and host at 52b72ad and [provider SDK](https://github.com/RemakeLive/tiktools-provider-sdk/tree/8354e07e3cda414eb6bd8e132d23af0c0d2f1bf7) at 8354e07.
 
 Run `make provider-test` to build a synthetic executable and install it into a temporary registry using an ephemeral signing key. The test rejects a forged signature, altered bytes and missing capability. It then uses the native host for protocol v1 Hello, Subscribe and a bounded Ingest batch beginning with SessionStart and a synthetic follow. The test confirms EOF cancellation, disable and removal. It never seeds providers.lock.
 

@@ -2461,6 +2461,7 @@ dependencies = [
  "serde",
  "serde_json",
  "subtle",
+ "tiktools-provider-api",
  "tokio",
  "tokio-stream",
  "url",
@@ -3973,6 +3974,30 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.10",
+]
+
+[[package]]
+name = "tiktools-live"
+version = "4.7.0"
+source = "git+https://github.com/RemakeLive/tiktools-provider-sdk?rev=ab00a48c420ff8dd180ccb7439a48d9add266afa#ab00a48c420ff8dd180ccb7439a48d9add266afa"
+dependencies = [
+ "schemars 1.2.3",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
+name = "tiktools-provider-api"
+version = "4.7.0"
+source = "git+https://github.com/RemakeLive/tiktools-provider-sdk?rev=ab00a48c420ff8dd180ccb7439a48d9add266afa#ab00a48c420ff8dd180ccb7439a48d9add266afa"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror 2.0.24",
+ "tiktools-live",
+ "tokio",
+ "url",
 ]
 
 [[package]]
