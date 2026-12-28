@@ -12,7 +12,7 @@ RUN set -eu; test "$(dpkg --print-architecture)" = amd64; \
     dir=target/release/providers/org.remakelive.tiktok; mkdir -p "$dir"; \
     for asset in provider.json provider.sig tiktools-provider-tiktok; do \
       curl --proto '=https' --proto-redir '=https' -fsSL --max-time 90 --retry 2 --max-filesize 67108864 \
-        "https://github.com/RemakeLive/tiktools-provider-tiktok/releases/download/v1.0.7/linux-x86_64-${asset}" \
+        "https://github.com/RemakeLive/tiktools-provider-tiktok/releases/download/v1.0.8/linux-x86_64-${asset}" \
         -o "$dir/${asset}"; \
     done; \
     target/release/minimal-cloud verify-tiktok; \
