@@ -43,7 +43,7 @@ Bash and jq to check the deployment settings without contacting Railway.
 
 ## TikTok LIVE
 
-The image targets Linux amd64. Its build downloads the official [TikTok provider v1.0.7](https://github.com/RemakeLive/tiktools-provider-tiktok/releases/tag/v1.0.7) and checks the pinned manifest digest, Ed25519 signature and executable digest. Refresh the release URL and the pins in `minimal/src/live/provider.rs` together when upgrading. Keep `providers/org.remakelive.tiktok` next to `minimal-cloud`, root-owned, outside the account volume and read-only for the service user. Treat the native provider as trusted code running under the service user.
+The image targets Linux amd64. Its build downloads the official [TikTok provider v1.0.8](https://github.com/RemakeLive/tiktools-provider-tiktok/releases/tag/v1.0.8) and checks the pinned manifest digest, Ed25519 signature and executable digest. Refresh the release URL and the pins in `minimal/src/live/provider.rs` together when upgrading. Keep `providers/org.remakelive.tiktok` next to `minimal-cloud`, root-owned, outside the account volume and read-only for the service user. Treat the native provider as trusted code running under the service user.
 
 1. Deploy the image with the current volume, domain and account secrets. No schema migration is required.
 2. After commissioning, set `REMAKE_WEB_TIKTOK_LIVE=true` on the dedicated service and redeploy. Other values leave it off. This switch is independent of registration. The service rechecks the signed release at startup when enabled.
