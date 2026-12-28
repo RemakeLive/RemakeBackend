@@ -328,8 +328,10 @@ mod tests {
         };
         assert_eq!(serde_json::to_value(&record.document).unwrap(), old);
         assert!(record.replace(serde_json::from_value(value.clone()).unwrap()));
-        assert!(!record.replace(serde_json::from_value(old).unwrap()));
+        assert!(!record.replace(serde_json::from_value(old.clone()).unwrap()));
         assert_eq!(record.revision, 2);
+        assert!(record.restore_verified(serde_json::from_value(old).unwrap()));
+        assert_eq!(record.revision, 3);
         for (path, replacement) in [
             ("/activeId", json!("unknown")),
             ("/packs/0/id", json!("default")),

@@ -135,9 +135,6 @@ impl Document {
 
     fn same_identity(&self, other: &Self) -> bool {
         match (self, other) {
-            (Self::Automation { workspace }, Self::Automation { workspace: next }) => {
-                workspace.preserves_profiles(next)
-            }
             (
                 Self::Overlay { local_id, .. },
                 Self::Overlay {
@@ -180,6 +177,18 @@ pub struct Record {
 
 impl Record {
     pub fn replace(&mut self, document: Document) -> bool {
+        if let (Document::Automation { workspace }, Document::Automation { workspace: next }) =
+            (&self.document, &document)
+            && !workspace.preserves_profiles(next)
+        {
+            return false;
+        }
+        self.restore_verified(document)
+    }
+
+    /// The caller has verified the account signature and the source and target
+    /// revisions. A deliberate restore may predate the profile catalog.
+    pub fn restore_verified(&mut self, document: Document) -> bool {
         if self.revision == MAX_REVISION || !self.document.same_identity(&document) {
             return false;
         }
