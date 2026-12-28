@@ -20,7 +20,7 @@ check_registration_config() (
     .allow_tiktok_live == $live and
     .mode == "hosted" and .port == 3001 and
     .public_origin == "https://fixture.up.railway.app" and
-    .web_origins == ["https://remakelive.github.io"]
+    .web_origins == ["https://remakelive.github.io","https://remakelive.stream"]
   ' >/dev/null
   unset REMAKE_WEB_CHECK_PASSWORD
   config | jq -e --argjson expected "$expected" '.allow_registration == $expected' >/dev/null
