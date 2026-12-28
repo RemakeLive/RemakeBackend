@@ -183,3 +183,21 @@ async fn signed_release_hello_and_eof() {
     .await
     .unwrap();
 }
+
+#[test]
+fn browse_uses_guest_identity_and_the_desktop_discovery_default() {
+    for (term, expected) in [("", "live"), ("música", "música")] {
+        let Request::Browse {
+            session_cookie,
+            keyword,
+            offset,
+        } = guest_directory(term, 20)
+        else {
+            panic!("expected a read-only directory request");
+        };
+        assert!(session_cookie.is_empty());
+        assert_eq!(keyword, expected);
+        assert_eq!(offset, 20);
+        assert!(creator("", false).is_err());
+    }
+}

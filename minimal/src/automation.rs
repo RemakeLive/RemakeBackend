@@ -84,10 +84,49 @@ fn identifier(s: &str) -> bool {
         && s.bytes()
             .all(|b| b.is_ascii_alphanumeric() || b"_.:-".contains(&b))
 }
-fn conditions(values: &[Condition]) -> bool {
+
+fn variable_key(key: &str) -> bool {
+    key.len() <= 64
+        && key.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_')
+        && key
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"_.-".contains(&b))
+        && !matches!(key, "__proto__" | "prototype" | "constructor")
+}
+
+fn overlay_target(id: &str) -> bool {
+    matches!(id, "main" | "stage-alerts")
+        || (crate::overlay::valid_local_id(id)
+            && id.strip_prefix("stage-alerts-").is_some_and(|suffix| {
+                !suffix.is_empty()
+                    && !suffix.starts_with('0')
+                    && suffix.bytes().all(|b| b.is_ascii_digit())
+            }))
+}
+
+// Only fields present in the public relay projection can drive a hosted rule.
+// A missing field could otherwise satisfy a negative condition on another topic.
+fn event_field(trigger: &str, path: &str) -> bool {
+    matches!(path, "event.user.uniqueId" | "event.user.nickname")
+        || match trigger {
+            "live.chat" => path == "event.data.comment",
+            "live.gift" => matches!(
+                path,
+                "event.data.giftName"
+                    | "event.data.repeatCount"
+                    | "event.data.streakable"
+                    | "event.data.repeatEnd"
+            ),
+            "live.like" => path == "event.data.count",
+            "live.follow" | "live.share" => path == "event.data.action",
+            _ => false,
+        }
+}
+
+fn conditions(trigger: &str, values: &[Condition]) -> bool {
     values.len() <= 12
         && values.iter().all(|item| {
-            name(&item.path)
+            event_field(trigger, &item.path)
                 && text(&item.value, 512)
                 && matches!(
                     item.operator.as_str(),
@@ -129,11 +168,7 @@ impl Workspace {
                 .iter()
                 .all(|k| self.rates.get(*k).is_some_and(|n| *n <= 10000))
             && self.variables.iter().all(|(key, v)| {
-                key.len() <= 64
-                    && identifier(key)
-                    && !key.contains(':')
-                    && !key.as_bytes()[0].is_ascii_digit()
-                    && !matches!(key.as_str(), "__proto__" | "prototype" | "constructor")
+                variable_key(key)
                     && match v {
                         PublicValue::Text(s) => text(s, 512),
                         PublicValue::Number(n) => {
@@ -158,9 +193,7 @@ impl Workspace {
                         "overlay.show-alert" => {
                             a.config.len() == 2
                                 && a.config.get("text").is_some_and(|s| text(s, 512))
-                                && a.config.get("document").is_some_and(|s| {
-                                    s == "main" || (s.starts_with("stage-alerts") && identifier(s))
-                                })
+                                && a.config.get("document").is_some_and(|s| overlay_target(s))
                         }
                         _ => false,
                     }
@@ -177,9 +210,12 @@ impl Workspace {
                     && matches!(rule.run_mode.as_str(), "all" | "random")
                     && matches!(rule.cooldown_scope.as_str(), "user" | "global")
                     && matches!(rule.match_mode.as_deref(), None | Some("and" | "or"))
-                    && conditions(&rule.filters)
+                    && conditions(&rule.trigger, &rule.filters)
                     && rule.any_of.as_ref().is_none_or(|groups| {
-                        groups.len() <= 4 && groups.iter().all(|g| !g.is_empty() && conditions(g))
+                        groups.len() <= 4
+                            && groups
+                                .iter()
+                                .all(|g| !g.is_empty() && conditions(&rule.trigger, g))
                     })
                     && rule.action_ids.len() <= 16
                     && rule.action_ids.iter().all(|id| actions.contains(id))
@@ -190,18 +226,25 @@ impl Workspace {
 
 #[cfg(test)]
 mod tests {
-    use serde_json::json;
+    use serde_json::{Value, json};
 
-    #[test]
-    fn portable_rules_require_safe_sources_values_and_references() {
-        let doc = json!({"schema":"automation/v1","workspace":{
+    fn document() -> Value {
+        json!({"schema":"automation/v1","workspace":{
             "actions":[{"schemaVersion":2,"typeId":"core.log","id":"log","name":"Welcome","enabled":true,"config":{"message":"Hello"}}],
             "events":[{"schemaVersion":1,"id":"new","name":"New","trigger":"live.join","enabled":true,
                 "filters":[],"cooldownScope":"user","cooldownMs":500,"runMode":"all","actionIds":["log"]}],
             "variables":{"score":{"type":"number","value":5.4}},
             "rates":{"chat":1,"gift":1,"like":1,"share":1,"follow":1,"join":1},"stage":false
-        }});
-        let valid = |v| serde_json::from_value::<crate::Document>(v).is_ok_and(|doc| doc.valid());
+        }})
+    }
+
+    fn valid(v: Value) -> bool {
+        serde_json::from_value::<crate::Document>(v).is_ok_and(|doc| doc.valid())
+    }
+
+    #[test]
+    fn portable_rules_require_safe_sources_values_and_references() {
+        let doc = document();
         assert!(valid(doc.clone()));
         for (path, value) in [
             ("/events/0/trigger", json!("shell.exec")),
@@ -217,6 +260,104 @@ mod tests {
             let mut bad = doc.clone();
             *bad["workspace"].pointer_mut(path).unwrap() = value;
             assert!(!valid(bad), "{path}");
+        }
+    }
+
+    #[test]
+    fn public_variable_names_must_be_usable_by_the_web_editor() {
+        for (key, expected) in [
+            ("_song.1-A", true),
+            ("Title", true),
+            (&"a".repeat(64), true),
+            (&"a".repeat(65), false),
+            (".leading", false),
+            ("-leading", false),
+            ("1leading", false),
+            ("bad:key", false),
+            ("constructor", false),
+            ("__proto__", false),
+            ("prototype", false),
+        ] {
+            let mut doc = document();
+            doc["workspace"]["variables"][key] = json!({"type":"text","value":"Hello"});
+            assert_eq!(valid(doc), expected, "{key}");
+        }
+    }
+
+    #[test]
+    fn overlays_target_main_or_an_exact_stage_project_id() {
+        for (id, expected) in [
+            ("main", true),
+            ("stage-alerts", true),
+            ("stage-alerts-12", true),
+            ("stage-alertsX", false),
+            ("stage-alerts-", false),
+            ("stage-alerts-0", false),
+            ("stage-alerts-01", false),
+            ("stage-alerts-1-copy", false),
+            (&format!("stage-alerts-{}", "1".repeat(52)), false),
+        ] {
+            let mut doc = document();
+            doc["workspace"]["stage"] = json!(true);
+            let action = &mut doc["workspace"]["actions"][0];
+            action["typeId"] = json!("overlay.show-alert");
+            action["config"] = json!({"document":id, "text":"Hello"});
+            assert_eq!(valid(doc), expected, "{id}");
+        }
+    }
+
+    #[test]
+    fn each_topic_accepts_its_public_projection_in_filters_and_alternatives() {
+        for (trigger, path) in [
+            ("live.chat", "event.data.comment"),
+            ("live.gift", "event.data.giftName"),
+            ("live.gift", "event.data.repeatCount"),
+            ("live.gift", "event.data.streakable"),
+            ("live.gift", "event.data.repeatEnd"),
+            ("live.like", "event.data.count"),
+            ("live.follow", "event.data.action"),
+            ("live.share", "event.data.action"),
+            ("live.join", "event.user.uniqueId"),
+        ] {
+            let mut doc = document();
+            let rule = &mut doc["workspace"]["events"][0];
+            rule["trigger"] = json!(trigger);
+            let condition = json!({"path":path, "operator":"eq", "value":"1"});
+            rule["filters"] = json!([condition]);
+            rule["anyOf"] = json!([[condition], [{
+                "path":"event.user.nickname", "operator":"eq-text", "value":"Viewer"
+            }]]);
+            assert!(valid(doc), "{trigger}: {path}");
+        }
+    }
+
+    #[test]
+    fn unavailable_fields_and_malformed_alternatives_cannot_broaden_a_rule() {
+        let mut doc = document();
+        doc["workspace"]["events"][0]["trigger"] = json!("live.chat");
+        let condition = json!({"path":"event.user.uniqueId","operator":"eq","value":"viewer"});
+        for path in [
+            "event.data.streakable",
+            "event.user.isModerator",
+            "event.data.action",
+        ] {
+            let unavailable = json!({"path":path, "operator":"is-false", "value":""});
+            let mut draft = doc.clone();
+            draft["workspace"]["events"][0]["filters"] = json!([unavailable]);
+            assert!(!valid(draft), "{path}");
+            let mut draft = doc.clone();
+            draft["workspace"]["events"][0]["anyOf"] = json!([[condition], [unavailable]]);
+            assert!(!valid(draft), "{path}");
+        }
+        for groups in [
+            json!([[]]),
+            json!([condition]),
+            json!([vec![condition.clone(); 13]]),
+            json!(vec![vec![condition.clone()]; 5]),
+        ] {
+            let mut draft = doc.clone();
+            draft["workspace"]["events"][0]["anyOf"] = groups;
+            assert!(!valid(draft));
         }
     }
 }

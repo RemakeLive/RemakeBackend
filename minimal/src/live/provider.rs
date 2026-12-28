@@ -194,18 +194,22 @@ fn direct_room(reply: Frame, handle: &str) -> Result<Vec<LiveRoom>, Code> {
     }
 }
 
+// The provider owns the guest session. An empty session selects its anonymous
+// client. Keep the default browse term separate from the creator lookup.
+fn guest_directory(keyword: &str, offset: usize) -> Request {
+    Request::Browse {
+        session_cookie: String::new(),
+        keyword: if keyword.is_empty() { "live" } else { keyword }.to_owned(),
+        offset,
+    }
+}
+
 pub(super) async fn search(keyword: &str, offset: usize) -> Result<Value, Code> {
     let handle = creator(keyword, false).ok();
     let mut rooms = if keyword.starts_with('@') {
         Vec::new()
     } else {
-        let reply = request(Request::Browse {
-            session_cookie: String::new(),
-            keyword: keyword.to_owned(),
-            offset,
-        })
-        .await?
-        .2;
+        let reply = request(guest_directory(keyword, offset)).await?.2;
         directory_rooms(reply)?
     };
     // Public lookup is a separate read-only operation. Never open a feed,
