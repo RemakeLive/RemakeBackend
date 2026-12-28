@@ -1,4 +1,4 @@
-# Native client contract 1.3.0
+# Native client contract 1.4.0
 
 [Setup](../README.md) · [OpenAPI 3.1](openapi.json) · [JSON Schema](schemas.json) · [Storage](../docs/storage.md)
 
@@ -80,6 +80,10 @@ To extend the contract, review a versioned enum variant, semantic tests and reco
 
 ## Browser automations
 
-The optional `workspace.profiles` catalog keeps the active profile and up to 32 named packs in the same revision as the rules. Each pack owns explicit action and event IDs. The implicit `default` profile owns all unassigned records. Events can only reference actions in their own profile. Variables, point rates and the Stage installation apply to the account. Earlier documents load unchanged. Once the catalog is present, writes that omit it return 409 to prevent data loss from older clients.
+The signed-in browser saves one `automation/v2` document named `automations` with the revision-checked document API. The required `workspace.profiles` catalog keeps the active profile and up to 32 named packs in the same revision as the rules. Each pack owns explicit action and event IDs. The implicit `default` profile owns all unassigned records. Events can only reference actions in their own profile. Variables, point rates and the Stage installation apply to the account.
 
-The signed-in browser saves a single `automation/v1` document named `automations` with the existing revision-checked document API. The workspace includes point rates, plugin selection, public variables, actions and events. A stale revision must be reviewed. The service never executes the stored rules. The browser evaluates them only during an active session and sends selected text to the cloud overlay API. Scripts, private variables, local files and credentials are outside this document format. The existing 8 KiB write limit applies to the entire request.
+Older clients can still create or update `automation/v1` documents without profiles. To upgrade, read the current revision, preserve any existing catalog or add `{"activeId":"default","packs":[]}`, then write the workspace as `automation/v2`. A stale revision or an attempt to downgrade a profiled record returns 409. A v1 PUT carrying a catalog or a v2 PUT missing one returns 422.
+
+Reads, restore and recovery verify each original signed snapshot before upgrading any transitional v1 catalog to v2. The service signs the upgraded snapshot for the same owner. Profile-free v1 records retain their original format.
+
+The service never executes the stored rules. The browser evaluates them only during an active session and sends selected text to the cloud overlay API. Scripts, private variables, local files and credentials are outside this document format. The existing 8 KiB write limit applies to the entire request.

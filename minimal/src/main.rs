@@ -101,7 +101,7 @@ async fn put(
     Path(id): Path<String>,
     Json(write): Json<Write>,
 ) -> Result<Json<Record>, Code> {
-    if !catalog::component(&id) || !write.document.valid() {
+    if !catalog::component(&id) || !write.document.valid_for_write() {
         return Err(Code::UNPROCESSABLE_ENTITY);
     }
     storage::update(&mut *app.db.lock().await, &account, |snapshot, floor| {
@@ -134,12 +134,12 @@ async fn restore(
     if !catalog::component(&id)
         || !(1..=MAX_REVISION).contains(&request.source_revision)
         || !(1..MAX_REVISION).contains(&request.expected_revision)
-        || !account.verify(&request.backup)
     {
         return Err(Code::UNPROCESSABLE_ENTITY);
     }
-    let saved = request
-        .backup
+    let saved = account
+        .verified_backup(request.backup)
+        .ok_or(Code::UNPROCESSABLE_ENTITY)?
         .snapshot
         .records
         .into_iter()
@@ -237,9 +237,9 @@ async fn import(
     Extension(account): Extension<Arc<Account>>,
     Json(backup): Json<Backup>,
 ) -> Result<Code, Code> {
-    if !account.verify(&backup) {
-        return Err(Code::UNPROCESSABLE_ENTITY);
-    }
+    let backup = account
+        .verified_backup(backup)
+        .ok_or(Code::UNPROCESSABLE_ENTITY)?;
     storage::update(&mut *app.db.lock().await, &account, |snapshot, floor| {
         if *floor != 0 || !snapshot.records.is_empty() {
             return Err(Code::CONFLICT);

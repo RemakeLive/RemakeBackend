@@ -109,6 +109,26 @@
           {
             "additionalProperties": false,
             "properties": {
+              "schema": {
+                "const": "automation/v2",
+                "type": "string"
+              },
+              "workspace": {
+                "$ref": "#/$defs/Workspace",
+                "required": [
+                  "profiles"
+                ]
+              }
+            },
+            "required": [
+              "schema",
+              "workspace"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
               "reduced_motion": {
                 "type": "boolean"
               },
@@ -647,14 +667,7 @@
             "type": "array"
           },
           "profiles": {
-            "anyOf": [
-              {
-                "$ref": "#/$defs/Profiles"
-              },
-              {
-                "type": "null"
-              }
-            ]
+            "$ref": "#/$defs/Profiles"
           },
           "rates": {
             "additionalProperties": {
@@ -1244,14 +1257,7 @@
             "type": "array"
           },
           "profiles": {
-            "anyOf": [
-              {
-                "$ref": "#/$defs/Profiles"
-              },
-              {
-                "type": "null"
-              }
-            ]
+            "$ref": "#/$defs/Profiles"
           },
           "rates": {
             "additionalProperties": {
@@ -1294,6 +1300,26 @@
           },
           "workspace": {
             "$ref": "#/$defs/Workspace"
+          }
+        },
+        "required": [
+          "schema",
+          "workspace"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "schema": {
+            "const": "automation/v2",
+            "type": "string"
+          },
+          "workspace": {
+            "$ref": "#/$defs/Workspace",
+            "required": [
+              "profiles"
+            ]
           }
         },
         "required": [
@@ -1534,6 +1560,26 @@
               },
               "workspace": {
                 "$ref": "#/$defs/Workspace"
+              }
+            },
+            "required": [
+              "schema",
+              "workspace"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "schema": {
+                "const": "automation/v2",
+                "type": "string"
+              },
+              "workspace": {
+                "$ref": "#/$defs/Workspace",
+                "required": [
+                  "profiles"
+                ]
               }
             },
             "required": [
@@ -2037,14 +2083,7 @@
             "type": "array"
           },
           "profiles": {
-            "anyOf": [
-              {
-                "$ref": "#/$defs/Profiles"
-              },
-              {
-                "type": "null"
-              }
-            ]
+            "$ref": "#/$defs/Profiles"
           },
           "rates": {
             "additionalProperties": {
@@ -2220,6 +2259,26 @@
               },
               "workspace": {
                 "$ref": "#/$defs/Workspace"
+              }
+            },
+            "required": [
+              "schema",
+              "workspace"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "schema": {
+                "const": "automation/v2",
+                "type": "string"
+              },
+              "workspace": {
+                "$ref": "#/$defs/Workspace",
+                "required": [
+                  "profiles"
+                ]
               }
             },
             "required": [
@@ -2769,14 +2828,7 @@
             "type": "array"
           },
           "profiles": {
-            "anyOf": [
-              {
-                "$ref": "#/$defs/Profiles"
-              },
-              {
-                "type": "null"
-              }
-            ]
+            "$ref": "#/$defs/Profiles"
           },
           "rates": {
             "additionalProperties": {
@@ -2927,6 +2979,26 @@
               },
               "workspace": {
                 "$ref": "#/$defs/Workspace"
+              }
+            },
+            "required": [
+              "schema",
+              "workspace"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "schema": {
+                "const": "automation/v2",
+                "type": "string"
+              },
+              "workspace": {
+                "$ref": "#/$defs/Workspace",
+                "required": [
+                  "profiles"
+                ]
               }
             },
             "required": [
@@ -3430,14 +3502,7 @@
             "type": "array"
           },
           "profiles": {
-            "anyOf": [
-              {
-                "$ref": "#/$defs/Profiles"
-              },
-              {
-                "type": "null"
-              }
-            ]
+            "$ref": "#/$defs/Profiles"
           },
           "rates": {
             "additionalProperties": {
@@ -3472,7 +3537,19 @@
     "additionalProperties": false,
     "properties": {
       "document": {
-        "$ref": "#/$defs/Document"
+        "$ref": "#/$defs/Document",
+        "not": {
+          "properties": {
+            "schema": {
+              "const": "automation/v1"
+            },
+            "workspace": {
+              "required": [
+                "profiles"
+              ]
+            }
+          }
+        }
       },
       "expected_revision": {
         "description": "Zero creates a new ID. Updates require the last observed revision.",

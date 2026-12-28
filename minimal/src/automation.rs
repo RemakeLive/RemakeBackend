@@ -14,8 +14,18 @@ pub struct Workspace {
     rates: BTreeMap<String, u16>,
     stage: bool,
     // Absent in earlier signed snapshots. Never synthesize a field on read.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "present_catalog"
+    )]
+    #[schemars(with = "Profiles")]
     profiles: Option<Profiles>,
+}
+
+// A missing v1 catalog is valid. An explicit null is never a catalog.
+fn present_catalog<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<Profiles>, D::Error> {
+    Profiles::deserialize(d).map(Some)
 }
 
 #[derive(Serialize, Deserialize, JsonSchema, Clone)]
@@ -222,8 +232,8 @@ fn conditions(trigger: &str, values: &[Condition]) -> bool {
 }
 
 impl Workspace {
-    pub(crate) fn preserves_profiles(&self, next: &Self) -> bool {
-        self.profiles.is_none() || next.profiles.is_some()
+    pub(crate) fn has_profiles(&self) -> bool {
+        self.profiles.is_some()
     }
 
     pub(crate) fn valid(&self) -> bool {
@@ -317,6 +327,10 @@ mod tests {
     fn profiles_are_atomic_and_older_clients_cannot_drop_them() {
         let old = document();
         let mut value = old.clone();
+        value["schema"] = json!("automation/v2");
+        assert!(!valid(value.clone()));
+        value["workspace"]["profiles"] = Value::Null;
+        assert!(!valid(value.clone()));
         value["workspace"]["profiles"] = json!({"activeId":"show","packs":[{
             "id":"show","name":"Show","description":"","actionIds":["log"],"eventIds":["new"]
         }]});
@@ -327,7 +341,9 @@ mod tests {
             document: serde_json::from_value(old.clone()).unwrap(),
         };
         assert_eq!(serde_json::to_value(&record.document).unwrap(), old);
+        assert!(record.document.valid_for_write());
         assert!(record.replace(serde_json::from_value(value.clone()).unwrap()));
+        assert!(record.document.valid_for_write());
         assert!(!record.replace(serde_json::from_value(old.clone()).unwrap()));
         assert_eq!(record.revision, 2);
         assert!(record.restore_verified(serde_json::from_value(old).unwrap()));
@@ -345,6 +361,34 @@ mod tests {
             *bad["workspace"]["profiles"].pointer_mut(path).unwrap() = replacement;
             assert!(!valid(bad), "{path}");
         }
+    }
+
+    #[test]
+    fn transitional_v1_catalogs_can_only_be_restored_or_upgraded() {
+        let mut legacy = document();
+        legacy["workspace"]["profiles"] = json!({"activeId":"default","packs":[]});
+        let mut record = crate::Record {
+            id: "automations".into(),
+            revision: 3,
+            document: serde_json::from_value(legacy.clone()).unwrap(),
+        };
+        assert!(record.document.valid());
+        assert!(!record.document.valid_for_write());
+        assert_eq!(serde_json::to_value(&record.document).unwrap(), legacy);
+        assert!(!record.replace(serde_json::from_value(document()).unwrap()));
+        assert!(!record.replace(record.document.clone()));
+        assert_eq!(record.revision, 3);
+        legacy["schema"] = json!("automation/v2");
+        assert!(record.replace(serde_json::from_value(legacy).unwrap()));
+        assert_eq!(record.revision, 4);
+        assert!(
+            !record.restore_verified(
+                serde_json::from_value(json!({
+                    "schema":"note/v1", "text":"Wrong kind"
+                }))
+                .unwrap()
+            )
+        );
     }
 
     #[test]
