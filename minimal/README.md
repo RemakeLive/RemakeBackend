@@ -77,3 +77,7 @@ An `overlay/v1` stage is a declarative subset for version 1. It has integer dime
 Confirm a live deletion separately and send its current revision. A deleted record cannot be restored in place through POST. Use the account recovery procedure for a fresh destination when recovering a whole checkpoint.
 
 To extend the contract, review a versioned enum variant, semantic tests and recovery fixtures together. Build from this directory, run `python3 tests/contract.py --write` and review the generated diff. Each schemas.json top-level value resolves its own definitions. An incompatible persisted format needs a separately reviewed offline converter. There is no schema upload panel or runtime DDL.
+
+## Browser automations
+
+The signed-in browser saves a single `automation/v1` document named `automations` with the existing revision-checked document API. The workspace includes point rates, plugin selection, public variables, actions and events. A stale revision must be reviewed. The service never executes the stored rules. The browser evaluates them only during an active session and sends selected text to the cloud overlay API. Scripts, private variables, local files and credentials are outside this document format. The existing 8 KiB write limit applies to the entire request.

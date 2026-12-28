@@ -1,15 +1,111 @@
 {
   "backup": {
     "$defs": {
+      "Action": {
+        "additionalProperties": false,
+        "properties": {
+          "config": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "schemaVersion": {
+            "format": "uint8",
+            "maximum": 255,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "typeId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "id",
+          "name",
+          "enabled",
+          "typeId",
+          "config"
+        ],
+        "type": "object"
+      },
       "BackupVersion": {
         "enum": [
           "backup/v2"
         ],
         "type": "string"
       },
+      "Condition": {
+        "additionalProperties": false,
+        "properties": {
+          "as": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "operator": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "quantifier": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "value": {
+            "type": "string"
+          },
+          "values": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "path",
+          "operator",
+          "value"
+        ],
+        "type": "object"
+      },
       "Document": {
         "description": "The complete document registry. IDs retain their document type across edits.",
         "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "schema": {
+                "const": "automation/v1",
+                "type": "string"
+              },
+              "workspace": {
+                "$ref": "#/$defs/Workspace"
+              }
+            },
+            "required": [
+              "schema",
+              "workspace"
+            ],
+            "type": "object"
+          },
           {
             "additionalProperties": false,
             "properties": {
@@ -187,6 +283,82 @@
         ],
         "type": "object"
       },
+      "PublicValue": {
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "const": "text",
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "value"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "const": "number",
+                "type": "string"
+              },
+              "value": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "type",
+              "value"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "const": "boolean",
+                "type": "string"
+              },
+              "value": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "type",
+              "value"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "const": "list",
+                "type": "string"
+              },
+              "value": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "type",
+              "value"
+            ],
+            "type": "object"
+          }
+        ]
+      },
       "Record": {
         "additionalProperties": false,
         "properties": {
@@ -208,6 +380,83 @@
           "id",
           "revision",
           "document"
+        ],
+        "type": "object"
+      },
+      "Rule": {
+        "additionalProperties": false,
+        "properties": {
+          "actionIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "anyOf": {
+            "items": {
+              "items": {
+                "$ref": "#/$defs/Condition"
+              },
+              "type": "array"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "cooldownMs": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "cooldownScope": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "filters": {
+            "items": {
+              "$ref": "#/$defs/Condition"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "matchMode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "runMode": {
+            "type": "string"
+          },
+          "schemaVersion": {
+            "format": "uint8",
+            "maximum": 255,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "trigger": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "id",
+          "name",
+          "trigger",
+          "enabled",
+          "filters",
+          "cooldownMs",
+          "cooldownScope",
+          "runMode",
+          "actionIds"
         ],
         "type": "object"
       },
@@ -325,6 +574,51 @@
           }
         ],
         "description": "Portable values only. Secret variables must never be submitted."
+      },
+      "Workspace": {
+        "additionalProperties": false,
+        "properties": {
+          "actions": {
+            "items": {
+              "$ref": "#/$defs/Action"
+            },
+            "maxItems": 32,
+            "type": "array"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/$defs/Rule"
+            },
+            "maxItems": 32,
+            "type": "array"
+          },
+          "rates": {
+            "additionalProperties": {
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "stage": {
+            "type": "boolean"
+          },
+          "variables": {
+            "additionalProperties": {
+              "$ref": "#/$defs/PublicValue"
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "actions",
+          "events",
+          "variables",
+          "rates",
+          "stage"
+        ],
+        "type": "object"
       }
     },
     "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -450,6 +744,85 @@
   },
   "document": {
     "$defs": {
+      "Action": {
+        "additionalProperties": false,
+        "properties": {
+          "config": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "schemaVersion": {
+            "format": "uint8",
+            "maximum": 255,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "typeId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "id",
+          "name",
+          "enabled",
+          "typeId",
+          "config"
+        ],
+        "type": "object"
+      },
+      "Condition": {
+        "additionalProperties": false,
+        "properties": {
+          "as": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "operator": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "quantifier": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "value": {
+            "type": "string"
+          },
+          "values": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "path",
+          "operator",
+          "value"
+        ],
+        "type": "object"
+      },
       "Item": {
         "maxLength": 32,
         "type": "string"
@@ -486,6 +859,159 @@
         "required": [
           "id",
           "component"
+        ],
+        "type": "object"
+      },
+      "PublicValue": {
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "const": "text",
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "value"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "const": "number",
+                "type": "string"
+              },
+              "value": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "type",
+              "value"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "const": "boolean",
+                "type": "string"
+              },
+              "value": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "type",
+              "value"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "const": "list",
+                "type": "string"
+              },
+              "value": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "type",
+              "value"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "Rule": {
+        "additionalProperties": false,
+        "properties": {
+          "actionIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "anyOf": {
+            "items": {
+              "items": {
+                "$ref": "#/$defs/Condition"
+              },
+              "type": "array"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "cooldownMs": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "cooldownScope": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "filters": {
+            "items": {
+              "$ref": "#/$defs/Condition"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "matchMode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "runMode": {
+            "type": "string"
+          },
+          "schemaVersion": {
+            "format": "uint8",
+            "maximum": 255,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "trigger": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "id",
+          "name",
+          "trigger",
+          "enabled",
+          "filters",
+          "cooldownMs",
+          "cooldownScope",
+          "runMode",
+          "actionIds"
         ],
         "type": "object"
       },
@@ -581,11 +1107,73 @@
           }
         ],
         "description": "Portable values only. Secret variables must never be submitted."
+      },
+      "Workspace": {
+        "additionalProperties": false,
+        "properties": {
+          "actions": {
+            "items": {
+              "$ref": "#/$defs/Action"
+            },
+            "maxItems": 32,
+            "type": "array"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/$defs/Rule"
+            },
+            "maxItems": 32,
+            "type": "array"
+          },
+          "rates": {
+            "additionalProperties": {
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "stage": {
+            "type": "boolean"
+          },
+          "variables": {
+            "additionalProperties": {
+              "$ref": "#/$defs/PublicValue"
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "actions",
+          "events",
+          "variables",
+          "rates",
+          "stage"
+        ],
+        "type": "object"
       }
     },
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "description": "The complete document registry. IDs retain their document type across edits.",
     "oneOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "schema": {
+            "const": "automation/v1",
+            "type": "string"
+          },
+          "workspace": {
+            "$ref": "#/$defs/Workspace"
+          }
+        },
+        "required": [
+          "schema",
+          "workspace"
+        ],
+        "type": "object"
+      },
       {
         "additionalProperties": false,
         "properties": {
@@ -727,9 +1315,105 @@
   },
   "record": {
     "$defs": {
+      "Action": {
+        "additionalProperties": false,
+        "properties": {
+          "config": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "schemaVersion": {
+            "format": "uint8",
+            "maximum": 255,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "typeId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "id",
+          "name",
+          "enabled",
+          "typeId",
+          "config"
+        ],
+        "type": "object"
+      },
+      "Condition": {
+        "additionalProperties": false,
+        "properties": {
+          "as": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "operator": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "quantifier": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "value": {
+            "type": "string"
+          },
+          "values": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "path",
+          "operator",
+          "value"
+        ],
+        "type": "object"
+      },
       "Document": {
         "description": "The complete document registry. IDs retain their document type across edits.",
         "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "schema": {
+                "const": "automation/v1",
+                "type": "string"
+              },
+              "workspace": {
+                "$ref": "#/$defs/Workspace"
+              }
+            },
+            "required": [
+              "schema",
+              "workspace"
+            ],
+            "type": "object"
+          },
           {
             "additionalProperties": false,
             "properties": {
@@ -904,6 +1588,159 @@
         "required": [
           "id",
           "component"
+        ],
+        "type": "object"
+      },
+      "PublicValue": {
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "const": "text",
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "value"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "const": "number",
+                "type": "string"
+              },
+              "value": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "type",
+              "value"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "const": "boolean",
+                "type": "string"
+              },
+              "value": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "type",
+              "value"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "const": "list",
+                "type": "string"
+              },
+              "value": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "type",
+              "value"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "Rule": {
+        "additionalProperties": false,
+        "properties": {
+          "actionIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "anyOf": {
+            "items": {
+              "items": {
+                "$ref": "#/$defs/Condition"
+              },
+              "type": "array"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "cooldownMs": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "cooldownScope": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "filters": {
+            "items": {
+              "$ref": "#/$defs/Condition"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "matchMode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "runMode": {
+            "type": "string"
+          },
+          "schemaVersion": {
+            "format": "uint8",
+            "maximum": 255,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "trigger": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "id",
+          "name",
+          "trigger",
+          "enabled",
+          "filters",
+          "cooldownMs",
+          "cooldownScope",
+          "runMode",
+          "actionIds"
         ],
         "type": "object"
       },
@@ -999,6 +1836,51 @@
           }
         ],
         "description": "Portable values only. Secret variables must never be submitted."
+      },
+      "Workspace": {
+        "additionalProperties": false,
+        "properties": {
+          "actions": {
+            "items": {
+              "$ref": "#/$defs/Action"
+            },
+            "maxItems": 32,
+            "type": "array"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/$defs/Rule"
+            },
+            "maxItems": 32,
+            "type": "array"
+          },
+          "rates": {
+            "additionalProperties": {
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "stage": {
+            "type": "boolean"
+          },
+          "variables": {
+            "additionalProperties": {
+              "$ref": "#/$defs/PublicValue"
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "actions",
+          "events",
+          "variables",
+          "rates",
+          "stage"
+        ],
+        "type": "object"
       }
     },
     "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -1028,6 +1910,44 @@
   },
   "restore": {
     "$defs": {
+      "Action": {
+        "additionalProperties": false,
+        "properties": {
+          "config": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "schemaVersion": {
+            "format": "uint8",
+            "maximum": 255,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "typeId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "id",
+          "name",
+          "enabled",
+          "typeId",
+          "config"
+        ],
+        "type": "object"
+      },
       "Backup": {
         "additionalProperties": false,
         "properties": {
@@ -1055,9 +1975,67 @@
         ],
         "type": "string"
       },
+      "Condition": {
+        "additionalProperties": false,
+        "properties": {
+          "as": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "operator": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "quantifier": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "value": {
+            "type": "string"
+          },
+          "values": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "path",
+          "operator",
+          "value"
+        ],
+        "type": "object"
+      },
       "Document": {
         "description": "The complete document registry. IDs retain their document type across edits.",
         "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "schema": {
+                "const": "automation/v1",
+                "type": "string"
+              },
+              "workspace": {
+                "$ref": "#/$defs/Workspace"
+              }
+            },
+            "required": [
+              "schema",
+              "workspace"
+            ],
+            "type": "object"
+          },
           {
             "additionalProperties": false,
             "properties": {
@@ -1235,6 +2213,82 @@
         ],
         "type": "object"
       },
+      "PublicValue": {
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "const": "text",
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "value"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "const": "number",
+                "type": "string"
+              },
+              "value": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "type",
+              "value"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "const": "boolean",
+                "type": "string"
+              },
+              "value": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "type",
+              "value"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "const": "list",
+                "type": "string"
+              },
+              "value": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "type",
+              "value"
+            ],
+            "type": "object"
+          }
+        ]
+      },
       "Record": {
         "additionalProperties": false,
         "properties": {
@@ -1256,6 +2310,83 @@
           "id",
           "revision",
           "document"
+        ],
+        "type": "object"
+      },
+      "Rule": {
+        "additionalProperties": false,
+        "properties": {
+          "actionIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "anyOf": {
+            "items": {
+              "items": {
+                "$ref": "#/$defs/Condition"
+              },
+              "type": "array"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "cooldownMs": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "cooldownScope": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "filters": {
+            "items": {
+              "$ref": "#/$defs/Condition"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "matchMode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "runMode": {
+            "type": "string"
+          },
+          "schemaVersion": {
+            "format": "uint8",
+            "maximum": 255,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "trigger": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "id",
+          "name",
+          "trigger",
+          "enabled",
+          "filters",
+          "cooldownMs",
+          "cooldownScope",
+          "runMode",
+          "actionIds"
         ],
         "type": "object"
       },
@@ -1373,6 +2504,51 @@
           }
         ],
         "description": "Portable values only. Secret variables must never be submitted."
+      },
+      "Workspace": {
+        "additionalProperties": false,
+        "properties": {
+          "actions": {
+            "items": {
+              "$ref": "#/$defs/Action"
+            },
+            "maxItems": 32,
+            "type": "array"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/$defs/Rule"
+            },
+            "maxItems": 32,
+            "type": "array"
+          },
+          "rates": {
+            "additionalProperties": {
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "stage": {
+            "type": "boolean"
+          },
+          "variables": {
+            "additionalProperties": {
+              "$ref": "#/$defs/PublicValue"
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "actions",
+          "events",
+          "variables",
+          "rates",
+          "stage"
+        ],
+        "type": "object"
       }
     },
     "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -1404,9 +2580,105 @@
   },
   "write": {
     "$defs": {
+      "Action": {
+        "additionalProperties": false,
+        "properties": {
+          "config": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "schemaVersion": {
+            "format": "uint8",
+            "maximum": 255,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "typeId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "id",
+          "name",
+          "enabled",
+          "typeId",
+          "config"
+        ],
+        "type": "object"
+      },
+      "Condition": {
+        "additionalProperties": false,
+        "properties": {
+          "as": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "operator": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "quantifier": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "value": {
+            "type": "string"
+          },
+          "values": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "path",
+          "operator",
+          "value"
+        ],
+        "type": "object"
+      },
       "Document": {
         "description": "The complete document registry. IDs retain their document type across edits.",
         "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "schema": {
+                "const": "automation/v1",
+                "type": "string"
+              },
+              "workspace": {
+                "$ref": "#/$defs/Workspace"
+              }
+            },
+            "required": [
+              "schema",
+              "workspace"
+            ],
+            "type": "object"
+          },
           {
             "additionalProperties": false,
             "properties": {
@@ -1584,6 +2856,159 @@
         ],
         "type": "object"
       },
+      "PublicValue": {
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "const": "text",
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "value"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "const": "number",
+                "type": "string"
+              },
+              "value": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "type",
+              "value"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "const": "boolean",
+                "type": "string"
+              },
+              "value": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "type",
+              "value"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "const": "list",
+                "type": "string"
+              },
+              "value": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "type",
+              "value"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "Rule": {
+        "additionalProperties": false,
+        "properties": {
+          "actionIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "anyOf": {
+            "items": {
+              "items": {
+                "$ref": "#/$defs/Condition"
+              },
+              "type": "array"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "cooldownMs": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "cooldownScope": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "filters": {
+            "items": {
+              "$ref": "#/$defs/Condition"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "matchMode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "runMode": {
+            "type": "string"
+          },
+          "schemaVersion": {
+            "format": "uint8",
+            "maximum": 255,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "trigger": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "id",
+          "name",
+          "trigger",
+          "enabled",
+          "filters",
+          "cooldownMs",
+          "cooldownScope",
+          "runMode",
+          "actionIds"
+        ],
+        "type": "object"
+      },
       "Scene": {
         "additionalProperties": false,
         "properties": {
@@ -1676,6 +3101,51 @@
           }
         ],
         "description": "Portable values only. Secret variables must never be submitted."
+      },
+      "Workspace": {
+        "additionalProperties": false,
+        "properties": {
+          "actions": {
+            "items": {
+              "$ref": "#/$defs/Action"
+            },
+            "maxItems": 32,
+            "type": "array"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/$defs/Rule"
+            },
+            "maxItems": 32,
+            "type": "array"
+          },
+          "rates": {
+            "additionalProperties": {
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "stage": {
+            "type": "boolean"
+          },
+          "variables": {
+            "additionalProperties": {
+              "$ref": "#/$defs/PublicValue"
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "actions",
+          "events",
+          "variables",
+          "rates",
+          "stage"
+        ],
+        "type": "object"
       }
     },
     "$schema": "https://json-schema.org/draft/2020-12/schema",

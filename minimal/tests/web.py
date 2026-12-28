@@ -632,6 +632,35 @@ class HostedWeb(unittest.TestCase):
             call(token, "POST", path, 400, dict(uniqueId="local-test"))
             call(token, "POST", path, 400, dict(uniqueId="https://example.invalid"))
             call(token, "POST", path, 503, data, extra=browser())
+            call(token, "POST", path + "/search", 503, dict(keyword=""), extra=browser())
+
+    def test_search_is_public_only_but_requires_a_hosted_session(self):
+        path = "live/tiktok/search"
+        cfg = dict(self.cfg, web_origins=[WEB], web_dev=True)
+        with running(cfg, self.root) as call:
+            call(None, "OPTIONS", path, 204, extra=browser())
+            call(None, "POST", path, 401, b"{", extra=browser())
+            token = call(None, "POST", "session", 200, self.user)["token"]
+            data = dict(keyword="local")
+            call(token, "POST", path, 403, data, extra=browser(EVIL))
+            call(token, "POST", path, 400, data, extra=browser(Cookie="fixture"))
+            call(token, "POST", path + "?keyword=local", 400, data)
+            call(token, "POST", path, 422, dict(data, sessionCookie="fixture"))
+            call(token, "POST", path, 400, dict(data, offset=61))
+            call(token, "POST", path, 400, dict(keyword="a" * 65))
+            call(token, "POST", path, 400, dict(keyword="line\nbreak"))
+            _, headers, body = call(token, "POST", path, 200, data, extra=browser(), raw=True)
+            self.assertEqual(headers["cache-control"], "no-store")
+            self.assertEqual(headers["access-control-allow-origin"], WEB)
+            page = json.loads(body)
+            self.assertEqual([room["uniqueId"] for room in page["rooms"]], ["local-test"])
+            self.assertIsNone(page["nextOffset"])
+            for keyword in ["", " @local-test "]:
+                self.assertEqual(call(token, "POST", path, 200, dict(keyword=keyword)), page)
+            for query in [dict(keyword="nothing"), dict(data, offset=20)]:
+                self.assertEqual(call(token, "POST", path, 200, query), dict(rooms=[], nextOffset=None))
+            call(token, "DELETE", "session", 204)
+            call(token, "POST", path, 401, data)
 
     def test_tiktok_local_stream_is_exclusive_and_ends_on_revocation(self):
         path = "live/tiktok"
@@ -652,6 +681,8 @@ class HostedWeb(unittest.TestCase):
                         return json.loads(response.readline(8192))
                     self.assertEqual(read(), dict(type="connected", roomId="123"))
                     call(token, "POST", path, 409, data)
+                    page = call(token, "POST", path + "/search", 200, dict(keyword=""))
+                    self.assertEqual(page["rooms"][0]["roomId"], "123")
                     for kind in ["chat", "gift", "social"]:
                         line = read()
                         self.assertEqual(line["type"], "event")

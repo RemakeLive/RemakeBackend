@@ -150,6 +150,7 @@ impl Hosted {
 pub fn routes(auth: Arc<Hosted>) -> Router {
     Router::new()
         .route("/v1/live/tiktok", axum::routing::post(live::connect))
+        .route("/v1/live/tiktok/search", axum::routing::post(live::search))
         .route("/v1/register", axum::routing::post(register))
         .route("/v1/session", get(session).post(login).delete(logout))
         .layer(DefaultBodyLimit::max(4096))

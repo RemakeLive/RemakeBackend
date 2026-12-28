@@ -1,6 +1,6 @@
 //! The official executable runs from an immutable operator-owned directory.
 //! The SDK defines both framing limits and canonical provider events.
-use super::{Code, Infallible, Output, ResultBox, Source, Value, json, send};
+use super::{Code, Infallible, MAX_OFFSET, Output, ResultBox, Source, Value, creator, json, send};
 use ring::signature;
 use std::{
     collections::HashSet,
@@ -10,6 +10,7 @@ use std::{
 };
 use tiktools_provider_api::{
     ClientEvent, ConnectRequest, ProviderError,
+    discovery::{DiscoveryFailureKind, LiveRoom},
     events::{CanonicalLiveEvent as Event, ProviderEvent},
     frame::{self, Frame, Request},
 };
@@ -78,41 +79,51 @@ fn launch(directory: &Path) -> std::io::Result<Child> {
         .spawn()
 }
 
-pub(super) async fn open(handle: &str) -> Result<(String, Source), Code> {
-    let child = directory()
+async fn request(message: Request) -> Result<(Child, ChildStdout, Frame), Code> {
+    let mut child = directory()
         .and_then(|path| launch(&path))
         .map_err(|_| Code::SERVICE_UNAVAILABLE)?;
-    connect(child, handle).await
-}
-
-async fn connect(mut child: Child, handle: &str) -> Result<(String, Source), Code> {
     let mut stdout = child.stdout.take().ok_or(Code::BAD_GATEWAY)?;
     if !matches!(frame::read(&mut stdout).await,
         Ok(Frame::Hello { id, protocol: frame::PROTOCOL }) if id == ID)
     {
         return Err(Code::BAD_GATEWAY);
     }
-    let request = Request::Connect {
+    frame::write(child.stdin.as_mut().ok_or(Code::BAD_GATEWAY)?, &message)
+        .await
+        .map_err(|_| Code::BAD_GATEWAY)?;
+    let reply = frame::read(&mut stdout)
+        .await
+        .map_err(|_| Code::BAD_GATEWAY)?;
+    Ok((child, stdout, reply))
+}
+
+fn valid_id(room: &str) -> bool {
+    room.len() <= 20
+        && !room.starts_with('0')
+        && room.bytes().all(|b| b.is_ascii_digit())
+        && room.parse::<u64>().is_ok()
+}
+
+pub(super) async fn open(handle: &str) -> Result<(String, Source), Code> {
+    let (child, stdout, reply) = request(Request::Connect {
         request: ConnectRequest {
             unique_id: handle.to_owned(),
             session_cookie: String::new(),
             room_id: None,
         },
-    };
-    frame::write(child.stdin.as_mut().ok_or(Code::BAD_GATEWAY)?, &request)
-        .await
-        .map_err(|_| Code::BAD_GATEWAY)?;
-    match frame::read(&mut stdout).await {
-        Ok(Frame::Connected {
+    })
+    .await?;
+    match reply {
+        Frame::Connected {
             info,
             verified_creator,
             streakable,
-        }) if info.unique_id.eq_ignore_ascii_case(handle)
+        } if info.unique_id.eq_ignore_ascii_case(handle)
             && verified_creator
                 .as_deref()
                 .is_none_or(|id| id.eq_ignore_ascii_case(handle))
-            && info.room_id.parse::<u64>().is_ok_and(|id| id != 0)
-            && info.room_id.bytes().all(|b| b.is_ascii_digit()) =>
+            && valid_id(&info.room_id) =>
         {
             Ok((
                 info.room_id,
@@ -123,9 +134,100 @@ async fn connect(mut child: Child, handle: &str) -> Result<(String, Source), Cod
                 })),
             ))
         }
-        Ok(Frame::Failure { error }) => Err(upstream_status(error)),
+        Frame::Failure { error } => Err(upstream_status(error)),
         _ => Err(Code::BAD_GATEWAY),
     }
+}
+
+const PAGE_SIZE: usize = 20;
+
+fn directory_rooms(reply: Frame) -> Result<Vec<LiveRoom>, Code> {
+    match reply {
+        Frame::Rooms { result: Ok(rooms) } => {
+            let mut seen = HashSet::new();
+            Ok(rooms
+                .into_iter()
+                .filter_map(|mut room| {
+                    let id = creator(&room.unique_id, false).ok()?;
+                    if !valid_id(&room.room_id) || !seen.insert(room.room_id.clone()) {
+                        return None;
+                    }
+                    room.unique_id = id.to_owned();
+                    room.nickname = text(&room.nickname, 128);
+                    room.title = text(&room.title, 256);
+                    room.viewers = room.viewers.min(u32::MAX as u64);
+                    Some(room)
+                })
+                .take(PAGE_SIZE)
+                .collect())
+        }
+        Frame::Rooms { result: Err(error) } => match error.kind {
+            DiscoveryFailureKind::AuthRequired | DiscoveryFailureKind::Refused => Ok(Vec::new()),
+            DiscoveryFailureKind::RateLimited => Err(Code::TOO_MANY_REQUESTS),
+            DiscoveryFailureKind::HostUnavailable => Err(Code::SERVICE_UNAVAILABLE),
+            _ => Err(Code::BAD_GATEWAY),
+        },
+        Frame::Failure { error } => public_failure(error),
+        _ => Err(Code::BAD_GATEWAY),
+    }
+}
+
+fn public_failure(error: ProviderError) -> Result<Vec<LiveRoom>, Code> {
+    match upstream_status(error) {
+        Code::FAILED_DEPENDENCY | Code::NOT_FOUND => Ok(Vec::new()),
+        code => Err(code),
+    }
+}
+
+fn direct_room(reply: Frame, handle: &str) -> Result<Vec<LiveRoom>, Code> {
+    match reply {
+        Frame::Room { room_id: Some(id) } if valid_id(&id) => Ok(vec![LiveRoom {
+            unique_id: handle.to_owned(),
+            room_id: id,
+            nickname: String::new(),
+            title: String::new(),
+            viewers: 0,
+        }]),
+        Frame::Room { room_id: None } => Ok(Vec::new()),
+        Frame::Failure { error } => public_failure(error),
+        _ => Err(Code::BAD_GATEWAY),
+    }
+}
+
+// The provider owns the guest session. An empty session selects its anonymous
+// client. Keep the default browse term separate from the creator lookup.
+fn guest_directory(keyword: &str, offset: usize) -> Request {
+    Request::Browse {
+        session_cookie: String::new(),
+        keyword: if keyword.is_empty() { "live" } else { keyword }.to_owned(),
+        offset,
+    }
+}
+
+pub(super) async fn search(keyword: &str, offset: usize) -> Result<Value, Code> {
+    let handle = creator(keyword, false).ok();
+    let mut rooms = if keyword.starts_with('@') {
+        Vec::new()
+    } else {
+        let reply = request(guest_directory(keyword, offset)).await?.2;
+        directory_rooms(reply)?
+    };
+    // Public lookup is a separate read-only operation. Never open a feed,
+    // retry a throttled search or use an account's credentials to browse.
+    if rooms.is_empty()
+        && offset == 0
+        && let Some(id) = handle
+    {
+        let reply = request(Request::Lookup {
+            creator: id.to_owned(),
+        })
+        .await?
+        .2;
+        rooms = direct_room(reply, id)?;
+    }
+    let next = (rooms.len() == PAGE_SIZE && offset + PAGE_SIZE <= MAX_OFFSET)
+        .then_some(offset + PAGE_SIZE);
+    Ok(json!({"rooms":rooms, "nextOffset":next}))
 }
 
 fn upstream_status(error: ProviderError) -> Code {

@@ -436,6 +436,34 @@ defs["Session"] = obj(
 )
 defs["SignedIn"] = obj(**defs["Session"]["properties"], token=string)
 session = dict(owner="u-00000000-0000-4000-8000-000000000001", expires_at=2000000000)
+defs["PublicLiveRoom"] = obj(
+    uniqueId=string, roomId=string, nickname=string, title=string,
+    viewers=dict(type="integer", minimum=0),
+)
+search = op(
+    "searchGuestTikTok",
+    "Hosted only. Search public LIVE rooms with a session bearer, no cookies or query parameters. "
+    "Use an empty keyword to browse or @handle for a direct public room check. "
+    "Direct matches have no title, nickname or viewer count metadata.",
+    body=(
+        dict(type="object", additionalProperties=False, required=["keyword"], properties={
+            "keyword": dict(type="string", maxLength=64),
+            "offset": dict(type="integer", minimum=0, maximum=60, default=0),
+        }),
+        dict(keyword="@creator"),
+    ),
+    result=(
+        obj(rooms=dict(type="array", maxItems=20, items=ref("PublicLiveRoom")),
+            nextOffset=dict(type=["integer", "null"], minimum=1, maximum=60)),
+        dict(rooms=[dict(uniqueId="creator", roomId="123", nickname="", title="", viewers=0)],
+             nextOffset=None),
+    ),
+    errors=[400, 408, 413, 415, 422, 429, 502, 503, 504],
+)
+search["security"] = [{"bearer": []}]
+search["responses"]["502"]["description"] = "Provider could not search LIVE rooms"
+search["responses"]["503"]["description"] = "Provider disabled or unavailable"
+paths["/v1/live/tiktok/search"] = {"post": search}
 stream = paths["/v1/live/tiktok"]["post"]
 stream["security"] = [{"bearer": []}]
 stream["responses"]["200"]["content"] = {
