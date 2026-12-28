@@ -245,12 +245,19 @@ fn overlay_target(id: &str) -> bool {
             })
 }
 
-// Only fields present in the public relay projection can drive a hosted rule.
+// Only public relay fields and command parts derived from the public comment
+// can drive a hosted rule.
 // A missing field could otherwise satisfy a negative condition on another topic.
 fn event_field(trigger: &str, path: &str) -> bool {
     matches!(path, "event.user.uniqueId" | "event.user.nickname")
         || match trigger {
-            "live.chat" => path == "event.data.comment",
+            "live.chat" => matches!(
+                path,
+                "event.data.comment"
+                    | "event.data.prefix"
+                    | "event.data.command"
+                    | "event.data.args"
+            ),
             "live.gift" => matches!(
                 path,
                 "event.data.giftName"
@@ -585,6 +592,9 @@ mod tests {
     fn each_topic_accepts_its_public_projection_in_filters_and_alternatives() {
         for (trigger, path) in [
             ("live.chat", "event.data.comment"),
+            ("live.chat", "event.data.prefix"),
+            ("live.chat", "event.data.command"),
+            ("live.chat", "event.data.args"),
             ("live.gift", "event.data.giftName"),
             ("live.gift", "event.data.repeatCount"),
             ("live.gift", "event.data.streakable"),
@@ -603,6 +613,17 @@ mod tests {
                 "path":"event.user.nickname", "operator":"eq-text", "value":"Viewer"
             }]]);
             assert!(valid(doc), "{trigger}: {path}");
+        }
+    }
+
+    #[test]
+    fn command_fields_are_exclusive_to_chat() {
+        for path in ["event.data.prefix", "event.data.command", "event.data.args"] {
+            let mut doc = document();
+            let rule = &mut doc["workspace"]["events"][0];
+            rule["trigger"] = json!("live.gift");
+            rule["filters"] = json!([{"path":path, "operator":"neq", "value":"skip"}]);
+            assert!(!valid(doc), "{path}");
         }
     }
 
