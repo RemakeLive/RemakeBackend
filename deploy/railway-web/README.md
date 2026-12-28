@@ -50,7 +50,9 @@ The image targets Linux amd64. Its build downloads the official [TikTok provider
 3. Sign in to TikTools web and connect a public creator using the [hosted stream endpoint](../../minimal/modes.md#authenticated-tiktok-live). The provider uses TikTok guest mode. A hosted session is mandatory. Browser and account credentials stay out of provider arguments, environment and protocol. Guest access depends on upstream availability from the deployment region.
 4. To stop future streams, unset the switch and redeploy. Existing streams end when the instance stops. No keys or account data need to change.
 
-Each stream holds one child process. The service permits one stream per account and four per instance, with four starts per owner and twelve total per rolling minute. Startup is bounded to 35 seconds plus session verification. The stream checks for revocation every ten seconds and ends after two hours, on a provider gap, disconnect, sustained backpressure or more than 256 incoming events per second. No replay or automatic renewal occurs. Keep gateway buffering off for the streaming response and propagate client cancellation.
+Only public streams accessible to a guest are supported. Each stream holds one child process. The service permits one stream per account and four per instance, with 12 starts per account and 60 total per rolling minute. Startup is bounded to 35 seconds plus session verification.
+
+Each stream allows 256 KiB/s of NDJSON output with a 512 KiB burst. This counts UTF-8 bytes including control lines and newlines. Exceeding this budget ends the response before the next line. The stream checks for revocation every ten seconds and ends after two hours, on a provider gap, disconnect, sustained backpressure or more than 256 incoming events per second. No replay or automatic renewal occurs. Keep gateway buffering off for the streaming response and propagate client cancellation.
 
 ## Commissioning before first use
 

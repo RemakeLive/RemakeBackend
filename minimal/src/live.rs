@@ -21,9 +21,36 @@ const WINDOW: Duration = Duration::from_secs(60);
 const CHECK: Duration = Duration::from_secs(10);
 const MAX_AGE: Duration = Duration::from_secs(2 * 60 * 60);
 const MAX_STREAMS: usize = 4;
-const MAX_STARTS: usize = 12;
-const OWNER_STARTS: usize = 4;
+const MAX_STARTS: usize = 60;
+const OWNER_STARTS: usize = 12;
+const BYTES_PER_SECOND: usize = 256 * 1024;
+const BURST: usize = 2 * BYTES_PER_SECOND;
 const LOCAL: &str = "local-test";
+
+struct Budget {
+    last: Instant,
+    remaining: f64,
+}
+
+impl Budget {
+    fn new(now: Instant) -> Self {
+        Self {
+            last: now,
+            remaining: BURST as f64,
+        }
+    }
+
+    fn allows(&mut self, bytes: usize, now: Instant) -> bool {
+        let refill = now.duration_since(self.last).as_secs_f64() * BYTES_PER_SECOND as f64;
+        self.remaining = (self.remaining + refill).min(BURST as f64);
+        self.last = now;
+        if self.remaining < bytes as f64 {
+            return false;
+        }
+        self.remaining -= bytes as f64;
+        true
+    }
+}
 
 #[derive(Default)]
 struct Limits {
@@ -164,11 +191,16 @@ pub async fn connect(State(host): State<Arc<Hosted>>, request: Request) -> Resul
         .await
         .map_err(|_| Code::INTERNAL_SERVER_ERROR)?;
     tokio::spawn(stream(host, headers, source, tx, permit));
+    // Charge serialized UTF-8 bytes at the response boundary, including
+    // control frames and newlines. End before emitting an over-budget line.
+    let mut budget = Budget::new(Instant::now());
     Response::builder()
         .header(header::CONTENT_TYPE, "application/x-ndjson")
         .header(header::X_CONTENT_TYPE_OPTIONS, "nosniff")
         .body(Body::from_stream(
-            ReceiverStream::new(rx).map(Ok::<_, Infallible>),
+            ReceiverStream::new(rx)
+                .take_while(move |line| budget.allows(line.len(), Instant::now()))
+                .map(Ok::<_, Infallible>),
         ))
         .map_err(|_| Code::INTERNAL_SERVER_ERROR)
 }
@@ -255,6 +287,22 @@ async fn fixture(tx: &Output) -> Result<Infallible, &'static str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn transfer_budget_caps_bursts_and_refills_at_256_kib_per_second() {
+        let start = Instant::now();
+        let mut budget = Budget::new(start);
+        for _ in 0..64 {
+            assert!(budget.allows(8192, start));
+        }
+        assert!(!budget.allows(1, start));
+        let half = start + Duration::from_millis(500);
+        assert!(budget.allows(128 * 1024, half));
+        assert!(!budget.allows(1, half));
+        let idle = start + Duration::from_secs(60);
+        assert!(budget.allows(512 * 1024, idle));
+        assert!(!budget.allows(1, idle));
+    }
 
     #[test]
     fn handles_are_not_origins_and_local_test_is_reserved() {
