@@ -217,6 +217,15 @@ async fn verify_session(host: &Hosted, headers: &HeaderMap, owner: &str) -> Resu
 
 type Output = mpsc::Sender<String>;
 
+// Every failed revalidation stops the stream. Only a rejected bearer should
+// tell the client to discard its entire signed-in workspace.
+fn session_failure(status: Code) -> &'static str {
+    match status {
+        Code::UNAUTHORIZED => "session-ended",
+        _ => "interrupted",
+    }
+}
+
 async fn send(tx: &Output, value: Value) -> Result<(), &'static str> {
     let mut line = value.to_string();
     if line.len() >= 8192 {
@@ -253,8 +262,8 @@ async fn stream(
             _ = tx.closed() => return,
             _ = time::sleep_until(deadline) => break "timeout",
             _ = checks.tick() => {
-                if verify_session(&host, &headers, &permit.owner).await.is_err() {
-                    break "session-ended";
+                if let Err(status) = verify_session(&host, &headers, &permit.owner).await {
+                    break session_failure(status);
                 }
                 if send(&tx, json!({"type":"ping"})).await.is_err() {
                     break "backpressure";
@@ -287,6 +296,12 @@ async fn fixture(tx: &Output) -> Result<Infallible, &'static str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn transient_session_store_failures_stop_only_the_live_stream() {
+        assert_eq!(session_failure(Code::UNAUTHORIZED), "session-ended");
+        assert_eq!(session_failure(Code::SERVICE_UNAVAILABLE), "interrupted");
+    }
 
     #[test]
     fn transfer_budget_caps_bursts_and_refills_at_256_kib_per_second() {
