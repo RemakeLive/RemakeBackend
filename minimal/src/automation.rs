@@ -181,6 +181,34 @@ struct Condition {
     alias: Option<String>,
 }
 
+impl Rule {
+    fn allows_moderation(&self) -> bool {
+        let mut filters = self
+            .filters
+            .iter()
+            .chain(self.any_of.iter().flatten().flatten())
+            .peekable();
+        self.trigger == "live.chat"
+            && self.run_mode == "all"
+            && self.cooldown_ms == 0
+            && filters.peek().is_some()
+            && filters.all(|filter| {
+                // "contains" with a blank editor row could silently hide the entire chat.
+                if matches!(filter.operator.as_str(), "is-true" | "is-false") {
+                    return false;
+                }
+                let nonblank = |v: &String| {
+                    !v.trim_matches(|c: char| c.is_whitespace() || c == '\u{feff}')
+                        .is_empty()
+                };
+                match &filter.values {
+                    Some(values) => !values.is_empty() && values.iter().all(nonblank),
+                    None => filter.operator != "in" && nonblank(&filter.value),
+                }
+            })
+    }
+}
+
 fn text(s: &str, max: usize) -> bool {
     s.chars().count() <= max && !s.contains('\0')
 }
@@ -322,13 +350,7 @@ impl Workspace {
                     && rule.action_ids.iter().all(|id| match actions.get(id) {
                         None => false,
                         // Moderation runs before effects, on every matching comment.
-                        Some(&"web.moderate") => {
-                            rule.trigger == "live.chat"
-                                && rule.run_mode == "all"
-                                && rule.cooldown_ms == 0
-                                && (!rule.filters.is_empty()
-                                    || rule.any_of.as_ref().is_some_and(|g| !g.is_empty()))
-                        }
+                        Some(&"web.moderate") => rule.allows_moderation(),
                         Some(_) => true,
                     })
             })
@@ -397,6 +419,14 @@ mod tests {
             ("trigger", json!("live.join")),
             ("cooldownMs", json!(1)),
             ("runMode", json!("random")),
+            (
+                "filters",
+                json!([{"path":"event.data.comment","operator":"contains","value":""}]),
+            ),
+            (
+                "anyOf",
+                json!([[{"path":"event.data.comment","operator":"starts-with","value":"a","values":["a"," "]}]]),
+            ),
         ] {
             let mut bad = value.clone();
             bad["workspace"]["events"][0][key] = invalid;

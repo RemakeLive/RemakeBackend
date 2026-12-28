@@ -96,4 +96,4 @@ Profiled workspaces also support three browser actions. Each takes exactly one s
 | `web.bonus` | `amount` of `1`, `5`, `10`, `25`, `50` or `100` | Add points to the triggering viewer for this session. |
 | `web.moderate` | `mode` of `hide` or `mute` | Drop the comment before processing or suppress speech only. |
 
-Moderation requires a `live.chat` event with at least one condition, `runMode` set to `all` and zero cooldown. A hidden comment earns no points and triggers no other effects. These decisions affect the local workspace only.
+Moderation requires a `live.chat` event with at least one nonblank text condition, `runMode` set to `all` and zero cooldown. A hidden comment earns no points and triggers no other effects. These decisions affect the local workspace only.
