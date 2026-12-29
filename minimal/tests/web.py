@@ -685,6 +685,63 @@ class HostedWeb(unittest.TestCase):
         self.user = dict(email="web@example.invalid", password=secrets.token_hex(24))
         cli("user-add", self.root, data=dict(config=self.cfg, credentials=self.user))
 
+    def test_password_change_requires_current_password_and_revokes_every_session(self):
+        change = "account/password"
+        proof = dict(current_password=self.user["password"], new_password=secrets.token_hex(24))
+        cfg = dict(self.cfg, web_origins=[WEB])
+        with running(cfg, self.root) as call:
+            session = call(None, "POST", "session", 200, self.user)
+            token = session["token"]
+            second = call(None, "POST", "session", 200, self.user)["token"]
+            call(token, "PUT", "documents/reveal", 200, write(overlay()))
+            call(None, "POST", change, 401, proof)
+            call(token, "POST", change, 403, proof, extra=browser(EVIL))
+            call(token, "POST", change, 422, dict(proof, owner=session["owner"]))
+            call(token, "POST", change, 422, dict(proof, new_password="a"*7))
+            call(token, "POST", change, 422, dict(proof, new_password="a"*129))
+            call(token, "POST", change, 422, dict(proof, new_password=self.user["password"]))
+            call(token, "POST", change, 403, dict(proof, current_password="wrong"))
+            call(second, "GET", "session", 200)
+            call(token, "POST", change, 204, proof, extra=browser())
+            call(token, "GET", "session", 401)
+            call(second, "GET", "session", 401)
+            call(None, "POST", "session", 401, self.user)
+            current = call(None, "POST", "session", 200, dict(self.user, password=proof["new_password"]))
+            self.assertEqual(current["owner"], session["owner"])
+            call(current["token"], "GET", "documents/reveal", 200)
+
+    def test_password_change_rolls_back_when_revocation_fails(self):
+        with sqlite3.connect(self.root / "minimal-v4.sqlite3") as db:
+            db.execute("CREATE TRIGGER abort_revoke BEFORE DELETE ON session "
+                       "BEGIN SELECT RAISE(ABORT,'fixture'); END")
+        with running(self.cfg, self.root) as call:
+            token = call(None, "POST", "session", 200, self.user)["token"]
+            call(token, "POST", "account/password", 503,
+                 dict(current_password=self.user["password"], new_password=secrets.token_hex(24)))
+            call(token, "GET", "session", 200)
+            call(None, "POST", "session", 200, self.user)
+
+    def test_password_reset_is_opt_in_and_never_discloses_eligibility(self):
+        request = "password/reset/request"
+        confirm = "password/reset/confirm"
+        address = dict(email=self.user["email"])
+        proof = dict(address, new_password=secrets.token_hex(24), code="0"*32)
+        with running(self.cfg, self.root) as call:
+            call(None, "POST", request, 404, address)
+            call(None, "POST", confirm, 404, proof)
+        # No verified addresses, so these calls must never contact Cloudflare.
+        email = dict(account_id="0"*32, token="a"*40, **{"from": "sender@example.invalid"})
+        with running(dict(self.cfg, email=email, web_origins=[WEB]), self.root) as call:
+            self.assertTrue(call(None, "GET", "auth/providers", 200)["password_reset"])
+            call("unexpected", "POST", request, 401, address)
+            call("unexpected", "POST", confirm, 401, proof)
+            call(None, "POST", request, 403, address, extra=browser(EVIL))
+            for account in (address, dict(email="missing@example.invalid")):
+                _, _, body = call(None, "POST", request, 202, account, extra=browser(), raw=True)
+                self.assertEqual(body, b"")
+                call(None, "POST", confirm, 400, dict(proof, **account))
+            call(None, "POST", confirm, 422, dict(proof, new_password="short"))
+
     def test_delete_requires_password_and_erases_only_the_authenticated_workspace(self):
         cfg = dict(self.cfg, web_origins=[WEB], allow_registration=True)
         delete = "account/delete"
@@ -789,7 +846,7 @@ class HostedWeb(unittest.TestCase):
     def test_google_opt_in_and_origin_bound_challenge(self):
         cfg = dict(self.cfg, web_origins=[WEB, "https://remakelive.stream"])
         with running(cfg, self.root) as call:
-            self.assertEqual(call(None, "GET", "auth/providers", 200, extra=browser()), {"google": False})
+            self.assertEqual(call(None, "GET", "auth/providers", 200, extra=browser()), {"google": False, "password_reset": False})
             call(None, "POST", "google/challenge", 404, {}, extra=browser())
             call(None, "POST", "google/session", 404, {}, extra=browser())
             call(None, "POST", "google/link", 404, {}, extra=browser())
@@ -797,7 +854,7 @@ class HostedWeb(unittest.TestCase):
 
         client = "123-test.apps.googleusercontent.com"
         with running(dict(cfg, google_client_id=client), self.root) as call:
-            self.assertEqual(call(None, "GET", "auth/providers", 200, extra=browser()), {"google": True})
+            self.assertEqual(call(None, "GET", "auth/providers", 200, extra=browser()), {"google": True, "password_reset": False})
             call(None, "POST", "google/challenge", 403, {}, extra=browser(EVIL))
             call("unexpected", "POST", "google/challenge", 401, {}, extra=browser())
             call(None, "POST", "google/challenge", 422, {"owner": "other"}, extra=browser())

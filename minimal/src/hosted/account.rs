@@ -183,13 +183,9 @@ pub(super) async fn delete(
         .before_user_delete(&user.id)
         .await
         .map_err(|_| Code::SERVICE_UNAVAILABLE)?;
+    let _gate = h.password.gate.write().await;
     erase(db.lock().await.conn(), &principal, bearer(&headers)?, proof).await?;
-    if let Some(provider) = &h.google {
-        provider.forget(&user.id);
-    }
-    if let Some(provider) = &h.email {
-        provider.forget(&user.id);
-    }
+    h.forget_proofs(&user.id);
     Ok(Code::NO_CONTENT)
 }
 
