@@ -189,6 +189,7 @@ pub fn routes(auth: Arc<Hosted>) -> Router {
             axum::routing::post(google::challenge),
         )
         .route("/v1/google/session", axum::routing::post(google::session))
+        .route("/v1/google/link", axum::routing::post(google::link))
         .route("/v1/plan", get(plan))
         .route(
             "/v1/email/verification/request",

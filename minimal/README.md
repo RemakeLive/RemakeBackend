@@ -1,4 +1,4 @@
-# Native client contract 1.5.0
+# Native client contract 1.6.0
 
 [Setup](../README.md) · [OpenAPI 3.1](openapi.json) · [JSON Schema](schemas.json) · [Storage](../docs/storage.md)
 
@@ -6,14 +6,15 @@ Pin the server commit and both contract files together. The [published 1.1 contr
 
 ## Transport
 
-Select the [profile](modes.md) explicitly. The private local owner sends no Authorization header. Automation uses its preconfigured bearer. Hosted users exchange credentials via POST /v1/session, check identity via GET /v1/session and sign out via DELETE /v1/session. Keep credentials in the native host. Restrict the origin to the exact loopback address or the explicitly approved hosted HTTPS origin. Disable redirects and sensitive logging. Never retry with a different identity or mode. PUT and POST require `Content-Type: application/json`. Successful JSON replies use no-store. Error bodies are unspecified. Branch on HTTP status.
+Select the [profile](modes.md) explicitly. The private local owner sends no Authorization header. Automation uses its preconfigured bearer. Hosted users exchange credentials via POST /v1/session, check identity via GET /v1/session and sign out via DELETE /v1/session. Keep credentials in the native host. Restrict the origin to the exact loopback address or the explicitly approved hosted HTTPS origin. Disable redirects and sensitive logging. Never retry with a different identity or mode. PUT and POST require `Content-Type: application/json`. Successful JSON replies use no-store. Error bodies are unspecified unless documented below. Branch on HTTP status.
 
 | Request | Success | Client behavior |
 |---|---|---|
 | POST /v1/register | 200 SignedIn | Hosted only, disabled by default (404). When enabled, submit email and a new password of 8 to 128 Unicode scalar values. |
 | GET /v1/auth/providers | 200 AuthProviders | Hosted only. Show the Google button only when `google` is true. |
 | POST /v1/google/challenge | 200 GoogleChallenge | Send `{}` without a bearer. Initialize Google Identity Services with the returned client ID and nonce. |
-| POST /v1/google/session | 200 GoogleSignedIn | Submit the credential and nonce from the same origin within five minutes. Use a new nonce after each attempt. A 409 means an existing email cannot be linked automatically. |
+| POST /v1/google/session | 200 GoogleSignedIn | Submit the credential and nonce from the same origin within five minutes. Use a new nonce after each attempt. On 409, offer linking only if a `link_token` is present. |
+| POST /v1/google/link | 200 GoogleSignedIn | Ask for the existing account password. Send `link_token` and `password` from the same origin within two minutes. Keep the token in memory only and restart Google sign-in after a failed attempt. |
 | GET /v1/plan | 200 HostedPlan | Use the session bearer to read the owner, address, verification and beta status, grant source, expiration and alert history limits. |
 | POST /v1/email/verification/request | 200 EmailCodeSent | When verification is enabled and the address is unverified, send `{}` with the session bearer. The server chooses the recipient. Wait at least 60 seconds between requests. |
 | POST /v1/email/verification/confirm | 200 EmailVerified | Send `{"code":"01234567"}` from the same session and origin within ten minutes. A code expires after five failed attempts, on successful verification, on replacement or on server restart. Refresh the plan after success. |
@@ -67,7 +68,7 @@ The [Document enum](src/lib.rs) defines the kinds once. Generated JSON Schema de
 
 ## Overlay relay
 
-An overlay token can select an existing scene. The player uses the first scene when the token has no selection. The browser reconnects with its native EventSource cursor, and the relay replays retained events after `Last-Event-ID`. Servers sharing the same database share the latest 32 events for each owner and overlay. The event history and tokens are separate from document backups. Open streams check token access on each poll, normally once per second, and close when the token is revoked or rotated. Each server bounds its rate-limit state and concurrent streams. Public requests using unknown or revoked tokens do not allocate limiter entries.
+An overlay token can select an existing scene. The player uses the first scene when the token has no selection. The browser reconnects with its native EventSource cursor, and the relay replays retained events after `Last-Event-ID`. Servers sharing the same database retain the latest 128 events per owner and overlay, or 512 for hosted Pro. After Pro expires, the next publication trims the history to 128. The event history and tokens are separate from document backups. Open streams check token access on each poll, normally once per second, and close when the token is revoked or rotated. Each server bounds its rate-limit state and concurrent streams. Public requests using unknown or revoked tokens do not allocate limiter entries.
 
 ## Overlay recovery
 

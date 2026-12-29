@@ -1,4 +1,5 @@
 //! Owner-isolated overlay relay. Read-only tokens never grant account access.
+use super::storage::OverlayEventRow as RelayEvent;
 use super::*;
 use axum::{
     extract::Path,
@@ -41,13 +42,6 @@ pub struct Relay {
 struct Inner {
     publish: HashMap<String, Vec<Instant>>,
     connect: HashMap<String, Vec<Instant>>,
-}
-
-#[derive(Clone)]
-struct RelayEvent {
-    id: i64,
-    kind: String,
-    payload: String,
 }
 
 #[derive(Deserialize)]
@@ -101,9 +95,9 @@ impl Relay {
 pub struct ReplayLimit(pub i32);
 
 impl ReplayLimit {
-    pub const FREE: Self = Self(32);
+    pub const FREE: Self = Self(128);
     #[cfg(feature = "hosted")]
-    pub const PRO: Self = Self(128);
+    pub const PRO: Self = Self(512);
 }
 
 fn random_hex() -> Result<String, Code> {
@@ -407,7 +401,7 @@ pub async fn events(
         _permit: permit,
         last,
         hello,
-        pending: Vec::new(),
+        pending: Default::default(),
         sleep: None,
         lookup: None,
         closed: false,
@@ -419,8 +413,7 @@ pub async fn events(
     ))
 }
 
-type Lookup =
-    Pin<Box<dyn std::future::Future<Output = Option<Vec<storage::OverlayEventRow>>> + Send>>;
+type Lookup = Pin<Box<dyn std::future::Future<Output = Option<Vec<RelayEvent>>> + Send>>;
 
 struct EventStream {
     app: App,
@@ -428,7 +421,7 @@ struct EventStream {
     _permit: OwnedSemaphorePermit,
     last: i64,
     hello: Option<RelayEvent>,
-    pending: Vec<RelayEvent>,
+    pending: std::vec::IntoIter<RelayEvent>,
     sleep: Option<Pin<Box<Sleep>>>,
     lookup: Option<Lookup>,
     closed: bool,
@@ -458,8 +451,7 @@ impl Stream for EventStream {
         if let Some(event) = self.hello.take() {
             return Poll::Ready(Some(Ok(to_sse(event))));
         }
-        if let Some(event) = self.pending.first().cloned() {
-            self.pending.remove(0);
+        if let Some(event) = self.pending.next() {
             self.last = event.id;
             return Poll::Ready(Some(Ok(to_sse(event))));
         }
@@ -481,16 +473,8 @@ impl Stream for EventStream {
             }
             Poll::Ready(Some(events)) => {
                 self.lookup = None;
-                self.pending = events
-                    .into_iter()
-                    .map(|event| RelayEvent {
-                        id: event.id,
-                        kind: event.kind,
-                        payload: event.payload,
-                    })
-                    .collect();
-                if let Some(event) = self.pending.first().cloned() {
-                    self.pending.remove(0);
+                self.pending = events.into_iter();
+                if let Some(event) = self.pending.next() {
                     self.last = event.id;
                     Poll::Ready(Some(Ok(to_sse(event))))
                 } else {

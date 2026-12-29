@@ -91,6 +91,6 @@ The separate automation profile keeps [SDK #529](https://github.com/RemakeLive/r
 
 ## Live overlay playback
 
-Publish display text to `POST /v1/overlays/{id}/events` with `kind` set to `test` or `alert`. A player may select a template using an optional `signal` name, for example `{"kind":"alert","signal":"follow","text":"Welcome, Ana!"}`. Send only the intended public text. The relay retains up to 32 events for each owner and overlay.
+Publish display text to `POST /v1/overlays/{id}/events` with `kind` set to `test` or `alert`. A player may select a template using an optional `signal` name, for example `{"kind":"alert","signal":"follow","text":"Welcome, Ana!"}`. Send only the intended public text. The relay retains up to 128 events per owner and overlay, or 512 for hosted Pro.
 
 Append `?live=1` to the issued events path to start at the current position. Wait for the initial `hello` before testing a new player. Its event ID marks the last retained event, or zero on an empty overlay. On transient failure keep the same EventSource so the browser resumes from Last-Event-ID. A fresh page skips old alerts. Leave the query off for clients that explicitly need retained playback.

@@ -1,11 +1,13 @@
 //! Google Identity Services, web client. Identity belongs to the signed subject.
-//! A password account, even at the same email address, is a different identity.
+//! A matching address can prompt for password proof but can never authorize a link.
+mod linking;
 use super::*;
 use axum::{extract::rejection::JsonRejection, http::HeaderValue};
 use better_auth::{
     JwksIdTokenVerifier, OidcClaims, User,
     core::adapter::{DbOperation, Query},
 };
+use linking::PendingLink;
 use std::{
     collections::HashMap,
     sync::Mutex,
@@ -15,13 +17,68 @@ use uuid::Uuid;
 
 const WINDOW: Duration = Duration::from_secs(60);
 const LIFETIME: Duration = Duration::from_secs(300);
+const LINK_LIFETIME: Duration = Duration::from_secs(120);
+type Database = Arc<tokio::sync::Mutex<storage::Db>>;
+
+struct Ticket<T> {
+    expires: Instant,
+    origin: Option<HeaderValue>,
+    payload: T,
+}
+
+struct Tickets<T> {
+    active: Mutex<HashMap<String, Ticket<T>>>,
+    ttl: Duration,
+    capacity: usize,
+}
+
+impl<T> Tickets<T> {
+    fn new(ttl: Duration, capacity: usize) -> Self {
+        Self {
+            active: Mutex::default(),
+            ttl,
+            capacity,
+        }
+    }
+
+    fn issue(&self, origin: Option<HeaderValue>, payload: T) -> Result<String, Code> {
+        let mut active = self.active.lock().map_err(|_| Code::SERVICE_UNAVAILABLE)?;
+        let now = Instant::now();
+        active.retain(|_, ticket| ticket.expires > now);
+        if active.len() >= self.capacity {
+            return Err(Code::TOO_MANY_REQUESTS);
+        }
+        let key = format!("{}{}", Uuid::new_v4().simple(), Uuid::new_v4().simple());
+        active.insert(
+            key.clone(),
+            Ticket {
+                expires: now + self.ttl,
+                origin,
+                payload,
+            },
+        );
+        Ok(key)
+    }
+
+    fn take(&self, key: &str, origin: Option<&HeaderValue>) -> Result<T, Code> {
+        let mut active = self.active.lock().map_err(|_| Code::SERVICE_UNAVAILABLE)?;
+        match active.remove(key) {
+            Some(ticket) if ticket.expires > Instant::now() && ticket.origin.as_ref() == origin => {
+                Ok(ticket.payload)
+            }
+            _ => Err(Code::UNAUTHORIZED),
+        }
+    }
+}
 
 // The hosted gateway has one replica. Keep abandoned challenges out of the
 // database and fail closed on restart. Replicas would need shared atomic take.
 pub(super) struct Provider {
     client_id: String,
     keys: JwksIdTokenVerifier,
-    challenges: Mutex<HashMap<String, (Instant, Option<HeaderValue>)>>,
+    challenges: Tickets<()>,
+    links: Tickets<PendingLink>,
+    link_attempt: RateLimitPolicy,
     issue: RateLimitPolicy,
     verify: RateLimitPolicy,
 }
@@ -40,36 +97,12 @@ impl Provider {
         Ok(Self {
             client_id: id.into(),
             keys: JwksIdTokenVerifier::google(id)?,
-            challenges: Mutex::default(),
+            challenges: Tickets::new(LIFETIME, 360),
+            links: Tickets::new(LINK_LIFETIME, 32),
+            link_attempt: RateLimitPolicy::new("google-link", 5, WINDOW)?,
             issue: RateLimitPolicy::new("google-challenge", 60, WINDOW)?,
             verify: RateLimitPolicy::new("google-login", 10, WINDOW)?,
         })
-    }
-
-    fn issue_nonce(&self, origin: Option<HeaderValue>) -> Result<String, Code> {
-        let mut active = self
-            .challenges
-            .lock()
-            .map_err(|_| Code::SERVICE_UNAVAILABLE)?;
-        let now = Instant::now();
-        active.retain(|_, (expiry, _)| *expiry > now);
-        if active.len() >= 360 {
-            return Err(Code::TOO_MANY_REQUESTS);
-        }
-        let nonce = format!("{}{}", Uuid::new_v4().simple(), Uuid::new_v4().simple());
-        active.insert(nonce.clone(), (now + LIFETIME, origin));
-        Ok(nonce)
-    }
-
-    fn take_nonce(&self, nonce: &str, origin: Option<HeaderValue>) -> Result<(), Code> {
-        let mut active = self
-            .challenges
-            .lock()
-            .map_err(|_| Code::SERVICE_UNAVAILABLE)?;
-        match active.remove(nonce) {
-            Some((expiry, issued_to)) if expiry > Instant::now() && origin == issued_to => Ok(()),
-            _ => Err(Code::UNAUTHORIZED),
-        }
     }
 }
 
@@ -92,20 +125,20 @@ pub(super) async fn challenge(
     let provider = h.google.as_ref().ok_or(Code::NOT_FOUND)?;
     let origin = headers.get(header::ORIGIN).cloned();
     authenticate_request(&h, &provider.issue, headers, body).await?;
-    let nonce = provider.issue_nonce(origin)?;
+    let nonce = provider.challenges.issue(origin, ())?;
     Ok(Json(json!({"client_id":provider.client_id,"nonce":nonce})))
 }
 
 pub(super) async fn session(
     State(h): State<Arc<Hosted>>,
-    Extension(db): Extension<Arc<tokio::sync::Mutex<storage::Db>>>,
+    Extension(db): Extension<Database>,
     headers: HeaderMap,
     body: Result<Json<Exchange>, JsonRejection>,
-) -> Result<Json<Value>, Code> {
+) -> Result<(Code, Json<Value>), Code> {
     let provider = h.google.as_ref().ok_or(Code::NOT_FOUND)?;
     let origin = headers.get(header::ORIGIN).cloned();
     let input = authenticate_request(&h, &provider.verify, headers, body).await?;
-    provider.take_nonce(&input.nonce, origin)?;
+    provider.challenges.take(&input.nonce, origin.as_ref())?;
     let claims = provider
         .keys
         .validate(&input.credential, Some(&input.nonce))
@@ -115,16 +148,67 @@ pub(super) async fn session(
             _ => Code::SERVICE_UNAVAILABLE,
         })?;
     let email = verified_email(&claims)?;
-    let mut user = identity(
+    exchange_verified(&h, &db, &claims.sub, &email, origin).await
+}
+
+async fn exchange_verified(
+    h: &Hosted,
+    db: &Database,
+    subject: &str,
+    email: &str,
+    origin: Option<HeaderValue>,
+) -> Result<(Code, Json<Value>), Code> {
+    let mut user = match identity(
         h.auth.context(),
-        &claims.sub,
-        &email,
+        subject,
+        email,
         h.registration.as_ref().map(|p| (&h.limiter, p)),
     )
-    .await?;
+    .await
+    {
+        Ok(user) => user,
+        Err(Code::CONFLICT) => return linking::offer(h, subject, email, origin).await,
+        Err(code) => return Err(code),
+    };
     h.membership
         .enroll_verified(db.lock().await.conn(), &mut user)
         .await?;
+    Ok((Code::OK, finish(h, user).await?))
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct Link {
+    link_token: String,
+    password: String,
+}
+
+pub(super) async fn link(
+    State(h): State<Arc<Hosted>>,
+    Extension(db): Extension<Database>,
+    headers: HeaderMap,
+    body: Result<Json<Link>, JsonRejection>,
+) -> Result<Json<Value>, Code> {
+    let provider = h.google.as_ref().ok_or(Code::NOT_FOUND)?;
+    let origin = headers.get(header::ORIGIN).cloned();
+    // Share the ordinary sign-in budget so linking cannot double password attempts.
+    let input = authenticate_request(&h, &h.policy, headers, body).await?;
+    let pending = provider.links.take(&input.link_token, origin.as_ref())?;
+    if !h
+        .limiter
+        .check(&provider.link_attempt, &pending.user_id)
+        .await
+        .map_err(unavailable)?
+        .allowed
+    {
+        return Err(Code::TOO_MANY_REQUESTS);
+    }
+    let user = linking::attach(&h, &db, pending, input.password).await?;
+    finish(&h, user).await
+}
+
+async fn finish(h: &Hosted, user: User) -> Result<Json<Value>, Code> {
+    let email = user.email.clone();
     let result = h
         .auth
         .complete_sign_in(user, true)
@@ -198,6 +282,14 @@ async fn identity(
         return serde_json::from_value(record).map_err(|_| Code::SERVICE_UNAVAILABLE);
     }
 
+    if db
+        .find_one("user", Query::new().eq("email", email))
+        .await
+        .map_err(unavailable)?
+        .is_some()
+    {
+        return Err(Code::CONFLICT);
+    }
     let (limiter, policy) = registration.ok_or(Code::FORBIDDEN)?;
     if !limiter
         .check(policy, "instance")
@@ -206,14 +298,6 @@ async fn identity(
         .allowed
     {
         return Err(Code::TOO_MANY_REQUESTS);
-    }
-    if db
-        .find_one("user", Query::new().eq("email", email))
-        .await
-        .map_err(unavailable)?
-        .is_some()
-    {
-        return Err(Code::CONFLICT);
     }
     let mut user = User {
         id: Uuid::new_v4().to_string(),
@@ -287,12 +371,18 @@ mod tests {
     async fn nonces_are_single_use_and_expire() {
         assert!(Provider::new("https://example.invalid").is_err());
         let g = Provider::new("123-test.apps.googleusercontent.com").unwrap();
-        let first = g.issue_nonce(None).unwrap();
-        g.take_nonce(&first, None).unwrap();
-        assert_eq!(g.take_nonce(&first, None), Err(Code::UNAUTHORIZED));
-        let expired = g.issue_nonce(None).unwrap();
-        g.challenges.lock().unwrap().get_mut(&expired).unwrap().0 = Instant::now();
-        assert_eq!(g.take_nonce(&expired, None), Err(Code::UNAUTHORIZED));
+        let first = g.challenges.issue(None, ()).unwrap();
+        g.challenges.take(&first, None).unwrap();
+        assert_eq!(g.challenges.take(&first, None), Err(Code::UNAUTHORIZED));
+        let expired = g.challenges.issue(None, ()).unwrap();
+        g.challenges
+            .active
+            .lock()
+            .unwrap()
+            .get_mut(&expired)
+            .unwrap()
+            .expires = Instant::now();
+        assert_eq!(g.challenges.take(&expired, None), Err(Code::UNAUTHORIZED));
     }
 
     #[test]
