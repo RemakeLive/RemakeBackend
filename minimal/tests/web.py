@@ -960,6 +960,20 @@ class HostedWeb(unittest.TestCase):
                            dict(plan="max")):
             cli("check", self.root, data=dict(self.cfg, membership=membership), ok=False)
 
+    def test_kick_routes_remain_disabled_without_operator_configuration(self):
+        path = "live/kick"
+        with running(dict(self.cfg, web_origins=[WEB]), self.root) as call:
+            call(None, "OPTIONS", path, 204, extra=browser())
+            call(None, "POST", path, 403, {"uniqueId": "host"}, extra=browser(EVIL))
+            call(None, "POST", path, 503, {"uniqueId": "host"}, extra=browser())
+            call(None, "GET", path + "/feed", 503)
+            call(None, "POST", path + "/webhook", 503, {})
+            call(None, "POST", path + "/authorize", 503, {}, extra=browser())
+            navigation = {"Sec-Fetch-Mode": "navigate", "Referer": "https://id.kick.com/"}
+            call(None, "GET", path + "/callback", 503, extra=navigation)
+            call(None, "GET", path + "/authorize", 403, extra=navigation)
+            call(None, "POST", path + "/finish", 403, {}, extra=navigation)
+
     def test_tiktok_requires_hosted_session_and_explicit_provider(self):
         path = "live/tiktok"
         data = dict(uniqueId="creator")

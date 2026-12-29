@@ -2407,6 +2407,503 @@
           }
         ]
       }
+    },
+    "/v1/live/kick/feed": {
+      "get": {
+        "operationId": "kickFeed",
+        "description": "Public directory. Discovery alone never grants access to alerts.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "channels"
+                  ],
+                  "properties": {
+                    "channels": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "uniqueId",
+                          "nickname",
+                          "viewerCount"
+                        ],
+                        "properties": {
+                          "uniqueId": {
+                            "type": "string",
+                            "pattern": "^[a-z0-9_-]{1,25}$"
+                          },
+                          "nickname": {
+                            "type": "string"
+                          },
+                          "viewerCount": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        }
+                      },
+                      "maxItems": 25
+                    }
+                  }
+                },
+                "example": {
+                  "channels": []
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "429": {
+            "description": "Sign-in throttled"
+          },
+          "502": {
+            "description": "Provider could not start a stream"
+          },
+          "503": {
+            "description": "Catalog or identity store unavailable"
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/live/kick": {
+      "post": {
+        "operationId": "kickLive",
+        "description": "NDJSON chat, follows and KICK gifts. Only approved guest rooms admit anonymous readers.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/x-ndjson": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "{\"type\":\"connected\",\"roomId\":\"kick:123\"}\n"
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "400": {
+            "description": "Malformed request or invalid revision query"
+          },
+          "408": {
+            "description": "Request body timed out"
+          },
+          "409": {
+            "description": "Revision, kind or destination conflict"
+          },
+          "413": {
+            "description": "Request body or resulting signed checkpoint too large"
+          },
+          "415": {
+            "description": "Expected JSON"
+          },
+          "422": {
+            "description": "Invalid document, ID or backup"
+          },
+          "429": {
+            "description": "Sign-in throttled"
+          },
+          "503": {
+            "description": "Catalog or identity store unavailable"
+          },
+          "403": {
+            "description": "No grant for this channel"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "uniqueId"
+                ],
+                "properties": {
+                  "uniqueId": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9_-]{1,25}$"
+                  }
+                }
+              },
+              "example": {
+                "uniqueId": "creator"
+              }
+            }
+          }
+        },
+        "security": [
+          {},
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/live/kick/authorize": {
+      "get": {
+        "operationId": "kickGrant",
+        "description": "Current ephemeral Kick authorization.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "uniqueId"
+                  ],
+                  "properties": {
+                    "uniqueId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                },
+                "example": {
+                  "uniqueId": null
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "503": {
+            "description": "Catalog or identity store unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "kickAuthorize",
+        "description": "Start a one-time OAuth PKCE challenge for this bearer session.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "url"
+                  ],
+                  "properties": {
+                    "url": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "url": "https://id.kick.com/oauth/authorize"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "400": {
+            "description": "Malformed request or invalid revision query"
+          },
+          "409": {
+            "description": "Revision, kind or destination conflict"
+          },
+          "429": {
+            "description": "Sign-in throttled"
+          },
+          "503": {
+            "description": "Catalog or identity store unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [],
+                "properties": {}
+              },
+              "example": {}
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "kickDisconnect",
+        "description": "Stop private deliveries and remove the authorization.",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Missing or invalid bearer token"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "503": {
+            "description": "Catalog or identity store unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/live/kick/finish": {
+      "post": {
+        "operationId": "kickFinish",
+        "description": "Complete the authorization with the same Studio session.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "uniqueId"
+                  ],
+                  "properties": {
+                    "uniqueId": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9_-]{1,25}$"
+                    }
+                  }
+                },
+                "example": {
+                  "uniqueId": "creator"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "400": {
+            "description": "Malformed request or invalid revision query"
+          },
+          "409": {
+            "description": "Revision, kind or destination conflict"
+          },
+          "429": {
+            "description": "Sign-in throttled"
+          },
+          "502": {
+            "description": "Provider could not start a stream"
+          },
+          "503": {
+            "description": "Catalog or identity store unavailable"
+          },
+          "403": {
+            "description": "Kick consent expired or invalid"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "code",
+                  "state"
+                ],
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "code": "example",
+                "state": "example"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/live/kick/callback": {
+      "get": {
+        "operationId": "kickCallback",
+        "description": "Browser return to the Studio opener. No credentials exchanged.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "503": {
+            "description": "Catalog or identity store unavailable"
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/live/kick/webhook": {
+      "post": {
+        "operationId": "kickWebhook",
+        "description": "Signed Kick delivery. The signature covers message ID, timestamp and original bytes.",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Missing or invalid bearer token"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "400": {
+            "description": "Malformed request or invalid revision query"
+          },
+          "413": {
+            "description": "Request body or resulting signed checkpoint too large"
+          },
+          "429": {
+            "description": "Sign-in throttled"
+          },
+          "502": {
+            "description": "Provider could not start a stream"
+          },
+          "503": {
+            "description": "Catalog or identity store unavailable"
+          },
+          "403": {
+            "description": "Unsupported or stale event"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        },
+        "security": [],
+        "parameters": [
+          {
+            "name": "Kick-Event-Message-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Kick-Event-Message-Timestamp",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Kick-Event-Subscription-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Kick-Event-Type",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Kick-Event-Version",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Kick-Event-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
     }
   },
   "components": {

@@ -225,6 +225,7 @@ pub struct Hosting {
     pub membership: Box<plan::Policy>,
     #[serde(default)]
     pub allow_tiktok_live: bool,
+    pub kick: Option<Box<kick::Settings>>,
     pub google_client_id: Option<String>,
     pub email: Option<Box<hosted::EmailConfig>>,
     #[serde(default, deserialize_with = "non_null_remote")]
@@ -369,6 +370,12 @@ pub async fn boundary(State(gate): State<Gate>, req: Request, next: Next) -> Res
             })
     });
     let browser = browser_request(headers);
+    // OAuth redirects are top-level navigations without an Origin header.
+    // Only the inert callback page may bypass browser API origin checks.
+    let kick_redirect = req.method() == axum::http::Method::GET
+        && req.uri().path() == "/v1/live/kick/callback"
+        && !headers.contains_key(header::AUTHORIZATION)
+        && !headers.contains_key(header::ORIGIN);
     let overlay = overlay_public(req.uri().path());
     let origin_ok = origin.as_deref().is_some_and(|value| {
         gate.web.allows(value)
@@ -390,6 +397,7 @@ pub async fn boundary(State(gate): State<Gate>, req: Request, next: Next) -> Res
             !gate.public && (k.as_str() == "forwarded" || k.as_str().starts_with("x-forwarded-"))
         })
         || (browser
+            && !kick_redirect
             && !overlay
             && (origin.is_none()
                 || !origin_ok

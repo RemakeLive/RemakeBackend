@@ -77,6 +77,7 @@ impl Drop for Reservation {
 pub struct Relay {
     limits: Arc<Mutex<Limits>>,
     searches: Arc<Mutex<Limits>>,
+    guests: Arc<Mutex<Limits>>,
     fixture: bool,
     #[cfg(feature = "tiktok-live")]
     enabled: bool,
@@ -93,6 +94,7 @@ impl Relay {
         Ok(Self {
             limits: Arc::default(),
             searches: Arc::default(),
+            guests: Arc::default(),
             fixture: web_dev && config.public_origin.is_none() && config.remote.is_none(),
             #[cfg(feature = "tiktok-live")]
             enabled: config.allow_tiktok_live,
@@ -177,6 +179,7 @@ impl Reservation {
 }
 
 enum Source {
+    Kick(Box<crate::kick::Connection>),
     Fixture,
     #[cfg(feature = "tiktok-live")]
     Provider(Box<provider::Connection>),
@@ -211,7 +214,7 @@ fn creator(input: &str, fixture: bool) -> Result<&str, Code> {
     }
 }
 
-async fn authenticated<T: DeserializeOwned>(
+pub(crate) async fn authenticated<T: DeserializeOwned>(
     host: &Hosted,
     request: Request,
 ) -> Result<(String, HeaderMap, T), Code> {
@@ -267,9 +270,39 @@ pub async fn connect(State(host): State<Arc<Hosted>>, request: Request) -> Resul
         .map_err(|_| Code::GATEWAY_TIMEOUT)??;
     // A slow bootstrap can outlive the session which started it.
     verify_session(&host, &headers, &permit.owner).await?;
+    respond(host, Some(headers), room, source, permit)
+}
+
+pub(crate) fn kick_stream(
+    host: Arc<Hosted>,
+    headers: Option<HeaderMap>,
+    owner: &str,
+    room: String,
+    connection: crate::kick::Connection,
+) -> Result<Response, Code> {
+    let permit = if headers.is_some() {
+        host.live.reserve(owner)?
+    } else {
+        Reservation::acquire(&host.live.guests, owner, MAX_STARTS, OWNER_STARTS)?
+    };
+    respond(
+        host,
+        headers,
+        room,
+        Source::Kick(Box::new(connection)),
+        permit,
+    )
+}
+
+fn respond(
+    host: Arc<Hosted>,
+    headers: Option<HeaderMap>,
+    room: String,
+    source: Source,
+    permit: Reservation,
+) -> Result<Response, Code> {
     let (tx, rx) = mpsc::channel(16);
-    send(&tx, json!({"type":"connected","roomId":room}))
-        .await
+    tx.try_send(format!("{}\n", json!({"type":"connected","roomId":room})))
         .map_err(|_| Code::INTERNAL_SERVER_ERROR)?;
     tokio::spawn(stream(host, headers, source, tx, permit));
     // Charge serialized UTF-8 bytes at the response boundary, including
@@ -307,7 +340,7 @@ fn session_failure(status: Code) -> &'static str {
     }
 }
 
-async fn send(tx: &Output, value: Value) -> Result<(), &'static str> {
+pub(crate) async fn send(tx: &Output, value: Value) -> Result<(), &'static str> {
     let mut line = value.to_string();
     if line.len() >= 8192 {
         return Err("oversize");
@@ -320,7 +353,7 @@ async fn send(tx: &Output, value: Value) -> Result<(), &'static str> {
 
 async fn stream(
     host: Arc<Hosted>,
-    headers: HeaderMap,
+    headers: Option<HeaderMap>,
     source: Source,
     tx: Output,
     permit: Reservation,
@@ -330,6 +363,7 @@ async fn stream(
     let read = async {
         match source {
             Source::Fixture => fixture(&tx).await,
+            Source::Kick(mut connection) => connection.read(&host, &tx).await,
             #[cfg(feature = "tiktok-live")]
             Source::Provider(connection) => connection.read(&tx).await,
         }
@@ -343,7 +377,7 @@ async fn stream(
             _ = tx.closed() => return,
             _ = time::sleep_until(deadline) => break "timeout",
             _ = checks.tick() => {
-                if let Err(status) = verify_session(&host, &headers, &permit.owner).await {
+                if let Some(headers) = headers.as_ref() && let Err(status) = verify_session(&host, headers, &permit.owner).await {
                     break session_failure(status);
                 }
                 if send(&tx, json!({"type":"ping"})).await.is_err() {
@@ -422,6 +456,7 @@ mod tests {
         let relay = Relay {
             limits: Arc::default(),
             searches: Arc::default(),
+            guests: Arc::default(),
             fixture: true,
             #[cfg(feature = "tiktok-live")]
             enabled: false,
@@ -442,6 +477,7 @@ mod tests {
         let relay = Relay {
             limits: Arc::default(),
             searches: Arc::default(),
+            guests: Arc::default(),
             fixture: true,
             #[cfg(feature = "tiktok-live")]
             enabled: false,
