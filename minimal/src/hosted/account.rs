@@ -295,3 +295,66 @@ async fn erase_rows(
     }
     Ok(())
 }
+
+#[tokio::test]
+async fn only_a_current_session_and_link_can_erase_and_stale_writes_cannot_restore_it() {
+    let (h, db, root) = test_host().await;
+    let result = h
+        .signup(Credentials {
+            email: "erase@example.invalid".into(),
+            password: uuid::Uuid::new_v4().to_string(),
+        })
+        .await
+        .unwrap();
+    let principal = AuthPrincipal {
+        user: result.user,
+        session: result.session,
+    };
+    let id = &principal.user.id;
+    let account = Account::bound(format!("u-{id}"), h.recovery());
+    let mut conn = db.lock().await;
+    conn.conn().execute(
+        "INSERT INTO account(id,user_id,provider_id,account_id) VALUES ('oauth:google:123',?1,'google','123')",
+        [id.as_str()]
+    ).await.unwrap();
+    let token = &result.session_token;
+    for (bearer, subject) in [(token.as_str(), "456"), ("stale", "123")] {
+        assert_eq!(
+            erase(
+                conn.conn(),
+                &principal,
+                bearer,
+                Proof::Google(subject.into())
+            )
+            .await,
+            Err(Code::CONFLICT)
+        );
+    }
+    erase(conn.conn(), &principal, token, Proof::Google("123".into()))
+        .await
+        .unwrap();
+    assert_eq!(
+        storage::update(&mut conn, &account, |_, _| Ok(())).await,
+        Err(Code::UNAUTHORIZED)
+    );
+    assert!(
+        h.auth
+            .complete_sign_in(principal.user.clone(), true)
+            .await
+            .is_err()
+    );
+    for table in ["session", "account"] {
+        assert!(
+            h.auth
+                .context()
+                .adapter
+                .find_many(table, Query::new().eq("user_id", id.as_str()))
+                .await
+                .unwrap()
+                .is_empty()
+        );
+    }
+    drop((conn, h));
+    drop(db);
+    std::fs::remove_dir_all(root).unwrap();
+}

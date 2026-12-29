@@ -321,3 +321,24 @@ async fn authenticate_request<T>(
     }
     Ok(input)
 }
+
+#[cfg(test)]
+async fn test_host() -> (Arc<Hosted>, Database, std::path::PathBuf) {
+    let root = std::env::temp_dir().join(format!("studio-hosted-{}", uuid::Uuid::new_v4()));
+    storage::init(&root, "test").await.unwrap();
+    let conn = storage::open(&root, Some("test"), true).await.unwrap();
+    let options: Hosting = serde_json::from_value(json!({
+        "mode":"hosted", "secret":"a".repeat(64), "recovery_key":"b".repeat(64),
+        "google_client_id":"123-test.apps.googleusercontent.com",
+        "membership":{"beta":{"start":1,"end":4102444800_u64}}
+    }))
+    .unwrap();
+    let h = Arc::new(
+        Hosted::open(&root, &conn, &options, "test", true, false)
+            .await
+            .unwrap(),
+    );
+    storage::finish(&conn, Some(storage::BASE)).await.unwrap();
+    let db = Arc::new(tokio::sync::Mutex::new(conn));
+    (h, db, root)
+}

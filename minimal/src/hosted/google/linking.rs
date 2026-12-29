@@ -208,22 +208,7 @@ mod tests {
 
     #[tokio::test]
     async fn verified_google_user_must_prove_password_and_keeps_existing_workspace() {
-        let root = std::env::temp_dir().join(format!("studio-link-{}", Uuid::new_v4()));
-        storage::init(&root, "test").await.unwrap();
-        let conn = storage::open(&root, Some("test"), true).await.unwrap();
-        let options: Hosting = serde_json::from_value(json!({
-            "mode":"hosted", "secret":"a".repeat(64), "recovery_key":"b".repeat(64),
-            "google_client_id":"123-test.apps.googleusercontent.com",
-            "membership":{"beta":{"start":1,"end":4102444800_u64}}
-        }))
-        .unwrap();
-        let h = Arc::new(
-            Hosted::open(&root, &conn, &options, "test", true, false)
-                .await
-                .unwrap(),
-        );
-        storage::finish(&conn, Some(3)).await.unwrap();
-        let db = Arc::new(tokio::sync::Mutex::new(conn));
+        let (h, db, root) = test_host().await;
         let password = Uuid::new_v4().to_string();
         let initial = h
             .signup(Credentials {
