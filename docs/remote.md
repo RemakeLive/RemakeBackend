@@ -65,11 +65,11 @@ PATH="$PWD/minimal/target/debug:$PATH" bash deploy/railway-web/check-turso.sh < 
 
 The wrapper sends the generated Railway profile by pipe to `status --remote`, then to `check --remote` only if the schema is current. It suppresses raw diagnostics. An invalid profile, mismatched instance, network error or pending migration stops the check. It never selects a directory. A pass confirms the checks supported by that binary. Exercise sign-in, document updates, owner isolation, overlay revocation and restart recovery with fictional data in an isolated staging service before considering cutover.
 
-### Existing accounts and future Google sign-in
+### Existing accounts and Google sign-in
 
 A volume-to-Turso migration still needs an identity-preserving transfer and a rehearsed rollback. Stop writes, keep a verified offline checkpoint of the original service and reconcile revisions before switching traffic. [Document backups](storage.md) omit accounts. Re-registering an email creates a different owner. Retain Better Auth UUIDs and recovery keys, and plan session revocation before restoring any checkpoint. Do not switch production storage based on this check alone.
 
-Google sign-in remains unconfigured. A future hosted integration should handle the [OpenID Connect flow](https://developers.google.com/identity/openid-connect/openid-connect) on the backend, validate the callback and ID token, and bind the verified issuer and subject to the existing Better Auth user. Require authenticated confirmation to link an existing account. Never merge accounts by email. The app should continue to use its revocable hosted session and stable owner ID. Keep database credentials and Google client secrets outside the browser and demo.
+Optional Google sign-in uses a short-lived, single-use challenge and binds the verified Google subject to its own Better Auth identity. An email collision does not link a password account. Preserve provider accounts and their original user IDs together during a transfer. Configure the public web client ID as described in the [Railway guide](../deploy/railway-web/README.md). Keep database credentials outside the browser and demo.
 
 ## Verification boundary
 
