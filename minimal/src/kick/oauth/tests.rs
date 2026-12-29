@@ -118,6 +118,12 @@ async fn vault_binds_grants_to_account_and_client_and_hides_credentials() {
     assert!(vault.load("u-other").await.unwrap().is_none());
     storage.set(&other_key, stored).await.unwrap();
     assert!(vault.load("u-other").await.is_err());
+    let oauth = OAuth::new(storage.clone(), "test-key", "client");
+    assert!(matches!(
+        oauth.revoke("u-other", None).await,
+        Err(Code::SERVICE_UNAVAILABLE)
+    ));
+    assert!(storage.get(&other_key).await.unwrap().is_some());
     let different = vault::Vault::new(storage, "test-key", "other-client");
     assert!(different.load("u-owner").await.is_err());
     vault.erase("u-owner").await.unwrap();

@@ -216,16 +216,18 @@ async fn connect(State(host): State<Arc<Hosted>>, request: Request) -> Result<Re
     if !slug(&channel) {
         return Err(Code::BAD_REQUEST);
     }
-    if headers.is_some() {
-        relay.oauth.restore(&relay.config, &owner).await?;
+    let guest = relay.guests.get(&channel);
+    if headers.is_some()
+        && let Err(code) = relay.oauth.restore(&relay.config, &owner).await
+        && guest.is_none()
+    {
+        return Err(code);
     }
     let private = relay.oauth.grant(&owner, &channel).await;
     let connection = Connection {
         events: relay.events.subscribe(),
         owner: private.as_ref().map(|_| owner.clone()),
-        grant: private
-            .or_else(|| relay.guests.get(&channel).cloned())
-            .ok_or(Code::FORBIDDEN)?,
+        grant: private.or_else(|| guest.cloned()).ok_or(Code::FORBIDDEN)?,
     };
     let room = format!("kick:{}", connection.grant.broadcaster);
     live::kick_stream(host, headers, &owner, room, connection)

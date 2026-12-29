@@ -489,7 +489,7 @@ impl OAuth {
         }
         let saved = match dormant {
             Some(token) => Some(token),
-            None => self.1.load(owner).await.ok().flatten(),
+            None => self.1.load(owner).await?,
         };
         self.1.erase(owner).await?;
         let Some(token) = saved else { return Ok(None) };
