@@ -94,7 +94,7 @@ impl Relay {
             if !slug(&g.channel)
                 || g.broadcaster == 0
                 || g.subscriptions.is_empty()
-                || g.subscriptions.len() > 3
+                || g.subscriptions.len() > webhook::EVENTS.len()
                 || g.subscriptions.iter().any(|(id, event)| {
                     !identifier(id) || !ids.insert(id) || !webhook::supported(event)
                 })
