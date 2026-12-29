@@ -275,7 +275,7 @@ pub(super) async fn request(
     body: Result<Json<RequestCode>, JsonRejection>,
 ) -> Result<Json<Value>, Code> {
     let (provider, principal) = unverified(&h, &headers).await?;
-    body.map_err(|e| e.status())?;
+    let Json(RequestCode {}) = body.map_err(|e| e.status())?;
     provider
         .issue(&h.limiter, &principal, origin(&headers)?)
         .await?;
