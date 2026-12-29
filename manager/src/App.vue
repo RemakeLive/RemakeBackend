@@ -34,6 +34,7 @@ const visibleLimit = ref(MAX_ENTRIES);
 const loading = ref(true);
 const problem = ref('');
 let generation = 0;
+let listing = false;
 
 const tabs = computed(() => domains.map(value => ({
   value, label: sections[value].label, icon: sections[value].icon,
@@ -64,6 +65,9 @@ function message(error: unknown): string {
 }
 
 async function load(domain: Domain, ticket: number) {
+  // Keep just the latest selection and one bridge request in flight.
+  if (listing) return;
+  listing = true;
   current.value = undefined;
   visibleLimit.value = MAX_ENTRIES;
   loading.value = true;
@@ -74,7 +78,9 @@ async function load(domain: Domain, ticket: number) {
   } catch (error) {
     if (ticket === generation) problem.value = message(error);
   } finally {
+    listing = false;
     if (ticket === generation) loading.value = false;
+    else void load(selected.value, generation);
   }
 }
 

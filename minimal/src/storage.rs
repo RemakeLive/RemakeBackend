@@ -73,6 +73,22 @@ pub struct Schema {
 }
 pub type Db = Drizzle<Schema>;
 pub const FILE: &str = "minimal-v4.sqlite3";
+pub const BASE: u32 = 3;
+pub const BOOTSTRAP: &str = include_str!("../migrations/003.sql");
+const STEPS: &[(u32, &str)] = &[
+    (4, include_str!("../migrations/004.sql")),
+    (5, include_str!("../migrations/005.sql")),
+    (6, include_str!("../migrations/006.sql")),
+];
+pub const TARGET: u32 = STEPS[STEPS.len() - 1].0;
+
+pub fn pending(version: u32) -> impl Iterator<Item = (u32, &'static str)> {
+    STEPS
+        .iter()
+        .copied()
+        .filter(move |(target, _)| *target > version)
+}
+
 // Keep this in sync with the snapshots CHECK in migration 003.
 const MAX_ENVELOPE_BYTES: usize = 256 * 1024;
 pub const ENGINE: &str = if cfg!(feature = "sqlite") {
@@ -120,7 +136,7 @@ pub fn version(root: &Path) -> ResultBox<u32> {
     let version = u32::from_be_bytes(header[60..64].try_into()?);
     if &header[..16] != b"SQLite format 3\0"
         || &header[68..] != b"MCLD"
-        || !matches!(version, 3..=6)
+        || !(BASE..=TARGET).contains(&version)
     {
         return Err("unknown database or schema".into());
     }
@@ -156,19 +172,68 @@ async fn connect(root: &Path, create: bool) -> ResultBox<Db> {
     Ok(Db::new(conn).0)
 }
 
-pub async fn init(root: &Path, binding: &str) -> ResultBox<()> {
-    fs::DirBuilder::new().mode(0o700).create(root)?;
+// Only reclaim the exact, empty database left by the old two-commit bootstrap.
+// No new setup is allowed in an existing directory with unrelated files.
+async fn recover(root: &Path, binding: &str) -> ResultBox<()> {
+    if version(root)? != BASE || fs::read_dir(root)?.count() != 1 {
+        return Err("store already exists".into());
+    }
+    let db = connect(root, false).await?;
+    let sql = "INSERT INTO instance(singleton,binding,engine)
+        SELECT 1, ?1, ?2
+        WHERE (SELECT count(*) FROM sqlite_schema WHERE sql IS NOT NULL)=3
+          AND (SELECT count(*) FROM sqlite_schema WHERE type='table'
+               AND name IN ('snapshots','deleted_revision','instance')
+               AND instr(?3,sql||';')>0)=3
+          AND NOT EXISTS(SELECT 1 FROM snapshots)
+          AND NOT EXISTS(SELECT 1 FROM deleted_revision)
+          AND NOT EXISTS(SELECT 1 FROM instance)";
+    if run!(db.conn().execute(sql, (binding, ENGINE, BOOTSTRAP)))? != 1 {
+        return Err("expected an empty interrupted store".into());
+    }
+    Ok(())
+}
+
+async fn bootstrap(root: &Path, binding: &str) -> ResultBox<()> {
     let db = connect(root, true).await?;
-    run!(
-        db.conn()
-            .execute_batch(include_str!("../migrations/003.sql"))
-    )?;
+    let ddl = BOOTSTRAP
+        .trim_end()
+        .strip_suffix("COMMIT;")
+        .ok_or("invalid bootstrap")?;
+    run!(db.conn().execute_batch(ddl))?;
     run!(
         db.insert(db.schema().instance)
             .values([InsertInstance::new(binding, ENGINE)])
             .execute()
     )?;
+    run!(db.conn().execute_batch("COMMIT;"))?;
     Ok(())
+}
+
+pub async fn init(root: &Path, binding: &str) -> ResultBox<()> {
+    if root.symlink_metadata().is_ok() {
+        return recover(root, binding).await;
+    }
+    // Publish the entire private directory only after the bound schema commits.
+    // An interrupted attempt never reserves the requested path.
+    let mut id = [0; 16];
+    ring::rand::SecureRandom::fill(&ring::rand::SystemRandom::new(), &mut id)
+        .map_err(|_| "randomness unavailable")?;
+    let stage = root.with_file_name(format!(".minimal-init-{}", hex::encode(id)));
+    fs::DirBuilder::new().mode(0o700).create(&stage)?;
+    let result = async {
+        bootstrap(&stage, binding).await?;
+        if root.symlink_metadata().is_ok() {
+            return Err("store appeared during setup".into());
+        }
+        fs::rename(&stage, root)?;
+        Ok(())
+    }
+    .await;
+    if result.is_err() {
+        let _ = fs::remove_dir_all(stage);
+    }
+    result
 }
 
 pub async fn open(root: &Path, binding: Option<&str>, migrate: bool) -> ResultBox<Db> {
@@ -179,7 +244,7 @@ pub async fn open(root: &Path, binding: Option<&str>, migrate: bool) -> ResultBo
     {
         return Err("instance mismatch".into());
     }
-    if version < 6 && !migrate {
+    if version < TARGET && !migrate {
         return Err("run migrate".into());
     }
     Ok(db)
@@ -187,23 +252,8 @@ pub async fn open(root: &Path, binding: Option<&str>, migrate: bool) -> ResultBo
 
 pub async fn finish(db: &Db, from_version: Option<u32>) -> ResultBox<()> {
     if let Some(version) = from_version {
-        if version <= 3 {
-            run!(
-                db.conn()
-                    .execute_batch(include_str!("../migrations/004.sql"))
-            )?;
-        }
-        if version <= 4 {
-            run!(
-                db.conn()
-                    .execute_batch(include_str!("../migrations/005.sql"))
-            )?;
-        }
-        if version <= 5 {
-            run!(
-                db.conn()
-                    .execute_batch(include_str!("../migrations/006.sql"))
-            )?;
+        for (_, sql) in pending(version) {
+            run!(db.conn().execute_batch(sql))?;
         }
     }
     for check in [
@@ -246,6 +296,30 @@ pub async fn read(db: &mut Db, account: &Account) -> Result<Option<Backup>, Code
     decode(rows, account)
 }
 
+// Authorization can predate a concurrent account deletion, even on another
+// replica. Check Better Auth ownership inside the same immediate transaction
+// as each document, token or event write. Private and automation stores have
+// no user table.
+#[cfg(feature = "hosted")]
+#[derive(SQLiteFromRow)]
+struct HostedOwner {
+    id: String,
+}
+
+macro_rules! guard_owner {
+    ($tx:ident, $account:ident) => {
+        #[cfg(feature = "hosted")]
+        if let Some(id) = $account.hosted_user_id() {
+            let current: Option<HostedOwner> = $tx
+                .get(drizzle::sql!("SELECT id FROM user WHERE id = {}", id))
+                .await?;
+            if !current.is_some_and(|user| user.id == id) {
+                return Ok(Err(Code::UNAUTHORIZED));
+            }
+        }
+    };
+}
+
 pub async fn update<T>(
     db: &mut Db,
     account: &Account,
@@ -258,6 +332,7 @@ pub async fn update<T>(
     } = *db.schema();
     let owner = account.owner.as_str();
     atomic!(db, tx, {
+        guard_owner!(tx, account);
         let rows = run!(tx.select(()).from(s).r#where(eq(s.owner, owner)).all())?;
         let mut snapshot = match decode(rows, account) {
             Ok(Some(b)) => b.snapshot,
@@ -357,27 +432,53 @@ fn token_row(row: SelectOverlayTokens) -> OverlayTokenRow {
 
 pub async fn insert_overlay_token(
     db: &mut Db,
-    owner: &str,
+    account: &Account,
     overlay_id: &str,
     scene: &str,
     id: &str,
     token_sha256: &str,
+    replaces: Option<&str>,
 ) -> Result<(), Code> {
+    let owner = account.owner.as_str();
     let table = db.schema().overlay_tokens;
-    run!(
-        db.insert(table)
-            .values([InsertOverlayTokens::new(
-                token_sha256,
-                id,
-                owner,
-                overlay_id,
-                scene,
-                0
-            )])
-            .execute()
-    )
-    .map_err(|_| Code::INTERNAL_SERVER_ERROR)?;
-    Ok(())
+    atomic!(db, tx, {
+        guard_owner!(tx, account);
+        if let Some(previous) = replaces {
+            // A concurrent rotation or revocation can win after the scene lookup.
+            let changed = run!(
+                tx.update(table)
+                    .set(UpdateOverlayTokens::default().with_revoked(1))
+                    .r#where(and(
+                        and(eq(table.owner, owner), eq(table.overlay_id, overlay_id)),
+                        and(eq(table.id, previous), eq(table.revoked, 0)),
+                    ))
+                    .execute()
+            )?;
+            if changed == 0 {
+                return Ok(Err(Code::NOT_FOUND));
+            }
+        }
+        let inserted = run!(
+            tx.insert(table)
+                .values([InsertOverlayTokens::new(
+                    token_sha256,
+                    id,
+                    owner,
+                    overlay_id,
+                    scene,
+                    0
+                )])
+                .execute()
+        )?;
+        if inserted != 1 {
+            // An ignored insert must roll back any preceding revocation too.
+            return Err(drizzle::error::DrizzleError::TransactionError(
+                "overlay token was not inserted".into(),
+            ));
+        }
+        Ok(Ok(()))
+    })
+    .map_err(|_| Code::INTERNAL_SERVER_ERROR)?
 }
 
 pub async fn list_overlay_tokens(
@@ -463,15 +564,17 @@ struct RawOverlayEvent {
 
 pub async fn append_overlay_event(
     db: &mut Db,
-    owner: &str,
+    account: &Account,
     overlay_id: &str,
     kind: &str,
     payload: &str,
     history_limit: i32,
 ) -> Result<(), Code> {
+    let owner = account.owner.as_str();
     let table = db.schema().overlay_events;
     let route = || and(eq(table.owner, owner), eq(table.overlay_id, overlay_id));
     atomic!(db, tx, {
+        guard_owner!(tx, account);
         run!(
             tx.insert(table)
                 .values([InsertOverlayEvents::new(owner, overlay_id, kind, payload)])
@@ -493,9 +596,9 @@ pub async fn append_overlay_event(
                     .execute()
             )?;
         }
-        Ok(())
+        Ok(Ok(()))
     })
-    .map_err(|_| Code::INTERNAL_SERVER_ERROR)
+    .map_err(|_| Code::INTERNAL_SERVER_ERROR)?
 }
 
 // A left join distinguishes an active token with an empty batch from a

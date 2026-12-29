@@ -249,7 +249,7 @@ paths = {
         ),
         "post": op(
             "issueOverlayToken",
-            "Issue a read-only overlay token for OBS Browser Source URLs. An optional scene must exist in the overlay.",
+            "Issue a read-only OBS browser source token. Send {} to use the first scene or name an existing scene.",
             result=(
                 ref("IssuedOverlayToken"),
                 dict(
@@ -283,7 +283,7 @@ paths = {
         ],
         "post": op(
             "rotateOverlayToken",
-            "Revoke the current overlay token and issue a replacement. Existing streams using the old token close on their next poll.",
+            "Replace the overlay token atomically. A failed insertion keeps the original link active. On success, existing streams using the old token close on their next poll.",
             result=(
                 ref("IssuedOverlayToken"),
                 dict(
@@ -332,7 +332,7 @@ paths = {
         ],
         "post": op(
             "publishOverlayEvent",
-            "Publish a test or alert with an optional signal name for that overlay. Servers sharing the database retain the latest 128 events per owner and overlay, or 512 for hosted Pro.",
+            "Publish a test or alert with optional text and signal. Omitted text displays Test for a test and an empty string for an alert. Servers sharing the database retain the latest 128 events per owner and overlay, or 512 for hosted Pro.",
             204,
             body=(ref("OverlayEvent"), dict(kind="test", text="Test")),
             errors=[400, 404, 413, 415, 422, 429],
@@ -416,21 +416,17 @@ defs["LiveRelay"] = obj(
         transport=string, player=string, document=string, events=string
     ),
 )
-defs["OverlayTokenRequest"] = obj(scene=string)
-defs["IssuedOverlayToken"] = obj(
-    id=string,
-    token=string,
-    overlay_id=string,
-    scene=string,
-    player_path=string,
-    document_path=string,
-    events_path=string,
-)
-defs["OverlayTokenInfo"] = obj(
-    id=string, overlay_id=string, scene=string, revoked={"type": "boolean"}
-)
-defs["OverlayEvent"] = obj(kind=string, text=string)
-defs["OverlayEvent"]["properties"]["signal"] = {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,63}$"}
+# The Rust DTOs accept {} for issuance and a kind-only event for publication.
+token_request = defs["OverlayTokenRequest"]
+event_request = defs["OverlayEvent"]
+assert not token_request.get("required")
+assert token_request["properties"]["scene"]["default"] == ""
+assert event_request["required"] == ["kind"]
+assert event_request["properties"]["text"]["default"] == ""
+assert event_request["properties"]["text"]["maxLength"] == 512
+assert set(event_request["properties"]["kind"]["enum"]) == {"test", "alert"}
+assert "pattern" in event_request["properties"]["signal"]
+assert not token_request["additionalProperties"] and not event_request["additionalProperties"]
 defs["Session"] = obj(
     owner=defs["Snapshot"]["properties"]["owner"], expires_at={"type": "integer"}
 )
@@ -520,7 +516,14 @@ defs["GoogleSignedIn"] = obj(**defs["SignedIn"]["properties"], email=string)
 defs["EmailCode"] = obj(code=dict(type="string", pattern="^[0-9]{8}$", writeOnly=True))
 defs["EmailCodeSent"] = obj(expires_in=dict(type="integer", const=600), retry_after=dict(type="integer", const=60))
 defs["EmailVerified"] = obj(email=string, verified=dict(type="boolean", const=True), enabled=dict(type="boolean", const=True))
+delete_confirmation = dict(type="string", const="DELETE")
+defs["DeleteAccount"] = dict(oneOf=[
+    obj(confirm=delete_confirmation, password=dict(type="string", writeOnly=True)),
+    obj(confirm=delete_confirmation, **defs["GoogleCredential"]["properties"]),
+])
 defs["HostedPlan"] = obj(
+    has_password=dict(type="boolean"),
+    google_linked=dict(type="boolean"),
     owner=string,
     email=string,
     email_verified=dict(type="boolean"),
@@ -584,6 +587,7 @@ paths["/v1/plan"] = {"get": op(
     "Hosted only. Read the current plan and overlay history limits for the authenticated owner. "
     "Expiry is a Unix timestamp in seconds for a Pro grant and null for Free.",
     result=(ref("HostedPlan"), dict(
+        has_password=True, google_linked=False,
         owner=session["owner"], email="demo@example.invalid", email_verified=True,
         email_verification_enabled=True, beta_available=False,
         plan="pro", source="beta", expires_at=2000000000,
@@ -616,6 +620,31 @@ for kind in ("request", "confirm"):
     endpoint["responses"]["409"]["description"] = "Address changed or already verified"
     endpoint["responses"]["422"]["description"] = "Unexpected or missing fields"
     endpoint["responses"]["429"]["description"] = "Delivery or code attempt limit reached"
+paths["/v1/account/delete/challenge"] = {"post": op(
+    "deleteAccountChallenge",
+    "Hosted only. Request a single-use Google challenge for account deletion. "
+    "Use the returned nonce within two minutes in the same session and origin.",
+    body=(obj(), {}),
+    result=(ref("GoogleChallenge"), dict(client_id="123-demo.apps.googleusercontent.com", nonce="0"*64)),
+    errors=verification_errors,
+)}
+paths["/v1/account/delete"] = {"post": op(
+    "deleteAccount",
+    "Hosted only. Permanently erase the signed-in account and its workspace. "
+    "Confirm with DELETE and supply either the current password or a fresh Google credential "
+    "for the linked identity using a deletion challenge.",
+    status=204,
+    body=(ref("DeleteAccount"), dict(confirm="DELETE", password="example-only")),
+    errors=verification_errors,
+)}
+for path in ("/v1/account/delete", "/v1/account/delete/challenge"):
+    endpoint = paths[path]["post"]
+    endpoint["security"] = [{"bearer": []}]
+    endpoint["responses"]["400"]["description"] = "Invalid confirmation or malformed request"
+    endpoint["responses"]["404"]["description"] = "Google sign-in disabled"
+    endpoint["responses"]["409"]["description"] = "Account, credential or session changed"
+    endpoint["responses"]["422"]["description"] = "Unexpected or missing fields or mixed proofs"
+    endpoint["responses"]["429"]["description"] = "Challenge or verification attempt limit reached"
 for path, operations in paths.items():
     for method, operation in operations.items():
         if method != "parameters":
@@ -632,11 +661,16 @@ paths["/v1/google/session"]["post"]["responses"]["403"]["description"] = (
     "Registration disabled for new identities, additional verification required or origin rejected"
 )
 
+for path in ("/v1/account/delete", "/v1/account/delete/challenge"):
+    paths[path]["post"]["responses"]["403"]["description"] = (
+        "Origin, host or proxy rejected, proof failed or requested sign-in method unavailable"
+    )
+
 spec = dict(
     openapi="3.1.0",
     info=dict(
         title="Remake minimal local API",
-        version="1.6.0",
+        version="1.7.0",
         description="Native clients omit browser headers. Allowlisted web origins may send Origin, Referer, cookies and Fetch metadata. Private local mode requires no credentials and rejects Authorization. Automation requires a 64-hex bearer. Hosted requires the opaque session bearer. /v1/session exists only in hosted mode. Overlay player and read-only overlay tokens are documented separately. Treat errors as status only. No secrets in documents. Text excludes NUL. Notes and task titles require non-whitespace. Versions use SemVer. Integers must use integer JSON syntax. IDs must be unique per owner.",
     ),
     security=[{"bearer": []}, {}],

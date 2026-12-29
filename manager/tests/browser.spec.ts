@@ -91,6 +91,20 @@ test('runs the bundle inside an isolated iframe and dismisses only after child c
     const frame = page.frameLocator('iframe[title="Manager"]');
     expect(await frame.locator('body').evaluate(() => isSecureContext || typeof crypto.randomUUID !== 'undefined')).toBe(false);
     await expect(frame.getByText('Welcome a viewer')).toBeVisible();
+    const host = page.locator('iframe[title="Manager"]');
+    await host.evaluate(el => el.setAttribute('data-hold', 'true'));
+    await frame.getByRole('tab', { name: 'Profiles' }).click();
+    await expect(host).toHaveAttribute('data-requests', 'profiles ');
+    for (const name of ['Conditions', 'Profiles', 'Plugins', 'Actions', 'Conditions']) {
+      await frame.getByRole('tab', { name, exact: true }).click();
+    }
+    await host.evaluate(el => {
+      el.removeAttribute('data-hold');
+      el.dispatchEvent(new Event('release-list'));
+    });
+    await expect(frame.getByText('Chat command')).toBeVisible();
+    await expect(host).toHaveAttribute('data-requests', 'profiles ');
+    await expect(frame.getByText('Live starter')).toHaveCount(0);
     await frame.getByRole('tab', { name: 'Plugins' }).click();
     await expect(frame.getByText('Stream clock')).toBeVisible();
     await expect(frame.getByRole('button', { name: 'Edit documents' })).toHaveCount(0);

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Remake minimal local API",
-    "version": "1.6.0",
+    "version": "1.7.0",
     "description": "Native clients omit browser headers. Allowlisted web origins may send Origin, Referer, cookies and Fetch metadata. Private local mode requires no credentials and rejects Authorization. Automation requires a 64-hex bearer. Hosted requires the opaque session bearer. /v1/session exists only in hosted mode. Overlay player and read-only overlay tokens are documented separately. Treat errors as status only. No secrets in documents. Text excludes NUL. Notes and task titles require non-whitespace. Versions use SemVer. Integers must use integer JSON syntax. IDs must be unique per owner."
   },
   "security": [
@@ -839,7 +839,7 @@
       },
       "post": {
         "operationId": "issueOverlayToken",
-        "description": "Issue a read-only overlay token for OBS Browser Source URLs. An optional scene must exist in the overlay.",
+        "description": "Issue a read-only OBS browser source token. Send {} to use the first scene or name an existing scene.",
         "responses": {
           "200": {
             "description": "Success",
@@ -925,7 +925,7 @@
       ],
       "post": {
         "operationId": "rotateOverlayToken",
-        "description": "Revoke the current overlay token and issue a replacement. Existing streams using the old token close on their next poll.",
+        "description": "Replace the overlay token atomically. A failed insertion keeps the original link active. On success, existing streams using the old token close on their next poll.",
         "responses": {
           "200": {
             "description": "Success",
@@ -1029,7 +1029,7 @@
       ],
       "post": {
         "operationId": "publishOverlayEvent",
-        "description": "Publish a test or alert with an optional signal name for that overlay. Servers sharing the database retain the latest 128 events per owner and overlay, or 512 for hosted Pro.",
+        "description": "Publish a test or alert with optional text and signal. Omitted text displays Test for a test and an empty string for an alert. Servers sharing the database retain the latest 128 events per owner and overlay, or 512 for hosted Pro.",
         "responses": {
           "204": {
             "description": "Success"
@@ -1826,6 +1826,8 @@
                   "$ref": "#/components/schemas/HostedPlan"
                 },
                 "example": {
+                  "has_password": true,
+                  "google_linked": false,
                   "owner": "u-00000000-0000-4000-8000-000000000001",
                   "email": "demo@example.invalid",
                   "email_verified": true,
@@ -1999,6 +2001,143 @@
               },
               "example": {
                 "code": "01234567"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/account/delete/challenge": {
+      "post": {
+        "operationId": "deleteAccountChallenge",
+        "description": "Hosted only. Request a single-use Google challenge for account deletion. Use the returned nonce within two minutes in the same session and origin.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoogleChallenge"
+                },
+                "example": {
+                  "client_id": "123-demo.apps.googleusercontent.com",
+                  "nonce": "0000000000000000000000000000000000000000000000000000000000000000"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "400": {
+            "description": "Invalid confirmation or malformed request"
+          },
+          "404": {
+            "description": "Google sign-in disabled"
+          },
+          "409": {
+            "description": "Account, credential or session changed"
+          },
+          "413": {
+            "description": "Request body or resulting signed checkpoint too large"
+          },
+          "415": {
+            "description": "Expected JSON"
+          },
+          "422": {
+            "description": "Unexpected or missing fields or mixed proofs"
+          },
+          "429": {
+            "description": "Challenge or verification attempt limit reached"
+          },
+          "503": {
+            "description": "Catalog or identity store unavailable"
+          },
+          "403": {
+            "description": "Origin, host or proxy rejected, proof failed or requested sign-in method unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [],
+                "properties": {}
+              },
+              "example": {}
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/account/delete": {
+      "post": {
+        "operationId": "deleteAccount",
+        "description": "Hosted only. Permanently erase the signed-in account and its workspace. Confirm with DELETE and supply either the current password or a fresh Google credential for the linked identity using a deletion challenge.",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Missing or invalid bearer token"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "400": {
+            "description": "Invalid confirmation or malformed request"
+          },
+          "404": {
+            "description": "Google sign-in disabled"
+          },
+          "409": {
+            "description": "Account, credential or session changed"
+          },
+          "413": {
+            "description": "Request body or resulting signed checkpoint too large"
+          },
+          "415": {
+            "description": "Expected JSON"
+          },
+          "422": {
+            "description": "Unexpected or missing fields or mixed proofs"
+          },
+          "429": {
+            "description": "Challenge or verification attempt limit reached"
+          },
+          "503": {
+            "description": "Catalog or identity store unavailable"
+          },
+          "403": {
+            "description": "Origin, host or proxy rejected, proof failed or requested sign-in method unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteAccount"
+              },
+              "example": {
+                "confirm": "DELETE",
+                "password": "example-only"
               }
             }
           }
@@ -2832,6 +2971,117 @@
         "title": "Listing",
         "type": "object"
       },
+      "IssuedOverlayToken": {
+        "additionalProperties": false,
+        "properties": {
+          "document_path": {
+            "type": "string"
+          },
+          "events_path": {
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "overlay_id": {
+            "pattern": "^[a-z][a-z0-9-]{0,63}$",
+            "type": "string"
+          },
+          "player_path": {
+            "type": "string"
+          },
+          "scene": {
+            "pattern": "^([a-z][a-z0-9-]{0,63})?$",
+            "type": "string"
+          },
+          "token": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "token",
+          "overlay_id",
+          "scene",
+          "player_path",
+          "document_path",
+          "events_path"
+        ],
+        "title": "IssuedOverlayToken",
+        "type": "object"
+      },
+      "OverlayEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "test",
+              "alert"
+            ],
+            "type": "string"
+          },
+          "signal": {
+            "pattern": "^[a-z][a-z0-9-]{0,63}$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "text": {
+            "default": "",
+            "maxLength": 512,
+            "pattern": "^[^\\u0000]*$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "OverlayEvent",
+        "type": "object"
+      },
+      "OverlayTokenInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "overlay_id": {
+            "pattern": "^[a-z][a-z0-9-]{0,63}$",
+            "type": "string"
+          },
+          "revoked": {
+            "type": "boolean"
+          },
+          "scene": {
+            "pattern": "^([a-z][a-z0-9-]{0,63})?$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "overlay_id",
+          "scene",
+          "revoked"
+        ],
+        "title": "OverlayTokenInfo",
+        "type": "object"
+      },
+      "OverlayTokenRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "scene": {
+            "default": "",
+            "pattern": "^([a-z][a-z0-9-]{0,63})?$",
+            "type": "string"
+          }
+        },
+        "title": "OverlayTokenRequest",
+        "type": "object"
+      },
       "Restore": {
         "additionalProperties": false,
         "properties": {
@@ -3001,98 +3251,6 @@
                 "type": "string"
               }
             }
-          }
-        }
-      },
-      "OverlayTokenRequest": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "scene"
-        ],
-        "properties": {
-          "scene": {
-            "type": "string"
-          }
-        }
-      },
-      "IssuedOverlayToken": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "id",
-          "token",
-          "overlay_id",
-          "scene",
-          "player_path",
-          "document_path",
-          "events_path"
-        ],
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "token": {
-            "type": "string"
-          },
-          "overlay_id": {
-            "type": "string"
-          },
-          "scene": {
-            "type": "string"
-          },
-          "player_path": {
-            "type": "string"
-          },
-          "document_path": {
-            "type": "string"
-          },
-          "events_path": {
-            "type": "string"
-          }
-        }
-      },
-      "OverlayTokenInfo": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "id",
-          "overlay_id",
-          "scene",
-          "revoked"
-        ],
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "overlay_id": {
-            "type": "string"
-          },
-          "scene": {
-            "type": "string"
-          },
-          "revoked": {
-            "type": "boolean"
-          }
-        }
-      },
-      "OverlayEvent": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "kind",
-          "text"
-        ],
-        "properties": {
-          "kind": {
-            "type": "string"
-          },
-          "text": {
-            "type": "string"
-          },
-          "signal": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9-]{0,63}$"
           }
         }
       },
@@ -3325,10 +3483,57 @@
           }
         }
       },
+      "DeleteAccount": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "confirm",
+              "password"
+            ],
+            "properties": {
+              "confirm": {
+                "type": "string",
+                "const": "DELETE"
+              },
+              "password": {
+                "type": "string",
+                "writeOnly": true
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "confirm",
+              "credential",
+              "nonce"
+            ],
+            "properties": {
+              "confirm": {
+                "type": "string",
+                "const": "DELETE"
+              },
+              "credential": {
+                "type": "string",
+                "writeOnly": true
+              },
+              "nonce": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          }
+        ]
+      },
       "HostedPlan": {
         "type": "object",
         "additionalProperties": false,
         "required": [
+          "has_password",
+          "google_linked",
           "owner",
           "email",
           "email_verified",
@@ -3340,6 +3545,12 @@
           "overlay_history_limits"
         ],
         "properties": {
+          "has_password": {
+            "type": "boolean"
+          },
+          "google_linked": {
+            "type": "boolean"
+          },
           "owner": {
             "type": "string"
           },

@@ -1467,6 +1467,121 @@
     ],
     "title": "Document"
   },
+  "issued_overlay_token": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "document_path": {
+        "type": "string"
+      },
+      "events_path": {
+        "type": "string"
+      },
+      "id": {
+        "pattern": "^[a-f0-9]{64}$",
+        "type": "string"
+      },
+      "overlay_id": {
+        "pattern": "^[a-z][a-z0-9-]{0,63}$",
+        "type": "string"
+      },
+      "player_path": {
+        "type": "string"
+      },
+      "scene": {
+        "pattern": "^([a-z][a-z0-9-]{0,63})?$",
+        "type": "string"
+      },
+      "token": {
+        "pattern": "^[a-f0-9]{64}$",
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "token",
+      "overlay_id",
+      "scene",
+      "player_path",
+      "document_path",
+      "events_path"
+    ],
+    "title": "IssuedOverlayToken",
+    "type": "object"
+  },
+  "overlay_event": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "kind": {
+        "enum": [
+          "test",
+          "alert"
+        ],
+        "type": "string"
+      },
+      "signal": {
+        "pattern": "^[a-z][a-z0-9-]{0,63}$",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "text": {
+        "default": "",
+        "maxLength": 512,
+        "pattern": "^[^\\u0000]*$",
+        "type": "string"
+      }
+    },
+    "required": [
+      "kind"
+    ],
+    "title": "OverlayEvent",
+    "type": "object"
+  },
+  "overlay_token_info": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "pattern": "^[a-f0-9]{64}$",
+        "type": "string"
+      },
+      "overlay_id": {
+        "pattern": "^[a-z][a-z0-9-]{0,63}$",
+        "type": "string"
+      },
+      "revoked": {
+        "type": "boolean"
+      },
+      "scene": {
+        "pattern": "^([a-z][a-z0-9-]{0,63})?$",
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "overlay_id",
+      "scene",
+      "revoked"
+    ],
+    "title": "OverlayTokenInfo",
+    "type": "object"
+  },
+  "overlay_token_request": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "scene": {
+        "default": "",
+        "pattern": "^([a-z][a-z0-9-]{0,63})?$",
+        "type": "string"
+      }
+    },
+    "title": "OverlayTokenRequest",
+    "type": "object"
+  },
   "record": {
     "$defs": {
       "Action": {

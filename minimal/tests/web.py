@@ -220,6 +220,62 @@ class LocalWeb(unittest.TestCase):
             call(None, "GET", "documents", 200, extra=browser("http://localhost:5173"))
             call(None, "GET", "documents", 403, extra=browser(EVIL))
 
+    def test_rotation_rolls_back_if_replacement_fails_or_old_link_is_inactive(self):
+        tokens = "overlays/reveal/tokens"
+        with running(self.cfg, self.root) as call:
+            call(None, "PUT", "documents/reveal", 200, write(overlay()))
+            issued = call(None, "POST", tokens, 200, {"scene": "live"})
+            rotate = f"{tokens}/{issued['id']}/rotate"
+            active = call(None, "GET", tokens, 200)
+            call(None, "GET", issued["document_path"], 200)
+
+            # Force a statement error, an ignored insert, and a zero-row revocation.
+            for trigger, status in [
+                ("BEFORE INSERT ON overlay_tokens BEGIN SELECT RAISE(ABORT,'fixture'); END", 500),
+                ("BEFORE INSERT ON overlay_tokens BEGIN SELECT RAISE(IGNORE); END", 500),
+                ("BEFORE UPDATE ON overlay_tokens BEGIN SELECT RAISE(IGNORE); END", 404),
+            ]:
+                with self.subTest(trigger=trigger):
+                    with sqlite3.connect(self.root / "minimal-v4.sqlite3") as db:
+                        db.execute("CREATE TRIGGER rotation_failure " + trigger)
+                    try:
+                        call(None, "POST", rotate, status)
+                        call(None, "GET", issued["document_path"], 200)
+                        self.assertEqual(call(None, "GET", tokens, 200), active)
+                    finally:
+                        with sqlite3.connect(self.root / "minimal-v4.sqlite3") as db:
+                            db.execute("DROP TRIGGER rotation_failure")
+
+            new = call(None, "POST", rotate, 200)
+            self.assertEqual((new["scene"], new["overlay_id"]), ("live", "reveal"))
+            call(None, "GET", issued["document_path"], 401)
+            call(None, "GET", new["document_path"], 200)
+            call(None, "POST", rotate, 404)
+            rows = call(None, "GET", tokens, 200)
+            self.assertEqual({row["id"]: row["revoked"] for row in rows},
+                             {issued["id"]: True, new["id"]: False})
+
+    def test_overlay_defaults_apply_only_to_omitted_fields(self):
+        with running(self.cfg, self.root) as call:
+            call(None, "PUT", "documents/reveal", 200, write(overlay()))
+            tokens = "overlays/reveal/tokens"
+            for invalid in ({"scene": None}, {"scene": "bad scene"}, {"unknown": True}):
+                call(None, "POST", tokens, 422, invalid)
+            call(None, "POST", tokens, 400, b"{")
+            self.assertEqual(call(None, "GET", tokens, 200), [])
+            issued = call(None, "POST", tokens, 200, {})
+            self.assertEqual(issued["scene"], "")
+            events = "overlays/reveal/events"
+            for invalid in ({}, {"kind": "future"}, {"kind": "alert", "text": None},
+                            {"kind": "alert", "text": "\0"}, {"kind": "test", "text": "a" * 513}):
+                call(None, "POST", events, 422, invalid)
+            call(None, "POST", events, 204, {"kind": "alert"})
+            call(None, "POST", events, 204, {"kind": "test"})
+            with event_stream(call, issued) as stream:
+                self.assertEqual(next_event(stream)[1], "hello")
+                self.assertEqual(next_event(stream)[2]["text"], "")
+                self.assertEqual(next_event(stream)[2]["text"], "Test")
+
     def test_overlay_relay_token_reconnect_and_revocation(self):
         cfg = dict(self.cfg, web_origins=[WEB])
         with running(cfg, self.root) as call:
@@ -629,6 +685,85 @@ class HostedWeb(unittest.TestCase):
         self.user = dict(email="web@example.invalid", password=secrets.token_hex(24))
         cli("user-add", self.root, data=dict(config=self.cfg, credentials=self.user))
 
+    def test_delete_requires_password_and_erases_only_the_authenticated_workspace(self):
+        cfg = dict(self.cfg, web_origins=[WEB], allow_registration=True)
+        delete = "account/delete"
+        proof = dict(confirm="DELETE", password=self.user["password"])
+        with running(cfg, self.root) as call:
+            session = call(None, "POST", "session", 200, self.user)
+            token = session["token"]
+            second = call(None, "POST", "session", 200, self.user)["token"]
+            friend = call(None, "POST", "register", 200,
+                          dict(self.user, email="friend@example.invalid"))
+            call(friend["token"], "PUT", "documents/reveal", 200, write(overlay()))
+            call(token, "PUT", "documents/temporary", 200, write(overlay()))
+            call(token, "DELETE", "documents/temporary?expected_revision=1", 204)
+            call(token, "PUT", "documents/reveal", 200, write(overlay()))
+            issued = call(token, "POST", "overlays/reveal/tokens", 200, {})
+            call(token, "POST", "overlays/reveal/events", 204, {"kind": "test", "text": "Private"})
+            call(None, "GET", issued["document_path"], 200)
+            call(None, "POST", delete, 401, proof)
+            call(token, "POST", delete, 403, proof, extra=browser(EVIL))
+            call(token, "POST", delete, 422, dict(proof, owner=friend["owner"]))
+            call(token, "POST", delete, 422, dict(proof, credential="unused", nonce="unused"))
+            call(token, "POST", delete, 400, dict(proof, confirm="cancel"))
+            call(token, "POST", delete, 403, dict(proof, password="wrong-password"))
+            call(token, "GET", "documents/reveal", 200)
+            call(token, "POST", delete, 204, proof, extra=browser())
+            call(token, "GET", "session", 401)
+            call(second, "GET", "session", 401)
+            call(None, "GET", issued["document_path"], 401)
+            call(None, "POST", "session", 401, self.user)
+            call(friend["token"], "GET", "documents/reveal", 200)
+        with sqlite3.connect(self.root / "minimal-v4.sqlite3") as db:
+            uid = session["owner"].removeprefix("u-")
+            for table in ["snapshots", "deleted_revision", "overlay_tokens", "overlay_events"]:
+                self.assertIsNone(db.execute(f"SELECT 1 FROM {table} WHERE owner=?",
+                                             (session["owner"],)).fetchone())
+            for table in ["account", "session"]:
+                self.assertIsNone(db.execute(f"SELECT 1 FROM {table} WHERE user_id=?", (uid,)).fetchone())
+            self.assertIsNone(db.execute("SELECT 1 FROM user WHERE id=?", (uid,)).fetchone())
+            suffix = hashlib.sha256(uid.encode()).hexdigest()
+            self.assertIsNone(db.execute("SELECT 1 FROM _better_auth_kv WHERE storage_key LIKE ?",
+                                         ("%:" + suffix,)).fetchone())
+
+    def test_delete_failure_rolls_back_identity_sessions_and_workspace(self):
+        with running(self.cfg, self.root) as call:
+            token = call(None, "POST", "session", 200, self.user)["token"]
+            call(token, "PUT", "documents/reveal", 200, write(overlay()))
+            issued = call(token, "POST", "overlays/reveal/tokens", 200, {})
+        with sqlite3.connect(self.root / "minimal-v4.sqlite3") as db:
+            db.execute("CREATE TRIGGER abort_delete BEFORE DELETE ON snapshots "
+                       "BEGIN SELECT RAISE(ABORT,'fixture'); END")
+        with running(self.cfg, self.root) as call:
+            call(token, "POST", "account/delete", 503,
+                 dict(confirm="DELETE", password=self.user["password"]))
+            call(token, "GET", "documents/reveal", 200)
+            call(None, "GET", issued["document_path"], 200)
+            call(None, "POST", "session", 200, self.user)
+
+    def test_google_delete_challenges_are_scoped_to_session_origin_and_purpose(self):
+        cfg = dict(self.cfg, web_origins=[WEB], google_client_id="123-demo.apps.googleusercontent.com")
+        with sqlite3.connect(self.root / "minimal-v4.sqlite3") as db:
+            db.execute("INSERT INTO account (id,user_id,account_id,provider_id) "
+                       "SELECT 'oauth:google:123',id,'123','google' FROM user")
+        with running(cfg, self.root) as call:
+            first = call(None, "POST", "session", 200, self.user)["token"]
+            second = call(None, "POST", "session", 200, self.user)["token"]
+            plan = call(first, "GET", "plan", 200)
+            self.assertTrue(plan["google_linked"] and plan["has_password"])
+            delete = "account/delete"
+            challenge = call(first, "POST", delete + "/challenge", 200, {}, extra=browser())
+            proof = dict(confirm="DELETE", credential="unused", nonce=challenge["nonce"])
+            # Each case fails before any network request to Google.
+            call(second, "POST", delete, 403, proof, extra=browser())
+            call(first, "POST", delete, 403, proof, extra=browser())
+            login = call(None, "POST", "google/challenge", 200, {}, extra=browser())
+            call(first, "POST", delete, 403, dict(proof, nonce=login["nonce"]), extra=browser())
+            call(first, "POST", delete + "/challenge", 200, {}, extra=browser())
+            call(first, "POST", delete + "/challenge", 429, {}, extra=browser())
+            call(first, "GET", "session", 200)
+
     def test_email_verification_is_session_only_and_never_accepts_a_recipient(self):
         cfg = dict(self.cfg, web_origins=[WEB])
         request = "email/verification/request"
@@ -685,6 +820,7 @@ class HostedWeb(unittest.TestCase):
         user = dict(email="beta@example.invalid", password=secrets.token_hex(16))
         limits = dict(free=FREE_HISTORY, pro=PRO_HISTORY)
         free = dict(plan="free", source="free", expires_at=None, overlay_history_limits=limits,
+                    has_password=True, google_linked=False,
                     email_verified=False, beta_available=True, email_verification_enabled=False)
         with running(cfg, self.root) as call:
             call(None, "GET", "plan", 401, extra=browser())

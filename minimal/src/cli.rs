@@ -74,6 +74,10 @@ pub async fn run() -> ResultBox<()> {
                 "backup":schemars::schema_for!(Backup),
                 "catalog":schemars::schema_for!(Listing),
                 "document":schemars::schema_for!(Document),
+                "issued_overlay_token":schemars::schema_for!(relay::IssuedToken),
+                "overlay_event":schemars::schema_for!(relay::OverlayEvent),
+                "overlay_token_info":schemars::schema_for!(relay::TokenInfo),
+                "overlay_token_request":schemars::schema_for!(relay::TokenRequest),
                 "restore":schemars::schema_for!(Restore),
                 "write":schemars::schema_for!(Write),
                 "record":schemars::schema_for!(Record)
@@ -91,14 +95,14 @@ pub async fn run() -> ResultBox<()> {
         let version = storage::version(root)?;
         println!(
             "{}",
-            serde_json::json!({"version":version,"target":6,"pending":version<6})
+            serde_json::json!({"version":version,"target":storage::TARGET,"pending":version<storage::TARGET})
         );
         return Ok(());
     }
     if !network && command == "init" && args.len() == 0 {
         storage::init(root, "automation").await?;
         let db = storage::open(root, Some("automation"), true).await?;
-        storage::finish(&db, Some(3)).await?;
+        storage::finish(&db, Some(storage::BASE)).await?;
         return Ok(());
     }
     if std::io::stdin().is_terminal() {
@@ -191,13 +195,13 @@ pub async fn run() -> ResultBox<()> {
     }
     let migrate = matches!(command.as_str(), "init" | "migrate");
     let (mut db, version) = open_store(root, &config, &command).await?;
-    let pending = version < 6;
+    let pending = version < storage::TARGET;
     #[cfg(feature = "hosted")]
-    let auth_pending = version == 3;
+    let auth_pending = version == storage::BASE;
     if command == "status" || (network && command == "init") {
         println!(
             "{}",
-            serde_json::json!({"version":version,"target":6,"pending":pending})
+            serde_json::json!({"version":version,"target":storage::TARGET,"pending":pending})
         );
         return Ok(());
     }
@@ -245,12 +249,13 @@ pub async fn run() -> ResultBox<()> {
     }
     if migrate || command == "check" {
         println!(
-            "{} schema 6 ready",
+            "{0} schema {1} ready",
             if network {
                 "libsql-remote"
             } else {
                 storage::ENGINE
-            }
+            },
+            storage::TARGET
         );
         return Ok(());
     }
@@ -323,7 +328,7 @@ async fn open_store(
             remote::migrate(&db, &key, true).await?;
         }
         let version = remote::version(db.conn(), &key).await?;
-        if version < 6 && !matches!(command, "init" | "status" | "migrate") {
+        if version < storage::TARGET && !matches!(command, "init" | "status" | "migrate") {
             return Err("pending remote migration".into());
         }
         return Ok((db, version));

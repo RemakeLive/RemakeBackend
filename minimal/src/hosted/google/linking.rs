@@ -10,18 +10,9 @@ pub(super) struct PendingLink {
 
 impl PendingLink {
     async fn credential(&self, context: &AuthContext) -> Result<String, Code> {
-        let credential = Query::new()
-            .eq("id", format!("{}:credential", self.user_id))
-            .eq("user_id", self.user_id.as_str())
-            .eq("provider_id", "credential")
-            .eq("account_id", self.email.as_str());
-        context
-            .adapter
-            .find_one("account", credential)
-            .await
-            .map_err(unavailable)?
-            .and_then(|entry| entry["password_hash"].as_str().map(str::to_owned))
-            .filter(|hash| !hash.is_empty())
+        account::Methods::load(context, &self.user_id, &self.email)
+            .await?
+            .password
             .ok_or(Code::CONFLICT)
     }
 }
@@ -284,8 +275,8 @@ mod tests {
         );
         let (resolved, _, status) = h.resolve(&bearer_headers).await.unwrap();
         assert_eq!(resolved.owner, owner);
-        assert_eq!(status.response()["source"], "beta");
-        assert_eq!(status.response()["email_verified"], true);
+        assert_eq!(status.response(true, true)["source"], "beta");
+        assert_eq!(status.response(true, true)["email_verified"], true);
         let saved = storage::read(&mut *db.lock().await, &resolved)
             .await
             .unwrap()

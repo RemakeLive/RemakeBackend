@@ -11,9 +11,12 @@ use better_auth::{
 };
 use serde_json::{Value, json};
 
+mod account;
 mod email;
 mod google;
 pub use email::EmailConfig;
+
+type Database = Arc<tokio::sync::Mutex<storage::Db>>;
 
 pub struct Hosted {
     google: Option<google::Provider>,
@@ -22,6 +25,7 @@ pub struct Hosted {
     auth: EmailPasswordService,
     limiter: RateLimiter,
     policy: RateLimitPolicy,
+    delete_limit: RateLimitPolicy,
     membership: plan::Policy,
     registration: Option<RateLimitPolicy>,
     recovery: String,
@@ -69,6 +73,8 @@ impl Hosted {
             None => LibSqlDbAdapter::local(root.join(storage::FILE)).await?,
         });
         let secondary = Arc::new(database.secondary_storage());
+        let mut hooks = options.membership.hooks();
+        hooks.push(Arc::new(account::SessionOwner(database.clone())));
         let context = AuthContext::builder(AuthOptions {
             secret: options.secret.clone(),
             base_url: Some(BaseUrl::Static(
@@ -80,7 +86,7 @@ impl Hosted {
             ..Default::default()
         })
         .database(database.clone())
-        .hooks(options.membership.hooks())
+        .hooks(hooks)
         .secondary_storage(Some(secondary.clone()))
         .build()?;
         if migrate {
@@ -110,6 +116,11 @@ impl Hosted {
             live: live::Relay::new(options, web_dev)?,
             auth: EmailPasswordService::new(context)?,
             limiter: RateLimiter::new(secondary, "minimal"),
+            delete_limit: RateLimitPolicy::new(
+                "account-delete",
+                5,
+                std::time::Duration::from_secs(60),
+            )?,
             policy: RateLimitPolicy::new("signin", 10, std::time::Duration::from_secs(60))?,
             registration: options
                 .allow_registration
@@ -192,6 +203,11 @@ pub fn routes(auth: Arc<Hosted>) -> Router {
         .route("/v1/google/link", axum::routing::post(google::link))
         .route("/v1/plan", get(plan))
         .route(
+            "/v1/account/delete/challenge",
+            axum::routing::post(account::challenge),
+        )
+        .route("/v1/account/delete", axum::routing::post(account::delete))
+        .route(
             "/v1/email/verification/request",
             axum::routing::post(email::request),
         )
@@ -255,8 +271,16 @@ async fn login(
     Ok(signed_in(result))
 }
 async fn plan(State(h): State<Arc<Hosted>>, headers: HeaderMap) -> Result<Json<Value>, Code> {
-    let (_, _, grant) = h.resolve(&headers).await?;
-    Ok(Json(grant.response()))
+    let principal = h.principal(&headers).await?;
+    let user = principal.user;
+    let methods = account::Methods::load(h.auth.context(), &user.id, &user.email).await?;
+    let status = h
+        .membership
+        .status(&format!("u-{}", user.id), &user, h.email.is_some());
+    Ok(Json(status.response(
+        methods.password.is_some(),
+        methods.google.is_some(),
+    )))
 }
 async fn session(State(h): State<Arc<Hosted>>, headers: HeaderMap) -> Result<Json<Value>, Code> {
     let (a, expires, _) = h.resolve(&headers).await?;
