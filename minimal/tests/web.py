@@ -617,6 +617,96 @@ class HostedWeb(unittest.TestCase):
         self.user = dict(email="web@example.invalid", password=secrets.token_hex(24))
         cli("user-add", self.root, data=dict(config=self.cfg, credentials=self.user))
 
+    def test_google_opt_in_and_origin_bound_challenge(self):
+        cfg = dict(self.cfg, web_origins=[WEB, "https://remakelive.stream"])
+        with running(cfg, self.root) as call:
+            self.assertEqual(call(None, "GET", "auth/providers", 200, extra=browser()), {"google": False})
+            call(None, "POST", "google/challenge", 404, {}, extra=browser())
+            call(None, "POST", "google/session", 404, {}, extra=browser())
+
+        client = "123-test.apps.googleusercontent.com"
+        with running(dict(cfg, google_client_id=client), self.root) as call:
+            self.assertEqual(call(None, "GET", "auth/providers", 200, extra=browser()), {"google": True})
+            call(None, "POST", "google/challenge", 403, {}, extra=browser(EVIL))
+            call("unexpected", "POST", "google/challenge", 401, {}, extra=browser())
+            call(None, "POST", "google/challenge", 422, {"owner": "other"}, extra=browser())
+            challenge = call(None, "POST", "google/challenge", 200, {}, extra=browser())
+            self.assertEqual(challenge["client_id"], client)
+            self.assertRegex(challenge["nonce"], r"^[a-f0-9]{64}$")
+            # Both attempts must fail before any external key fetch.
+            data = dict(credential="invalid", nonce=challenge["nonce"])
+            call(None, "POST", "google/session", 401, data, extra=browser("https://remakelive.stream"))
+            call(None, "POST", "google/session", 401, data, extra=browser())
+
+    def test_beta_is_a_durable_signup_grant_and_cannot_be_claimed_by_login(self):
+        now = int(time.time())
+        cfg = dict(self.cfg, web_origins=[WEB], allow_registration=True,
+                   membership=dict(beta=dict(start=now - 10, end=now + 600)))
+        user = dict(email="beta@example.invalid", password=secrets.token_hex(16))
+        limits = dict(free=32, pro=128)
+        free = dict(plan="free", source="free", expires_at=None, overlay_history_limits=limits)
+        with running(cfg, self.root) as call:
+            call(None, "GET", "plan", 401, extra=browser())
+            existing = call(None, "POST", "session", 200, self.user)
+            self.assertEqual(call(existing["token"], "GET", "plan", 200), free)
+            call(None, "POST", "register", 422, dict(user, additional_fields={"plan": "max"}))
+            signup = call(None, "POST", "register", 200, user)
+            trial = call(signup["token"], "GET", "plan", 200, extra=browser())
+            expiry = trial["expires_at"]
+            self.assertEqual(trial, dict(plan="pro", source="beta", expires_at=expiry,
+                                         overlay_history_limits=limits))
+            self.assertLessEqual(now + 90 * 86400, expiry)
+            self.assertLessEqual(expiry, int(time.time()) + 90 * 86400)
+            call(signup["token"], "DELETE", "session", 204)
+            call(signup["token"], "GET", "plan", 401)
+
+        # Removing a campaign stops enrollment but cannot reset its grants.
+        with running(dict(self.cfg, allow_registration=True), self.root) as call:
+            token = call(None, "POST", "session", 200, user)["token"]
+            self.assertEqual(call(token, "GET", "plan", 200), trial)
+            late = call(None, "POST", "register", 200, dict(user, email="late@example.invalid"))
+            self.assertEqual(call(late["token"], "GET", "plan", 200), free)
+
+    def test_supporter_grant_changes_retention_without_invalidating_the_overlay(self):
+        with running(self.cfg, self.root) as call:
+            session = call(None, "POST", "session", 200, self.user)
+            owner = session["owner"]
+            token = session["token"]
+            call(token, "PUT", "documents/reveal", 200, write(overlay()))
+            issued = call(token, "POST", "overlays/reveal/tokens", 200, {})
+
+        # Seed the replay buffer without exhausting the public publish rate limit.
+        with sqlite3.connect(self.root / "minimal-v4.sqlite3") as db:
+            db.executemany(
+                "INSERT INTO overlay_events(owner,overlay_id,kind,payload) VALUES(?,?,?,?)",
+                [(owner, "reveal", "alert", json.dumps(dict(text=str(i)))) for i in range(128)],
+            )
+        expiry = int(time.time()) + 86400
+        supported = dict(self.cfg, membership=dict(supporters={owner: expiry}))
+        with running(supported, self.root) as call:
+            plan = call(token, "GET", "plan", 200)
+            self.assertEqual((plan["plan"], plan["source"], plan["expires_at"]),
+                             ("pro", "supporter", expiry))
+            call(token, "POST", "overlays/reveal/events", 204, dict(kind="alert", text="128"))
+            with event_stream(call, issued) as stream:
+                self.assertEqual(next_event(stream)[1], "hello")
+                self.assertEqual(next_event(stream)[2]["text"], "1")
+
+        expired = dict(self.cfg, membership=dict(supporters={owner: 1}))
+        with running(expired, self.root) as call:
+            self.assertEqual(call(token, "GET", "plan", 200)["plan"], "free")
+            call(token, "POST", "overlays/reveal/events", 204, dict(kind="alert", text="129"))
+            self.assertEqual(call(None, "GET", issued["document_path"], 200)["document"], overlay())
+            with event_stream(call, issued) as stream:
+                self.assertEqual(next_event(stream)[1], "hello")
+                self.assertEqual(next_event(stream)[2]["text"], "98")
+
+    def test_invalid_operator_grants_cannot_enable_a_plan(self):
+        for membership in (dict(beta=dict(start=100, end=100)),
+                           dict(supporters={"someone@example.invalid": 1234}),
+                           dict(plan="max")):
+            cli("check", self.root, data=dict(self.cfg, membership=membership), ok=False)
+
     def test_tiktok_requires_hosted_session_and_explicit_provider(self):
         path = "live/tiktok"
         data = dict(uniqueId="creator")

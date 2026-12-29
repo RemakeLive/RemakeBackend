@@ -11,11 +11,15 @@ use better_auth::{
 };
 use serde_json::{Value, json};
 
+mod google;
+
 pub struct Hosted {
+    google: Option<google::Provider>,
     pub live: live::Relay,
     auth: EmailPasswordService,
     limiter: RateLimiter,
     policy: RateLimitPolicy,
+    membership: plan::Policy,
     registration: Option<RateLimitPolicy>,
     recovery: String,
     pub binding: Option<String>,
@@ -73,6 +77,7 @@ impl Hosted {
             ..Default::default()
         })
         .database(database.clone())
+        .hooks(options.membership.hooks())
         .secondary_storage(Some(secondary.clone()))
         .build()?;
         if migrate {
@@ -88,6 +93,12 @@ impl Hosted {
             db.conn().query(check, ()).await?.next().await?;
         }
         Ok(Self {
+            membership: (*options.membership).clone(),
+            google: options
+                .google_client_id
+                .as_deref()
+                .map(google::Provider::new)
+                .transpose()?,
             live: live::Relay::new(options, web_dev)?,
             auth: EmailPasswordService::new(context)?,
             limiter: RateLimiter::new(secondary, "minimal"),
@@ -127,7 +138,10 @@ impl Hosted {
             _ => Err(ProvisioningIncomplete(owner).into()),
         }
     }
-    pub async fn resolve(&self, headers: &HeaderMap) -> Result<(Arc<Account>, u64), Code> {
+    pub async fn resolve(
+        &self,
+        headers: &HeaderMap,
+    ) -> Result<(Arc<Account>, u64, plan::Grant), Code> {
         bearer(headers)?;
         let principal = self
             .auth
@@ -140,9 +154,11 @@ impl Hosted {
         if !catalog::component(&owner) || principal.session.user_id != principal.user.id {
             return Err(Code::UNAUTHORIZED);
         }
+        let grant = self.membership.grant(&owner, &principal.user);
         Ok((
             Account::bound(owner, &self.recovery),
             principal.session.expires_at,
+            grant,
         ))
     }
 }
@@ -152,9 +168,20 @@ pub fn routes(auth: Arc<Hosted>) -> Router {
         .route("/v1/live/tiktok", axum::routing::post(live::connect))
         .route("/v1/live/tiktok/search", axum::routing::post(live::search))
         .route("/v1/register", axum::routing::post(register))
+        .route("/v1/auth/providers", get(providers))
+        .route(
+            "/v1/google/challenge",
+            axum::routing::post(google::challenge),
+        )
+        .route("/v1/google/session", axum::routing::post(google::session))
+        .route("/v1/plan", get(plan))
         .route("/v1/session", get(session).post(login).delete(logout))
         .layer(DefaultBodyLimit::max(4096))
         .with_state(auth)
+}
+
+async fn providers(State(h): State<Arc<Hosted>>) -> Json<Value> {
+    Json(json!({"google":h.google.is_some()}))
 }
 
 fn signed_in(result: better_auth::AuthResult) -> Json<Value> {
@@ -203,8 +230,12 @@ async fn login(
         })?;
     Ok(signed_in(result))
 }
+async fn plan(State(h): State<Arc<Hosted>>, headers: HeaderMap) -> Result<Json<Value>, Code> {
+    let (_, _, grant) = h.resolve(&headers).await?;
+    Ok(Json(grant.response()))
+}
 async fn session(State(h): State<Arc<Hosted>>, headers: HeaderMap) -> Result<Json<Value>, Code> {
-    let (a, expires) = h.resolve(&headers).await?;
+    let (a, expires, _) = h.resolve(&headers).await?;
     Ok(Json(json!({"owner":a.owner,"expires_at":expires})))
 }
 async fn logout(State(h): State<Arc<Hosted>>, headers: HeaderMap) -> Result<Code, Code> {
@@ -221,12 +252,12 @@ async fn logout(State(h): State<Arc<Hosted>>, headers: HeaderMap) -> Result<Code
     Ok(Code::NO_CONTENT)
 }
 
-async fn authenticate_request(
+async fn authenticate_request<T>(
     h: &Hosted,
     policy: &RateLimitPolicy,
     headers: HeaderMap,
-    body: Result<Json<Credentials>, axum::extract::rejection::JsonRejection>,
-) -> Result<Credentials, Code> {
+    body: Result<Json<T>, axum::extract::rejection::JsonRejection>,
+) -> Result<T, Code> {
     if headers.contains_key(header::AUTHORIZATION) {
         return Err(Code::UNAUTHORIZED);
     }

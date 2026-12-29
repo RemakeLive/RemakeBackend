@@ -2449,6 +2449,7 @@ checksum = "d5848f5a9e8117cf94f2f90faac24a87ff81600ff8628c1e3deaab572e76bfa1"
 name = "minimal-cloud"
 version = "0.1.0"
 dependencies = [
+ "async-trait",
  "axum 0.8.9",
  "better-auth",
  "drizzle",
@@ -2465,6 +2466,7 @@ dependencies = [
  "tokio",
  "tokio-stream",
  "url",
+ "uuid",
 ]
 
 [[package]]

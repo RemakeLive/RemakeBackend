@@ -211,7 +211,10 @@ pub async fn run() -> ResultBox<()> {
             Identity::Automation(Store::new(accounts).ok_or("invalid accounts")?)
         }
         #[cfg(feature = "hosted")]
-        Profile::Hosted(h) => {
+        Profile::Hosted(mut h) => {
+            if command != "serve" || !h.allow_registration {
+                h.membership.beta = None;
+            }
             let auth =
                 hosted::Hosted::open(root, &db, &h, &binding, auth_pending, config.web_dev).await?;
             if pending && let Some(key) = &auth.binding {
@@ -279,12 +282,12 @@ pub async fn run() -> ResultBox<()> {
     if let Some(t) = token {
         headers.insert(header::AUTHORIZATION, format!("Bearer {t}").parse()?);
     }
-    let account = Extension(
-        app.store
-            .account(&headers)
-            .await
-            .map_err(|_| "unauthorized")?,
-    );
+    let (account, _) = app
+        .store
+        .account(&headers)
+        .await
+        .map_err(|_| "unauthorized")?;
+    let account = Extension(account);
     if let Some(b) = backup {
         import(State(app), account, Json(b))
             .await

@@ -461,14 +461,13 @@ struct RawOverlayEvent {
     payload: String,
 }
 
-const OVERLAY_REPLAY_LIMIT: i32 = 32;
-
 pub async fn append_overlay_event(
     db: &mut Db,
     owner: &str,
     overlay_id: &str,
     kind: &str,
     payload: &str,
+    history_limit: i32,
 ) -> Result<(), Code> {
     let table = db.schema().overlay_events;
     let route = || and(eq(table.owner, owner), eq(table.overlay_id, overlay_id));
@@ -484,7 +483,7 @@ pub async fn append_overlay_event(
                 .r#where(route())
                 .order_by(desc(table.id))
                 .limit(1)
-                .offset(OVERLAY_REPLAY_LIMIT)
+                .offset(history_limit)
                 .all()
         )?;
         if let Some(oldest_excess) = excess.first() {

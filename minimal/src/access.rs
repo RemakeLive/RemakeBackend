@@ -222,7 +222,10 @@ pub struct Hosting {
     #[serde(default)]
     pub allow_registration: bool,
     #[serde(default)]
+    pub membership: Box<plan::Policy>,
+    #[serde(default)]
     pub allow_tiktok_live: bool,
+    pub google_client_id: Option<String>,
     #[serde(default, deserialize_with = "non_null_remote")]
     pub remote: Option<remote::Remote>,
 }
@@ -261,6 +264,7 @@ impl Config {
                     && catalog::hash(&h.recovery_key)
                     && h.secret != h.recovery_key =>
             {
+                h.membership.validate()?;
                 if let Some(remote) = &h.remote {
                     remote.validate()?;
                     if remote.token == h.secret || remote.token == h.recovery_key {
@@ -309,16 +313,23 @@ pub fn bearer(headers: &HeaderMap) -> Result<&str, Code> {
         .ok_or(Code::UNAUTHORIZED)
 }
 impl Identity {
-    pub async fn account(&self, headers: &HeaderMap) -> Result<Arc<Account>, Code> {
-        match self {
-            Self::Local(a) if !headers.contains_key(header::AUTHORIZATION) => Ok(a.clone()),
-            Self::Local(_) => Err(Code::UNAUTHORIZED),
+    pub async fn account(
+        &self,
+        headers: &HeaderMap,
+    ) -> Result<(Arc<Account>, relay::ReplayLimit), Code> {
+        let account = match self {
+            Self::Local(a) if !headers.contains_key(header::AUTHORIZATION) => a.clone(),
+            Self::Local(_) => return Err(Code::UNAUTHORIZED),
             Self::Automation(store) => store
                 .authenticate(bearer(headers)?)
-                .ok_or(Code::UNAUTHORIZED),
+                .ok_or(Code::UNAUTHORIZED)?,
             #[cfg(feature = "hosted")]
-            Self::Hosted(h) => Ok(h.resolve(headers).await?.0),
-        }
+            Self::Hosted(h) => {
+                let (account, _, grant) = h.resolve(headers).await?;
+                return Ok((account, grant.history()));
+            }
+        };
+        Ok((account, relay::ReplayLimit::FREE))
     }
 
     pub fn overlay_account(&self, owner: &str) -> Option<Arc<Account>> {
