@@ -98,6 +98,7 @@ pub(super) async fn challenge(
 
 pub(super) async fn session(
     State(h): State<Arc<Hosted>>,
+    Extension(db): Extension<Arc<tokio::sync::Mutex<storage::Db>>>,
     headers: HeaderMap,
     body: Result<Json<Exchange>, JsonRejection>,
 ) -> Result<Json<Value>, Code> {
@@ -114,13 +115,16 @@ pub(super) async fn session(
             _ => Code::SERVICE_UNAVAILABLE,
         })?;
     let email = verified_email(&claims)?;
-    let user = identity(
+    let mut user = identity(
         h.auth.context(),
         &claims.sub,
         &email,
         h.registration.as_ref().map(|p| (&h.limiter, p)),
     )
     .await?;
+    h.membership
+        .enroll_verified(db.lock().await.conn(), &mut user)
+        .await?;
     let result = h
         .auth
         .complete_sign_in(user, true)

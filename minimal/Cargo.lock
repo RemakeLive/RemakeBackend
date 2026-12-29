@@ -2455,6 +2455,7 @@ dependencies = [
  "drizzle",
  "hex",
  "libsql",
+ "reqwest",
  "ring",
  "rusqlite",
  "schemars 1.2.3",

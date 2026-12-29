@@ -11,10 +11,13 @@ use better_auth::{
 };
 use serde_json::{Value, json};
 
+mod email;
 mod google;
+pub use email::EmailConfig;
 
 pub struct Hosted {
     google: Option<google::Provider>,
+    email: Option<email::Verification>,
     pub live: live::Relay,
     auth: EmailPasswordService,
     limiter: RateLimiter,
@@ -94,6 +97,11 @@ impl Hosted {
         }
         Ok(Self {
             membership: (*options.membership).clone(),
+            email: options
+                .email
+                .as_deref()
+                .map(email::Verification::new)
+                .transpose()?,
             google: options
                 .google_client_id
                 .as_deref()
@@ -138,10 +146,7 @@ impl Hosted {
             _ => Err(ProvisioningIncomplete(owner).into()),
         }
     }
-    pub async fn resolve(
-        &self,
-        headers: &HeaderMap,
-    ) -> Result<(Arc<Account>, u64, plan::Grant), Code> {
+    async fn principal(&self, headers: &HeaderMap) -> Result<better_auth::AuthPrincipal, Code> {
         bearer(headers)?;
         let principal = self
             .auth
@@ -154,7 +159,17 @@ impl Hosted {
         if !catalog::component(&owner) || principal.session.user_id != principal.user.id {
             return Err(Code::UNAUTHORIZED);
         }
-        let grant = self.membership.grant(&owner, &principal.user);
+        Ok(principal)
+    }
+    pub async fn resolve(
+        &self,
+        headers: &HeaderMap,
+    ) -> Result<(Arc<Account>, u64, plan::Status), Code> {
+        let principal = self.principal(headers).await?;
+        let owner = format!("u-{}", principal.user.id);
+        let grant = self
+            .membership
+            .status(&owner, &principal.user, self.email.is_some());
         Ok((
             Account::bound(owner, &self.recovery),
             principal.session.expires_at,
@@ -175,6 +190,14 @@ pub fn routes(auth: Arc<Hosted>) -> Router {
         )
         .route("/v1/google/session", axum::routing::post(google::session))
         .route("/v1/plan", get(plan))
+        .route(
+            "/v1/email/verification/request",
+            axum::routing::post(email::request),
+        )
+        .route(
+            "/v1/email/verification/confirm",
+            axum::routing::post(email::confirm),
+        )
         .route("/v1/session", get(session).post(login).delete(logout))
         .layer(DefaultBodyLimit::max(4096))
         .with_state(auth)

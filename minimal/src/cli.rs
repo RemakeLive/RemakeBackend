@@ -212,7 +212,7 @@ pub async fn run() -> ResultBox<()> {
         }
         #[cfg(feature = "hosted")]
         Profile::Hosted(mut h) => {
-            if command != "serve" || !h.allow_registration {
+            if command != "serve" {
                 h.membership.beta = None;
             }
             let auth =

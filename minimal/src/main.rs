@@ -375,7 +375,7 @@ async fn serve(state: App, port: u16, host: Option<String>, state_web: WebPolicy
     #[cfg(feature = "hosted")]
     let router = match &*state.store {
         Identity::Hosted(h) => {
-            let router = router.merge(hosted::routes(h.clone()));
+            let router = router.merge(hosted::routes(h.clone()).layer(Extension(state.db.clone())));
             if let Some(key) = &h.binding {
                 router.layer(middleware::from_fn_with_state(
                     (state.db.clone(), key.clone()),

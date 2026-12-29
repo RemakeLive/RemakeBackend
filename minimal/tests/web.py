@@ -617,6 +617,28 @@ class HostedWeb(unittest.TestCase):
         self.user = dict(email="web@example.invalid", password=secrets.token_hex(24))
         cli("user-add", self.root, data=dict(config=self.cfg, credentials=self.user))
 
+    def test_email_verification_is_session_only_and_never_accepts_a_recipient(self):
+        cfg = dict(self.cfg, web_origins=[WEB])
+        request = "email/verification/request"
+        confirm = "email/verification/confirm"
+        with running(cfg, self.root) as call:
+            token = call(None, "POST", "session", 200, self.user)["token"]
+            call(None, "POST", request, 401, {})
+            call(None, "POST", confirm, 401, {"code": "12345678"})
+            call(token, "POST", request, 404, {})
+            call(token, "POST", confirm, 404, {"code": "12345678"})
+
+        # These invalid requests must short-circuit before any delivery.
+        email = dict(account_id="0" * 32, token="a" * 40, **{"from": "sender@example.invalid"})
+        with running(dict(cfg, email=email), self.root) as call:
+            plan = call(token, "GET", "plan", 200)
+            self.assertTrue(plan["email_verification_enabled"])
+            self.assertFalse(plan["email_verified"])
+            call(token, "POST", request, 403, {}, extra=browser(EVIL))
+            call(token, "POST", request, 422, {"email": "other@example.invalid"})
+            call(token, "POST", confirm, 422, {"owner": "other", "code": "12345678"})
+            call(token, "POST", confirm, 400, {"code": "12345678"})
+
     def test_google_opt_in_and_origin_bound_challenge(self):
         cfg = dict(self.cfg, web_origins=[WEB, "https://remakelive.stream"])
         with running(cfg, self.root) as call:
@@ -638,34 +660,38 @@ class HostedWeb(unittest.TestCase):
             call(None, "POST", "google/session", 401, data, extra=browser("https://remakelive.stream"))
             call(None, "POST", "google/session", 401, data, extra=browser())
 
-    def test_beta_is_a_durable_signup_grant_and_cannot_be_claimed_by_login(self):
+    def test_beta_requires_verified_email_and_cannot_be_claimed_by_password_login(self):
         now = int(time.time())
         cfg = dict(self.cfg, web_origins=[WEB], allow_registration=True,
                    membership=dict(beta=dict(start=now - 10, end=now + 600)))
         user = dict(email="beta@example.invalid", password=secrets.token_hex(16))
         limits = dict(free=32, pro=128)
-        free = dict(plan="free", source="free", expires_at=None, overlay_history_limits=limits)
+        free = dict(plan="free", source="free", expires_at=None, overlay_history_limits=limits,
+                    email_verified=False, beta_available=True, email_verification_enabled=False)
         with running(cfg, self.root) as call:
             call(None, "GET", "plan", 401, extra=browser())
             existing = call(None, "POST", "session", 200, self.user)
-            self.assertEqual(call(existing["token"], "GET", "plan", 200), free)
+            self.assertEqual(call(existing["token"], "GET", "plan", 200),
+                             dict(free, owner=existing["owner"], email=self.user["email"]))
             call(None, "POST", "register", 422, dict(user, additional_fields={"plan": "max"}))
+            call(None, "POST", "register", 422, dict(user, email_verified=True))
             signup = call(None, "POST", "register", 200, user)
-            trial = call(signup["token"], "GET", "plan", 200, extra=browser())
-            expiry = trial["expires_at"]
-            self.assertEqual(trial, dict(plan="pro", source="beta", expires_at=expiry,
-                                         overlay_history_limits=limits))
-            self.assertLessEqual(now + 90 * 86400, expiry)
-            self.assertLessEqual(expiry, int(time.time()) + 90 * 86400)
+            expected = dict(free, owner=signup["owner"], email=user["email"])
+            self.assertEqual(call(signup["token"], "GET", "plan", 200, extra=browser()), expected)
             call(signup["token"], "DELETE", "session", 204)
             call(signup["token"], "GET", "plan", 401)
-
-        # Removing a campaign stops enrollment but cannot reset its grants.
-        with running(dict(self.cfg, allow_registration=True), self.root) as call:
             token = call(None, "POST", "session", 200, user)["token"]
-            self.assertEqual(call(token, "GET", "plan", 200), trial)
-            late = call(None, "POST", "register", 200, dict(user, email="late@example.invalid"))
-            self.assertEqual(call(late["token"], "GET", "plan", 200), free)
+            self.assertEqual(call(token, "GET", "plan", 200), expected)
+
+        # Simulate an enrollment already written atomically on first verification.
+        expiry = now + 30 * 86400
+        with sqlite3.connect(self.root / "minimal-v4.sqlite3") as db:
+            db.execute("UPDATE user SET email_verified=1, additional_fields=? WHERE email=?",
+                       (json.dumps(dict(studio_beta_until=expiry)), user["email"]))
+        with running(self.cfg, self.root) as call:
+            plan = call(token, "GET", "plan", 200)
+            self.assertEqual(plan, dict(expected, plan="pro", source="beta", expires_at=expiry,
+                                        email_verified=True, beta_available=False))
 
     def test_supporter_grant_changes_retention_without_invalidating_the_overlay(self):
         with running(self.cfg, self.root) as call:

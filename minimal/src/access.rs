@@ -226,6 +226,7 @@ pub struct Hosting {
     #[serde(default)]
     pub allow_tiktok_live: bool,
     pub google_client_id: Option<String>,
+    pub email: Option<Box<hosted::EmailConfig>>,
     #[serde(default, deserialize_with = "non_null_remote")]
     pub remote: Option<remote::Remote>,
 }
@@ -265,6 +266,9 @@ impl Config {
                     && h.secret != h.recovery_key =>
             {
                 h.membership.validate()?;
+                if let Some(email) = &h.email {
+                    email.validate(h)?;
+                }
                 if let Some(remote) = &h.remote {
                     remote.validate()?;
                     if remote.token == h.secret || remote.token == h.recovery_key {
