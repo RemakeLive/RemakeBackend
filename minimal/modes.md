@@ -1,6 +1,6 @@
 # Native client profiles
 
-All profiles share the [native document and backup contract](README.md). For a private instance use the exact loopback address printed by serve. For a configured gateway use the approved HTTPS origin. Never retry anonymously after a failed login. Send JSON with Content-Type application/json. Native clients omit cookies, Origin and browser fetch headers. Allowlisted web origins may send those headers and use the same hosted bearer session. Keep account credentials out of URLs, logs and argv. Read-only overlay tokens are the only secrets intended for OBS Browser Source URLs.
+All profiles share the [native document and backup contract](README.md). For a private instance use the exact loopback address printed by serve. For a configured gateway use the approved HTTPS origin. Never retry anonymously after a failed login. Send JSON with Content-Type application/json. Native clients omit cookies, Origin and browser fetch headers. Allowlisted web origins may send those headers and use the same hosted bearer session. Keep account credentials out of URLs, logs and argv. Read-only overlay tokens are the only secrets intended for browser source URLs.
 
 | Profile | Initialize | JSON on stdin for serve, check and migrate | Client |
 |---|---|---|---|

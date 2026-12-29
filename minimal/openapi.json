@@ -839,7 +839,7 @@
       },
       "post": {
         "operationId": "issueOverlayToken",
-        "description": "Issue a read-only OBS browser source token. Send {} to use the first scene or name an existing scene.",
+        "description": "Issue a read-only browser source token. Send {} to use the first scene or name an existing scene.",
         "responses": {
           "200": {
             "description": "Success",
@@ -1218,7 +1218,7 @@
       ],
       "get": {
         "operationId": "overlayPlayer",
-        "description": "Public HTML player for OBS Browser Source. Renders the token's selected scene or defaults to the first scene when no selection was supplied.",
+        "description": "Public HTML player for browser sources. Renders the token's selected scene or defaults to the first scene when no selection was supplied.",
         "responses": {
           "200": {
             "description": "Success"

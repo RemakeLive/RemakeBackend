@@ -196,7 +196,7 @@ shell arguments or a user's provider directory. Commissioning ignores Kick setti
 3. In Studio web select Connections → Kick and authorize your own channel.
    The server holds the short-lived user grant in memory. Webhook events for
    chat, follows and KICK gifts use the existing live stream. Open Stage Alerts,
-   choose an event, save, enable live forwarding and test OBS off air. Keep
+   choose an event, save, enable live forwarding and test the browser source off air. Keep
    Studio open while forwarding. One KICK gift produces one observation.
 4. Disconnect the grant in Studio when finished. Logout and deletion also revoke
    it. Cleanup only attempts to delete subscriptions created during authorization.
