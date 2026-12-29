@@ -314,7 +314,6 @@ fn respond(
     Response::builder()
         .header(header::CONTENT_TYPE, "application/x-ndjson")
         .header(header::X_CONTENT_TYPE_OPTIONS, "nosniff")
-        .header(header::CACHE_CONTROL, "no-store, no-transform")
         .header("x-accel-buffering", "no")
         .body(Body::from_stream(
             ReceiverStream::new(rx)

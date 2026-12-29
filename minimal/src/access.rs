@@ -411,9 +411,13 @@ pub async fn boundary(State(gate): State<Gate>, req: Request, next: Next) -> Res
     } else {
         next.run(req).await
     };
+    let policy = match response.headers().get(header::CONTENT_TYPE) {
+        Some(value) if value == "application/x-ndjson" => "no-store, no-transform",
+        _ => "no-store",
+    };
     response.headers_mut().insert(
         header::CACHE_CONTROL,
-        header::HeaderValue::from_static("no-store"),
+        header::HeaderValue::from_static(policy),
     );
     if let Some(origin) = origin.filter(|value| {
         gate.web.allows(value)
