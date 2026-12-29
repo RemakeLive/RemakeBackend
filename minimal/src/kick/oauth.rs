@@ -507,10 +507,9 @@ impl OAuth {
     }
 
     pub(super) async fn dormant(&self, owner: &str) -> Result<Option<UserToken>, Code> {
-        let registry = self.0.lock().await;
-        if registry.slots.contains_key(owner) {
-            return Ok(None);
-        }
+        // Even a current worker may retire before the deletion commits.
+        // revoke() prefers the worker if it is still present after commit.
+        let _registry = self.0.lock().await;
         self.1.load_for_deletion(owner).await
     }
 

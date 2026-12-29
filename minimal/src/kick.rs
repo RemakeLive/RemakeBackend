@@ -161,7 +161,7 @@ impl Relay {
             let owner = owner.to_owned();
             let oauth = self.oauth.clone();
             tokio::spawn(async move {
-                token.cleanup(&config).await;
+                token.cleanup_dormant(&config).await;
                 oauth.cleanup_done(&owner).await;
             });
         }

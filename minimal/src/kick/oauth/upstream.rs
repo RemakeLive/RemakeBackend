@@ -306,7 +306,16 @@ impl UserToken {
         }
     }
 
-    pub(in crate::kick) async fn cleanup(&self, config: &Config) {
+    pub(in crate::kick) async fn cleanup_dormant(mut self, config: &Config) {
+        // Only renew for removal of our own subscriptions. This replacement
+        // stays in the cleanup task and is revoked without being persisted.
+        if !self.created.is_empty() && self.expires() <= Instant::now() {
+            let _ = self.renew(config).await;
+        }
+        self.cleanup(config).await;
+    }
+
+    pub(super) async fn cleanup(&self, config: &Config) {
         // Upstream cleanup is best effort. Local delivery has already stopped.
         self.remove_subscriptions(config, &self.created).await;
         for (token, kind) in [

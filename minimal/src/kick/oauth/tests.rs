@@ -212,6 +212,7 @@ async fn check_restart(partial: bool) {
     assert_eq!(connection, Ok(()));
     assert_eq!(count.load(Ordering::SeqCst), 1);
     assert_eq!(next.channel("u-owner").await.as_deref(), Some("studio"));
+    assert!(next.dormant("u-owner").await.unwrap().is_some());
     // A separate dormant link cannot take over or tear down this live channel.
     next.1.save("u-other", &saved_token()).await.unwrap();
     assert_eq!(next.restore(&config, "u-other").await, Err(Code::CONFLICT));
@@ -324,4 +325,36 @@ async fn rotation_retry_saves_the_replacement_and_stops_on_revocation() {
         .await;
     assert!(token.unsaved);
     assert!(oauth.1.load("u-owner").await.unwrap().is_none());
+}
+
+#[tokio::test]
+async fn expired_dormant_cleanup_uses_a_fresh_token_for_owned_subscriptions() {
+    use axum::{
+        Json, Router,
+        routing::{delete, post},
+    };
+    use std::sync::atomic::{AtomicBool, Ordering};
+    let removed = Arc::new(AtomicBool::new(false));
+    let observed = removed.clone();
+    let routes = Router::new()
+        .route("/oauth/token",post(||async {
+            Json(serde_json::json!({"access_token":"new-fixture","refresh_token":"new-refresh","expires_in":3600}))
+        }))
+        .route("/public/v1/events/subscriptions", delete(move |headers:HeaderMap, uri:axum::http::Uri| async move {
+            observed.store(headers[AUTHORIZATION]=="Bearer new-fixture" && uri.query()==Some("id=sub0"), Ordering::SeqCst);
+            Code::NO_CONTENT
+        }))
+        .route("/oauth/revoke",post(||async {Code::OK}));
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let config = Config {
+        client_id: "app".into(),
+        secret: "fixture".into(),
+        callback: String::new(),
+        http: reqwest::Client::builder().no_proxy().build().unwrap(),
+        fixture: Some(format!("http://{}", listener.local_addr().unwrap())),
+    };
+    let server = tokio::spawn(async move { axum::serve(listener, routes).await.unwrap() });
+    saved_token().cleanup_dormant(&config).await;
+    assert!(removed.load(Ordering::SeqCst));
+    server.abort();
 }
