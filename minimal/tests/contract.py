@@ -510,6 +510,91 @@ paths["/v1/session"] = {
 }
 for method in ("get", "delete"):
     paths["/v1/session"][method]["security"] = [{"bearer": []}]
+defs["AuthProviders"] = obj(google=dict(type="boolean"))
+nonce = dict(type="string", pattern="^[a-f0-9]{64}$")
+defs["GoogleChallenge"] = obj(client_id=string, nonce=nonce)
+defs["GoogleCredential"] = obj(credential=dict(type="string", writeOnly=True), nonce=nonce)
+defs["GoogleSignedIn"] = obj(**defs["SignedIn"]["properties"], email=string)
+defs["EmailCode"] = obj(code=dict(type="string", pattern="^[0-9]{8}$", writeOnly=True))
+defs["EmailCodeSent"] = obj(expires_in=dict(type="integer", const=600), retry_after=dict(type="integer", const=60))
+defs["EmailVerified"] = obj(email=string, verified=dict(type="boolean", const=True), enabled=dict(type="boolean", const=True))
+defs["HostedPlan"] = obj(
+    owner=string,
+    email=string,
+    email_verified=dict(type="boolean"),
+    email_verification_enabled=dict(type="boolean"),
+    beta_available=dict(type="boolean"),
+    plan=dict(type="string", enum=["free", "pro"]),
+    source=dict(type="string", enum=["free", "beta", "supporter"]),
+    expires_at=dict(type=["integer", "null"]),
+    overlay_history_limits=obj(free=dict(type="integer", const=32), pro=dict(type="integer", const=128)),
+)
+paths["/v1/auth/providers"] = {"get": op(
+    "authProviders",
+    "Hosted only. Discover enabled sign-in providers without credentials.",
+    result=(ref("AuthProviders"), dict(google=False)),
+)}
+paths["/v1/auth/providers"]["get"]["security"] = []
+del paths["/v1/auth/providers"]["get"]["responses"]["401"]
+paths["/v1/google/challenge"] = {"post": op(
+    "googleChallenge",
+    "Hosted only. Request a single-use challenge for Google Identity Services. "
+    "Send the returned nonce to Google and complete the exchange within five minutes on the same origin.",
+    body=(obj(), {}),
+    result=(ref("GoogleChallenge"), dict(client_id="123-demo.apps.googleusercontent.com", nonce="0" * 64)),
+    errors=[400, 404, 413, 415, 422, 429, 503],
+)}
+paths["/v1/google/session"] = {"post": op(
+    "googleSession",
+    "Hosted only. Exchange the Google ID credential and challenge nonce for a revocable bearer. "
+    "The Google subject identifies the account. An existing email never authorizes a link.",
+    body=(ref("GoogleCredential"), dict(credential="example-only", nonce="0" * 64)),
+    result=(ref("GoogleSignedIn"), dict(session, token="example-only", email="demo@example.invalid")),
+    errors=[400, 404, 409, 413, 415, 422, 429, 503],
+)}
+for kind in ("challenge", "session"):
+    endpoint = paths["/v1/google/" + kind]["post"]
+    endpoint["security"] = []
+    endpoint["responses"]["401"]["description"] = "Unexpected authorization header or invalid Google credential or challenge"
+    endpoint["responses"]["404"]["description"] = "Google sign-in disabled"
+paths["/v1/google/session"]["post"]["responses"]["409"]["description"] = "Existing account cannot be linked"
+paths["/v1/plan"] = {"get": op(
+    "hostedPlan",
+    "Hosted only. Read the current plan and overlay history limits for the authenticated owner. "
+    "Expiry is a Unix timestamp in seconds for a Pro grant and null for Free.",
+    result=(ref("HostedPlan"), dict(
+        owner=session["owner"], email="demo@example.invalid", email_verified=True,
+        email_verification_enabled=True, beta_available=False,
+        plan="pro", source="beta", expires_at=2000000000,
+        overlay_history_limits=dict(free=32, pro=128),
+    )),
+)}
+paths["/v1/plan"]["get"]["security"] = [{"bearer": []}]
+verification_errors = [400, 404, 409, 413, 415, 422, 429, 503]
+paths["/v1/email/verification/request"] = {"post": op(
+    "requestEmailVerification",
+    "Hosted only. Send one code to the authenticated user's current email. "
+    "Wait at least retry_after seconds before requesting a replacement.",
+    body=(obj(), {}),
+    result=(ref("EmailCodeSent"), dict(expires_in=600, retry_after=60)),
+    errors=verification_errors,
+)}
+paths["/v1/email/verification/confirm"] = {"post": op(
+    "confirmEmailVerification",
+    "Hosted only. Verify the address using the same session and origin. "
+    "Submit the eight digits as a string within ten minutes. Refresh the plan after success.",
+    body=(ref("EmailCode"), dict(code="01234567")),
+    result=(ref("EmailVerified"), dict(email="demo@example.invalid", verified=True, enabled=True)),
+    errors=verification_errors,
+)}
+for kind in ("request", "confirm"):
+    endpoint = paths["/v1/email/verification/" + kind]["post"]
+    endpoint["security"] = [{"bearer": []}]
+    endpoint["responses"]["400"]["description"] = "Invalid address, malformed request or invalid or expired code"
+    endpoint["responses"]["404"]["description"] = "Email verification disabled"
+    endpoint["responses"]["409"]["description"] = "Address changed or already verified"
+    endpoint["responses"]["422"]["description"] = "Unexpected or missing fields"
+    endpoint["responses"]["429"]["description"] = "Delivery or code attempt limit reached"
 for path, operations in paths.items():
     for method, operation in operations.items():
         if method != "parameters":
@@ -522,11 +607,15 @@ for path, operations in paths.items():
                 "503", {"description": "Service unavailable"}
             )
 
+paths["/v1/google/session"]["post"]["responses"]["403"]["description"] = (
+    "Registration disabled for new identities, additional verification required or origin rejected"
+)
+
 spec = dict(
     openapi="3.1.0",
     info=dict(
         title="Remake minimal local API",
-        version="1.4.0",
+        version="1.5.0",
         description="Native clients omit browser headers. Allowlisted web origins may send Origin, Referer, cookies and Fetch metadata. Private local mode requires no credentials and rejects Authorization. Automation requires a 64-hex bearer. Hosted requires the opaque session bearer. /v1/session exists only in hosted mode. Overlay player and read-only overlay tokens are documented separately. Treat errors as status only. No secrets in documents. Text excludes NUL. Notes and task titles require non-whitespace. Versions use SemVer. Integers must use integer JSON syntax. IDs must be unique per owner.",
     ),
     security=[{"bearer": []}, {}],

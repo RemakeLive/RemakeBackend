@@ -22,6 +22,8 @@ mod cli;
 mod hosted;
 #[cfg(feature = "hosted")]
 mod live;
+#[cfg(feature = "hosted")]
+mod plan;
 mod relay;
 #[cfg(feature = "hosted")]
 mod remote;
@@ -86,12 +88,20 @@ struct App {
     live_relay_origin: String,
 }
 
+fn unix_seconds() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0)
+}
+
 async fn authenticate(
     State(app): State<App>,
     mut req: Request,
     next: Next,
 ) -> Result<Response, Code> {
-    let account = app.store.account(req.headers()).await?;
+    let (account, history) = app.store.account(req.headers()).await?;
+    req.extensions_mut().insert(history);
     req.extensions_mut().insert(account);
     Ok(next.run(req).await)
 }
@@ -365,7 +375,7 @@ async fn serve(state: App, port: u16, host: Option<String>, state_web: WebPolicy
     #[cfg(feature = "hosted")]
     let router = match &*state.store {
         Identity::Hosted(h) => {
-            let router = router.merge(hosted::routes(h.clone()));
+            let router = router.merge(hosted::routes(h.clone()).layer(Extension(state.db.clone())));
             if let Some(key) = &h.binding {
                 router.layer(middleware::from_fn_with_state(
                     (state.db.clone(), key.clone()),

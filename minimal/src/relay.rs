@@ -12,7 +12,7 @@ use serde::Serialize;
 use std::{
     collections::HashMap,
     convert::Infallible,
-    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
+    time::{Duration, Instant},
 };
 use std::{
     pin::Pin,
@@ -97,11 +97,13 @@ impl Relay {
     }
 }
 
-fn now() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or(0)
+#[derive(Clone, Copy)]
+pub struct ReplayLimit(pub i32);
+
+impl ReplayLimit {
+    pub const FREE: Self = Self(32);
+    #[cfg(feature = "hosted")]
+    pub const PRO: Self = Self(128);
 }
 
 fn random_hex() -> Result<String, Code> {
@@ -273,6 +275,7 @@ pub async fn revoke(
 
 pub async fn publish(
     State(app): State<App>,
+    Extension(history): Extension<ReplayLimit>,
     Extension(account): Extension<Arc<Account>>,
     Path(id): Path<String>,
     Json(event): Json<OverlayEvent>,
@@ -298,7 +301,7 @@ pub async fn publish(
         "kind": event.kind,
         "text": if event.kind == "test" && event.text.is_empty() { "Test".into() } else { event.text },
         "overlay_id": id,
-        "at": now(),
+        "at": unix_seconds(),
     });
     if let Some(signal) = event.signal {
         payload["signal"] = signal.into();
@@ -310,6 +313,7 @@ pub async fn publish(
         &id,
         &event.kind,
         &payload,
+        history.0,
     )
     .await?;
     Ok(Code::NO_CONTENT)

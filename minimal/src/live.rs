@@ -217,7 +217,7 @@ async fn authenticated<T: DeserializeOwned>(
 ) -> Result<(String, HeaderMap, T), Code> {
     // Authenticate before inspecting the body. Only the bearer header is
     // retained for revocation checks. It never crosses the process boundary.
-    let (account, _) = host.resolve(request.headers()).await?;
+    let (account, ..) = host.resolve(request.headers()).await?;
     if request.uri().query().is_some() || request.headers().contains_key(header::COOKIE) {
         return Err(Code::BAD_REQUEST);
     }
@@ -287,7 +287,7 @@ pub async fn connect(State(host): State<Arc<Hosted>>, request: Request) -> Resul
 }
 
 async fn verify_session(host: &Hosted, headers: &HeaderMap, owner: &str) -> Result<(), Code> {
-    let (account, _) = time::timeout(Duration::from_secs(3), host.resolve(headers))
+    let (account, ..) = time::timeout(Duration::from_secs(3), host.resolve(headers))
         .await
         .map_err(|_| Code::SERVICE_UNAVAILABLE)??;
     if account.owner != owner {

@@ -7,6 +7,9 @@ edition = "2024"
 publish = false
 
 [dependencies]
+reqwest = { version = "=0.13.5", default-features = false, features = ["json", "rustls"], optional = true }
+async-trait = { version = "=0.1.92", optional = true }
+uuid = { version = "=1.30.0", features = ["v4"], optional = true }
 axum = { version = "0.8", default-features = false, features = ["json","http1","tokio"] }
 tokio = { version = "1", features = ["rt","macros","net","sync","time"] }
 tokio-stream = { version = "0.1", default-features = false, features = ["sync"] }
@@ -27,7 +30,7 @@ debug = "line-tables-only"
 default = ["sqlite"]
 sqlite = ["dep:rusqlite", "drizzle/rusqlite"]
 embedded = ["dep:libsql", "drizzle/libsql"]
-hosted = ["embedded", "libsql/remote", "libsql/tls", "dep:better-auth", "dep:url"]
+hosted = ["embedded", "dep:reqwest", "dep:async-trait", "dep:uuid", "libsql/remote", "libsql/tls", "dep:better-auth", "dep:url"]
 tiktok-live = ["hosted", "dep:tiktools-provider-api", "tokio/process"]
 
 [dependencies.tiktools-provider-api]
