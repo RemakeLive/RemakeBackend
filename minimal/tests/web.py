@@ -793,6 +793,7 @@ class HostedWeb(unittest.TestCase):
             call(None, "POST", "google/challenge", 404, {}, extra=browser())
             call(None, "POST", "google/session", 404, {}, extra=browser())
             call(None, "POST", "google/link", 404, {}, extra=browser())
+            call(None, "POST", "google/desktop/exchange", 404, {})
 
         client = "123-test.apps.googleusercontent.com"
         with running(dict(cfg, google_client_id=client), self.root) as call:
@@ -803,15 +804,29 @@ class HostedWeb(unittest.TestCase):
             challenge = call(None, "POST", "google/challenge", 200, {}, extra=browser())
             self.assertEqual(challenge["client_id"], client)
             self.assertRegex(challenge["nonce"], r"^[a-f0-9]{64}$")
-            # Both attempts must fail before any external key fetch.
+            # Reject malformed challenges before consuming the nonce or fetching external keys.
             data = dict(credential="invalid", nonce=challenge["nonce"])
+            for malformed in (None, "", "f" * 63, "f" * 65, "A" * 64, "g" * 64):
+                call(None, "POST", "google/session", 422, dict(data, desktop_challenge=malformed), extra=browser())
+            desktop = dict(data, desktop_challenge="a" * 64, nonce="0" * 64)
+            call(None, "POST", "google/session", 401, desktop, extra=browser())
             call(None, "POST", "google/session", 401, data, extra=browser("https://remakelive.stream"))
             call(None, "POST", "google/session", 401, data, extra=browser())
             link = dict(link_token="0" * 64, password="dummy")
             call(None, "POST", "google/link", 403, link, extra=browser(EVIL))
             call("unexpected", "POST", "google/link", 401, link, extra=browser())
             call(None, "POST", "google/link", 422, dict(link, email=self.user["email"]), extra=browser())
+            call(None, "POST", "google/link", 422, dict(link, desktop_challenge="a" * 64), extra=browser())
             call(None, "POST", "google/link", 401, link, extra=browser())
+            path = "google/desktop/exchange"
+            proof = dict(code="a" * 32, verifier="b" * 64)
+            call(None, "POST", path, 403, proof, extra=browser())
+            call("unexpected", "POST", path, 401, proof)
+            call(None, "POST", path, 422, dict(proof, owner="other"))
+            call(None, "POST", path, 422, dict(code=proof["code"]))
+            call(None, "POST", path, 401, dict(proof, verifier="x" * 64))
+            call(None, "POST", path, 401, dict(proof, code="a" * 31))
+            call(None, "POST", path, 401, proof)
 
     def test_beta_requires_verified_email_and_cannot_be_claimed_by_password_login(self):
         now = int(time.time())

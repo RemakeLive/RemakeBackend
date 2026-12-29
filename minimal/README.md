@@ -1,4 +1,4 @@
-# Native client contract 1.7.0
+# Native client contract 1.8.0
 
 [Setup](../README.md) · [OpenAPI 3.1](openapi.json) · [JSON Schema](schemas.json) · [Storage](../docs/storage.md)
 
@@ -13,8 +13,9 @@ Select the [profile](modes.md) explicitly. The private local owner sends no Auth
 | POST /v1/register | 200 SignedIn | Hosted only, disabled by default (404). When enabled, submit email and a new password of 8 to 128 Unicode scalar values. |
 | GET /v1/auth/providers | 200 AuthProviders | Hosted only. Show the Google button only when `google` is true. |
 | POST /v1/google/challenge | 200 GoogleChallenge | Send `{}` without a bearer. Initialize Google Identity Services with the returned client ID and nonce. |
-| POST /v1/google/session | 200 GoogleSignedIn | Submit the credential and nonce from the same origin within five minutes. Use a new nonce after each attempt. On 409, offer linking only if a `link_token` is present. |
-| POST /v1/google/link | 200 GoogleSignedIn | Ask for the existing account password. Send `link_token` and `password` from the same origin within two minutes. Keep the token in memory only and restart Google sign-in after a failed attempt. |
+| POST /v1/google/session | 200 GoogleSignedIn or GoogleDesktopGrant | Submit the credential and nonce from the same origin within five minutes. Use a new nonce after each attempt. On 409, offer linking only if a `link_token` is present. |
+| POST /v1/google/link | 200 GoogleSignedIn or GoogleDesktopGrant | Ask for the existing account password. Send `link_token` and `password` from the same origin within two minutes. Keep the token in memory only and restart Google sign-in after a failed attempt. |
+| POST /v1/google/desktop/exchange | 200 GoogleSignedIn | Redeem the [desktop code](#desktop-google-sign-in) with the original verifier. Omit Origin and Authorization. |
 | GET /v1/plan | 200 HostedPlan | Use the session bearer to read the owner, address, sign-in methods, verification and beta status, grant source, expiration and alert history limits. |
 | POST /v1/account/delete/challenge | 200 GoogleChallenge | Send `{}` with the session bearer for a fresh, single-use Google deletion nonce. |
 | POST /v1/account/delete | 204 | Confirm permanent [account deletion](#account-deletion) with the session bearer and a fresh proof. |
@@ -34,6 +35,15 @@ Select the [profile](modes.md) explicitly. The private local owner sends no Auth
 | GET /overlay/{token} | 200 HTML | Public player for OBS Browser Source. |
 
 For document operations, a 409 means stale revision, attempted type change or occupied restore destination. Refetch before presenting a conflict. After a timeout read back state before deciding whether the request succeeded. Never force a retry using a newer revision without reviewing the intervening edit. A 401 requires a valid credential. A 413 means the HTTP body or the resulting compact signed checkpoint exceeds its limit. Each owner's stored checkpoint is capped at 256 KiB, including its signature and JSON encoding. An oversized edit, restore or import leaves stored data intact. Correct malformed requests (400), media type (415) and schema or integrity errors (422) locally. Stop using a listing on 503. On 500 keep local edits and ask the operator to check storage.
+
+## Desktop Google sign-in
+
+1. Generate 32 random bytes with the system CSPRNG. Keep their lowercase hexadecimal representation (64 characters) in native memory as the verifier. Hash this **text** with SHA-256 and encode the result as lowercase hex. Open the official sign-in page in the system browser with only that public challenge in the fragment.
+2. The browser uses the normal Google nonce flow and includes the public challenge as `desktop_challenge` in `POST /v1/google/session`. If linking is required, use the usual password proof. The server preserves the original binding. Never submit a second challenge to `/v1/google/link`.
+3. On success the browser receives only `code` (32 lowercase hex characters) and `email`. Show the account and ask the user to paste the code only into the desktop app where they started sign-in. Keep codes out of URLs and logs.
+4. Within five minutes the native client sends `code` and `verifier` to `POST /v1/google/desktop/exchange`. The server consumes the grant, checks the proof and confirms the Google subject still belongs to the same verified user before issuing a revocable bearer. Discard both inputs after use and restart sign-in after failure.
+
+The single hosted replica keeps up to 64 pending grants in memory. Restarting it invalidates pending grants. Exchange attempts have a separate 60-per-minute budget. Multiple replicas would require shared atomic consumption.
 
 ## Account deletion
 

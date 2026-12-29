@@ -509,7 +509,14 @@ for method in ("get", "delete"):
 defs["AuthProviders"] = obj(google=dict(type="boolean"))
 nonce = dict(type="string", pattern="^[a-f0-9]{64}$")
 defs["GoogleChallenge"] = obj(client_id=string, nonce=nonce)
-defs["GoogleCredential"] = obj(credential=dict(type="string", writeOnly=True), nonce=nonce)
+google_proof = dict(credential=dict(type="string", writeOnly=True), nonce=nonce)
+defs["GoogleCredential"] = obj(**google_proof)
+defs["GoogleCredential"]["properties"]["desktop_challenge"] = dict(
+    nonce, description="Optional SHA-256 hex digest of the desktop verifier text. Omit for web sessions."
+)
+desktop_code = dict(type="string", pattern="^[a-f0-9]{32}$")
+defs["GoogleDesktopGrant"] = obj(code=desktop_code, email=string)
+defs["GoogleDesktopProof"] = obj(code=dict(desktop_code, writeOnly=True), verifier=dict(nonce, writeOnly=True))
 defs["GoogleLinkRequired"] = obj(link_token=nonce, email=string)
 defs["GoogleLink"] = obj(link_token=dict(nonce, writeOnly=True), password=dict(type="string", writeOnly=True))
 defs["GoogleSignedIn"] = obj(**defs["SignedIn"]["properties"], email=string)
@@ -519,7 +526,7 @@ defs["EmailVerified"] = obj(email=string, verified=dict(type="boolean", const=Tr
 delete_confirmation = dict(type="string", const="DELETE")
 defs["DeleteAccount"] = dict(oneOf=[
     obj(confirm=delete_confirmation, password=dict(type="string", writeOnly=True)),
-    obj(confirm=delete_confirmation, **defs["GoogleCredential"]["properties"]),
+    obj(confirm=delete_confirmation, **google_proof),
 ])
 defs["HostedPlan"] = obj(
     has_password=dict(type="boolean"),
@@ -549,28 +556,43 @@ paths["/v1/google/challenge"] = {"post": op(
     result=(ref("GoogleChallenge"), dict(client_id="123-demo.apps.googleusercontent.com", nonce="0" * 64)),
     errors=[400, 404, 413, 415, 422, 429, 503],
 )}
+google_result = dict(oneOf=[ref("GoogleSignedIn"), ref("GoogleDesktopGrant")])
 paths["/v1/google/session"] = {"post": op(
     "googleSession",
     "Hosted only. Exchange the Google ID credential and challenge nonce for a revocable bearer. "
-    "The Google subject identifies the account. An existing email never authorizes a link.",
+    "The Google subject identifies the account. An existing email never authorizes a link. "
+    "With desktop_challenge, return a single-use desktop grant instead of a session.",
     body=(ref("GoogleCredential"), dict(credential="example-only", nonce="0" * 64)),
-    result=(ref("GoogleSignedIn"), dict(session, token="example-only", email="demo@example.invalid")),
+    result=(google_result, dict(session, token="example-only", email="demo@example.invalid")),
     errors=[400, 404, 409, 413, 415, 422, 429, 503],
 )}
 paths["/v1/google/link"] = {"post": op(
     "googleLink",
     "Hosted only. Prove the existing account password after a GoogleLinkRequired response. "
     "Use the same origin and a fresh link token within two minutes. "
+    "This returns a desktop grant if the original request included a desktop challenge. "
     "On failure restart Google sign-in. Never persist the token.",
     body=(ref("GoogleLink"), dict(link_token="0" * 64, password="example-only")),
-    result=(ref("GoogleSignedIn"), dict(session, token="example-only", email="demo@example.invalid")),
+    result=(google_result, dict(session, token="example-only", email="demo@example.invalid")),
     errors=[400, 404, 409, 413, 415, 422, 429, 503],
 )}
-for kind in ("challenge", "session", "link"):
+paths["/v1/google/desktop/exchange"] = {"post": op(
+    "googleDesktopExchange",
+    "Hosted only. Redeem a single-use browser grant within five minutes from the native client. "
+    "Send the original 32 random bytes encoded as 64 lowercase hexadecimal characters. "
+    "Omit Origin and Authorization. On failure restart Google sign-in.",
+    body=(ref("GoogleDesktopProof"), dict(code="0" * 32, verifier="0" * 64)),
+    result=(ref("GoogleSignedIn"), dict(session, token="example-only", email="demo@example.invalid")),
+    errors=[400, 404, 413, 415, 422, 429, 503],
+)}
+for kind in ("challenge", "session", "link", "desktop/exchange"):
     endpoint = paths["/v1/google/" + kind]["post"]
     endpoint["security"] = []
     endpoint["responses"]["401"]["description"] = "Unexpected authorization header or invalid Google credential or challenge"
     endpoint["responses"]["404"]["description"] = "Google sign-in disabled"
+paths["/v1/google/desktop/exchange"]["post"]["responses"]["401"]["description"] = (
+    "Unexpected authorization header, invalid or expired grant, wrong verifier or changed account"
+)
 paths["/v1/google/session"]["post"]["responses"]["409"] = {
     "description": "A matching password account requires proof. Offer linking only if the response "
                    "includes a link_token. A conflict without that token cannot be linked.",
@@ -670,7 +692,7 @@ spec = dict(
     openapi="3.1.0",
     info=dict(
         title="Remake minimal local API",
-        version="1.7.0",
+        version="1.8.0",
         description="Native clients omit browser headers. Allowlisted web origins may send Origin, Referer, cookies and Fetch metadata. Private local mode requires no credentials and rejects Authorization. Automation requires a 64-hex bearer. Hosted requires the opaque session bearer. /v1/session exists only in hosted mode. Overlay player and read-only overlay tokens are documented separately. Treat errors as status only. No secrets in documents. Text excludes NUL. Notes and task titles require non-whitespace. Versions use SemVer. Integers must use integer JSON syntax. IDs must be unique per owner.",
     ),
     security=[{"bearer": []}, {}],
