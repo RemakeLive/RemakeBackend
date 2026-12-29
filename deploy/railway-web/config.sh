@@ -14,13 +14,13 @@ unset REMAKE_WEB_ALLOW_REGISTRATION REMAKE_WEB_TIKTOK_LIVE REMAKE_WEB_DEV REMAKE
 
 # Only the configuration encoder gets these variables. Child services receive
 # settings through the private stdin pipe, never through exported variables.
-export -n REMAKE_WEB_GOOGLE_CLIENT_ID REMAKE_WEB_EMAIL REMAKE_WEB_MEMBERSHIP
+export -n REMAKE_WEB_GOOGLE_CLIENT_ID REMAKE_WEB_EMAIL REMAKE_WEB_MEMBERSHIP REMAKE_WEB_KICK_CLIENT_SECRET REMAKE_WEB_KICK_CLIENT_ID REMAKE_WEB_KICK_GUESTS
 if [[ -n "${REMAKE_WEB_CHECK_PASSWORD:-}" ]]; then
-  unset REMAKE_WEB_GOOGLE_CLIENT_ID REMAKE_WEB_EMAIL REMAKE_WEB_MEMBERSHIP
+  unset REMAKE_WEB_GOOGLE_CLIENT_ID REMAKE_WEB_EMAIL REMAKE_WEB_MEMBERSHIP REMAKE_WEB_KICK_CLIENT_SECRET REMAKE_WEB_KICK_CLIENT_ID REMAKE_WEB_KICK_GUESTS
 fi
 
 config() (
-  export REMAKE_WEB_GOOGLE_CLIENT_ID REMAKE_WEB_EMAIL REMAKE_WEB_MEMBERSHIP
+  export REMAKE_WEB_GOOGLE_CLIENT_ID REMAKE_WEB_EMAIL REMAKE_WEB_MEMBERSHIP REMAKE_WEB_KICK_CLIENT_SECRET REMAKE_WEB_KICK_CLIENT_ID REMAKE_WEB_KICK_GUESTS
   # fromjson diagnostics can include the original secret. Report a fixed
   # message on any error and require one complete, valid configuration.
   jq -enc --argjson registration "$allow_registration" --argjson live "$allow_tiktok_live" '
@@ -50,12 +50,20 @@ config() (
       allow_tiktok_live:$live,
       secret:env.REMAKE_WEB_SECRET,recovery_key:env.REMAKE_WEB_RECOVERY_KEY
     }
+    + (if env | has("REMAKE_WEB_KICK_CLIENT_SECRET") then
+        {kick: {
+          client_id: (env.REMAKE_WEB_KICK_CLIENT_ID // "01MB164F7N967MM60BRPXM168G" | select(test("^[a-zA-Z0-9_-]{1,128}\\z"))),
+          secret: (env.REMAKE_WEB_KICK_CLIENT_SECRET | select(test("^[!-~]{16,512}\\z")
+              and . != env.REMAKE_WEB_SECRET and . != env.REMAKE_WEB_RECOVERY_KEY)),
+          guests: (env.REMAKE_WEB_KICK_GUESTS // "[]" | fromjson | select(type == "array" and length <= 64))
+        }}
+      elif env | has("REMAKE_WEB_KICK_GUESTS") then empty else {} end)
     + optional("REMAKE_WEB_GOOGLE_CLIENT_ID"; "google_client_id";
         select(test("^[A-Za-z0-9-]{1,180}\\.apps\\.googleusercontent\\.com\\z")))
     + optional("REMAKE_WEB_EMAIL"; "email"; fromjson | select(email))
     + optional("REMAKE_WEB_MEMBERSHIP"; "membership"; fromjson | select(membership))
   ' 2>/dev/null || {
-    echo "Invalid Railway web configuration. Check Google, email and membership settings." >&2
+    echo "Invalid Railway web configuration. Check Kick, Google, email and membership settings." >&2
     exit 1
   }
 )

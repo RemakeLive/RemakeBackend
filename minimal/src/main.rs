@@ -21,6 +21,8 @@ mod cli;
 #[cfg(feature = "hosted")]
 mod hosted;
 #[cfg(feature = "hosted")]
+mod kick;
+#[cfg(feature = "hosted")]
 mod live;
 #[cfg(feature = "hosted")]
 mod plan;

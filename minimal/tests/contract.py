@@ -732,6 +732,47 @@ for path in ("/v1/account/password", "/v1/account/delete", "/v1/account/delete/c
         "Origin, host or proxy rejected, proof failed or requested sign-in method unavailable"
     )
 
+# Kick discovery, operator-approved public rooms and private broadcaster consent.
+kick = "/v1/live/kick"
+kick_slug = dict(type="string", pattern="^[a-z0-9_-]{1,25}$")
+kick_channel = obj(uniqueId=kick_slug, nickname=string, viewerCount=dict(type="integer",minimum=0))
+paths[kick + "/feed"] = {"get": op(
+    "kickFeed", "Public directory. Discovery alone never grants access to alerts.",
+    result=(obj(channels=dict(type="array", items=kick_channel, maxItems=25)),dict(channels=[])),
+    errors=[429,502,503]
+) | {"security": []}}
+paths[kick] = {"post": op(
+    "kickLive", "NDJSON chat, follows and KICK gifts. Only approved guest rooms admit anonymous readers.",
+    body=(obj(uniqueId=kick_slug),dict(uniqueId="creator")), errors=[400,408,409,413,415,422,429,503]
+) | {"security": [{},{"bearer":[]}]}}
+paths[kick]["post"]["responses"]["200"]["content"] = {
+    "application/x-ndjson": {"schema": string, "example": '{"type":"connected","roomId":"kick:123"}\n'}
+}
+paths[kick]["post"]["responses"]["403"] = {"description":"No grant for this channel"}
+paths[kick + "/authorize"] = {
+    "get":op("kickGrant","Current ephemeral Kick authorization.",
+             result=(obj(uniqueId=dict(type=["string","null"])),dict(uniqueId=None)),errors=[503]),
+    "post":op("kickAuthorize","Start a one-time OAuth PKCE challenge for this bearer session.",
+              body=(obj(),{}), result=(obj(url=string),dict(url="https://id.kick.com/oauth/authorize")),
+              errors=[400,409,429,503]),
+    "delete":op("kickDisconnect","Stop private deliveries and remove the authorization.",204,errors=[503]),
+}
+paths[kick + "/finish"] = {"post":op(
+    "kickFinish","Complete the authorization with the same Studio session.",
+    body=(obj(code=string,state=string),dict(code="example",state="example")),
+    result=(obj(uniqueId=kick_slug),dict(uniqueId="creator")),errors=[400,409,429,502,503]
+)}
+paths[kick + "/callback"] = {"get":op(
+    "kickCallback","Browser return to the Studio opener. No credentials exchanged.",errors=[503]
+) | {"security":[]}}
+paths[kick + "/callback"]["get"]["responses"]["200"]["content"] = {"text/html":{"schema":string}}
+paths[kick + "/webhook"] = {"post":op(
+    "kickWebhook","Signed Kick delivery. The signature covers message ID, timestamp and original bytes.",204,
+    body=({"type":"object"},{}),errors=[400,413,429,502,503]
+) | {"security":[], "parameters":[dict(name="Kick-Event-"+key, **{"in":"header"}, required=True,schema=string)
+    for key in ("Message-Id","Message-Timestamp","Subscription-Id","Type","Version","Signature")]}}
+paths[kick + "/webhook"]["post"]["responses"]["403"] = {"description":"Unsupported or stale event"}
+
 spec = dict(
     openapi="3.1.0",
     info=dict(

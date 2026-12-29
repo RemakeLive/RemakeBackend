@@ -23,6 +23,7 @@ pub struct Hosted {
     google: Option<google::Provider>,
     email: Option<email::Verification>,
     pub live: live::Relay,
+    pub kick: Option<kick::Relay>,
     auth: EmailPasswordService,
     limiter: RateLimiter,
     password: password::Passwords,
@@ -104,6 +105,7 @@ impl Hosted {
             db.conn().query(check, ()).await?.next().await?;
         }
         Ok(Self {
+            kick: kick::Relay::open(options)?,
             membership: (*options.membership).clone(),
             email: options
                 .email
@@ -237,6 +239,7 @@ pub fn routes(auth: Arc<Hosted>) -> Router {
         )
         .route("/v1/session", get(session).post(login).delete(logout))
         .layer(DefaultBodyLimit::max(4096))
+        .merge(kick::routes())
         .with_state(auth)
 }
 
@@ -308,7 +311,7 @@ async fn session(State(h): State<Arc<Hosted>>, headers: HeaderMap) -> Result<Jso
     Ok(Json(json!({"owner":a.owner,"expires_at":expires})))
 }
 async fn logout(State(h): State<Arc<Hosted>>, headers: HeaderMap) -> Result<Code, Code> {
-    h.resolve(&headers).await?;
+    let (account, ..) = h.resolve(&headers).await?;
     if h.auth
         .sessions()
         .revoke_token(bearer(&headers)?)
@@ -317,6 +320,9 @@ async fn logout(State(h): State<Arc<Hosted>>, headers: HeaderMap) -> Result<Code
         != 1
     {
         return Err(Code::UNAUTHORIZED);
+    }
+    if let Some(kick) = &h.kick {
+        kick.revoke(&account.owner).await;
     }
     Ok(Code::NO_CONTENT)
 }

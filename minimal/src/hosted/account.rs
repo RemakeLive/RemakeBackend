@@ -186,6 +186,10 @@ pub(super) async fn delete(
     let _gate = h.password.gate.write().await;
     erase(db.lock().await.conn(), &principal, bearer(&headers)?, proof).await?;
     h.forget_proofs(&user.id);
+    drop(_gate);
+    if let Some(kick) = &h.kick {
+        kick.revoke(&format!("u-{}", user.id)).await;
+    }
     Ok(Code::NO_CONTENT)
 }
 

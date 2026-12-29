@@ -19,7 +19,7 @@ check_registration_config() (
   config | jq -e --argjson expected "$expected" --argjson live "${5:-false}" '
     .allow_registration == $expected and
     .allow_tiktok_live == $live and
-    (has("email") or has("google_client_id") or has("membership") | not) and
+    (has("kick") or has("email") or has("google_client_id") or has("membership") | not) and
     .mode == "hosted" and .port == 3001 and
     .public_origin == "https://fixture.up.railway.app" and
     .web_origins == ["https://remakelive.github.io","https://remakelive.stream"]
@@ -40,6 +40,8 @@ check_registration_config true true '' TRUE false
 check_registration_config false true commissioning true false
 
 check_account_config() (
+  export REMAKE_WEB_KICK_CLIENT_SECRET=synthetic-secret-only
+  export REMAKE_WEB_KICK_GUESTS='[]'
   export REMAKE_WEB_GOOGLE_CLIENT_ID=fixture.apps.googleusercontent.com
   export REMAKE_WEB_EMAIL='{"account_id":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","from":"hello@example.invalid","token":"private-fixture-token"}'
   export REMAKE_WEB_MEMBERSHIP='{"beta":{"start":0,"end":10},"supporters":{"u-00000000-0000-0000-0000-000000000001":20}}'
@@ -47,9 +49,10 @@ check_account_config() (
   source ./config.sh
   unset REMAKE_WEB_CHECK_PASSWORD
   if [[ "$1" = commissioning ]]; then
-    config | jq -e 'has("email") or has("google_client_id") or has("membership") | not' >/dev/null
+    config | jq -e 'has("kick") or has("email") or has("google_client_id") or has("membership") | not' >/dev/null
   else
     config | jq -e '
+      .kick.guests == [] and .kick.secret == "synthetic-secret-only" and
       .google_client_id == "fixture.apps.googleusercontent.com" and
       .email.from == "hello@example.invalid" and .email.token == "private-fixture-token" and
       .membership.beta == {"start":0,"end":10} and
@@ -57,7 +60,7 @@ check_account_config() (
     ' >/dev/null
   fi
   # Verify child processes receive none of the configuration inputs.
-  bash -c '[[ ! -v REMAKE_WEB_GOOGLE_CLIENT_ID && ! -v REMAKE_WEB_EMAIL && ! -v REMAKE_WEB_MEMBERSHIP ]]'
+  bash -c '[[ ! -v REMAKE_WEB_GOOGLE_CLIENT_ID && ! -v REMAKE_WEB_KICK_CLIENT_SECRET && ! -v REMAKE_WEB_KICK_GUESTS && ! -v REMAKE_WEB_EMAIL && ! -v REMAKE_WEB_MEMBERSHIP ]]'
 )
 
 check_account_config enabled
@@ -72,7 +75,7 @@ reject_account_config() (
     exit 1
   fi
   # No partial output or jq diagnostics containing any setting value.
-  [[ "$result" = "Invalid Railway web configuration. Check Google, email and membership settings." ]]
+  [[ "$result" = "Invalid Railway web configuration. Check Kick, Google, email and membership settings." ]]
 )
 
 reject_account_config REMAKE_WEB_GOOGLE_CLIENT_ID 'fixture.apps.googleusercontent.com.invalid'
@@ -89,3 +92,6 @@ reject_account_config REMAKE_WEB_MEMBERSHIP '{"beta":null}'
 reject_account_config REMAKE_WEB_MEMBERSHIP '{"plan":"max"}'
 reject_account_config REMAKE_WEB_MEMBERSHIP 'null'
 reject_account_config REMAKE_WEB_MEMBERSHIP 'not-json'
+
+reject_account_config REMAKE_WEB_KICK_CLIENT_SECRET 'short'
+reject_account_config REMAKE_WEB_KICK_GUESTS '[]'
