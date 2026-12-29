@@ -212,6 +212,12 @@ async fn check_restart(partial: bool) {
     assert_eq!(connection, Ok(()));
     assert_eq!(count.load(Ordering::SeqCst), 1);
     assert_eq!(next.channel("u-owner").await.as_deref(), Some("studio"));
+    // A separate dormant link cannot take over or tear down this live channel.
+    next.1.save("u-other", &saved_token()).await.unwrap();
+    assert_eq!(next.restore(&config, "u-other").await, Err(Code::CONFLICT));
+    assert_eq!(count.load(Ordering::SeqCst), 1);
+    assert!(next.revoke("u-other", None).await.unwrap().is_none());
+    assert!(next.grant("u-owner", "studio").await.is_some());
     let token = serde_json::to_value(next.1.load("u-owner").await.unwrap().unwrap()).unwrap();
     assert_eq!(token["refresh"], "rotated-fixture");
     assert_eq!(token["created"], json!(["sub0"]));

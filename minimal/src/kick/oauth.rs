@@ -133,12 +133,14 @@ impl Registry {
         Ok(entry)
     }
 
+    fn reserved(&self, owner: &str, broadcaster: u64) -> bool {
+        self.slots
+            .iter()
+            .any(|(other, slot)| other != owner && slot.broadcaster == Some(broadcaster))
+    }
+
     fn claim(&mut self, owner: &str, broadcaster: u64) -> Result<(), Code> {
-        if self
-            .slots
-            .values()
-            .any(|s| s.broadcaster == Some(broadcaster))
-        {
+        if self.reserved(owner, broadcaster) {
             return Err(Code::CONFLICT);
         }
         let slot = self
@@ -146,6 +148,9 @@ impl Registry {
             .get_mut(owner)
             .filter(|s| s.stop.is_some())
             .ok_or(Code::UNAUTHORIZED)?;
+        if slot.broadcaster.is_some_and(|id| id != broadcaster) {
+            return Err(Code::CONFLICT);
+        }
         slot.broadcaster = Some(broadcaster);
         Ok(())
     }
@@ -184,12 +189,18 @@ impl OAuth {
         if registry.slots.len() >= MAX_SLOTS {
             return Err(Code::TOO_MANY_REQUESTS);
         }
+        // Reserve the saved broadcaster before any network operation. A revoke
+        // during introspection must not clean up another owner's subscriptions.
+        let broadcaster = token.broadcaster.ok_or(Code::SERVICE_UNAVAILABLE)?;
+        if registry.reserved(owner, broadcaster) {
+            return Err(Code::CONFLICT);
+        }
         let (stop, stopped) = oneshot::channel();
         let (ready, mut restored) = watch::channel(None);
         registry.slots.insert(
             owner.into(),
             Slot {
-                broadcaster: None,
+                broadcaster: Some(broadcaster),
                 active: None,
                 last_used: Instant::now(),
                 restoring: Some(restored.clone()),
