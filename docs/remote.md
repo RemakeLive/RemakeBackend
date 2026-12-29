@@ -50,6 +50,27 @@ For catalog replacement use `review --remote` with an object containing config a
 3. Startup checks the marker, engine and profile. The remote marker binds the canonical endpoint, hosted keys and application origin. Each HTTP request rechecks the marker before session handling. Rotating only the database token is supported. Restart every process with the new credential. Do not move the endpoint to a different database behind running connections.
 4. Transactional edits share the Drizzle models used by the local builds. An interrupted response can leave commit outcome unknown. Re-read records and revisions before retrying. Never automatically replay a mutation. No offline queue, replica synchronization or remote failover is provided.
 
+## Railway staging check
+
+The [Railway entry point](../deploy/railway-web/start.sh) continues to open its volume. The following procedure checks a separate staging database from a trusted operator host. It does not change the deployment, migrate data or start a server.
+
+1. Use a dedicated staging Railway hostname, independent staging keys and a fresh Turso database. Load `RAILWAY_PUBLIC_DOMAIN`, `REMAKE_WEB_SECRET` and `REMAKE_WEB_RECOVERY_KEY` from protected operator settings. Leave commissioning disabled. Match the intended registration and LIVE settings. Checking a LIVE-enabled profile requires the corresponding provider installation.
+2. For a new database, use the hosted profile produced by the `config` function in [config.sh](../deploy/railway-web/config.sh) with the remote object added privately. Follow [initialization and migration](#initialize-and-run) through the migration step only. These are separate, explicit writes with a provisioning credential. For an already provisioned database, skip initialization.
+3. Prepare a private JSON file containing just the `url` and `token` fields of the remote object. Use the same endpoint and a short-lived [read-only Turso token](https://docs.turso.tech/cli/db/tokens/create). Keep the file outside source control and protect it with owner-only permissions.
+4. With Bash, jq and a trusted hosted binary, run the following from the repository root.
+
+```sh
+PATH="$PWD/minimal/target/debug:$PATH" bash deploy/railway-web/check-turso.sh < .hosted/turso-read.json
+```
+
+The wrapper sends the generated Railway profile by pipe to `status --remote`, then to `check --remote` only if the schema is current. It suppresses raw diagnostics. An invalid profile, mismatched instance, network error or pending migration stops the check. It never selects a directory. A pass confirms the checks supported by that binary. Exercise sign-in, document updates, owner isolation, overlay revocation and restart recovery with fictional data in an isolated staging service before considering cutover.
+
+### Existing accounts and future Google sign-in
+
+A volume-to-Turso migration still needs an identity-preserving transfer and a rehearsed rollback. Stop writes, keep a verified offline checkpoint of the original service and reconcile revisions before switching traffic. [Document backups](storage.md) omit accounts. Re-registering an email creates a different owner. Retain Better Auth UUIDs and recovery keys, and plan session revocation before restoring any checkpoint. Do not switch production storage based on this check alone.
+
+Google sign-in remains unconfigured. A future hosted integration should handle the [OpenID Connect flow](https://developers.google.com/identity/openid-connect/openid-connect) on the backend, validate the callback and ID token, and bind the verified issuer and subject to the existing Better Auth user. Require authenticated confirmation to link an existing account. Never merge accounts by email. The app should continue to use its revocable hosted session and stable owner ID. Keep database credentials and Google client secrets outside the browser and demo.
+
 ## Verification boundary
 
 [Runtime logs](evidence/sqld.log) cover the actual executable against authenticated loopback sqld behind an ephemeral TLS gateway. The runner checks rejection of untrusted certificates, wrong credentials, configuration drift and unbound stores. It interrupts migration and writes, checks retry behavior, rotates a token, races two processes and verifies session revocation. Managed Turso, WAN behavior, regional routing and a public application gateway have not been tested.

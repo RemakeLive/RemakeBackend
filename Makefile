@@ -10,6 +10,7 @@ build:
 test: build
 ifeq ($(MODE),hosted)
 	bash deploy/railway-web/test-config.sh
+	bash deploy/railway-web/test-turso.sh
 endif
 	cd minimal && cargo test --locked$(if $(FLAGS), $(FLAGS))
 	cd minimal && python3 tests/contract.py

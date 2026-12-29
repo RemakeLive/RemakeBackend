@@ -42,6 +42,13 @@ restrict which native clients can register.
 Run `bash deploy/railway-web/test-config.sh` from the repository root with
 Bash and jq to check the deployment settings without contacting Railway.
 
+## Staging a Turso database
+
+The service still opens its own volume. The [standalone Turso check](../../docs/remote.md#railway-staging-check)
+is for an operator with a separate staging profile. It never runs during
+deployment. Run `bash deploy/railway-web/test-turso.sh` to exercise the check
+locally against a fake CLI without any cloud access.
+
 ## TikTok LIVE
 
 The image targets Linux amd64. Its build downloads the official [TikTok provider v1.0.8](https://github.com/RemakeLive/remakelive-studio-provider-tiktok/releases/tag/v1.0.8) and checks the pinned manifest digest, Ed25519 signature and executable digest. Refresh the release URL and the pins in `minimal/src/live/provider.rs` together when upgrading. Keep `providers/org.remakelive.tiktok` next to `minimal-cloud`, root-owned, outside the account volume and read-only for the service user. Treat the native provider as trusted code running under the service user.
