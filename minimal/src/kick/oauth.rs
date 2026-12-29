@@ -352,17 +352,37 @@ impl OAuth {
     }
 
     async fn renew(&self, config: &Config, owner: &str, token: &mut UserToken) -> Result<(), Code> {
-        if token.renew(config).await? {
-            // Save a rotated token before validating it. An interrupted
-            // verification will retry with the replacement, not the spent token.
-            self.save(owner, token).await?;
+        if !token.unsaved {
+            token.renew(config).await?;
         }
+        self.persist_rotation(owner, token).await?;
         token.verify(config).await?;
         if let Some(slot) = self.0.lock().await.slots.get_mut(owner)
             && let Some((expires, _)) = &mut slot.active
         {
             *expires = token.expires();
         }
+        Ok(())
+    }
+
+    async fn persist_rotation(&self, owner: &str, token: &mut UserToken) -> Result<(), Code> {
+        if !token.unsaved {
+            return Ok(());
+        }
+        // Startup has no maintenance loop yet. Retry the same rotated token
+        // here as well as on the next active check if these writes fail.
+        for delay in [100, 400] {
+            match self.save(owner, token).await {
+                Ok(()) => {
+                    token.unsaved = false;
+                    return Ok(());
+                }
+                Err(Code::SERVICE_UNAVAILABLE) => sleep(Duration::from_millis(delay)).await,
+                Err(code) => return Err(code),
+            }
+        }
+        self.save(owner, token).await?;
+        token.unsaved = false;
         Ok(())
     }
 
@@ -431,7 +451,11 @@ impl OAuth {
         self.1.load(owner).await.ok().flatten()
     }
 
-    pub(super) async fn revoke(&self, owner: &str) -> Result<Option<UserToken>, Code> {
+    pub(super) async fn revoke(
+        &self,
+        owner: &str,
+        dormant: Option<UserToken>,
+    ) -> Result<Option<UserToken>, Code> {
         let mut registry = self.0.lock().await;
         registry.pending.retain(|_, entry| entry.owner != owner);
         if let Some(slot) = registry.slots.get_mut(owner) {
@@ -439,8 +463,35 @@ impl OAuth {
             self.1.erase(owner).await?;
             return Ok(None);
         }
-        let saved = self.1.load(owner).await;
+        let saved = match dormant {
+            Some(token) => Some(token),
+            None => self.1.load(owner).await.ok().flatten(),
+        };
         self.1.erase(owner).await?;
-        Ok(saved.ok().flatten())
+        let Some(token) = saved else { return Ok(None) };
+        // Another account might already have reauthorized the broadcaster
+        // while this link was dormant. Never delete subscriptions it now uses.
+        if registry
+            .slots
+            .values()
+            .any(|s| s.broadcaster == token.broadcaster)
+        {
+            return Ok(None);
+        }
+        registry.slots.insert(
+            owner.into(),
+            Slot {
+                broadcaster: token.broadcaster,
+                active: None,
+                last_used: Instant::now(),
+                restoring: None,
+                stop: None,
+            },
+        );
+        Ok(Some(token))
+    }
+
+    pub(super) async fn cleanup_done(&self, owner: &str) {
+        self.0.lock().await.slots.remove(owner);
     }
 }

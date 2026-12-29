@@ -146,22 +146,23 @@ impl Relay {
     }
 
     pub(crate) async fn deleted(&self, owner: &str, dormant: Option<Cleanup>) {
-        if self.oauth.revoke(owner).await.is_err() {
+        if self.unlink(owner, dormant).await.is_err() {
             eprintln!("Kick link deletion could not be confirmed");
-        }
-        if let Some(Cleanup(token)) = dormant {
-            let config = self.config.clone();
-            tokio::spawn(async move {
-                token.cleanup(&config).await;
-            });
         }
     }
 
     pub async fn revoke(&self, owner: &str) -> Result<(), Code> {
-        if let Some(token) = self.oauth.revoke(owner).await? {
+        self.unlink(owner, None).await
+    }
+
+    async fn unlink(&self, owner: &str, dormant: Option<Cleanup>) -> Result<(), Code> {
+        if let Some(token) = self.oauth.revoke(owner, dormant.map(|c| c.0)).await? {
             let config = self.config.clone();
+            let owner = owner.to_owned();
+            let oauth = self.oauth.clone();
             tokio::spawn(async move {
                 token.cleanup(&config).await;
+                oauth.cleanup_done(&owner).await;
             });
         }
         Ok(())

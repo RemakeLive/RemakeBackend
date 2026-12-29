@@ -14,7 +14,9 @@ pub(in crate::kick) struct UserToken {
     access: String,
     valid_until: u64,
     refresh: String,
-    broadcaster: Option<u64>,
+    pub(super) broadcaster: Option<u64>,
+    #[serde(skip)]
+    pub(super) unsaved: bool,
     created: Vec<String>,
 }
 
@@ -70,6 +72,7 @@ fn parse_token(token: &Value, start: u64) -> Result<UserToken, Code> {
         refresh: field("refresh_token")?,
         valid_until: start.saturating_add(lifetime.min(86400)),
         broadcaster: None,
+        unsaved: false,
         created: vec![],
     })
 }
@@ -195,10 +198,10 @@ impl UserToken {
             )
     }
 
-    pub(super) async fn renew(&mut self, config: &Config) -> Result<bool, Code> {
+    pub(super) async fn renew(&mut self, config: &Config) -> Result<(), Code> {
         let start = crate::unix_seconds();
         if self.valid_until > start + 120 {
-            return Ok(false);
+            return Ok(());
         }
         let response = form(
             config
@@ -224,7 +227,8 @@ impl UserToken {
         self.access = next.access;
         self.refresh = next.refresh;
         self.valid_until = next.valid_until;
-        Ok(true)
+        self.unsaved = true;
+        Ok(())
     }
 
     pub(super) async fn subscribe(

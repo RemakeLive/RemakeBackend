@@ -82,7 +82,7 @@ async fn revoke_stops_delivery_immediately_and_keeps_claim_until_cleanup() {
     assert!(oauth.grant("other", "studio").await.is_none());
     assert!(oauth.grant("u-owner", "other").await.is_none());
     assert!(oauth.grant("u-owner", "studio").await.is_some());
-    oauth.revoke("u-owner").await.unwrap();
+    oauth.revoke("u-owner", None).await.unwrap();
     assert!(stopped.await.is_err());
     assert!(oauth.channel("u-owner").await.is_none());
     assert!(oauth.grant("u-owner", "studio").await.is_none());
@@ -184,8 +184,47 @@ async fn concurrent_restart_rotates_once_revalidates_and_revokes_the_saved_link(
     let token = serde_json::to_value(next.1.load("u-owner").await.unwrap().unwrap()).unwrap();
     assert_eq!(token["refresh"], "rotated-fixture");
     assert_eq!(token["created"], json!(["sub0"]));
-    next.revoke("u-owner").await.unwrap();
+    next.revoke("u-owner", None).await.unwrap();
     assert!(next.channel("u-owner").await.is_none());
     assert!(next.1.load("u-owner").await.unwrap().is_none());
     server.abort();
+}
+
+#[tokio::test]
+async fn dormant_cleanup_reserves_both_identities_and_prevents_late_writes() {
+    let db = better_auth::LibSqlDbAdapter::local(":memory:")
+        .await
+        .unwrap();
+    let storage = Arc::new(db.secondary_storage());
+    storage.migrate().await.unwrap();
+    let oauth = OAuth::new(storage, "server", "app");
+    let mut token = saved_token();
+    oauth.1.save("u-owner", &token).await.unwrap();
+    assert!(oauth.revoke("u-owner", None).await.unwrap().is_some());
+    assert_eq!(oauth.0.lock().await.claim("other", 42), Err(Code::CONFLICT));
+    let mut url = Url::parse("https://example.invalid").unwrap();
+    assert_eq!(
+        oauth
+            .0
+            .lock()
+            .await
+            .begin("u-owner", binding("session"), &mut url),
+        Err(Code::CONFLICT)
+    );
+    token.unsaved = true;
+    assert_eq!(
+        oauth.persist_rotation("u-owner", &mut token).await,
+        Err(Code::FORBIDDEN)
+    );
+    assert!(token.unsaved);
+    assert!(oauth.1.load("u-owner").await.unwrap().is_none());
+    oauth.cleanup_done("u-owner").await;
+    assert!(
+        oauth
+            .0
+            .lock()
+            .await
+            .begin("u-owner", binding("session"), &mut url)
+            .is_ok()
+    );
 }
