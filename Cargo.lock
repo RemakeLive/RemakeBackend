@@ -6044,7 +6044,7 @@ dependencies = [
 [[package]]
 name = "remakelive-keyring"
 version = "0.1.0"
-source = "git+https://github.com/RemakeLive/host-runtime?rev=68ade858bb89bc441ca947fe05fdd94a8d2773c5#68ade858bb89bc441ca947fe05fdd94a8d2773c5"
+source = "git+https://github.com/RemakeLive/host-runtime?rev=ef5f3cab59271fd54348f4f81c5665d4b67ca92f#ef5f3cab59271fd54348f4f81c5665d4b67ca92f"
 dependencies = [
  "windows-sys 0.101.0",
  "zeroize",
