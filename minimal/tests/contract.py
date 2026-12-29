@@ -506,7 +506,7 @@ paths["/v1/session"] = {
 }
 for method in ("get", "delete"):
     paths["/v1/session"][method]["security"] = [{"bearer": []}]
-defs["AuthProviders"] = obj(google=dict(type="boolean"))
+defs["AuthProviders"] = obj(google=dict(type="boolean"), password_reset=dict(type="boolean"))
 nonce = dict(type="string", pattern="^[a-f0-9]{64}$")
 defs["GoogleChallenge"] = obj(client_id=string, nonce=nonce)
 google_proof = dict(credential=dict(type="string", writeOnly=True), nonce=nonce)
@@ -543,8 +543,8 @@ defs["HostedPlan"] = obj(
 )
 paths["/v1/auth/providers"] = {"get": op(
     "authProviders",
-    "Hosted only. Discover enabled sign-in providers without credentials.",
-    result=(ref("AuthProviders"), dict(google=False)),
+    "Hosted only. Discover enabled sign-in and recovery methods without credentials.",
+    result=(ref("AuthProviders"), dict(google=False, password_reset=False)),
 )}
 paths["/v1/auth/providers"]["get"]["security"] = []
 del paths["/v1/auth/providers"]["get"]["responses"]["401"]
@@ -642,6 +642,50 @@ for kind in ("request", "confirm"):
     endpoint["responses"]["409"]["description"] = "Address changed or already verified"
     endpoint["responses"]["422"]["description"] = "Unexpected or missing fields"
     endpoint["responses"]["429"]["description"] = "Delivery or code attempt limit reached"
+new_password = defs["RegistrationCredentials"]["properties"]["password"]
+defs["PasswordResetRequest"] = obj(email=string)
+defs["PasswordResetConfirm"] = obj(
+    email=string, code=dict(type="string", pattern="^[a-f0-9]{32}$", writeOnly=True),
+    new_password=new_password,
+)
+defs["PasswordChange"] = obj(current_password=dict(type="string", writeOnly=True), new_password=new_password)
+reset = "/v1/password/reset/"
+paths[reset + "request"] = {"post": op(
+    "requestPasswordReset",
+    "Hosted only, without a bearer. Queues a request. Only verified password accounts "
+    "can receive a reset code. Wait at least 60 seconds before requesting another.",
+    status=202,
+    body=(ref("PasswordResetRequest"), dict(email="demo@example.invalid")),
+    errors=[400, 404, 413, 415, 422, 429, 503],
+)}
+paths[reset + "confirm"] = {"post": op(
+    "confirmPasswordReset",
+    "Hosted only, without a bearer. Submit the latest single-use reset code within ten minutes "
+    "and a different password. Success revokes all sessions and requires sign-in.",
+    status=204,
+    body=(ref("PasswordResetConfirm"), dict(email="demo@example.invalid", code="a"*32, new_password="example-only")),
+    errors=verification_errors,
+)}
+paths["/v1/account/password"] = {"post": op(
+    "changePassword",
+    "Hosted only. Supply the current password and a different password. "
+    "Success revokes all sessions and requires sign-in.",
+    status=204,
+    body=(ref("PasswordChange"), dict(current_password="old-example", new_password="new-example")),
+    errors=[400, 409, 413, 415, 422, 429, 503],
+)}
+for path in (reset + "request", reset + "confirm", "/v1/account/password"):
+    endpoint = paths[path]["post"]
+    endpoint["security"] = [{"bearer": []}] if path == "/v1/account/password" else []
+    errors = endpoint["responses"]
+    if path.startswith(reset):
+        errors["404"]["description"] = "Password reset disabled"
+        errors["401"]["description"] = "Authorization header not allowed"
+    if "409" in errors:
+        errors["409"]["description"] = "Account, credential or session changed"
+    errors["400"]["description"] = "Malformed request or invalid or expired reset code"
+    errors["422"]["description"] = "Invalid fields or password policy violation"
+    errors["429"]["description"] = "Password attempt limit reached"
 paths["/v1/account/delete/challenge"] = {"post": op(
     "deleteAccountChallenge",
     "Hosted only. Request a single-use Google challenge for account deletion. "
@@ -683,7 +727,7 @@ paths["/v1/google/session"]["post"]["responses"]["403"]["description"] = (
     "Registration disabled for new identities, additional verification required or origin rejected"
 )
 
-for path in ("/v1/account/delete", "/v1/account/delete/challenge"):
+for path in ("/v1/account/password", "/v1/account/delete", "/v1/account/delete/challenge"):
     paths[path]["post"]["responses"]["403"]["description"] = (
         "Origin, host or proxy rejected, proof failed or requested sign-in method unavailable"
     )
@@ -692,7 +736,7 @@ spec = dict(
     openapi="3.1.0",
     info=dict(
         title="Remake minimal local API",
-        version="1.8.0",
+        version="1.9.0",
         description="Native clients omit browser headers. Allowlisted web origins may send Origin, Referer, cookies and Fetch metadata. Private local mode requires no credentials and rejects Authorization. Automation requires a 64-hex bearer. Hosted requires the opaque session bearer. /v1/session exists only in hosted mode. Overlay player and read-only overlay tokens are documented separately. Treat errors as status only. No secrets in documents. Text excludes NUL. Notes and task titles require non-whitespace. Versions use SemVer. Integers must use integer JSON syntax. IDs must be unique per owner.",
     ),
     security=[{"bearer": []}, {}],

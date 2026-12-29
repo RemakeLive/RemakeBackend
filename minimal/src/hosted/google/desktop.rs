@@ -69,6 +69,7 @@ pub(in crate::hosted) async fn exchange(
     if !lower_hex(&input.code, 32) || !lower_hex(&input.verifier, 64) {
         return Err(Code::UNAUTHORIZED);
     }
+    let _gate = h.password.gate.read().await;
     let grant = provider.grants.take(&input.code, None)?;
     let digest = checksum(input.verifier.as_bytes());
     if !bool::from(digest.as_bytes().ct_eq(grant.challenge.as_bytes())) {

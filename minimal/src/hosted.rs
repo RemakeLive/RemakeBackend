@@ -14,6 +14,7 @@ use serde_json::{Value, json};
 mod account;
 mod email;
 mod google;
+mod password;
 pub use email::EmailConfig;
 
 type Database = Arc<tokio::sync::Mutex<storage::Db>>;
@@ -24,6 +25,7 @@ pub struct Hosted {
     pub live: live::Relay,
     auth: EmailPasswordService,
     limiter: RateLimiter,
+    password: password::Passwords,
     policy: RateLimitPolicy,
     delete_limit: RateLimitPolicy,
     membership: plan::Policy,
@@ -121,6 +123,7 @@ impl Hosted {
                 5,
                 std::time::Duration::from_secs(60),
             )?,
+            password: password::Passwords::new()?,
             policy: RateLimitPolicy::new("signin", 10, std::time::Duration::from_secs(60))?,
             registration: options
                 .allow_registration
@@ -131,6 +134,7 @@ impl Hosted {
         })
     }
     async fn signup(&self, input: Credentials) -> Result<better_auth::AuthResult, AuthError> {
+        let _gate = self.password.gate.read().await;
         // Keep operator provisioning and opt-in registration on Better Auth's
         // shared password policy for new credentials.
         self.auth
@@ -210,6 +214,18 @@ pub fn routes(auth: Arc<Hosted>) -> Router {
             "/v1/account/delete/challenge",
             axum::routing::post(account::challenge),
         )
+        .route(
+            "/v1/password/reset/request",
+            axum::routing::post(password::request),
+        )
+        .route(
+            "/v1/password/reset/confirm",
+            axum::routing::post(password::confirm),
+        )
+        .route(
+            "/v1/account/password",
+            axum::routing::post(password::change),
+        )
         .route("/v1/account/delete", axum::routing::post(account::delete))
         .route(
             "/v1/email/verification/request",
@@ -225,7 +241,7 @@ pub fn routes(auth: Arc<Hosted>) -> Router {
 }
 
 async fn providers(State(h): State<Arc<Hosted>>) -> Json<Value> {
-    Json(json!({"google":h.google.is_some()}))
+    Json(json!({"google":h.google.is_some(), "password_reset":h.email.is_some()}))
 }
 
 fn signed_in(result: better_auth::AuthResult) -> Json<Value> {
@@ -256,6 +272,7 @@ async fn login(
     body: Result<Json<Credentials>, axum::extract::rejection::JsonRejection>,
 ) -> Result<Json<Value>, Code> {
     let input = authenticate_request(&h, &h.policy, headers, body).await?;
+    let _gate = h.password.gate.read().await;
     let result = h
         .auth
         .sign_in(

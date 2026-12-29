@@ -1,4 +1,4 @@
-//! Signed-in address verification. No login, account lookup or password reset by code.
+//! Signed-in address verification and shared transactional mail transport.
 use super::*;
 use axum::extract::rejection::JsonRejection;
 use better_auth::{AuthPrincipal, User, core::adapter::Query};
@@ -46,7 +46,7 @@ impl EmailConfig {
 
 // Accept a single bare address only, including for older accounts whose
 // registration could have accepted a list, display name or control characters.
-fn mailbox(value: &str) -> bool {
+pub(super) fn mailbox(value: &str) -> bool {
     let Some((name, domain)) = value.split_once('@') else {
         return false;
     };
@@ -67,9 +67,15 @@ fn mailbox(value: &str) -> bool {
         })
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Purpose {
+    Verify,
+    Reset,
+}
+
 #[async_trait::async_trait]
-trait Mailer: Send + Sync {
-    async fn send(&self, recipient: &str, code: &str) -> Result<(), Code>;
+pub(super) trait Mailer: Send + Sync {
+    async fn send(&self, recipient: &str, code: &str, purpose: Purpose) -> Result<(), Code>;
 }
 
 struct Cloudflare {
@@ -88,17 +94,27 @@ fn accepted(reply: &Value, recipient: &str) -> bool {
 
 #[async_trait::async_trait]
 impl Mailer for Cloudflare {
-    async fn send(&self, recipient: &str, code: &str) -> Result<(), Code> {
-        let notice = "Enter this code in the account that requested it within 10 minutes. Never share it. If you did not request this, ignore this email.";
+    async fn send(&self, recipient: &str, code: &str, purpose: Purpose) -> Result<(), Code> {
+        let (subject, label) = match purpose {
+            Purpose::Verify => (
+                "Verify your RemakeLive Studio email",
+                "Email verification code",
+            ),
+            Purpose::Reset => (
+                "Reset your RemakeLive Studio password",
+                "Password reset code",
+            ),
+        };
+        let notice = "Enter this code in RemakeLive Studio within 10 minutes. Never share it. If you did not request this, ignore this email.";
         let reply = self.client.post(format!(
             "https://api.cloudflare.com/client/v4/accounts/{}/email/sending/send", self.config.account_id
         ))
         .bearer_auth(&self.config.token)
         .json(&json!({
             "from":self.config.from, "to":recipient,
-            "subject":"Verify your RemakeLive Studio email",
-            "text":format!("RemakeLive Studio verification code: {code}\n\n{notice}"),
-            "html":format!("<h2>RemakeLive Studio</h2><p>Verification code</p><h1>{code}</h1><p>{notice}</p>")
+            "subject":subject,
+            "text":format!("{label}: {code}\n\n{notice}"),
+            "html":format!("<h2>RemakeLive Studio</h2><p>{label}</p><p style=\"overflow-wrap:anywhere\"><strong>{code}</strong></p><p>{notice}</p>")
         }))
         .send().await.map_err(|_| Code::SERVICE_UNAVAILABLE)?;
         if !reply.status().is_success() {
@@ -119,7 +135,7 @@ struct Pending {
 }
 
 pub(super) struct Verification {
-    mailer: Box<dyn Mailer>,
+    pub(super) mailer: Box<dyn Mailer>,
     key: hmac::Key,
     pending: Mutex<HashMap<String, Pending>>,
     cooldown: RateLimitPolicy,
@@ -166,7 +182,7 @@ impl Verification {
         }))
     }
 
-    fn with_mailer(mailer: Box<dyn Mailer>) -> ResultBox<Self> {
+    pub(super) fn with_mailer(mailer: Box<dyn Mailer>) -> ResultBox<Self> {
         Ok(Self {
             mailer,
             key: hmac::Key::generate(hmac::HMAC_SHA256, &SystemRandom::new())
@@ -188,9 +204,18 @@ impl Verification {
         if !mailbox(&user.email) {
             return Err(Code::BAD_REQUEST);
         }
+        self.throttle(limiter, &user.id).await?;
+        let code = random_code()?;
+        self.mailer
+            .send(&user.email, &code, Purpose::Verify)
+            .await?;
+        self.remember(principal, origin, &code)
+    }
+
+    pub(super) async fn throttle(&self, limiter: &RateLimiter, id: &str) -> Result<(), Code> {
         for (policy, key) in [
-            (&self.cooldown, user.id.as_str()),
-            (&self.hourly, user.id.as_str()),
+            (&self.cooldown, id),
+            (&self.hourly, id),
             (&self.global, "instance"),
         ] {
             if !limiter
@@ -202,8 +227,11 @@ impl Verification {
                 return Err(Code::TOO_MANY_REQUESTS);
             }
         }
-        let code = random_code()?;
-        self.mailer.send(&user.email, &code).await?;
+        Ok(())
+    }
+
+    fn remember(&self, principal: &AuthPrincipal, origin: &str, code: &str) -> Result<(), Code> {
+        let user = &principal.user;
         // One replica. Only the keyed tag lives past delivery. Restart invalidates
         // all codes. The instance send limit bounds this ten-minute in-memory set.
         let mut pending = self.pending.lock().map_err(|_| Code::SERVICE_UNAVAILABLE)?;
@@ -214,7 +242,7 @@ impl Verification {
             Pending {
                 expires: now + LIFETIME,
                 remaining: GUESSES,
-                tag: hmac::sign(&self.key, binding(principal, origin, &code).as_bytes()),
+                tag: hmac::sign(&self.key, binding(principal, origin, code).as_bytes()),
             },
         );
         Ok(())
@@ -295,6 +323,7 @@ pub(super) async fn confirm(
     headers: HeaderMap,
     body: Result<Json<Confirm>, JsonRejection>,
 ) -> Result<Json<Value>, Code> {
+    let _gate = h.password.gate.read().await;
     let (provider, principal) = unverified(&h, &headers).await?;
     let Json(input) = body.map_err(|e| e.status())?;
     provider.consume(&principal, origin(&headers)?, &input.code)?;
@@ -343,7 +372,8 @@ mod tests {
 
     #[async_trait::async_trait]
     impl Mailer for Fake {
-        async fn send(&self, recipient: &str, code: &str) -> Result<(), Code> {
+        async fn send(&self, recipient: &str, code: &str, purpose: Purpose) -> Result<(), Code> {
+            assert_eq!(purpose, Purpose::Verify);
             assert_eq!(recipient, ADDRESS);
             *self.0.lock().unwrap() = code.into();
             Ok(())

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Remake minimal local API",
-    "version": "1.8.0",
+    "version": "1.9.0",
     "description": "Native clients omit browser headers. Allowlisted web origins may send Origin, Referer, cookies and Fetch metadata. Private local mode requires no credentials and rejects Authorization. Automation requires a 64-hex bearer. Hosted requires the opaque session bearer. /v1/session exists only in hosted mode. Overlay player and read-only overlay tokens are documented separately. Treat errors as status only. No secrets in documents. Text excludes NUL. Notes and task titles require non-whitespace. Versions use SemVer. Integers must use integer JSON syntax. IDs must be unique per owner."
   },
   "security": [
@@ -1563,7 +1563,7 @@
     "/v1/auth/providers": {
       "get": {
         "operationId": "authProviders",
-        "description": "Hosted only. Discover enabled sign-in providers without credentials.",
+        "description": "Hosted only. Discover enabled sign-in and recovery methods without credentials.",
         "responses": {
           "200": {
             "description": "Success",
@@ -1573,7 +1573,8 @@
                   "$ref": "#/components/schemas/AuthProviders"
                 },
                 "example": {
-                  "google": false
+                  "google": false,
+                  "password_reset": false
                 }
               }
             }
@@ -2084,6 +2085,181 @@
               },
               "example": {
                 "code": "01234567"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/password/reset/request": {
+      "post": {
+        "operationId": "requestPasswordReset",
+        "description": "Hosted only, without a bearer. Queues a request. Only verified password accounts can receive a reset code. Wait at least 60 seconds before requesting another.",
+        "responses": {
+          "202": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authorization header not allowed"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "400": {
+            "description": "Malformed request or invalid or expired reset code"
+          },
+          "404": {
+            "description": "Password reset disabled"
+          },
+          "413": {
+            "description": "Request body or resulting signed checkpoint too large"
+          },
+          "415": {
+            "description": "Expected JSON"
+          },
+          "422": {
+            "description": "Invalid fields or password policy violation"
+          },
+          "429": {
+            "description": "Password attempt limit reached"
+          },
+          "503": {
+            "description": "Catalog or identity store unavailable"
+          },
+          "403": {
+            "description": "Origin, host or proxy rejected"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordResetRequest"
+              },
+              "example": {
+                "email": "demo@example.invalid"
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/password/reset/confirm": {
+      "post": {
+        "operationId": "confirmPasswordReset",
+        "description": "Hosted only, without a bearer. Submit the latest single-use reset code within ten minutes and a different password. Success revokes all sessions and requires sign-in.",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Authorization header not allowed"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "400": {
+            "description": "Malformed request or invalid or expired reset code"
+          },
+          "404": {
+            "description": "Password reset disabled"
+          },
+          "409": {
+            "description": "Account, credential or session changed"
+          },
+          "413": {
+            "description": "Request body or resulting signed checkpoint too large"
+          },
+          "415": {
+            "description": "Expected JSON"
+          },
+          "422": {
+            "description": "Invalid fields or password policy violation"
+          },
+          "429": {
+            "description": "Password attempt limit reached"
+          },
+          "503": {
+            "description": "Catalog or identity store unavailable"
+          },
+          "403": {
+            "description": "Origin, host or proxy rejected"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordResetConfirm"
+              },
+              "example": {
+                "email": "demo@example.invalid",
+                "code": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "new_password": "example-only"
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/account/password": {
+      "post": {
+        "operationId": "changePassword",
+        "description": "Hosted only. Supply the current password and a different password. Success revokes all sessions and requires sign-in.",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "401": {
+            "description": "Missing or invalid bearer token"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "400": {
+            "description": "Malformed request or invalid or expired reset code"
+          },
+          "409": {
+            "description": "Account, credential or session changed"
+          },
+          "413": {
+            "description": "Request body or resulting signed checkpoint too large"
+          },
+          "415": {
+            "description": "Expected JSON"
+          },
+          "422": {
+            "description": "Invalid fields or password policy violation"
+          },
+          "429": {
+            "description": "Password attempt limit reached"
+          },
+          "503": {
+            "description": "Catalog or identity store unavailable"
+          },
+          "403": {
+            "description": "Origin, host or proxy rejected, proof failed or requested sign-in method unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordChange"
+              },
+              "example": {
+                "current_password": "old-example",
+                "new_password": "new-example"
               }
             }
           }
@@ -3408,10 +3584,14 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "google"
+          "google",
+          "password_reset"
         ],
         "properties": {
           "google": {
+            "type": "boolean"
+          },
+          "password_reset": {
             "type": "boolean"
           }
         }
@@ -3729,6 +3909,63 @@
                 "const": 512
               }
             }
+          }
+        }
+      },
+      "PasswordResetRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "email"
+        ],
+        "properties": {
+          "email": {
+            "type": "string"
+          }
+        }
+      },
+      "PasswordResetConfirm": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "email",
+          "code",
+          "new_password"
+        ],
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{32}$",
+            "writeOnly": true
+          },
+          "new_password": {
+            "type": "string",
+            "writeOnly": true,
+            "minLength": 8,
+            "maxLength": 128
+          }
+        }
+      },
+      "PasswordChange": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "current_password",
+          "new_password"
+        ],
+        "properties": {
+          "current_password": {
+            "type": "string",
+            "writeOnly": true
+          },
+          "new_password": {
+            "type": "string",
+            "writeOnly": true,
+            "minLength": 8,
+            "maxLength": 128
           }
         }
       }

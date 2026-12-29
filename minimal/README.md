@@ -11,12 +11,15 @@ Select the [profile](modes.md) explicitly. The private local owner sends no Auth
 | Request | Success | Client behavior |
 |---|---|---|
 | POST /v1/register | 200 SignedIn | Hosted only, disabled by default (404). When enabled, submit email and a new password of 8 to 128 Unicode scalar values. |
-| GET /v1/auth/providers | 200 AuthProviders | Hosted only. Show the Google button only when `google` is true. |
+| GET /v1/auth/providers | 200 AuthProviders | Hosted only. Show Google if `google` is true and recovery if `password_reset` is true. |
 | POST /v1/google/challenge | 200 GoogleChallenge | Send `{}` without a bearer. Initialize Google Identity Services with the returned client ID and nonce. |
 | POST /v1/google/session | 200 GoogleSignedIn or GoogleDesktopGrant | Submit the credential and nonce from the same origin within five minutes. Use a new nonce after each attempt. On 409, offer linking only if a `link_token` is present. |
 | POST /v1/google/link | 200 GoogleSignedIn or GoogleDesktopGrant | Ask for the existing account password. Send `link_token` and `password` from the same origin within two minutes. Keep the token in memory only and restart Google sign-in after a failed attempt. |
 | POST /v1/google/desktop/exchange | 200 GoogleSignedIn | Redeem the [desktop code](#desktop-google-sign-in) with the original verifier. Omit Origin and Authorization. |
 | GET /v1/plan | 200 HostedPlan | Use the session bearer to read the owner, address, sign-in methods, verification and beta status, grant source, expiration and alert history limits. |
+| POST /v1/password/reset/request | 202 | When enabled, send `email` without credentials. Always show the same acknowledgement. |
+| POST /v1/password/reset/confirm | 204 | Send `email`, `code` and `new_password` without credentials. See [password recovery](#password-recovery). |
+| POST /v1/account/password | 204 | Send `current_password` and `new_password` with the current bearer if `has_password` is true. Sign in again on success. |
 | POST /v1/account/delete/challenge | 200 GoogleChallenge | Send `{}` with the session bearer for a fresh, single-use Google deletion nonce. |
 | POST /v1/account/delete | 204 | Confirm permanent [account deletion](#account-deletion) with the session bearer and a fresh proof. |
 | POST /v1/email/verification/request | 200 EmailCodeSent | When verification is enabled and the address is unverified, send `{}` with the session bearer. The server chooses the recipient. Wait at least 60 seconds between requests. |
@@ -35,6 +38,22 @@ Select the [profile](modes.md) explicitly. The private local owner sends no Auth
 | GET /overlay/{token} | 200 HTML | Public player for OBS Browser Source. |
 
 For document operations, a 409 means stale revision, attempted type change or occupied restore destination. Refetch before presenting a conflict. After a timeout read back state before deciding whether the request succeeded. Never force a retry using a newer revision without reviewing the intervening edit. A 401 requires a valid credential. A 413 means the HTTP body or the resulting compact signed checkpoint exceeds its limit. Each owner's stored checkpoint is capped at 256 KiB, including its signature and JSON encoding. An oversized edit, restore or import leaves stored data intact. Correct malformed requests (400), media type (415) and schema or integrity errors (422) locally. Stop using a listing on 503. On 500 keep local edits and ask the operator to check storage.
+
+## Password recovery
+
+Delivery requires hosted email configuration. A request returns 202 before lookup or delivery.
+Only a password account with a verified mailbox can receive a reset code. Google-only
+users recover through Google. Use the latest 32-character lowercase hexadecimal code
+within ten minutes. Keep codes out of URLs, logs and persistent client storage. The
+eight-digit address verification code is a separate proof and cannot reset a password.
+Resends share the verification mail budget of one per minute and five per hour per user.
+Restarting the single hosted instance invalidates pending codes.
+
+Choose a different password of 8–128 Unicode scalar values. A 422 means invalid input
+or a reused password. A 400 on confirmation indicates a malformed request or invalid,
+replaced or expired code. On successful change or recovery, clear local credentials.
+The server revokes all bearer sessions and pending proofs. Sign in again to access the
+same workspace. Existing OBS read-only URLs are independent and can be rotated separately.
 
 ## Desktop Google sign-in
 

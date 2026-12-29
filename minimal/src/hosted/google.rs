@@ -230,6 +230,7 @@ async fn exchange_verified(
     origin: Option<HeaderValue>,
     desktop_challenge: Option<String>,
 ) -> Result<(Code, Json<Value>), Code> {
+    let _gate = h.password.gate.read().await;
     let mut user = match identity(
         h.auth.context(),
         subject,
@@ -270,6 +271,7 @@ pub(super) async fn link(
     let origin = headers.get(header::ORIGIN).cloned();
     // Share the ordinary sign-in budget so linking cannot double password attempts.
     let input = authenticate_request(&h, &h.policy, headers, body).await?;
+    let _gate = h.password.gate.read().await;
     let pending = provider.links.take(&input.link_token, origin.as_ref())?;
     if !h
         .limiter

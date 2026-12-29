@@ -59,11 +59,14 @@ check password disables all three options for the lifetime of that container.
   dedicated Cloudflare email sending token. Keep this token independent of
   the database and application credentials. After signing in with a password,
   request a code and enter it in the same session within ten minutes.
-  Verification proves mailbox ownership. It cannot sign in or reset a password.
+  The same sender enables [password recovery](../../minimal/README.md#password-recovery)
+  for verified password accounts with a separate single-use code. Confirm delivery
+  to a mailbox outside the operator account before announcing recovery. A 202 only
+  acknowledges the request. A restart discards outstanding codes.
 - `REMAKE_WEB_MEMBERSHIP` holds the JSON object described below. Keep it
   private because it maps account IDs to entitlements.
 
-Check `GET /v1/auth/providers` for Google availability and authenticated
+Check `GET /v1/auth/providers` for `google` and `password_reset` availability and authenticated
 `GET /v1/plan` for verification settings, account ID and grant status.
 The [API reference](../../minimal/README.md) includes the corresponding requests.
 
