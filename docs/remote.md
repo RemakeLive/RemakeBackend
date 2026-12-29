@@ -17,7 +17,7 @@ Add the following object to a private configuration generated with `config hoste
 }
 ```
 
-- A single lowercase DNS label under turso.io is accepted with libsql or HTTPS scheme. The libsql scheme is normalized to HTTPS before either adapter sees it.
+- A single lowercase DNS label under `turso.io` or the regional endpoint `aws-us-east-2.turso.io` is accepted with libsql or HTTPS scheme. The libsql scheme is normalized to HTTPS before either adapter sees it.
 - For a self-hosted test gateway use HTTPS on 127.0.0.1 with an explicit nonzero, non-default port such as 9443 and a trusted certificate valid for that IP. The URL parser normalizes HTTPS port 443 away, so both 443 and an omitted port are rejected. The same certificate verification applies. Plain HTTP, arbitrary domains, paths, trailing slashes, embedded credentials, fragments and query parameters are refused.
 - Keep tokens in private JSON on stdin. They must contain 32–8192 visible ASCII characters. The backend uses the pinned libSQL client's native TLS trust store. Trust only an operator-reviewed database service and its Hrana routing. The driver can use a server-provided base URL. Enforce trusted HTTPS destinations with network egress policy. There is no independent application-level pin on the server's routing responses.
 
@@ -49,6 +49,27 @@ For catalog replacement use `review --remote` with an object containing config a
 2. Explicit migration runs Better Auth's pinned migration plan and secondary storage setup while the application remains pending. The catalog, overlay token table, overlay event log and version 6 marker commit together. Auth setup uses its own connection and may have partially completed if interrupted. Check status and retry migrate with unchanged credentials. Use one migration operator at a time and stop serving during maintenance.
 3. Startup checks the marker, engine and profile. The remote marker binds the canonical endpoint, hosted keys and application origin. Each HTTP request rechecks the marker before session handling. Rotating only the database token is supported. Restart every process with the new credential. Do not move the endpoint to a different database behind running connections.
 4. Transactional edits share the Drizzle models used by the local builds. An interrupted response can leave commit outcome unknown. Re-read records and revisions before retrying. Never automatically replay a mutation. No offline queue, replica synchronization or remote failover is provided.
+
+## Railway staging check
+
+The [Railway entry point](../deploy/railway-web/start.sh) continues to open its volume. The following procedure checks a separate staging database from a trusted operator host. It does not change the deployment, migrate data or start a server.
+
+1. Use a dedicated staging Railway hostname, independent staging keys and a fresh Turso database. Load `RAILWAY_PUBLIC_DOMAIN`, `REMAKE_WEB_SECRET` and `REMAKE_WEB_RECOVERY_KEY` from protected operator settings. Leave commissioning disabled. Match the intended registration and LIVE settings. Checking a LIVE-enabled profile requires the corresponding provider installation.
+2. For a new database, use the hosted profile produced by the `config` function in [config.sh](../deploy/railway-web/config.sh) with the remote object added privately. Follow [initialization and migration](#initialize-and-run) through the migration step only. These are separate, explicit writes with a provisioning credential. For an already provisioned database, skip initialization.
+3. Prepare a private JSON file containing just the `url` and `token` fields of the remote object. Use the same endpoint and a short-lived [read-only Turso token](https://docs.turso.tech/cli/db/tokens/create). Keep the file outside source control and protect it with owner-only permissions.
+4. With Bash, jq and a trusted hosted binary, run the following from the repository root.
+
+```sh
+PATH="$PWD/minimal/target/debug:$PATH" bash deploy/railway-web/check-turso.sh < .hosted/turso-read.json
+```
+
+The wrapper sends the generated Railway profile by pipe to `status --remote`, then to `check --remote` only if the schema is current. It suppresses raw diagnostics. An invalid profile, mismatched instance, network error or pending migration stops the check. It never selects a directory. A pass confirms the checks supported by that binary. Exercise sign-in, document updates, owner isolation, overlay revocation and restart recovery with fictional data in an isolated staging service before considering cutover.
+
+### Existing accounts and Google sign-in
+
+A volume-to-Turso migration still needs an identity-preserving transfer and a rehearsed rollback. Stop writes, keep a verified offline checkpoint of the original service and reconcile revisions before switching traffic. [Document backups](storage.md) omit accounts. Re-registering an email creates a different owner. Retain Better Auth UUIDs and recovery keys, and plan session revocation before restoring any checkpoint. Do not switch production storage based on this check alone.
+
+Optional Google sign-in uses a short-lived, single-use challenge and binds the verified Google subject to its own Better Auth identity. An email collision does not link a password account. Preserve provider accounts and their original user IDs together during a transfer. Configure the public web client ID as described in the [Railway guide](../deploy/railway-web/README.md). Keep database credentials outside the browser and demo.
 
 ## Verification boundary
 
