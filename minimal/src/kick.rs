@@ -45,6 +45,18 @@ struct Config {
     secret: String,
     callback: String,
     http: reqwest::Client,
+    #[cfg(test)]
+    fixture: Option<String>,
+}
+
+impl Config {
+    fn endpoint(&self, url: &str) -> String {
+        #[cfg(test)]
+        if let Some(origin) = &self.fixture {
+            return format!("{origin}/{}", url.split_once(".com/").unwrap().1);
+        }
+        url.to_owned()
+    }
 }
 
 fn slug(value: &str) -> bool {
@@ -61,6 +73,8 @@ fn identifier(value: &str) -> bool {
             .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_'))
 }
 
+pub(crate) struct Cleanup(oauth::CleanupToken);
+
 pub struct Relay {
     config: Config,
     guests: HashMap<String, Grant>,
@@ -71,7 +85,10 @@ pub struct Relay {
 }
 
 impl Relay {
-    pub fn open(options: &Hosting) -> ResultBox<Option<Self>> {
+    pub fn open(
+        options: &Hosting,
+        storage: Arc<dyn better_auth::core::adapter::SecondaryStorage>,
+    ) -> ResultBox<Option<Self>> {
         let Some(settings) = options.kick.as_deref() else {
             return Ok(None);
         };
@@ -114,16 +131,40 @@ impl Relay {
                 secret: settings.secret.clone(),
                 callback: format!("{origin}/v1/live/kick/callback"),
                 http,
+                #[cfg(test)]
+                fixture: None,
             },
             guests,
-            oauth: Default::default(),
+            oauth: oauth::OAuth::new(storage, &options.secret, &settings.client_id),
             api: Default::default(),
             webhook: Default::default(),
             events: broadcast::channel(256).0,
         }))
     }
-    pub async fn revoke(&self, owner: &str) {
-        self.oauth.revoke(owner).await;
+    pub(crate) async fn dormant_cleanup(&self, owner: &str) -> Option<Cleanup> {
+        self.oauth.dormant(owner).await.map(Cleanup)
+    }
+
+    pub(crate) async fn deleted(&self, owner: &str, dormant: Option<Cleanup>) {
+        if self.oauth.revoke(owner).await.is_err() {
+            eprintln!("Kick link deletion could not be confirmed");
+        }
+        if let Some(Cleanup(token)) = dormant {
+            let config = self.config.clone();
+            tokio::spawn(async move {
+                token.cleanup(&config).await;
+            });
+        }
+    }
+
+    pub async fn revoke(&self, owner: &str) -> Result<(), Code> {
+        if let Some(token) = self.oauth.revoke(owner).await? {
+            let config = self.config.clone();
+            tokio::spawn(async move {
+                token.cleanup(&config).await;
+            });
+        }
+        Ok(())
     }
 }
 
@@ -173,6 +214,9 @@ async fn connect(State(host): State<Arc<Hosted>>, request: Request) -> Result<Re
         .to_ascii_lowercase();
     if !slug(&channel) {
         return Err(Code::BAD_REQUEST);
+    }
+    if headers.is_some() {
+        relay.oauth.restore(&relay.config, &owner).await?;
     }
     let private = relay.oauth.grant(&owner, &channel).await;
     let connection = Connection {

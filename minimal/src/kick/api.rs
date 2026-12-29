@@ -186,6 +186,7 @@ mod tests {
             client_id: "example".into(),
             secret: "fictional & encoded".into(),
             callback: String::new(),
+            fixture: None,
         }
     }
 

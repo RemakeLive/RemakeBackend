@@ -105,7 +105,7 @@ impl Hosted {
             db.conn().query(check, ()).await?.next().await?;
         }
         Ok(Self {
-            kick: kick::Relay::open(options)?,
+            kick: kick::Relay::open(options, secondary.clone())?,
             membership: (*options.membership).clone(),
             email: options
                 .email
@@ -311,7 +311,7 @@ async fn session(State(h): State<Arc<Hosted>>, headers: HeaderMap) -> Result<Jso
     Ok(Json(json!({"owner":a.owner,"expires_at":expires})))
 }
 async fn logout(State(h): State<Arc<Hosted>>, headers: HeaderMap) -> Result<Code, Code> {
-    let (account, ..) = h.resolve(&headers).await?;
+    h.resolve(&headers).await?;
     if h.auth
         .sessions()
         .revoke_token(bearer(&headers)?)
@@ -321,9 +321,7 @@ async fn logout(State(h): State<Arc<Hosted>>, headers: HeaderMap) -> Result<Code
     {
         return Err(Code::UNAUTHORIZED);
     }
-    if let Some(kick) = &h.kick {
-        kick.revoke(&account.owner).await;
-    }
+    // Signing out ends this Studio session. The Kick link belongs to the account.
     Ok(Code::NO_CONTENT)
 }
 
