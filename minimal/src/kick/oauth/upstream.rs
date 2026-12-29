@@ -17,7 +17,7 @@ pub(in crate::kick) struct UserToken {
     pub(super) broadcaster: Option<u64>,
     #[serde(skip)]
     pub(super) unsaved: bool,
-    created: Vec<String>,
+    pub(super) created: Vec<String>,
 }
 
 fn form(request: RequestBuilder, params: &[(&str, &str)]) -> RequestBuilder {
@@ -287,11 +287,9 @@ impl UserToken {
         Ok(grant)
     }
 
-    pub(in crate::kick) async fn cleanup(&self, config: &Config) {
-        // Upstream cleanup is best effort. Local delivery has already stopped.
-        if !self.created.is_empty() {
-            let query = self
-                .created
+    pub(super) async fn remove_subscriptions(&self, config: &Config, ids: &[String]) {
+        if !ids.is_empty() {
+            let query = ids
                 .iter()
                 .map(|id| format!("id={id}"))
                 .collect::<Vec<_>>()
@@ -306,6 +304,11 @@ impl UserToken {
                 eprintln!("Kick subscription cleanup unconfirmed. Check developer settings.");
             }
         }
+    }
+
+    pub(in crate::kick) async fn cleanup(&self, config: &Config) {
+        // Upstream cleanup is best effort. Local delivery has already stopped.
+        self.remove_subscriptions(config, &self.created).await;
         for (token, kind) in [
             (&self.refresh, "refresh_token"),
             (&self.access, "access_token"),

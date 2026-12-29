@@ -201,15 +201,20 @@ impl OAuth {
         let owner = owner.to_owned();
         let config = config.clone();
         let (tx, rx) = oneshot::channel();
-        tokio::spawn(async move {
+        let worker = tokio::spawn(async move {
             this.run(&config, &owner, token, stopped, tx, true).await;
             this.0.lock().await.slots.remove(&owner);
         });
         tokio::spawn(async move {
+            // A rejected grant must release its slot before start() can
+            // reserve it for a replacement authorization.
             let result = match rx.await {
-                Ok(Ok(_) | Err(Code::FORBIDDEN)) => Ok(()),
-                Ok(Err(status)) => Err(status),
-                Err(_) => Err(Code::SERVICE_UNAVAILABLE),
+                Ok(Ok(_)) => Ok(()),
+                failure => match (worker.await, failure) {
+                    (Ok(()), Ok(Err(Code::FORBIDDEN))) => Ok(()),
+                    (Ok(()), Ok(Err(status))) => Err(status),
+                    _ => Err(Code::SERVICE_UNAVAILABLE),
+                },
             };
             ready.send_replace(Some(result));
         });
@@ -355,7 +360,7 @@ impl OAuth {
         if !token.unsaved {
             token.renew(config).await?;
         }
-        self.persist_rotation(owner, token).await?;
+        self.persist_changes(owner, token).await?;
         token.verify(config).await?;
         if let Some(slot) = self.0.lock().await.slots.get_mut(owner)
             && let Some((expires, _)) = &mut slot.active
@@ -365,11 +370,11 @@ impl OAuth {
         Ok(())
     }
 
-    async fn persist_rotation(&self, owner: &str, token: &mut UserToken) -> Result<(), Code> {
+    async fn persist_changes(&self, owner: &str, token: &mut UserToken) -> Result<(), Code> {
         if !token.unsaved {
             return Ok(());
         }
-        // Startup has no maintenance loop yet. Retry the same rotated token
+        // Startup has no maintenance loop yet. Retry the same grant
         // here as well as on the next active check if these writes fail.
         for delay in [100, 400] {
             match self.save(owner, token).await {
@@ -408,8 +413,27 @@ impl OAuth {
         if restoring && token.expires() <= Instant::now() + Duration::from_secs(120) {
             self.renew(config, owner, token).await?;
         }
-        let grant = token.subscribe(config, self, owner).await?;
-        self.save(owner, token).await?;
+        let previous = token.created.clone();
+        let grant = token.subscribe(config, self, owner).await;
+        // Even a partial response may have added subscriptions. Preserve
+        // their ownership on retry, or undo just the newly confirmed IDs
+        // if the durable record cannot be updated.
+        if grant.is_ok() || (restoring && token.created != previous) {
+            token.unsaved = true;
+            if let Err(code) = self.persist_changes(owner, token).await {
+                if restoring && code != Code::FORBIDDEN {
+                    let added = token
+                        .created
+                        .iter()
+                        .filter(|id| !previous.contains(id))
+                        .cloned()
+                        .collect::<Vec<_>>();
+                    token.remove_subscriptions(config, &added).await;
+                }
+                return Err(code);
+            }
+        }
+        let grant = grant?;
         let mut registry = self.0.lock().await;
         let slot = registry
             .slots

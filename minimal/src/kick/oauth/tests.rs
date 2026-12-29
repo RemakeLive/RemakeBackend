@@ -126,6 +126,15 @@ async fn vault_binds_grants_to_account_and_client_and_hides_credentials() {
 
 #[tokio::test]
 async fn concurrent_restart_rotates_once_revalidates_and_revokes_the_saved_link() {
+    check_restart(false).await;
+}
+
+#[tokio::test]
+async fn partial_restore_records_new_subscription_ids_for_later_cleanup() {
+    check_restart(true).await;
+}
+
+async fn check_restart(partial: bool) {
     use axum::{
         Json, Router,
         routing::{get, post},
@@ -134,7 +143,7 @@ async fn concurrent_restart_rotates_once_revalidates_and_revokes_the_saved_link(
     use std::sync::atomic::{AtomicUsize, Ordering};
     let count = Arc::new(AtomicUsize::new(0));
     let exchanges = count.clone();
-    let subscriptions = super::super::webhook::EVENTS.iter().enumerate().map(|(i,name)|json!({
+    let subscriptions = super::super::webhook::EVENTS.iter().take(if partial {1} else {usize::MAX}).enumerate().map(|(i,name)|json!({
         "id":format!("sub{i}"),"method":"webhook","event":name,"version":1,"app_id":"app","broadcaster_user_id":42
     })).collect::<Vec<_>>();
     let routes = Router::new()
@@ -153,6 +162,9 @@ async fn concurrent_restart_rotates_once_revalidates_and_revokes_the_saved_link(
         }))
         .route("/public/v1/events/subscriptions",get(move || async move {
             Json(json!({"data":subscriptions}))
+        }).post(|| async {
+            let event = super::super::webhook::EVENTS[1];
+            Json(json!({"data":[{"name":event,"version":1,"subscription_id":"added"}]}))
         }).delete(||async {Code::NO_CONTENT}))
         .route("/oauth/revoke",post(||async {Code::OK}));
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -173,6 +185,17 @@ async fn concurrent_restart_rotates_once_revalidates_and_revokes_the_saved_link(
     first.1.save("u-owner", &saved_token()).await.unwrap();
     drop(first);
     let next = OAuth::new(storage, "server", "app");
+    if partial {
+        assert_eq!(
+            next.restore(&config, "u-owner").await,
+            Err(Code::BAD_GATEWAY)
+        );
+        let saved = next.1.load("u-owner").await.unwrap().unwrap();
+        assert_eq!(saved.created, ["sub0", "added"]);
+        assert!(next.channel("u-owner").await.is_none());
+        server.abort();
+        return;
+    }
     let (inspection, connection) = tokio::join!(
         next.restore(&config, "u-owner"),
         next.restore(&config, "u-owner")
@@ -213,7 +236,7 @@ async fn dormant_cleanup_reserves_both_identities_and_prevents_late_writes() {
     );
     token.unsaved = true;
     assert_eq!(
-        oauth.persist_rotation("u-owner", &mut token).await,
+        oauth.persist_changes("u-owner", &mut token).await,
         Err(Code::FORBIDDEN)
     );
     assert!(token.unsaved);
@@ -227,4 +250,34 @@ async fn dormant_cleanup_reserves_both_identities_and_prevents_late_writes() {
             .begin("u-owner", binding("session"), &mut url)
             .is_ok()
     );
+}
+
+#[tokio::test]
+async fn rejected_restore_releases_the_owner_before_new_consent() {
+    use axum::{Router, routing::post};
+    let routes = Router::new()
+        .route("/oauth/token", post(|| async { Code::BAD_REQUEST }))
+        .route("/oauth/revoke", post(|| async { Code::OK }));
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let config = Config {
+        client_id: "app".into(),
+        secret: "fixture".into(),
+        callback: String::new(),
+        http: reqwest::Client::builder().no_proxy().build().unwrap(),
+        fixture: Some(format!("http://{}", listener.local_addr().unwrap())),
+    };
+    let server = tokio::spawn(async move { axum::serve(listener, routes).await.unwrap() });
+    let db = better_auth::LibSqlDbAdapter::local(":memory:")
+        .await
+        .unwrap();
+    let storage = Arc::new(db.secondary_storage());
+    storage.migrate().await.unwrap();
+    let oauth = OAuth::new(storage, "server", "app");
+    let mut token = saved_token();
+    token.created.clear();
+    oauth.1.save("u-owner", &token).await.unwrap();
+    oauth.restore(&config, "u-owner").await.unwrap();
+    begin(&mut *oauth.0.lock().await, "u-owner");
+    assert!(oauth.1.load("u-owner").await.unwrap().is_none());
+    server.abort();
 }
