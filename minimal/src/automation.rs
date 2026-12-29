@@ -261,11 +261,16 @@ fn event_field(trigger: &str, path: &str) -> bool {
             "live.gift" => matches!(
                 path,
                 "event.data.giftName"
+                    | "event.data.giftAmount"
+                    | "event.data.comment"
                     | "event.data.repeatCount"
                     | "event.data.streakable"
                     | "event.data.repeatEnd"
             ),
-            "live.room_notice" => path == "event.data.content",
+            "live.room_notice" => matches!(
+                path,
+                "event.data.content" | "event.data.cost" | "event.data.comment"
+            ),
             "live.subscription" => matches!(
                 path,
                 "event.data.months" | "event.data.gifted" | "event.data.memberCount"
@@ -391,6 +396,37 @@ mod tests {
 
     fn valid(v: Value) -> bool {
         serde_json::from_value::<crate::Document>(v).is_ok_and(|doc| doc.valid())
+    }
+
+    #[test]
+    fn kick_filters_are_scoped_to_their_relay_topics() {
+        let mut value = document();
+        value["workspace"]["events"][0]["trigger"] = json!("live.room_notice");
+        value["workspace"]["events"][0]["filters"] = json!([
+            {"path":"event.data.content","operator":"eq","value":"Wave"},
+            {"path":"event.data.cost","operator":"gte","value":"100"},
+            {"path":"event.data.comment","operator":"contains","value":"hello"},
+            {"path":"event.user.uniqueId","operator":"eq","value":"viewer"},
+            {"path":"event.user.nickname","operator":"eq","value":"Viewer"}
+        ]);
+        assert!(valid(value.clone()));
+        value["workspace"]["events"][0]["trigger"] = json!("live.gift");
+        assert!(!valid(value.clone()));
+        value["workspace"]["events"][0]["filters"] = json!([
+            {"path":"event.data.giftAmount","operator":"eq-text","value":"99999999999999999999"},
+            {"path":"event.data.comment","operator":"contains","value":"hello"}
+        ]);
+        assert!(valid(value.clone()));
+        value["workspace"]["events"][0]["trigger"] = json!("live.room_notice");
+        assert!(!valid(value.clone()));
+        for path in [
+            "event.platform",
+            "event.data.status",
+            "event.data.rewardTitle",
+        ] {
+            value["workspace"]["events"][0]["filters"][0]["path"] = json!(path);
+            assert!(!valid(value.clone()), "{path}");
+        }
     }
 
     #[test]
