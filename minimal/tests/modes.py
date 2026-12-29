@@ -196,6 +196,50 @@ class Local(unittest.TestCase):
             self.assertEqual(call(None, "GET", "backup", 200), backup)
             self.assertEqual(call(None, "GET", "catalog", 200), [])
 
+    def test_interrupted_bootstrap_recovers_only_an_empty_unbound_store(self):
+        ddl = (pathlib.Path(__file__).resolve().parents[1] / "migrations/003.sql").read_text()
+        for suffix, extra in enumerate((
+            "",
+            "INSERT INTO deleted_revision VALUES ('local',1)",
+            "CREATE TABLE other(data TEXT)",
+            "INSERT INTO instance VALUES (1,'other','sqlite')",
+        )):
+            with self.subTest(suffix=suffix):
+                dest = self.root.parent / f"interrupted-{suffix}"
+                dest.mkdir(mode=0o700)
+                with sqlite3.connect(dest / "minimal-v4.sqlite3") as db:
+                    db.executescript(ddl + extra)
+                cli("init", dest, "local", data=self.cfg, ok=not extra)
+                cli("init", dest, "local", data=self.cfg, ok=False)
+                if not extra:
+                    cli("check", dest, data=self.cfg)
+                    cli("check", dest, data=json.loads(cli("config", "local")), ok=False)
+        empty = self.root.parent / "unrelated"
+        empty.mkdir(mode=0o700)
+        cli("init", empty, "local", data=self.cfg, ok=False)
+        self.assertFalse(list(empty.iterdir()))
+
+    def test_upgrade_resumes_at_last_committed_step(self):
+        for version in (3, 4, 5):
+            with self.subTest(version=version):
+                dest = self.root.parent / f"version-{version}"
+                cli("init", dest, "local", data=self.cfg)
+                file = dest / "minimal-v4.sqlite3"
+                with sqlite3.connect(file) as db:
+                    if version < 4:
+                        db.execute("DROP TABLE catalog")
+                    if version < 5:
+                        db.execute("DROP TABLE overlay_tokens")
+                    db.execute(f"PRAGMA user_version={version}")
+                # Leave a conflicting table at step six to interrupt the upgrade.
+                cli("migrate", dest, data=self.cfg, ok=False)
+                self.assertEqual(json.loads(cli("status", dest))["version"], 5)
+                with sqlite3.connect(file) as db:
+                    db.execute("DROP TABLE overlay_events")
+                cli("migrate", dest, data=self.cfg)
+                cli("check", dest, data=self.cfg)
+                self.assertFalse(json.loads(cli("status", dest))["pending"])
+
     def test_reviewed_upgrade(self):
         with server(self.cfg, self.root) as call:
             record = call(None, "PUT", "documents/ui", 200, write(DOC))

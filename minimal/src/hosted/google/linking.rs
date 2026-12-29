@@ -10,18 +10,9 @@ pub(super) struct PendingLink {
 
 impl PendingLink {
     async fn credential(&self, context: &AuthContext) -> Result<String, Code> {
-        let credential = Query::new()
-            .eq("id", format!("{}:credential", self.user_id))
-            .eq("user_id", self.user_id.as_str())
-            .eq("provider_id", "credential")
-            .eq("account_id", self.email.as_str());
-        context
-            .adapter
-            .find_one("account", credential)
-            .await
-            .map_err(unavailable)?
-            .and_then(|entry| entry["password_hash"].as_str().map(str::to_owned))
-            .filter(|hash| !hash.is_empty())
+        account::Methods::load(context, &self.user_id, &self.email)
+            .await?
+            .password
             .ok_or(Code::CONFLICT)
     }
 }
@@ -217,22 +208,7 @@ mod tests {
 
     #[tokio::test]
     async fn verified_google_user_must_prove_password_and_keeps_existing_workspace() {
-        let root = std::env::temp_dir().join(format!("studio-link-{}", Uuid::new_v4()));
-        storage::init(&root, "test").await.unwrap();
-        let conn = storage::open(&root, Some("test"), true).await.unwrap();
-        let options: Hosting = serde_json::from_value(json!({
-            "mode":"hosted", "secret":"a".repeat(64), "recovery_key":"b".repeat(64),
-            "google_client_id":"123-test.apps.googleusercontent.com",
-            "membership":{"beta":{"start":1,"end":4102444800_u64}}
-        }))
-        .unwrap();
-        let h = Arc::new(
-            Hosted::open(&root, &conn, &options, "test", true, false)
-                .await
-                .unwrap(),
-        );
-        storage::finish(&conn, Some(3)).await.unwrap();
-        let db = Arc::new(tokio::sync::Mutex::new(conn));
+        let (h, db, root) = test_host().await;
         let password = Uuid::new_v4().to_string();
         let initial = h
             .signup(Credentials {
@@ -284,8 +260,8 @@ mod tests {
         );
         let (resolved, _, status) = h.resolve(&bearer_headers).await.unwrap();
         assert_eq!(resolved.owner, owner);
-        assert_eq!(status.response()["source"], "beta");
-        assert_eq!(status.response()["email_verified"], true);
+        assert_eq!(status.response(true, true)["source"], "beta");
+        assert_eq!(status.response(true, true)["email_verified"], true);
         let saved = storage::read(&mut *db.lock().await, &resolved)
             .await
             .unwrap()

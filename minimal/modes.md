@@ -20,6 +20,8 @@ The session path is absent outside hosted mode. The desktop SDK pinned to 1.0 ca
 
 ## Select storage
 
+Local setup publishes a private directory after the schema and profile binding commit together. After an interrupted setup, retry the original init command with the same config. It can recover an older unbound v3 store only if it has the exact empty bootstrap schema and no other files. For a bound store, use status and migrate with the original config. Local upgrades resume at the last committed step. Remote upgrades apply the same ordered steps in one transaction.
+
 A directory selects the existing file-backed store. Only hosted accepts a remote object with url and token, together with the explicit --remote target in place of a directory. See the [remote guide](../docs/remote.md) for accepted endpoints, operator credentials, initialization and recovery. No client header or API parameter selects the database.
 
 ## Run hosted on loopback

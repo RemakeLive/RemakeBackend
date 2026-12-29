@@ -189,7 +189,7 @@ impl Status {
         }
     }
 
-    pub fn response(&self) -> Value {
+    pub fn response(&self, has_password: bool, google_linked: bool) -> Value {
         let (plan, source, expires_at) = match self.grant {
             Grant::Free => ("free", "free", None),
             Grant::Beta(expiry) => ("pro", "beta", Some(expiry)),
@@ -197,6 +197,8 @@ impl Status {
         };
         json!({
             "owner": self.owner,
+            "has_password":has_password,
+            "google_linked":google_linked,
             "email": self.email,
             "email_verified": self.email_verified,
             "email_verification_enabled": self.email_verification_enabled,

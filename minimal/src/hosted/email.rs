@@ -149,6 +149,12 @@ fn binding(principal: &AuthPrincipal, origin: &str, code: &str) -> String {
 }
 
 impl Verification {
+    pub(super) fn forget(&self, user_id: &str) {
+        if let Ok(mut pending) = self.pending.lock() {
+            pending.remove(user_id);
+        }
+    }
+
     pub(super) fn new(config: &EmailConfig) -> ResultBox<Self> {
         Self::with_mailer(Box::new(Cloudflare {
             client: reqwest::Client::builder()

@@ -18,7 +18,10 @@ use uuid::Uuid;
 const WINDOW: Duration = Duration::from_secs(60);
 const LIFETIME: Duration = Duration::from_secs(300);
 const LINK_LIFETIME: Duration = Duration::from_secs(120);
-type Database = Arc<tokio::sync::Mutex<storage::Db>>;
+struct DeleteChallenge {
+    session_id: String,
+    user_id: String,
+}
 
 struct Ticket<T> {
     expires: Instant,
@@ -78,12 +81,72 @@ pub(super) struct Provider {
     keys: JwksIdTokenVerifier,
     challenges: Tickets<()>,
     links: Tickets<PendingLink>,
+    deletions: Tickets<DeleteChallenge>,
     link_attempt: RateLimitPolicy,
     issue: RateLimitPolicy,
     verify: RateLimitPolicy,
 }
 
 impl Provider {
+    pub(super) fn forget(&self, user_id: &str) {
+        if let Ok(mut links) = self.links.active.lock() {
+            links.retain(|_, ticket| ticket.payload.user_id != user_id);
+        }
+        if let Ok(mut challenges) = self.deletions.active.lock() {
+            challenges.retain(|_, ticket| ticket.payload.user_id != user_id);
+        }
+    }
+
+    pub(super) fn deletion_challenge(
+        &self,
+        principal: &better_auth::AuthPrincipal,
+        origin: Option<HeaderValue>,
+    ) -> Result<Json<Value>, Code> {
+        let nonce = self.deletions.issue(
+            origin,
+            DeleteChallenge {
+                session_id: principal.session.id.clone(),
+                user_id: principal.user.id.clone(),
+            },
+        )?;
+        Ok(Json(json!({"client_id":self.client_id,"nonce":nonce})))
+    }
+
+    pub(super) async fn verify_deletion(
+        &self,
+        principal: &better_auth::AuthPrincipal,
+        origin: Option<&HeaderValue>,
+        nonce: &str,
+        credential: &str,
+    ) -> Result<String, Code> {
+        let challenge = self.deletions.take(nonce, origin).map_err(deletion_error)?;
+        if challenge.user_id != principal.user.id || challenge.session_id != principal.session.id {
+            return Err(Code::FORBIDDEN);
+        }
+        let (subject, _) = self
+            .verified_identity(credential, nonce)
+            .await
+            .map_err(deletion_error)?;
+        Ok(subject)
+    }
+
+    async fn verified_identity(
+        &self,
+        credential: &str,
+        nonce: &str,
+    ) -> Result<(String, String), Code> {
+        let claims =
+            self.keys
+                .validate(credential, Some(nonce))
+                .await
+                .map_err(|error| match error {
+                    AuthError::Unauthorized | AuthError::InvalidRequest(_) => Code::UNAUTHORIZED,
+                    _ => Code::SERVICE_UNAVAILABLE,
+                })?;
+        let email = verified_email(&claims)?;
+        Ok((claims.sub, email))
+    }
+
     pub(super) fn new(id: &str) -> ResultBox<Self> {
         if !id
             .strip_suffix(".apps.googleusercontent.com")
@@ -99,6 +162,7 @@ impl Provider {
             keys: JwksIdTokenVerifier::google(id)?,
             challenges: Tickets::new(LIFETIME, 360),
             links: Tickets::new(LINK_LIFETIME, 32),
+            deletions: Tickets::new(LINK_LIFETIME, 32),
             link_attempt: RateLimitPolicy::new("google-link", 5, WINDOW)?,
             issue: RateLimitPolicy::new("google-challenge", 60, WINDOW)?,
             verify: RateLimitPolicy::new("google-login", 10, WINDOW)?,
@@ -139,16 +203,10 @@ pub(super) async fn session(
     let origin = headers.get(header::ORIGIN).cloned();
     let input = authenticate_request(&h, &provider.verify, headers, body).await?;
     provider.challenges.take(&input.nonce, origin.as_ref())?;
-    let claims = provider
-        .keys
-        .validate(&input.credential, Some(&input.nonce))
-        .await
-        .map_err(|error| match error {
-            AuthError::Unauthorized | AuthError::InvalidRequest(_) => Code::UNAUTHORIZED,
-            _ => Code::SERVICE_UNAVAILABLE,
-        })?;
-    let email = verified_email(&claims)?;
-    exchange_verified(&h, &db, &claims.sub, &email, origin).await
+    let (subject, email) = provider
+        .verified_identity(&input.credential, &input.nonce)
+        .await?;
+    exchange_verified(&h, &db, &subject, &email, origin).await
 }
 
 async fn exchange_verified(
@@ -217,6 +275,14 @@ async fn finish(h: &Hosted, user: User) -> Result<Json<Value>, Code> {
     let mut reply = signed_in(result);
     reply.0["email"] = Value::String(email);
     Ok(reply)
+}
+
+fn deletion_error(code: Code) -> Code {
+    if code == Code::UNAUTHORIZED {
+        Code::FORBIDDEN
+    } else {
+        code
+    }
 }
 
 fn verified_email(claims: &OidcClaims) -> Result<String, Code> {

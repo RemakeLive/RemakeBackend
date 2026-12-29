@@ -24,12 +24,9 @@ async fn loopback_sqld() -> ResultBox<()> {
         .await?;
     let mut db = storage::Db::new(client.connect()?).0;
     // A remote database has no local file header. Keep the exact table DDL.
-    for migration in [
-        include_str!("../migrations/003.sql"),
-        include_str!("../migrations/004.sql"),
-        include_str!("../migrations/005.sql"),
-        include_str!("../migrations/006.sql"),
-    ] {
+    for migration in std::iter::once(storage::BOOTSTRAP)
+        .chain(storage::pending(storage::BASE).map(|(_, sql)| sql))
+    {
         let ddl = migration
             .lines()
             .filter(|line| !line.starts_with("PRAGMA "))

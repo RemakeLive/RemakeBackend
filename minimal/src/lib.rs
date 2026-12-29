@@ -290,6 +290,16 @@ impl Account {
         })
     }
 
+    // Automation owners can also start with "u-". Only bound accounts
+    // have no token hash, and the private profile is always named "local".
+    #[cfg(feature = "hosted")]
+    pub fn hosted_user_id(&self) -> Option<&str> {
+        if self.token_sha256.is_empty() {
+            return self.owner.strip_prefix("u-");
+        }
+        None
+    }
+
     fn key(&self) -> hmac::Key {
         hmac::Key::new(
             hmac::HMAC_SHA256,

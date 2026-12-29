@@ -9,6 +9,7 @@ use axum::{
     },
 };
 use ring::{digest, rand::SystemRandom};
+use schemars::JsonSchema;
 use serde::Serialize;
 use std::{
     collections::HashMap,
@@ -44,38 +45,52 @@ struct Inner {
     connect: HashMap<String, Vec<Instant>>,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
+#[schemars(rename = "OverlayTokenRequest")]
 pub struct TokenRequest {
     #[serde(default)]
+    #[schemars(regex(pattern = r"^([a-z][a-z0-9-]{0,63})?$"))]
     scene: String,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, JsonSchema)]
+#[schemars(rename = "IssuedOverlayToken", deny_unknown_fields)]
 pub struct IssuedToken {
+    #[schemars(regex(pattern = r"^[a-f0-9]{64}$"))]
     id: String,
+    #[schemars(regex(pattern = r"^[a-f0-9]{64}$"))]
     token: String,
+    #[schemars(regex(pattern = r"^[a-z][a-z0-9-]{0,63}$"))]
     overlay_id: String,
+    #[schemars(regex(pattern = r"^([a-z][a-z0-9-]{0,63})?$"))]
     scene: String,
     player_path: String,
     document_path: String,
     events_path: String,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, JsonSchema)]
+#[schemars(rename = "OverlayTokenInfo", deny_unknown_fields)]
 pub struct TokenInfo {
+    #[schemars(regex(pattern = r"^[a-f0-9]{64}$"))]
     id: String,
+    #[schemars(regex(pattern = r"^[a-z][a-z0-9-]{0,63}$"))]
     overlay_id: String,
+    #[schemars(regex(pattern = r"^([a-z][a-z0-9-]{0,63})?$"))]
     scene: String,
     revoked: bool,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct OverlayEvent {
+    #[schemars(extend("enum" = ["test", "alert"]))]
     kind: String,
     #[serde(default)]
+    #[schemars(length(max = 512), regex(pattern = r"^[^\u0000]*$"))]
     text: String,
+    #[schemars(regex(pattern = r"^[a-z][a-z0-9-]{0,63}$"))]
     signal: Option<String>,
 }
 
@@ -157,31 +172,34 @@ pub async fn issue(
     State(app): State<App>,
     Extension(account): Extension<Arc<Account>>,
     Path(id): Path<String>,
-    body: Result<Json<TokenRequest>, axum::extract::rejection::JsonRejection>,
+    Json(TokenRequest { scene }): Json<TokenRequest>,
 ) -> Result<Json<IssuedToken>, Code> {
     let record = overlay_record(&app, &account, &id).await?;
-    let scene = match body {
-        Ok(Json(request)) => request.scene,
-        Err(_) => String::new(),
-    };
-    if scene.len() > 64
-        || !scene
-            .bytes()
-            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
-        || (!scene.is_empty() && !catalog::component(&scene))
-        || (!scene.is_empty() && !overlay_scenes(&record).iter().any(|item| item == &scene))
+    if !scene.is_empty()
+        && (!catalog::component(&scene) || !overlay_scenes(&record).contains(&scene))
     {
         return Err(Code::UNPROCESSABLE_ENTITY);
     }
+    create_token(&app, &account, id, scene, None).await
+}
+
+async fn create_token(
+    app: &App,
+    account: &Account,
+    id: String,
+    scene: String,
+    replaces: Option<&str>,
+) -> Result<Json<IssuedToken>, Code> {
     let token = random_hex()?;
     let token_id = random_hex()?;
     storage::insert_overlay_token(
         &mut *app.db.lock().await,
-        &account.owner,
+        account,
         &id,
         &scene,
         &token_id,
-        &hex::encode(digest::digest(&digest::SHA256, token.as_bytes())),
+        &token_hash(&token).ok_or(Code::INTERNAL_SERVER_ERROR)?,
+        replaces,
     )
     .await?;
     Ok(Json(IssuedToken {
@@ -226,27 +244,7 @@ pub async fn rotate(
             .await?
             .filter(|row| row.overlay_id == id && !row.revoked)
             .ok_or(Code::NOT_FOUND)?;
-    storage::revoke_overlay_token(&mut *app.db.lock().await, &account.owner, &token_id).await?;
-    let token = random_hex()?;
-    let new_id = random_hex()?;
-    storage::insert_overlay_token(
-        &mut *app.db.lock().await,
-        &account.owner,
-        &id,
-        &current.scene,
-        &new_id,
-        &hex::encode(digest::digest(&digest::SHA256, token.as_bytes())),
-    )
-    .await?;
-    Ok(Json(IssuedToken {
-        player_path: format!("/overlay/{token}"),
-        document_path: format!("/v1/overlay-access/{token}"),
-        events_path: format!("/v1/overlay-access/{token}/events"),
-        id: new_id,
-        token,
-        overlay_id: id,
-        scene: current.scene,
-    }))
+    create_token(&app, &account, id, current.scene, Some(&token_id)).await
 }
 
 pub async fn revoke(
@@ -303,7 +301,7 @@ pub async fn publish(
     let payload = payload.to_string();
     storage::append_overlay_event(
         &mut *app.db.lock().await,
-        &account.owner,
+        &account,
         &id,
         &event.kind,
         &payload,

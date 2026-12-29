@@ -1,6 +1,9 @@
 //! The remote store has no SQLite file header. Bind and version the instance
 //! row in the same transaction as its tables. Only the hosted CLI can opt in.
-use crate::{ResultBox, checksum, storage::Db};
+use crate::{
+    ResultBox, checksum,
+    storage::{self, Db},
+};
 use libsql::{Connection, TransactionBehavior};
 use serde::Deserialize;
 
@@ -70,10 +73,9 @@ impl Remote {
     }
 }
 
-const V3: &str = "libsql-remote-v3";
-const V4: &str = "libsql-remote-v4";
-const V5: &str = "libsql-remote-v5";
-const V6: &str = "libsql-remote-v6";
+fn engine(version: u32) -> String {
+    format!("libsql-remote-v{version}")
+}
 
 pub async fn version(conn: &Connection, binding: &str) -> ResultBox<u32> {
     let mut rows = conn
@@ -83,27 +85,19 @@ pub async fn version(conn: &Connection, binding: &str) -> ResultBox<u32> {
     if row.get::<String>(0)? != binding {
         return Err("remote profile mismatch".into());
     }
-    match row.get::<String>(1)?.as_str() {
-        V3 => Ok(3),
-        V4 => Ok(4),
-        V5 => Ok(5),
-        V6 => Ok(6),
-        _ => Err("unknown remote version".into()),
-    }
+    let stored = row.get::<String>(1)?;
+    (storage::BASE..=storage::TARGET)
+        .find(|&version| stored == engine(version))
+        .ok_or_else(|| "unknown remote version".into())
 }
 
-async fn tables(conn: &Connection, migration: &'static str) -> ResultBox<()> {
+async fn tables(conn: &Connection, target: u32, migration: &'static str) -> ResultBox<()> {
+    let pragma = format!("PRAGMA user_version={target}");
     // Only these reviewed, semicolon-delimited table definitions are shared.
     for sql in migration.split(';').map(str::trim) {
         match sql {
-            ""
-            | "BEGIN IMMEDIATE"
-            | "COMMIT"
-            | "PRAGMA application_id=0x4D434C44"
-            | "PRAGMA user_version=3"
-            | "PRAGMA user_version=4"
-            | "PRAGMA user_version=5"
-            | "PRAGMA user_version=6" => {}
+            "" | "BEGIN IMMEDIATE" | "COMMIT" | "PRAGMA application_id=0x4D434C44" => {}
+            _ if sql == pragma => {}
             _ if sql.starts_with("CREATE TABLE ") || sql.starts_with("CREATE INDEX ") => {
                 conn.execute(sql, ()).await?;
             }
@@ -129,57 +123,29 @@ pub async fn migrate(db: &Db, binding: &str, init: bool) -> ResultBox<()> {
             {
                 return Err("remote initialization requires an empty database".into());
             }
-            tables(&tx, include_str!("../migrations/003.sql")).await?;
+            tables(&tx, storage::BASE, storage::BOOTSTRAP).await?;
             tx.execute(
                 "INSERT INTO instance(singleton,binding,engine) VALUES(1,?,?)",
-                (binding, V3),
+                (binding, engine(storage::BASE)),
             )
             .await?;
         } else {
-            match version(&tx, binding).await? {
-                3 => {
-                    tables(&tx, include_str!("../migrations/004.sql")).await?;
-                    tables(&tx, include_str!("../migrations/005.sql")).await?;
-                    tables(&tx, include_str!("../migrations/006.sql")).await?;
-                    if tx
-                        .execute(
-                            "UPDATE instance SET engine=? WHERE singleton=1 AND binding=? AND engine=?",
-                            (V6, binding, V3),
-                        )
-                        .await?
-                        != 1
-                    {
-                        return Err("remote binding changed".into());
-                    }
-                }
-                4 => {
-                    tables(&tx, include_str!("../migrations/005.sql")).await?;
-                    tables(&tx, include_str!("../migrations/006.sql")).await?;
-                    if tx
-                        .execute(
-                            "UPDATE instance SET engine=? WHERE singleton=1 AND binding=? AND engine=?",
-                            (V6, binding, V4),
-                        )
-                        .await?
-                        != 1
-                    {
-                        return Err("remote binding changed".into());
-                    }
-                }
-                5 => {
-                    tables(&tx, include_str!("../migrations/006.sql")).await?;
-                    if tx
-                        .execute(
-                            "UPDATE instance SET engine=? WHERE singleton=1 AND binding=? AND engine=?",
-                            (V6, binding, V5),
-                        )
-                        .await?
-                        != 1
-                    {
-                        return Err("remote binding changed".into());
-                    }
-                }
-                _ => return Err("migration state changed".into()),
+            let old = version(&tx, binding).await?;
+            if old == storage::TARGET {
+                return Err("migration state changed".into());
+            }
+            for (target, sql) in storage::pending(old) {
+                tables(&tx, target, sql).await?;
+            }
+            if tx
+                .execute(
+                    "UPDATE instance SET engine=? WHERE singleton=1 AND binding=? AND engine=?",
+                    (engine(storage::TARGET), binding, engine(old)),
+                )
+                .await?
+                != 1
+            {
+                return Err("remote binding changed".into());
             }
         }
         Ok(())
@@ -207,7 +173,7 @@ pub async fn guard(
         let db = db.lock().await;
         version(db.conn(), &key).await.ok()
     };
-    if current != Some(6) {
+    if current != Some(storage::TARGET) {
         return Err(axum::http::StatusCode::SERVICE_UNAVAILABLE);
     }
     Ok(next.run(request).await)
@@ -216,6 +182,32 @@ pub async fn guard(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[tokio::test]
+    async fn upgrade_rolls_back_all_steps_and_retries_from_each_version() -> ResultBox<()> {
+        let key = "test-profile";
+        for from in storage::BASE..storage::TARGET {
+            let client = libsql::Builder::new_local(":memory:").build().await?;
+            let db = Db::new(client.connect()?).0;
+            migrate(&db, key, true).await?;
+            for (target, sql) in storage::pending(storage::BASE).take_while(|(v, _)| *v <= from) {
+                tables(db.conn(), target, sql).await?;
+            }
+            db.conn()
+                .execute("UPDATE instance SET engine=?", [engine(from)])
+                .await?;
+            db.conn()
+                .execute("CREATE TABLE overlay_events(broken INTEGER)", ())
+                .await?;
+            assert!(migrate(&db, key, false).await.is_err());
+            assert_eq!(version(db.conn(), key).await?, from);
+            db.conn().execute("DROP TABLE overlay_events", ()).await?;
+            migrate(&db, key, false).await?;
+            assert_eq!(version(db.conn(), key).await?, storage::TARGET);
+            storage::finish(&db, None).await?;
+        }
+        Ok(())
+    }
+
     #[test]
     fn managed_scheme_always_uses_https() {
         let r: Remote = serde_json::from_value(

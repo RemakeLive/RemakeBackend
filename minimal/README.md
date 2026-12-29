@@ -1,4 +1,4 @@
-# Native client contract 1.6.0
+# Native client contract 1.7.0
 
 [Setup](../README.md) · [OpenAPI 3.1](openapi.json) · [JSON Schema](schemas.json) · [Storage](../docs/storage.md)
 
@@ -15,7 +15,9 @@ Select the [profile](modes.md) explicitly. The private local owner sends no Auth
 | POST /v1/google/challenge | 200 GoogleChallenge | Send `{}` without a bearer. Initialize Google Identity Services with the returned client ID and nonce. |
 | POST /v1/google/session | 200 GoogleSignedIn | Submit the credential and nonce from the same origin within five minutes. Use a new nonce after each attempt. On 409, offer linking only if a `link_token` is present. |
 | POST /v1/google/link | 200 GoogleSignedIn | Ask for the existing account password. Send `link_token` and `password` from the same origin within two minutes. Keep the token in memory only and restart Google sign-in after a failed attempt. |
-| GET /v1/plan | 200 HostedPlan | Use the session bearer to read the owner, address, verification and beta status, grant source, expiration and alert history limits. |
+| GET /v1/plan | 200 HostedPlan | Use the session bearer to read the owner, address, sign-in methods, verification and beta status, grant source, expiration and alert history limits. |
+| POST /v1/account/delete/challenge | 200 GoogleChallenge | Send `{}` with the session bearer for a fresh, single-use Google deletion nonce. |
+| POST /v1/account/delete | 204 | Confirm permanent [account deletion](#account-deletion) with the session bearer and a fresh proof. |
 | POST /v1/email/verification/request | 200 EmailCodeSent | When verification is enabled and the address is unverified, send `{}` with the session bearer. The server chooses the recipient. Wait at least 60 seconds between requests. |
 | POST /v1/email/verification/confirm | 200 EmailVerified | Send `{"code":"01234567"}` from the same session and origin within ten minutes. A code expires after five failed attempts, on successful verification, on replacement or on server restart. Refresh the plan after success. |
 | GET /v1/documents | 200 Record[] | All live records for this owner in insertion order. Empty means []. |
@@ -32,6 +34,17 @@ Select the [profile](modes.md) explicitly. The private local owner sends no Auth
 | GET /overlay/{token} | 200 HTML | Public player for OBS Browser Source. |
 
 For document operations, a 409 means stale revision, attempted type change or occupied restore destination. Refetch before presenting a conflict. After a timeout read back state before deciding whether the request succeeded. Never force a retry using a newer revision without reviewing the intervening edit. A 401 requires a valid credential. A 413 means the HTTP body or the resulting compact signed checkpoint exceeds its limit. Each owner's stored checkpoint is capped at 256 KiB, including its signature and JSON encoding. An oversized edit, restore or import leaves stored data intact. Correct malformed requests (400), media type (415) and schema or integrity errors (422) locally. Stop using a listing on 503. On 500 keep local edits and ask the operator to check storage.
+
+## Account deletion
+
+Use `GET /v1/plan` to offer the available sign-in methods. Explain what will be erased and offer a download before requesting confirmation. Send `confirm` set to the literal string `DELETE` with exactly one of the following proofs.
+
+- For `has_password`, include the current `password`.
+- For `google_linked` with Google enabled, obtain a deletion challenge, pass the returned client ID and nonce to Google Identity Services, then include `credential` and `nonce` within two minutes. Keep the same bearer and origin. The Google subject must match the linked account. Sign-in challenges cannot authorize deletion.
+
+The service allows five combined challenge and confirmation attempts per user per minute. Password attempts also use the shared sign-in budget. Never automatically retry deletion after a timeout. Check the session and require explicit confirmation again if necessary.
+
+A 204 permanently removes the hosted identity, credentials, sessions, workspace documents, deleted revisions, overlay tokens and replay history in one database transaction. Clear local session data and caches on success. Operator backups follow their own retention policy. Deletion leaves external Google and donor accounts, operator-managed supporter configuration and local exports unchanged.
 
 ## Example workflow
 
