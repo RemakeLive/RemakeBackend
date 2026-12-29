@@ -67,6 +67,26 @@ impl Vault {
         let Some(raw) = self.storage.get(&name).await.map_err(|_| UNAVAILABLE)? else {
             return Ok(None);
         };
+        self.decode_grant(&name, raw).map(Some)
+    }
+
+    pub(super) async fn load_for_deletion(&self, owner: &str) -> Result<Option<UserToken>, Code> {
+        let name = storage_key(owner)?;
+        let Some(raw) = self.storage.get(&name).await.map_err(|_| UNAVAILABLE)? else {
+            return Ok(None);
+        };
+        // Abort on a failed storage read, but a permanently unreadable record
+        // (e.g. after key loss) must not prevent erasure of the Studio account.
+        match self.decode_grant(&name, raw) {
+            Ok(token) => Ok(Some(token)),
+            Err(_) => {
+                eprintln!("Cannot recover Kick grant for upstream cleanup during account deletion");
+                Ok(None)
+            }
+        }
+    }
+
+    fn decode_grant(&self, name: &str, raw: StorageValue) -> Result<UserToken, Code> {
         let mut data = URL_SAFE_NO_PAD
             .decode(raw.value.as_str().ok_or(UNAVAILABLE)?)
             .map_err(|_| UNAVAILABLE)?;
@@ -78,9 +98,7 @@ impl Vault {
             .key
             .open_in_place(nonce, aead::Aad::from(name.as_bytes()), data)
             .map_err(|_| UNAVAILABLE)?;
-        serde_json::from_slice(plaintext)
-            .map(Some)
-            .map_err(|_| UNAVAILABLE)
+        serde_json::from_slice(plaintext).map_err(|_| UNAVAILABLE)
     }
 
     pub(super) async fn erase(&self, owner: &str) -> Result<(), Code> {

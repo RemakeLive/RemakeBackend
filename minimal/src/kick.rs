@@ -141,8 +141,8 @@ impl Relay {
             events: broadcast::channel(256).0,
         }))
     }
-    pub(crate) async fn dormant_cleanup(&self, owner: &str) -> Option<Cleanup> {
-        self.oauth.dormant(owner).await.map(Cleanup)
+    pub(crate) async fn dormant_cleanup(&self, owner: &str) -> Result<Option<Cleanup>, Code> {
+        Ok(self.oauth.dormant(owner).await?.map(Cleanup))
     }
 
     pub(crate) async fn deleted(&self, owner: &str, dormant: Option<Cleanup>) {

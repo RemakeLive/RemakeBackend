@@ -189,7 +189,7 @@ pub(super) async fn delete(
     // Keep a cleanup handle for dormant links until that commit succeeds.
     let owner = format!("u-{}", user.id);
     let dormant = if let Some(kick) = &h.kick {
-        kick.dormant_cleanup(&owner).await
+        kick.dormant_cleanup(&owner).await?
     } else {
         None
     };

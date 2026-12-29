@@ -210,6 +210,7 @@ impl OAuth {
             // reserve it for a replacement authorization.
             let result = match rx.await {
                 Ok(Ok(_)) => Ok(()),
+                Ok(Err(Code::SERVICE_UNAVAILABLE)) => Err(Code::SERVICE_UNAVAILABLE),
                 failure => match (worker.await, failure) {
                     (Ok(()), Ok(Err(Code::FORBIDDEN))) => Ok(()),
                     (Ok(()), Ok(Err(status))) => Err(status),
@@ -320,6 +321,9 @@ impl OAuth {
         } else {
             !restoring || invalid
         };
+        if !cleanup && token.unsaved {
+            self.retry_rotation(owner, &mut token, &mut stopped).await;
+        }
         let mut registry = self.0.lock().await;
         let Some(slot) = registry.slots.get_mut(owner) else {
             return;
@@ -331,6 +335,28 @@ impl OAuth {
             }
             drop(registry);
             token.cleanup(config).await;
+        }
+    }
+
+    // A temporary storage outage can outlast the HTTP request. Retain the
+    // rotated credentials in the owner slot until saved, revoked or idle.
+    async fn retry_rotation(
+        &self,
+        owner: &str,
+        token: &mut UserToken,
+        stopped: &mut oneshot::Receiver<()>,
+    ) {
+        let deadline = Instant::now() + Duration::from_secs(900);
+        let mut delay = Duration::from_secs(2);
+        while Instant::now() < deadline {
+            tokio::select! {
+                _ = &mut *stopped => return,
+                _ = sleep(delay) => {}
+            }
+            if self.persist_changes(owner, token).await != Err(Code::SERVICE_UNAVAILABLE) {
+                return;
+            }
+            delay = (delay * 2).min(Duration::from_secs(30));
         }
     }
 
@@ -429,6 +455,8 @@ impl OAuth {
                         .cloned()
                         .collect::<Vec<_>>();
                     token.remove_subscriptions(config, &added).await;
+                    // The prior grant, including any rotation, is already durable.
+                    token.unsaved = false;
                 }
                 return Err(code);
             }
@@ -467,12 +495,12 @@ impl OAuth {
         )
     }
 
-    pub(super) async fn dormant(&self, owner: &str) -> Option<UserToken> {
+    pub(super) async fn dormant(&self, owner: &str) -> Result<Option<UserToken>, Code> {
         let registry = self.0.lock().await;
         if registry.slots.contains_key(owner) {
-            return None;
+            return Ok(None);
         }
-        self.1.load(owner).await.ok().flatten()
+        self.1.load_for_deletion(owner).await
     }
 
     pub(super) async fn revoke(

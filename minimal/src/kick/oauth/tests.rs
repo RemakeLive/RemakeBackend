@@ -124,6 +124,8 @@ async fn vault_binds_grants_to_account_and_client_and_hides_credentials() {
         Err(Code::SERVICE_UNAVAILABLE)
     ));
     assert!(storage.get(&other_key).await.unwrap().is_some());
+    assert!(oauth.dormant("u-other").await.unwrap().is_none());
+    assert!(oauth.dormant("u-owner").await.unwrap().is_some());
     let different = vault::Vault::new(storage, "test-key", "other-client");
     assert!(different.load("u-owner").await.is_err());
     vault.erase("u-owner").await.unwrap();
@@ -286,4 +288,34 @@ async fn rejected_restore_releases_the_owner_before_new_consent() {
     begin(&mut *oauth.0.lock().await, "u-owner");
     assert!(oauth.1.load("u-owner").await.unwrap().is_none());
     server.abort();
+}
+
+#[tokio::test]
+async fn rotation_retry_saves_the_replacement_and_stops_on_revocation() {
+    let db = better_auth::LibSqlDbAdapter::local(":memory:")
+        .await
+        .unwrap();
+    let storage = Arc::new(db.secondary_storage());
+    storage.migrate().await.unwrap();
+    let oauth = OAuth::new(storage, "server", "app");
+    let (stop, mut stopped) = oneshot::channel();
+    {
+        let mut registry = oauth.0.lock().await;
+        let (state, _) = begin(&mut registry, "u-owner");
+        registry.consume(&state, binding("original"), stop).unwrap();
+    }
+    let mut token = saved_token();
+    token.unsaved = true;
+    oauth
+        .retry_rotation("u-owner", &mut token, &mut stopped)
+        .await;
+    assert!(!token.unsaved);
+    assert!(oauth.1.load("u-owner").await.unwrap().is_some());
+    token.unsaved = true;
+    oauth.revoke("u-owner", None).await.unwrap();
+    oauth
+        .retry_rotation("u-owner", &mut token, &mut stopped)
+        .await;
+    assert!(token.unsaved);
+    assert!(oauth.1.load("u-owner").await.unwrap().is_none());
 }
