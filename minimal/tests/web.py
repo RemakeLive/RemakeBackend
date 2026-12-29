@@ -1033,7 +1033,8 @@ class HostedWeb(unittest.TestCase):
                     self.assertEqual(response.status, 200)
                     self.assertEqual(response.getheader("Content-Type"), "application/x-ndjson")
                     self.assertEqual(response.getheader("Access-Control-Allow-Origin"), WEB)
-                    self.assertEqual(response.getheader("Cache-Control"), "no-store")
+                    self.assertEqual(response.getheader("Cache-Control"), "no-store, no-transform")
+                    self.assertEqual(response.getheader("X-Accel-Buffering"), "no")
                     def read():
                         return json.loads(response.readline(8192))
                     self.assertEqual(read(), dict(type="connected", roomId="123"))

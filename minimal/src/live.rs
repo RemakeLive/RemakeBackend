@@ -19,6 +19,9 @@ pub use provider::verify;
 
 const WINDOW: Duration = Duration::from_secs(60);
 const CHECK: Duration = Duration::from_secs(10);
+// Start revalidation before the next mandatory gate. Never forward past
+// the gate until the session store has confirmed the owner.
+const CHECK_LEAD: Duration = Duration::from_secs(1);
 const MAX_AGE: Duration = Duration::from_secs(2 * 60 * 60);
 const MAX_STREAMS: usize = 4;
 const MAX_STARTS: usize = 60;
@@ -311,6 +314,7 @@ fn respond(
     Response::builder()
         .header(header::CONTENT_TYPE, "application/x-ndjson")
         .header(header::X_CONTENT_TYPE_OPTIONS, "nosniff")
+        .header("x-accel-buffering", "no")
         .body(Body::from_stream(
             ReceiverStream::new(rx)
                 .take_while(move |line| budget.allows(line.len(), Instant::now()))
@@ -351,6 +355,24 @@ pub(crate) async fn send(tx: &Output, value: Value) -> Result<(), &'static str> 
         .map_err(|_| "backpressure")
 }
 
+async fn revalidate_while_reading(
+    gate: time::Instant,
+    verify: impl Future<Output = Result<(), Code>>,
+    read: impl Future<Output = Result<Infallible, &'static str>>,
+) -> Result<(), &'static str> {
+    tokio::pin!(verify);
+    if time::Instant::now() >= gate {
+        return verify.await.map_err(session_failure);
+    }
+    tokio::select! {
+        biased;
+        result = &mut verify => result,
+        _ = time::sleep_until(gate) => verify.await,
+        result = read => return Err(result.unwrap_err()),
+    }
+    .map_err(session_failure)
+}
+
 async fn stream(
     host: Arc<Hosted>,
     headers: Option<HeaderMap>,
@@ -369,16 +391,19 @@ async fn stream(
         }
     };
     tokio::pin!(read);
-    let mut checks = time::interval_at(time::Instant::now() + CHECK, CHECK);
+    let mut checks = time::interval_at(time::Instant::now() + CHECK - CHECK_LEAD, CHECK);
     let deadline = time::Instant::now() + MAX_AGE;
     let reason = loop {
         tokio::select! {
             biased;
             _ = tx.closed() => return,
             _ = time::sleep_until(deadline) => break "timeout",
-            _ = checks.tick() => {
-                if let Some(headers) = headers.as_ref() && let Err(status) = verify_session(&host, headers, &permit.owner).await {
-                    break session_failure(status);
+            tick = checks.tick() => {
+                if let Some(headers) = headers.as_ref() {
+                    let verify = verify_session(&host, headers, &permit.owner);
+                    if let Err(reason) = revalidate_while_reading(tick + CHECK_LEAD, verify, &mut read).await {
+                        break reason;
+                    }
                 }
                 if send(&tx, json!({"type":"ping"})).await.is_err() {
                     break "backpressure";
@@ -411,6 +436,24 @@ async fn fixture(tx: &Output) -> Result<Infallible, &'static str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn session_preflight_keeps_reading_only_before_the_gate() {
+        let now = time::Instant::now();
+        let read = async { Err("received") };
+        assert_eq!(
+            revalidate_while_reading(now + CHECK_LEAD, std::future::pending(), read).await,
+            Err("received")
+        );
+        let rejected = async {
+            tokio::task::yield_now().await;
+            Err(Code::UNAUTHORIZED)
+        };
+        assert_eq!(
+            revalidate_while_reading(now - CHECK_LEAD, rejected, async { Err("received") }).await,
+            Err("session-ended")
+        );
+    }
 
     #[test]
     fn transient_session_store_failures_stop_only_the_live_stream() {
