@@ -20,6 +20,8 @@ from modes import cli, overlay
 
 WEB = "https://remakelive.github.io"
 EVIL = "https://evil.example"
+FREE_HISTORY = 128
+PRO_HISTORY = 512
 
 
 def browser(origin=WEB, **extra):
@@ -137,6 +139,15 @@ def next_event(stream):
             key, value = line.decode().split(":", 1)
             fields[key] = value.strip()
     return None
+
+
+def seed_history(root, owner, count):
+    # Exercise full retention without exhausting the public publish rate limit.
+    with sqlite3.connect(root / "minimal-v4.sqlite3") as db:
+        db.executemany(
+            "INSERT INTO overlay_events(owner,overlay_id,kind,payload) VALUES(?,?,?,?)",
+            [(owner, "reveal", "alert", json.dumps(dict(text=str(i)))) for i in range(count)],
+        )
 
 
 def cross_process_relay(first, second, owner, other=None):
@@ -344,17 +355,18 @@ class LocalWeb(unittest.TestCase):
                 self.assertEqual((kind, payload["text"]), ("alert", "First"))
                 self.assertNotIn("signal", payload)
 
-    def test_shared_relay_prunes_to_latest_32_events(self):
+    def test_shared_relay_prunes_to_free_history_limit(self):
+        seed_history(self.root, "local", FREE_HISTORY)
         with running(self.cfg, self.root) as first, running(self.cfg, self.root) as second:
             first(None, "PUT", "documents/reveal", 200, write(overlay()))
             issued = first(None, "POST", "overlays/reveal/tokens", 200, {})
-            for index in range(34):
+            for index in range(FREE_HISTORY, FREE_HISTORY + 2):
                 call = first if index % 2 == 0 else second
                 call(None, "POST", "overlays/reveal/events", 204, dict(kind="alert", text=str(index)))
         with running(self.cfg, self.root) as restarted, event_stream(restarted, issued) as stream:
             self.assertEqual(next_event(stream)[1], "hello")
-            self.assertEqual([next_event(stream)[2]["text"] for _ in range(32)], [
-                str(index) for index in range(2, 34)
+            self.assertEqual([next_event(stream)[2]["text"] for _ in range(FREE_HISTORY)], [
+                str(index) for index in range(2, FREE_HISTORY + 2)
             ])
 
     def test_relay_keeps_valid_text_after_json_encoding(self):
@@ -645,6 +657,7 @@ class HostedWeb(unittest.TestCase):
             self.assertEqual(call(None, "GET", "auth/providers", 200, extra=browser()), {"google": False})
             call(None, "POST", "google/challenge", 404, {}, extra=browser())
             call(None, "POST", "google/session", 404, {}, extra=browser())
+            call(None, "POST", "google/link", 404, {}, extra=browser())
 
         client = "123-test.apps.googleusercontent.com"
         with running(dict(cfg, google_client_id=client), self.root) as call:
@@ -659,13 +672,18 @@ class HostedWeb(unittest.TestCase):
             data = dict(credential="invalid", nonce=challenge["nonce"])
             call(None, "POST", "google/session", 401, data, extra=browser("https://remakelive.stream"))
             call(None, "POST", "google/session", 401, data, extra=browser())
+            link = dict(link_token="0" * 64, password="dummy")
+            call(None, "POST", "google/link", 403, link, extra=browser(EVIL))
+            call("unexpected", "POST", "google/link", 401, link, extra=browser())
+            call(None, "POST", "google/link", 422, dict(link, email=self.user["email"]), extra=browser())
+            call(None, "POST", "google/link", 401, link, extra=browser())
 
     def test_beta_requires_verified_email_and_cannot_be_claimed_by_password_login(self):
         now = int(time.time())
         cfg = dict(self.cfg, web_origins=[WEB], allow_registration=True,
                    membership=dict(beta=dict(start=now - 10, end=now + 600)))
         user = dict(email="beta@example.invalid", password=secrets.token_hex(16))
-        limits = dict(free=32, pro=128)
+        limits = dict(free=FREE_HISTORY, pro=PRO_HISTORY)
         free = dict(plan="free", source="free", expires_at=None, overlay_history_limits=limits,
                     email_verified=False, beta_available=True, email_verification_enabled=False)
         with running(cfg, self.root) as call:
@@ -701,31 +719,32 @@ class HostedWeb(unittest.TestCase):
             call(token, "PUT", "documents/reveal", 200, write(overlay()))
             issued = call(token, "POST", "overlays/reveal/tokens", 200, {})
 
-        # Seed the replay buffer without exhausting the public publish rate limit.
-        with sqlite3.connect(self.root / "minimal-v4.sqlite3") as db:
-            db.executemany(
-                "INSERT INTO overlay_events(owner,overlay_id,kind,payload) VALUES(?,?,?,?)",
-                [(owner, "reveal", "alert", json.dumps(dict(text=str(i)))) for i in range(128)],
-            )
+        seed_history(self.root, owner, PRO_HISTORY)
         expiry = int(time.time()) + 86400
         supported = dict(self.cfg, membership=dict(supporters={owner: expiry}))
         with running(supported, self.root) as call:
             plan = call(token, "GET", "plan", 200)
             self.assertEqual((plan["plan"], plan["source"], plan["expires_at"]),
                              ("pro", "supporter", expiry))
-            call(token, "POST", "overlays/reveal/events", 204, dict(kind="alert", text="128"))
+            call(token, "POST", "overlays/reveal/events", 204, dict(kind="alert", text=str(PRO_HISTORY)))
             with event_stream(call, issued) as stream:
                 self.assertEqual(next_event(stream)[1], "hello")
-                self.assertEqual(next_event(stream)[2]["text"], "1")
+                self.assertEqual(
+                    [next_event(stream)[2]["text"] for _ in range(PRO_HISTORY)],
+                    [str(i) for i in range(1, PRO_HISTORY + 1)],
+                )
 
         expired = dict(self.cfg, membership=dict(supporters={owner: 1}))
         with running(expired, self.root) as call:
             self.assertEqual(call(token, "GET", "plan", 200)["plan"], "free")
-            call(token, "POST", "overlays/reveal/events", 204, dict(kind="alert", text="129"))
+            call(token, "POST", "overlays/reveal/events", 204, dict(kind="alert", text=str(PRO_HISTORY + 1)))
             self.assertEqual(call(None, "GET", issued["document_path"], 200)["document"], overlay())
             with event_stream(call, issued) as stream:
                 self.assertEqual(next_event(stream)[1], "hello")
-                self.assertEqual(next_event(stream)[2]["text"], "98")
+                self.assertEqual(
+                    [next_event(stream)[2]["text"] for _ in range(FREE_HISTORY)],
+                    [str(i) for i in range(PRO_HISTORY + 2 - FREE_HISTORY, PRO_HISTORY + 2)],
+                )
 
     def test_invalid_operator_grants_cannot_enable_a_plan(self):
         for membership in (dict(beta=dict(start=100, end=100)),

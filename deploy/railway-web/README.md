@@ -48,8 +48,11 @@ check password disables all three options for the lifetime of that container.
   `.apps.googleusercontent.com`. Authorize each browser origin that should
   offer Google sign-in. Keep the Google client secret out of the service.
   New identities require public registration. Returning Google users can
-  sign in with registration closed. If a password account already uses that
-  email, sign in with its password. Studio never links accounts by email.
+  sign in with registration closed. For an existing password account, a
+  verified Google credential can start a two-minute linking challenge.
+  A correct password from the same origin completes the link and keeps the
+  existing owner and workspace. Password attempts share the sign-in limit.
+  Each account also has a limit of five linking attempts per minute.
 - `REMAKE_WEB_EMAIL` takes a JSON object with exactly three strings. Use
   `account_id` for the 32-hex-character Cloudflare account ID, `from` for a
   single bare sender address on the sending domain and `token` for a
@@ -66,7 +69,7 @@ The [API reference](../../minimal/README.md) includes the corresponding requests
 
 ## Beta and supporter grants
 
-Free includes the last 32 alert events per overlay. Pro retains 128.
+Free includes the last 128 alert events per overlay. Pro retains 512.
 Max is reserved. Expiration leaves documents and overlay links intact.
 The next event trims replay history to the active limit.
 
@@ -85,9 +88,13 @@ claim once. Remove `beta` to stop enrollment while preserving existing grants.
 
 ### Credit a confirmed payment
 
-The beta has no checkout or recurring charges. Keep the app provider-neutral
-until a commercial payment link, price, currency and offer are approved.
-The operator tool neither creates a payment nor contacts a payment provider.
+Payment is off by default. To offer 60 days of Pro for a single US$5 payment,
+first configure a commercial PayPal payment link for that exact offer and
+a private support channel for matching receipts. Set the Studio app repository
+variable `VITE_STUDIO_PAYPAL_LINK` to the hosted `https://www.paypal.com/ncp/payment/…`
+URL and republish the web client. Leave it unset to hide the offer. Never use
+a personal transfer link. The operator tool does not contact PayPal, issue
+charges or start a subscription.
 
 For a one-time purchase, check the provider's dashboard for a completed payment
 to the intended merchant. Compare the amount and currency with the offer and

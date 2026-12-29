@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Remake minimal local API",
-    "version": "1.5.0",
+    "version": "1.6.0",
     "description": "Native clients omit browser headers. Allowlisted web origins may send Origin, Referer, cookies and Fetch metadata. Private local mode requires no credentials and rejects Authorization. Automation requires a 64-hex bearer. Hosted requires the opaque session bearer. /v1/session exists only in hosted mode. Overlay player and read-only overlay tokens are documented separately. Treat errors as status only. No secrets in documents. Text excludes NUL. Notes and task titles require non-whitespace. Versions use SemVer. Integers must use integer JSON syntax. IDs must be unique per owner."
   },
   "security": [
@@ -1029,7 +1029,7 @@
       ],
       "post": {
         "operationId": "publishOverlayEvent",
-        "description": "Publish a test or alert with an optional signal name for that overlay. Servers sharing the database retain the latest 32 events per owner and overlay.",
+        "description": "Publish a test or alert with an optional signal name for that overlay. Servers sharing the database retain the latest 128 events per owner and overlay, or 512 for hosted Pro.",
         "responses": {
           "204": {
             "description": "Success"
@@ -1692,7 +1692,18 @@
             "description": "Google sign-in disabled"
           },
           "409": {
-            "description": "Existing account cannot be linked"
+            "description": "A matching password account requires proof. Offer linking only if the response includes a link_token. A conflict without that token cannot be linked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoogleLinkRequired"
+                },
+                "example": {
+                  "link_token": "0000000000000000000000000000000000000000000000000000000000000000",
+                  "email": "demo@example.invalid"
+                }
+              }
+            }
           },
           "413": {
             "description": "Request body or resulting signed checkpoint too large"
@@ -1730,6 +1741,78 @@
         "security": []
       }
     },
+    "/v1/google/link": {
+      "post": {
+        "operationId": "googleLink",
+        "description": "Hosted only. Prove the existing account password after a GoogleLinkRequired response. Use the same origin and a fresh link token within two minutes. On failure restart Google sign-in. Never persist the token.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoogleSignedIn"
+                },
+                "example": {
+                  "owner": "u-00000000-0000-4000-8000-000000000001",
+                  "expires_at": 2000000000,
+                  "token": "example-only",
+                  "email": "demo@example.invalid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unexpected authorization header, invalid or expired token, origin mismatch or incorrect password"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "400": {
+            "description": "Malformed request or invalid revision query"
+          },
+          "404": {
+            "description": "Google sign-in disabled"
+          },
+          "409": {
+            "description": "Account already linked or changed during verification"
+          },
+          "413": {
+            "description": "Request body or resulting signed checkpoint too large"
+          },
+          "415": {
+            "description": "Expected JSON"
+          },
+          "422": {
+            "description": "Invalid document, ID or backup"
+          },
+          "429": {
+            "description": "Sign-in throttled"
+          },
+          "503": {
+            "description": "Catalog or identity store unavailable"
+          },
+          "403": {
+            "description": "Origin, host or proxy rejected"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoogleLink"
+              },
+              "example": {
+                "link_token": "0000000000000000000000000000000000000000000000000000000000000000",
+                "password": "example-only"
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
     "/v1/plan": {
       "get": {
         "operationId": "hostedPlan",
@@ -1752,8 +1835,8 @@
                   "source": "beta",
                   "expires_at": 2000000000,
                   "overlay_history_limits": {
-                    "free": 32,
-                    "pro": 128
+                    "free": 128,
+                    "pro": 512
                   }
                 }
               }
@@ -3127,6 +3210,42 @@
           }
         }
       },
+      "GoogleLinkRequired": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "link_token",
+          "email"
+        ],
+        "properties": {
+          "link_token": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "email": {
+            "type": "string"
+          }
+        }
+      },
+      "GoogleLink": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "link_token",
+          "password"
+        ],
+        "properties": {
+          "link_token": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "writeOnly": true
+          },
+          "password": {
+            "type": "string",
+            "writeOnly": true
+          }
+        }
+      },
       "GoogleSignedIn": {
         "type": "object",
         "additionalProperties": false,
@@ -3267,11 +3386,11 @@
             "properties": {
               "free": {
                 "type": "integer",
-                "const": 32
+                "const": 128
               },
               "pro": {
                 "type": "integer",
-                "const": 128
+                "const": 512
               }
             }
           }

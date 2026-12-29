@@ -332,7 +332,7 @@ paths = {
         ],
         "post": op(
             "publishOverlayEvent",
-            "Publish a test or alert with an optional signal name for that overlay. Servers sharing the database retain the latest 32 events per owner and overlay.",
+            "Publish a test or alert with an optional signal name for that overlay. Servers sharing the database retain the latest 128 events per owner and overlay, or 512 for hosted Pro.",
             204,
             body=(ref("OverlayEvent"), dict(kind="test", text="Test")),
             errors=[400, 404, 413, 415, 422, 429],
@@ -514,6 +514,8 @@ defs["AuthProviders"] = obj(google=dict(type="boolean"))
 nonce = dict(type="string", pattern="^[a-f0-9]{64}$")
 defs["GoogleChallenge"] = obj(client_id=string, nonce=nonce)
 defs["GoogleCredential"] = obj(credential=dict(type="string", writeOnly=True), nonce=nonce)
+defs["GoogleLinkRequired"] = obj(link_token=nonce, email=string)
+defs["GoogleLink"] = obj(link_token=dict(nonce, writeOnly=True), password=dict(type="string", writeOnly=True))
 defs["GoogleSignedIn"] = obj(**defs["SignedIn"]["properties"], email=string)
 defs["EmailCode"] = obj(code=dict(type="string", pattern="^[0-9]{8}$", writeOnly=True))
 defs["EmailCodeSent"] = obj(expires_in=dict(type="integer", const=600), retry_after=dict(type="integer", const=60))
@@ -527,7 +529,7 @@ defs["HostedPlan"] = obj(
     plan=dict(type="string", enum=["free", "pro"]),
     source=dict(type="string", enum=["free", "beta", "supporter"]),
     expires_at=dict(type=["integer", "null"]),
-    overlay_history_limits=obj(free=dict(type="integer", const=32), pro=dict(type="integer", const=128)),
+    overlay_history_limits=obj(free=dict(type="integer", const=128), pro=dict(type="integer", const=512)),
 )
 paths["/v1/auth/providers"] = {"get": op(
     "authProviders",
@@ -552,12 +554,31 @@ paths["/v1/google/session"] = {"post": op(
     result=(ref("GoogleSignedIn"), dict(session, token="example-only", email="demo@example.invalid")),
     errors=[400, 404, 409, 413, 415, 422, 429, 503],
 )}
-for kind in ("challenge", "session"):
+paths["/v1/google/link"] = {"post": op(
+    "googleLink",
+    "Hosted only. Prove the existing account password after a GoogleLinkRequired response. "
+    "Use the same origin and a fresh link token within two minutes. "
+    "On failure restart Google sign-in. Never persist the token.",
+    body=(ref("GoogleLink"), dict(link_token="0" * 64, password="example-only")),
+    result=(ref("GoogleSignedIn"), dict(session, token="example-only", email="demo@example.invalid")),
+    errors=[400, 404, 409, 413, 415, 422, 429, 503],
+)}
+for kind in ("challenge", "session", "link"):
     endpoint = paths["/v1/google/" + kind]["post"]
     endpoint["security"] = []
     endpoint["responses"]["401"]["description"] = "Unexpected authorization header or invalid Google credential or challenge"
     endpoint["responses"]["404"]["description"] = "Google sign-in disabled"
-paths["/v1/google/session"]["post"]["responses"]["409"]["description"] = "Existing account cannot be linked"
+paths["/v1/google/session"]["post"]["responses"]["409"] = {
+    "description": "A matching password account requires proof. Offer linking only if the response "
+                   "includes a link_token. A conflict without that token cannot be linked.",
+    "content": content(ref("GoogleLinkRequired"), dict(link_token="0" * 64, email="demo@example.invalid")),
+}
+paths["/v1/google/link"]["post"]["responses"]["401"]["description"] = (
+    "Unexpected authorization header, invalid or expired token, origin mismatch or incorrect password"
+)
+paths["/v1/google/link"]["post"]["responses"]["409"]["description"] = (
+    "Account already linked or changed during verification"
+)
 paths["/v1/plan"] = {"get": op(
     "hostedPlan",
     "Hosted only. Read the current plan and overlay history limits for the authenticated owner. "
@@ -566,7 +587,7 @@ paths["/v1/plan"] = {"get": op(
         owner=session["owner"], email="demo@example.invalid", email_verified=True,
         email_verification_enabled=True, beta_available=False,
         plan="pro", source="beta", expires_at=2000000000,
-        overlay_history_limits=dict(free=32, pro=128),
+        overlay_history_limits=dict(free=128, pro=512),
     )),
 )}
 paths["/v1/plan"]["get"]["security"] = [{"bearer": []}]
@@ -615,7 +636,7 @@ spec = dict(
     openapi="3.1.0",
     info=dict(
         title="Remake minimal local API",
-        version="1.5.0",
+        version="1.6.0",
         description="Native clients omit browser headers. Allowlisted web origins may send Origin, Referer, cookies and Fetch metadata. Private local mode requires no credentials and rejects Authorization. Automation requires a 64-hex bearer. Hosted requires the opaque session bearer. /v1/session exists only in hosted mode. Overlay player and read-only overlay tokens are documented separately. Treat errors as status only. No secrets in documents. Text excludes NUL. Notes and task titles require non-whitespace. Versions use SemVer. Integers must use integer JSON syntax. IDs must be unique per owner.",
     ),
     security=[{"bearer": []}, {}],
