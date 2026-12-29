@@ -28,14 +28,17 @@ impl Remote {
         let url = url::Url::parse(&self.url)?;
         let trusted = match url.host() {
             Some(url::Host::Domain(name)) if url.port().is_none() => {
-                name.strip_suffix(".turso.io").is_some_and(|label| {
-                    (1..=63).contains(&label.len())
-                        && !label.starts_with('-')
-                        && !label.ends_with('-')
-                        && label
-                            .bytes()
-                            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
-                })
+                // Restrict regional routing to the provisioned Turso region.
+                name.strip_suffix(".aws-us-east-2.turso.io")
+                    .or_else(|| name.strip_suffix(".turso.io"))
+                    .is_some_and(|label| {
+                        (1..=63).contains(&label.len())
+                            && !label.starts_with('-')
+                            && !label.ends_with('-')
+                            && label
+                                .bytes()
+                                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+                    })
             }
             Some(url::Host::Ipv4(ip)) => {
                 ip == std::net::Ipv4Addr::LOCALHOST && url.port().is_some_and(|p| p > 0)
@@ -232,6 +235,13 @@ mod tests {
             ("https://127.0.0.1:0", false),
             ("https://127.0.0.1:443", false),
             ("https://127.0.0.1", false),
+            ("https://workspace-org.aws-us-east-2.turso.io", true),
+            (
+                "https://workspace-org.aws-us-east-2.turso.io.invalid",
+                false,
+            ),
+            ("https://workspace-org.aws-us-east-2.turso.io/path", false),
+            ("https://x.workspace-org.aws-us-east-2.turso.io", false),
             ("https://a.b.turso.io", false),
             ("https://a.turso.io/path", false),
             ("https://user@a.turso.io", false),

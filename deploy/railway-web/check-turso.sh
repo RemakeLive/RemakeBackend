@@ -24,7 +24,7 @@ private_config=$(
     select(length == 2)
     | .[1] as $db
     | select(($db | keys) == ["token", "url"])
-    | select($db.url | test("\\A(https|libsql)://[a-z0-9-]+\\.turso\\.io\\z"))
+    | select($db.url | test("\\A(https|libsql)://[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.aws-us-east-2)?\\.turso\\.io\\z"))
     | select($db.token | type == "string" and length > 0)
     | .[0] + { remote: $db }
   ' 2>/dev/null

@@ -57,6 +57,10 @@ exercise() {
 both=$'status --remote\ncheck --remote'
 exercise "$both" ready "$valid"
 exercise "$both" ready "${valid/libsql/https}"
+exercise "$both" ready "${valid/turso.io/aws-us-east-2.turso.io}"
+exercise '' invalid "${valid/turso.io/arbitrary.turso.io}"
+exercise '' invalid "${valid/turso.io/aws-us-east-2.turso.io.example.com}"
+exercise '' invalid "${valid/turso.io/aws-us-east-2.turso.io/path}"
 exercise "$both" failed "$valid"
 for result in offline pending unexpected; do
   exercise 'status --remote' "$result" "$valid"
