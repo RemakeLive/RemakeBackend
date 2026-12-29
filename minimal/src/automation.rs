@@ -265,6 +265,11 @@ fn event_field(trigger: &str, path: &str) -> bool {
                     | "event.data.streakable"
                     | "event.data.repeatEnd"
             ),
+            "live.room_notice" => path == "event.data.content",
+            "live.subscription" => matches!(
+                path,
+                "event.data.months" | "event.data.gifted" | "event.data.memberCount"
+            ),
             "live.like" => path == "event.data.count",
             "live.follow" | "live.share" => path == "event.data.action",
             _ => false,
@@ -344,10 +349,9 @@ impl Workspace {
                     && events.insert(&rule.id)
                     && name(&rule.name)
                     && rule.schema_version == 1
-                    && rule
-                        .trigger
-                        .strip_prefix("live.")
-                        .is_some_and(|s| SOURCES.contains(&s))
+                    && rule.trigger.strip_prefix("live.").is_some_and(|s| {
+                        SOURCES.contains(&s) || matches!(s, "room_notice" | "subscription")
+                    })
                     && matches!(rule.run_mode.as_str(), "all" | "random")
                     && matches!(rule.cooldown_scope.as_str(), "user" | "global")
                     && matches!(rule.match_mode.as_deref(), None | Some("and" | "or"))
@@ -603,6 +607,10 @@ mod tests {
             ("live.follow", "event.data.action"),
             ("live.share", "event.data.action"),
             ("live.join", "event.user.uniqueId"),
+            ("live.room_notice", "event.data.content"),
+            ("live.subscription", "event.data.months"),
+            ("live.subscription", "event.data.gifted"),
+            ("live.subscription", "event.data.memberCount"),
         ] {
             let mut doc = document();
             let rule = &mut doc["workspace"]["events"][0];
