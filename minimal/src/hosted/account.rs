@@ -59,9 +59,10 @@ impl Methods {
                     if !account_id.is_empty()
                         && row["id"] == format!("oauth:google:{account_id}") =>
                 {
-                    if methods.google.replace(account_id.into()).is_some() {
+                    if methods.google.is_some() {
                         return Err(Code::CONFLICT);
                     }
+                    methods.google = Some(account_id.into());
                 }
                 _ => {}
             }
@@ -184,11 +185,19 @@ pub(super) async fn delete(
         .await
         .map_err(|_| Code::SERVICE_UNAVAILABLE)?;
     let _gate = h.password.gate.write().await;
+    // Account deletion removes the encrypted row in the same transaction.
+    // Keep a cleanup handle for dormant links until that commit succeeds.
+    let owner = format!("u-{}", user.id);
+    let dormant = if let Some(kick) = &h.kick {
+        kick.dormant_cleanup(&owner).await?
+    } else {
+        None
+    };
     erase(db.lock().await.conn(), &principal, bearer(&headers)?, proof).await?;
     h.forget_proofs(&user.id);
     drop(_gate);
     if let Some(kick) = &h.kick {
-        kick.revoke(&format!("u-{}", user.id)).await;
+        kick.deleted(&owner, dormant).await;
     }
     Ok(Code::NO_CONTENT)
 }

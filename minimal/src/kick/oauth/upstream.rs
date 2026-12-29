@@ -9,10 +9,15 @@ use super::super::webhook::EVENTS;
 const SUBSCRIPTIONS: &str = "https://api.kick.com/public/v1/events/subscriptions";
 const INVALID: Code = Code::BAD_GATEWAY;
 
-pub(super) struct UserToken {
+#[derive(serde::Serialize, serde::Deserialize)]
+pub(in crate::kick) struct UserToken {
     access: String,
-    pub(super) expires: Instant,
-    created: Vec<String>,
+    valid_until: u64,
+    refresh: String,
+    pub(super) broadcaster: Option<u64>,
+    #[serde(skip)]
+    pub(super) unsaved: bool,
+    pub(super) created: Vec<String>,
 }
 
 fn form(request: RequestBuilder, params: &[(&str, &str)]) -> RequestBuilder {
@@ -31,9 +36,11 @@ pub(super) async fn exchange(
     code: &str,
     verifier: &str,
 ) -> Result<UserToken, Code> {
-    let start = Instant::now();
+    let start = crate::unix_seconds();
     let token = json_response(form(
-        config.http.post("https://id.kick.com/oauth/token"),
+        config
+            .http
+            .post(config.endpoint("https://id.kick.com/oauth/token")),
         &[
             ("grant_type", "authorization_code"),
             ("code", code),
@@ -44,18 +51,28 @@ pub(super) async fn exchange(
         ],
     ))
     .await?;
-    let access = token["access_token"]
-        .as_str()
-        .filter(|s| (1..=8192).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_graphic()))
-        .ok_or(INVALID)?;
+    parse_token(&token, start)
+}
+
+fn parse_token(token: &Value, start: u64) -> Result<UserToken, Code> {
+    let field = |key: &str| {
+        token[key]
+            .as_str()
+            .filter(|s| (1..=8192).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_graphic()))
+            .map(str::to_owned)
+            .ok_or(INVALID)
+    };
     let lifetime = token["expires_in"]
         .as_u64()
         .or_else(|| token["expires_in"].as_str()?.parse().ok())
+        .filter(|v| *v > 60)
         .ok_or(INVALID)?;
-    // Leave time to delete only our own subscriptions before the token expires.
     Ok(UserToken {
-        access: access.into(),
-        expires: start + Duration::from_secs(lifetime.min(7200).saturating_sub(60)),
+        access: field("access_token")?,
+        refresh: field("refresh_token")?,
+        valid_until: start.saturating_add(lifetime.min(86400)),
+        broadcaster: None,
+        unsaved: false,
         created: vec![],
     })
 }
@@ -151,27 +168,67 @@ fn created(
 }
 
 impl UserToken {
-    async fn verify(&self, config: &Config) -> Result<(), Code> {
-        let response = json_response(
-            config
-                .http
-                .post("https://id.kick.com/oauth/token/introspect")
-                .bearer_auth(&self.access),
-        )
-        .await?;
+    pub(super) async fn verify(&self, config: &Config) -> Result<(), Code> {
+        let response = config
+            .http
+            .post(config.endpoint("https://id.kick.com/oauth/token/introspect"))
+            .bearer_auth(&self.access)
+            .send()
+            .await
+            .map_err(|_| INVALID)?;
+        if matches!(response.status(), Code::UNAUTHORIZED | Code::FORBIDDEN) {
+            return Err(Code::FORBIDDEN);
+        }
+        let response = read_json(response).await?;
+        if !response["data"]["active"].is_boolean() {
+            return Err(INVALID);
+        }
         if !authorized(&response["data"], &config.client_id) {
             return Err(Code::FORBIDDEN);
         }
         Ok(())
     }
 
-    pub(super) async fn until_revoked(&self, config: &Config) {
-        loop {
-            tokio::time::sleep(Duration::from_secs(60)).await;
-            if self.verify(config).await.is_err() {
-                return;
-            }
+    pub(super) fn expires(&self) -> Instant {
+        Instant::now()
+            + Duration::from_secs(
+                self.valid_until
+                    .saturating_sub(crate::unix_seconds())
+                    .min(86400),
+            )
+    }
+
+    pub(super) async fn renew(&mut self, config: &Config) -> Result<(), Code> {
+        let start = crate::unix_seconds();
+        if self.valid_until > start + 120 {
+            return Ok(());
         }
+        let response = form(
+            config
+                .http
+                .post(config.endpoint("https://id.kick.com/oauth/token")),
+            &[
+                ("grant_type", "refresh_token"),
+                ("refresh_token", &self.refresh),
+                ("client_id", &config.client_id),
+                ("client_secret", &config.secret),
+            ],
+        )
+        .send()
+        .await
+        .map_err(|_| INVALID)?;
+        if matches!(
+            response.status(),
+            Code::BAD_REQUEST | Code::UNAUTHORIZED | Code::FORBIDDEN
+        ) {
+            return Err(Code::FORBIDDEN);
+        }
+        let next = parse_token(&read_json(response).await?, start)?;
+        self.access = next.access;
+        self.refresh = next.refresh;
+        self.valid_until = next.valid_until;
+        self.unsaved = true;
+        Ok(())
     }
 
     pub(super) async fn subscribe(
@@ -180,22 +237,34 @@ impl UserToken {
         oauth: &OAuth,
         owner: &str,
     ) -> Result<Grant, Code> {
-        if self.expires <= Instant::now() {
+        if self.expires() <= Instant::now() {
             return Err(Code::UNAUTHORIZED);
         }
         self.verify(config).await?;
         let channel = json_response(
             config
                 .http
-                .get("https://api.kick.com/public/v1/channels")
+                .get(config.endpoint("https://api.kick.com/public/v1/channels"))
                 .bearer_auth(&self.access),
         )
         .await?;
         let mut grant = broadcaster(&channel["data"])?;
+        if self.broadcaster.is_some_and(|id| id != grant.broadcaster) {
+            return Err(Code::FORBIDDEN);
+        }
         oauth.0.lock().await.claim(owner, grant.broadcaster)?;
+        self.broadcaster = Some(grant.broadcaster);
         let url = format!("{SUBSCRIPTIONS}?broadcaster_user_id={}", grant.broadcaster);
-        let list = json_response(config.http.get(url).bearer_auth(&self.access)).await?;
+        let list = json_response(
+            config
+                .http
+                .get(config.endpoint(&url))
+                .bearer_auth(&self.access),
+        )
+        .await?;
         existing(&list["data"], &config.client_id, &mut grant)?;
+        self.created
+            .retain(|id| grant.subscriptions.contains_key(id));
         let missing: Vec<_> = EVENTS
             .into_iter()
             .filter(|name| !grant.subscriptions.values().any(|v| v == name))
@@ -208,7 +277,7 @@ impl UserToken {
             let response = json_response(
                 config
                     .http
-                    .post(SUBSCRIPTIONS)
+                    .post(config.endpoint(SUBSCRIPTIONS))
                     .bearer_auth(&self.access)
                     .json(&json!({"method":"webhook","events":events})),
             )
@@ -218,18 +287,16 @@ impl UserToken {
         Ok(grant)
     }
 
-    pub(super) async fn cleanup(&self, config: &Config) {
-        // Upstream cleanup is best effort. Local delivery has already stopped.
-        if !self.created.is_empty() {
-            let query = self
-                .created
+    pub(super) async fn remove_subscriptions(&self, config: &Config, ids: &[String]) {
+        if !ids.is_empty() {
+            let query = ids
                 .iter()
                 .map(|id| format!("id={id}"))
                 .collect::<Vec<_>>()
                 .join("&");
             let response = config
                 .http
-                .delete(format!("{SUBSCRIPTIONS}?{query}"))
+                .delete(config.endpoint(&format!("{SUBSCRIPTIONS}?{query}")))
                 .bearer_auth(&self.access)
                 .send()
                 .await;
@@ -237,17 +304,36 @@ impl UserToken {
                 eprintln!("Kick subscription cleanup unconfirmed. Check developer settings.");
             }
         }
-        let response = form(
-            config
-                .http
-                .post("https://id.kick.com/oauth/revoke")
-                .basic_auth(&config.client_id, Some(&config.secret)),
-            &[("token", &self.access), ("token_type_hint", "access_token")],
-        )
-        .send()
-        .await;
-        if !response.is_ok_and(|r| r.status().is_success()) {
-            eprintln!("Kick token revocation unconfirmed. Check authorized apps.");
+    }
+
+    pub(in crate::kick) async fn cleanup_dormant(mut self, config: &Config) {
+        // Only renew for removal of our own subscriptions. This replacement
+        // stays in the cleanup task and is revoked without being persisted.
+        if !self.created.is_empty() && self.expires() <= Instant::now() {
+            let _ = self.renew(config).await;
+        }
+        self.cleanup(config).await;
+    }
+
+    pub(super) async fn cleanup(&self, config: &Config) {
+        // Upstream cleanup is best effort. Local delivery has already stopped.
+        self.remove_subscriptions(config, &self.created).await;
+        for (token, kind) in [
+            (&self.refresh, "refresh_token"),
+            (&self.access, "access_token"),
+        ] {
+            let response = form(
+                config
+                    .http
+                    .post(config.endpoint("https://id.kick.com/oauth/revoke"))
+                    .basic_auth(&config.client_id, Some(&config.secret)),
+                &[("token", token), ("token_type_hint", kind)],
+            )
+            .send()
+            .await;
+            if !response.is_ok_and(|r| r.status().is_success()) {
+                eprintln!("Kick token revocation unconfirmed. Check authorized apps.");
+            }
         }
     }
 }

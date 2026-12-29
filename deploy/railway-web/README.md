@@ -194,7 +194,7 @@ shell arguments or a user's provider directory. Commissioning ignores Kick setti
    developer app at `https://<public-host>/v1/live/kick/webhook`. Preserve the
    raw body and Kick headers. Keep request, response and query logging disabled.
 3. In Studio web select Connections → Kick and authorize your own channel.
-   The server holds the short-lived user grant in memory. Webhook events for
+   After upgrading from the memory-only relay, authorize once. Webhook events for
    chat, follows, KICK gifts, channel reward redemptions and new, renewed or
    gifted subscriptions use the same stream. Reauthorize after upgrading to
    subscribe to the additional topics. No reward write permission is needed.
@@ -204,11 +204,19 @@ shell arguments or a user's provider directory. Commissioning ignores Kick setti
    Anonymous senders and gift recipient lists are excluded. Open Stage Alerts,
    choose an event, save, enable live forwarding and test the browser source off air. Keep
    Studio open while forwarding. One KICK gift produces one observation.
-4. Disconnect the grant in Studio when finished. Logout and deletion also revoke
-   it. Cleanup only attempts to delete subscriptions created during authorization.
-   Check Kick developer settings after crashes or failed cleanup. Reauthorize after
-   restart or expiry (at most two hours). An interrupted stream does not replay
-   missed chat. Replay suppression is process-local.
+4. The server encrypts the Kick grant in Better Auth secondary storage under
+   the account deletion namespace. The account and client are bound to the
+   sealed record. Keep the Studio secret stable across restarts. Rotate it
+   only with a plan to remove old links and ask users to reconnect. The
+   encrypted record expires 30 days after the last save or token renewal.
+   Idle workers retire after 15 minutes. Opening Kick restores the grant on
+   demand and revalidates the broadcaster, scopes and webhook subscriptions.
+5. Disconnect stops a stream. Signing out ends the Studio session. Neither
+   unlinks the account. **Revoke Kick access** removes the stored grant and
+   stops local delivery. Deleting the account also removes the link. Cleanup
+   of owned subscriptions and tokens at Kick is best effort. Check developer
+   settings after a crash. Interruptions do not replay missed chat, and replay
+   suppression is process-local.
 
 ### Optional guest rooms
 

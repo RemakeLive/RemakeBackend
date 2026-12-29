@@ -45,6 +45,18 @@ struct Config {
     secret: String,
     callback: String,
     http: reqwest::Client,
+    #[cfg(test)]
+    fixture: Option<String>,
+}
+
+impl Config {
+    fn endpoint(&self, url: &str) -> String {
+        #[cfg(test)]
+        if let Some(origin) = &self.fixture {
+            return format!("{origin}/{}", url.split_once(".com/").unwrap().1);
+        }
+        url.to_owned()
+    }
 }
 
 fn slug(value: &str) -> bool {
@@ -61,6 +73,8 @@ fn identifier(value: &str) -> bool {
             .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_'))
 }
 
+pub(crate) struct Cleanup(oauth::CleanupToken);
+
 pub struct Relay {
     config: Config,
     guests: HashMap<String, Grant>,
@@ -71,7 +85,10 @@ pub struct Relay {
 }
 
 impl Relay {
-    pub fn open(options: &Hosting) -> ResultBox<Option<Self>> {
+    pub fn open(
+        options: &Hosting,
+        storage: Arc<dyn better_auth::core::adapter::SecondaryStorage>,
+    ) -> ResultBox<Option<Self>> {
         let Some(settings) = options.kick.as_deref() else {
             return Ok(None);
         };
@@ -114,16 +131,41 @@ impl Relay {
                 secret: settings.secret.clone(),
                 callback: format!("{origin}/v1/live/kick/callback"),
                 http,
+                #[cfg(test)]
+                fixture: None,
             },
             guests,
-            oauth: Default::default(),
+            oauth: oauth::OAuth::new(storage, &options.secret, &settings.client_id),
             api: Default::default(),
             webhook: Default::default(),
             events: broadcast::channel(256).0,
         }))
     }
-    pub async fn revoke(&self, owner: &str) {
-        self.oauth.revoke(owner).await;
+    pub(crate) async fn dormant_cleanup(&self, owner: &str) -> Result<Option<Cleanup>, Code> {
+        Ok(self.oauth.dormant(owner).await?.map(Cleanup))
+    }
+
+    pub(crate) async fn deleted(&self, owner: &str, dormant: Option<Cleanup>) {
+        if self.unlink(owner, dormant).await.is_err() {
+            eprintln!("Kick link deletion could not be confirmed");
+        }
+    }
+
+    pub async fn revoke(&self, owner: &str) -> Result<(), Code> {
+        self.unlink(owner, None).await
+    }
+
+    async fn unlink(&self, owner: &str, dormant: Option<Cleanup>) -> Result<(), Code> {
+        if let Some(token) = self.oauth.revoke(owner, dormant.map(|c| c.0)).await? {
+            let config = self.config.clone();
+            let owner = owner.to_owned();
+            let oauth = self.oauth.clone();
+            tokio::spawn(async move {
+                token.cleanup_dormant(&config).await;
+                oauth.cleanup_done(&owner).await;
+            });
+        }
+        Ok(())
     }
 }
 
@@ -174,13 +216,18 @@ async fn connect(State(host): State<Arc<Hosted>>, request: Request) -> Result<Re
     if !slug(&channel) {
         return Err(Code::BAD_REQUEST);
     }
+    let guest = relay.guests.get(&channel);
+    if headers.is_some()
+        && let Err(code) = relay.oauth.restore(&relay.config, &owner).await
+        && guest.is_none()
+    {
+        return Err(code);
+    }
     let private = relay.oauth.grant(&owner, &channel).await;
     let connection = Connection {
         events: relay.events.subscribe(),
         owner: private.as_ref().map(|_| owner.clone()),
-        grant: private
-            .or_else(|| relay.guests.get(&channel).cloned())
-            .ok_or(Code::FORBIDDEN)?,
+        grant: private.or_else(|| guest.cloned()).ok_or(Code::FORBIDDEN)?,
     };
     let room = format!("kick:{}", connection.grant.broadcaster);
     live::kick_stream(host, headers, &owner, room, connection)

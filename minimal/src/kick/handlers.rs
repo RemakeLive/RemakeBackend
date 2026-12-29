@@ -40,13 +40,14 @@ async fn owner(host: &Hosted, request: Request) -> Result<String, Code> {
 async fn status(State(host): State<Arc<Hosted>>, request: Request) -> Result<Json<Value>, Code> {
     let relay = configured(&host)?;
     let owner = owner(&host, request).await?;
+    relay.oauth.restore(&relay.config, &owner).await?;
     Ok(Json(json!({"uniqueId":relay.oauth.channel(&owner).await})))
 }
 
 async fn revoke(State(host): State<Arc<Hosted>>, request: Request) -> Result<Code, Code> {
     let relay = configured(&host)?;
     let owner = owner(&host, request).await?;
-    relay.oauth.revoke(&owner).await;
+    relay.revoke(&owner).await?;
     Ok(Code::NO_CONTENT)
 }
 
@@ -57,6 +58,7 @@ struct Begin {}
 async fn start(State(host): State<Arc<Hosted>>, request: Request) -> Result<Json<Value>, Code> {
     let relay = configured(&host)?;
     let (owner, headers, _) = authenticated::<Begin>(&host, request).await?;
+    relay.oauth.restore(&relay.config, &owner).await?;
     let url = relay.oauth.start(&relay.config, &owner, headers).await?;
     Ok(Json(json!({"url":url})))
 }
@@ -87,7 +89,7 @@ async fn finish(State(host): State<Arc<Hosted>>, request: Request) -> Result<Jso
     match host.resolve(&headers).await {
         Ok((account, ..)) if account.owner == owner => Ok(Json(json!({"uniqueId":channel}))),
         result => {
-            relay.oauth.revoke(&owner).await;
+            relay.revoke(&owner).await?;
             Err(result.err().unwrap_or(Code::UNAUTHORIZED))
         }
     }
