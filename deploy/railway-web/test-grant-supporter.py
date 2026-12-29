@@ -25,7 +25,7 @@ class Grants(unittest.TestCase):
         self.now = int(time.time())
 
     def grant(self, fail=False, **fields):
-        request = dict(membership={}, owner=OWNER, provider="kofi",
+        request = dict(membership={}, owner=OWNER, provider="paypal",
                        payment_id=PAYMENT, beta_expires_at=None)
         request.update(fields)
         result = subprocess.run(
@@ -58,7 +58,7 @@ class Grants(unittest.TestCase):
         policy = {"beta": beta, "supporters": {OTHER: 2, OWNER: self.now + DAY}}
         first = self.grant(membership=policy, beta_expires_at=trial)
         self.assertEqual(first, {"beta": beta, "supporters": {OTHER: 2, OWNER: trial + 60 * DAY}})
-        second = self.grant(membership=first, beta_expires_at=trial, days=7, provider="paypal")
+        second = self.grant(membership=first, beta_expires_at=trial, days=7, provider="other")
         self.assertEqual(second["supporters"][OWNER], trial + 67 * DAY)
 
     def test_retries_preserve_expiry_and_conflicts_fail_closed(self):
@@ -75,7 +75,7 @@ class Grants(unittest.TestCase):
     def test_invalid_input_never_consumes_receipt(self):
         for item in [
             {"days": True}, {"days": 0}, {"payment_id": " "}, {"owner": "invalid"},
-            {"provider": "KoFi"}, {"beta_expires_at": 253_402_300_799},
+            {"provider": "PayPal"}, {"beta_expires_at": 253_402_300_799},
             {"membership": {"supporters": {OTHER: -1}}},
             {"membership": {"beta": {"start": 4, "end": 3}}},
             {"membership": {"unsupported": True}},
