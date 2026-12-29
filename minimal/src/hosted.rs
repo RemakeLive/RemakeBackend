@@ -11,11 +11,18 @@ use better_auth::{
 };
 use serde_json::{Value, json};
 
+mod email;
+mod google;
+pub use email::EmailConfig;
+
 pub struct Hosted {
+    google: Option<google::Provider>,
+    email: Option<email::Verification>,
     pub live: live::Relay,
     auth: EmailPasswordService,
     limiter: RateLimiter,
     policy: RateLimitPolicy,
+    membership: plan::Policy,
     registration: Option<RateLimitPolicy>,
     recovery: String,
     pub binding: Option<String>,
@@ -73,6 +80,7 @@ impl Hosted {
             ..Default::default()
         })
         .database(database.clone())
+        .hooks(options.membership.hooks())
         .secondary_storage(Some(secondary.clone()))
         .build()?;
         if migrate {
@@ -88,6 +96,17 @@ impl Hosted {
             db.conn().query(check, ()).await?.next().await?;
         }
         Ok(Self {
+            membership: (*options.membership).clone(),
+            email: options
+                .email
+                .as_deref()
+                .map(email::Verification::new)
+                .transpose()?,
+            google: options
+                .google_client_id
+                .as_deref()
+                .map(google::Provider::new)
+                .transpose()?,
             live: live::Relay::new(options, web_dev)?,
             auth: EmailPasswordService::new(context)?,
             limiter: RateLimiter::new(secondary, "minimal"),
@@ -127,7 +146,7 @@ impl Hosted {
             _ => Err(ProvisioningIncomplete(owner).into()),
         }
     }
-    pub async fn resolve(&self, headers: &HeaderMap) -> Result<(Arc<Account>, u64), Code> {
+    async fn principal(&self, headers: &HeaderMap) -> Result<better_auth::AuthPrincipal, Code> {
         bearer(headers)?;
         let principal = self
             .auth
@@ -140,9 +159,21 @@ impl Hosted {
         if !catalog::component(&owner) || principal.session.user_id != principal.user.id {
             return Err(Code::UNAUTHORIZED);
         }
+        Ok(principal)
+    }
+    pub async fn resolve(
+        &self,
+        headers: &HeaderMap,
+    ) -> Result<(Arc<Account>, u64, plan::Status), Code> {
+        let principal = self.principal(headers).await?;
+        let owner = format!("u-{}", principal.user.id);
+        let grant = self
+            .membership
+            .status(&owner, &principal.user, self.email.is_some());
         Ok((
             Account::bound(owner, &self.recovery),
             principal.session.expires_at,
+            grant,
         ))
     }
 }
@@ -152,9 +183,28 @@ pub fn routes(auth: Arc<Hosted>) -> Router {
         .route("/v1/live/tiktok", axum::routing::post(live::connect))
         .route("/v1/live/tiktok/search", axum::routing::post(live::search))
         .route("/v1/register", axum::routing::post(register))
+        .route("/v1/auth/providers", get(providers))
+        .route(
+            "/v1/google/challenge",
+            axum::routing::post(google::challenge),
+        )
+        .route("/v1/google/session", axum::routing::post(google::session))
+        .route("/v1/plan", get(plan))
+        .route(
+            "/v1/email/verification/request",
+            axum::routing::post(email::request),
+        )
+        .route(
+            "/v1/email/verification/confirm",
+            axum::routing::post(email::confirm),
+        )
         .route("/v1/session", get(session).post(login).delete(logout))
         .layer(DefaultBodyLimit::max(4096))
         .with_state(auth)
+}
+
+async fn providers(State(h): State<Arc<Hosted>>) -> Json<Value> {
+    Json(json!({"google":h.google.is_some()}))
 }
 
 fn signed_in(result: better_auth::AuthResult) -> Json<Value> {
@@ -203,8 +253,12 @@ async fn login(
         })?;
     Ok(signed_in(result))
 }
+async fn plan(State(h): State<Arc<Hosted>>, headers: HeaderMap) -> Result<Json<Value>, Code> {
+    let (_, _, grant) = h.resolve(&headers).await?;
+    Ok(Json(grant.response()))
+}
 async fn session(State(h): State<Arc<Hosted>>, headers: HeaderMap) -> Result<Json<Value>, Code> {
-    let (a, expires) = h.resolve(&headers).await?;
+    let (a, expires, _) = h.resolve(&headers).await?;
     Ok(Json(json!({"owner":a.owner,"expires_at":expires})))
 }
 async fn logout(State(h): State<Arc<Hosted>>, headers: HeaderMap) -> Result<Code, Code> {
@@ -221,12 +275,12 @@ async fn logout(State(h): State<Arc<Hosted>>, headers: HeaderMap) -> Result<Code
     Ok(Code::NO_CONTENT)
 }
 
-async fn authenticate_request(
+async fn authenticate_request<T>(
     h: &Hosted,
     policy: &RateLimitPolicy,
     headers: HeaderMap,
-    body: Result<Json<Credentials>, axum::extract::rejection::JsonRejection>,
-) -> Result<Credentials, Code> {
+    body: Result<Json<T>, axum::extract::rejection::JsonRejection>,
+) -> Result<T, Code> {
     if headers.contains_key(header::AUTHORIZATION) {
         return Err(Code::UNAUTHORIZED);
     }

@@ -1,4 +1,4 @@
-# Native client contract 1.4.0
+# Native client contract 1.5.0
 
 [Setup](../README.md) · [OpenAPI 3.1](openapi.json) · [JSON Schema](schemas.json) · [Storage](../docs/storage.md)
 
@@ -11,6 +11,12 @@ Select the [profile](modes.md) explicitly. The private local owner sends no Auth
 | Request | Success | Client behavior |
 |---|---|---|
 | POST /v1/register | 200 SignedIn | Hosted only, disabled by default (404). When enabled, submit email and a new password of 8 to 128 Unicode scalar values. |
+| GET /v1/auth/providers | 200 AuthProviders | Hosted only. Show the Google button only when `google` is true. |
+| POST /v1/google/challenge | 200 GoogleChallenge | Send `{}` without a bearer. Initialize Google Identity Services with the returned client ID and nonce. |
+| POST /v1/google/session | 200 GoogleSignedIn | Submit the credential and nonce from the same origin within five minutes. Use a new nonce after each attempt. A 409 means an existing email cannot be linked automatically. |
+| GET /v1/plan | 200 HostedPlan | Use the session bearer to read the owner, address, verification and beta status, grant source, expiration and alert history limits. |
+| POST /v1/email/verification/request | 200 EmailCodeSent | When verification is enabled and the address is unverified, send `{}` with the session bearer. The server chooses the recipient. Wait at least 60 seconds between requests. |
+| POST /v1/email/verification/confirm | 200 EmailVerified | Send `{"code":"01234567"}` from the same session and origin within ten minutes. A code expires after five failed attempts, on successful verification, on replacement or on server restart. Refresh the plan after success. |
 | GET /v1/documents | 200 Record[] | All live records for this owner in insertion order. Empty means []. |
 | GET /v1/documents/{id} | 200 Record | Missing or another owner's record returns 404. |
 | PUT /v1/documents/{id} | 200 Record | Use expected_revision 0 to create, or the observed positive revision to update. Body limit 8 KiB. |
@@ -24,7 +30,7 @@ Select the [profile](modes.md) explicitly. The private local owner sends no Auth
 | POST /v1/overlays/{id}/tokens | 200 IssuedOverlayToken | Read-only overlay token for a stored overlay/v1 record. |
 | GET /overlay/{token} | 200 HTML | Public player for OBS Browser Source. |
 
-A 409 means stale revision, attempted type change or occupied restore destination. Refetch before presenting a conflict. After a timeout read back state before deciding whether the request succeeded. Never force a retry using a newer revision without reviewing the intervening edit. A 401 requires a valid credential. A 413 means the HTTP body or the resulting compact signed checkpoint exceeds its limit. Each owner's stored checkpoint is capped at 256 KiB, including its signature and JSON encoding. An oversized edit, restore or import leaves stored data intact. Correct malformed requests (400), media type (415) and schema or integrity errors (422) locally. Stop using a listing on 503. On 500 keep local edits and ask the operator to check storage.
+For document operations, a 409 means stale revision, attempted type change or occupied restore destination. Refetch before presenting a conflict. After a timeout read back state before deciding whether the request succeeded. Never force a retry using a newer revision without reviewing the intervening edit. A 401 requires a valid credential. A 413 means the HTTP body or the resulting compact signed checkpoint exceeds its limit. Each owner's stored checkpoint is capped at 256 KiB, including its signature and JSON encoding. An oversized edit, restore or import leaves stored data intact. Correct malformed requests (400), media type (415) and schema or integrity errors (422) locally. Stop using a listing on 503. On 500 keep local edits and ask the operator to check storage.
 
 ## Example workflow
 

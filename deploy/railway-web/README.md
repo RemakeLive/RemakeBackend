@@ -34,13 +34,92 @@ disabled, the route returns 404. Each instance permits five registration
 attempts and ten sign-in attempts per minute, counted separately. Back off on
 429. These limits apply across web and native clients.
 
-Plan for abuse and account recovery before opening registration. This service
-does not verify email ownership or offer multi-factor authentication. Use the
+Plan for abuse and account recovery before opening registration. Use the
 assigned owner ID for authorization. The browser origin allowlist cannot
 restrict which native clients can register.
 
-Run `bash deploy/railway-web/test-config.sh` from the repository root with
-Bash and jq to check the deployment settings without contacting Railway.
+## Optional sign-in and verification
+
+Configure the following protected variables independently on the web service.
+Leave unused variables unset. Redeploy after changes. Commissioning with a
+check password disables all three options for the lifetime of that container.
+
+- `REMAKE_WEB_GOOGLE_CLIENT_ID` takes a Google web client ID ending in
+  `.apps.googleusercontent.com`. Authorize each browser origin that should
+  offer Google sign-in. Keep the Google client secret out of the service.
+  New identities require public registration. Returning Google users can
+  sign in with registration closed. If a password account already uses that
+  email, sign in with its password. Studio never links accounts by email.
+- `REMAKE_WEB_EMAIL` takes a JSON object with exactly three strings. Use
+  `account_id` for the 32-hex-character Cloudflare account ID, `from` for a
+  single bare sender address on the sending domain and `token` for a
+  dedicated Cloudflare email sending token. Keep this token independent of
+  the database and application credentials. After signing in with a password,
+  request a code and enter it in the same session within ten minutes.
+  Verification proves mailbox ownership. It cannot sign in or reset a password.
+- `REMAKE_WEB_MEMBERSHIP` holds the JSON object described below. Keep it
+  private because it maps account IDs to entitlements.
+
+Check `GET /v1/auth/providers` for Google availability and authenticated
+`GET /v1/plan` for verification settings, account ID and grant status.
+The [API reference](../../minimal/README.md) includes the corresponding requests.
+
+## Beta and supporter grants
+
+Free includes the last 32 alert events per overlay. Pro retains 128.
+Max is reserved. Expiration leaves documents and overlay links intact.
+The next event trims replay history to the active limit.
+
+Both keys of `REMAKE_WEB_MEMBERSHIP` are optional. All times are integer
+Unix seconds in UTC. This example uses an expired window and no grants.
+
+```json
+{"beta":{"start":1704067200,"end":1706745600},"supporters":{}}
+```
+
+Replace the window with the intended enrollment dates. During the window
+(start inclusive, end exclusive), an account gets 30 days of Pro on email
+verification or verified Google sign-in, including existing eligible users.
+Password registration alone leaves the account on Free. Each account can
+claim once. Remove `beta` to stop enrollment while preserving existing grants.
+
+### Credit a verified Ko-fi payment
+
+Use one POSIX operator account and process one receipt at a time. Confirm the
+payment and the recipient's Studio owner ID independently. The local tool
+cannot check Ko-fi or publish configuration. Keep its inputs and output
+outside Git, restrict access and avoid logging their contents.
+
+1. Create a private request JSON file with these fields.
+   - `membership` holds the complete latest deployed membership object, or
+     `{}` on first use.
+   - `owner` is the exact `u-` prefixed UUID from the recipient's plan.
+   - `provider` is `kofi`. Use the same provider slug consistently.
+   - `payment_id` is the stable transaction ID from the confirmed payment.
+   - `beta_expires_at` is the account's beta expiry in Unix seconds or
+     `null` when no trial remains. If the current plan source is `supporter`,
+     its expiry already covers any shorter beta.
+   - `days` is optional and defaults to 60.
+2. From the repository root, redirect both streams to private paths.
+
+   ```sh
+   umask 077
+   python3 deploy/railway-web/grant-supporter.py \
+     < "$HOME/private/request.json" > "$HOME/private/next-membership.json"
+   ```
+
+3. After a successful exit, replace only `REMAKE_WEB_MEMBERSHIP` with the
+   resulting object, redeploy, and check the recipient's plan. The tool
+   adds the grant to the latest of now, the active supporter expiry and
+   beta expiry. It preserves other entries.
+4. If publication fails, retry the same request against the same private
+   ledger. Back up `~/.local/state/remakelive-studio/supporters.sqlite3`
+   securely. It records hashes of the provider receipt and owner plus grant
+   dates and duration. Losing or splitting the ledger loses duplicate protection.
+
+Run `bash deploy/railway-web/test-config.sh` and
+`python3 deploy/railway-web/test-grant-supporter.py` from the repository root
+to test with local fixtures. Both checks also run in hosted CI.
 
 ## Staging a Turso database
 

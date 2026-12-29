@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Remake minimal local API",
-    "version": "1.4.0",
+    "version": "1.5.0",
     "description": "Native clients omit browser headers. Allowlisted web origins may send Origin, Referer, cookies and Fetch metadata. Private local mode requires no credentials and rejects Authorization. Automation requires a 64-hex bearer. Hosted requires the opaque session bearer. /v1/session exists only in hosted mode. Overlay player and read-only overlay tokens are documented separately. Treat errors as status only. No secrets in documents. Text excludes NUL. Notes and task titles require non-whitespace. Versions use SemVer. Integers must use integer JSON syntax. IDs must be unique per owner."
   },
   "security": [
@@ -1559,6 +1559,373 @@
           }
         ]
       }
+    },
+    "/v1/auth/providers": {
+      "get": {
+        "operationId": "authProviders",
+        "description": "Hosted only. Discover enabled sign-in providers without credentials.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProviders"
+                },
+                "example": {
+                  "google": false
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "403": {
+            "description": "Origin, host or proxy rejected"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/google/challenge": {
+      "post": {
+        "operationId": "googleChallenge",
+        "description": "Hosted only. Request a single-use challenge for Google Identity Services. Send the returned nonce to Google and complete the exchange within five minutes on the same origin.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoogleChallenge"
+                },
+                "example": {
+                  "client_id": "123-demo.apps.googleusercontent.com",
+                  "nonce": "0000000000000000000000000000000000000000000000000000000000000000"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unexpected authorization header or invalid Google credential or challenge"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "400": {
+            "description": "Malformed request or invalid revision query"
+          },
+          "404": {
+            "description": "Google sign-in disabled"
+          },
+          "413": {
+            "description": "Request body or resulting signed checkpoint too large"
+          },
+          "415": {
+            "description": "Expected JSON"
+          },
+          "422": {
+            "description": "Invalid document, ID or backup"
+          },
+          "429": {
+            "description": "Sign-in throttled"
+          },
+          "503": {
+            "description": "Catalog or identity store unavailable"
+          },
+          "403": {
+            "description": "Origin, host or proxy rejected"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [],
+                "properties": {}
+              },
+              "example": {}
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/google/session": {
+      "post": {
+        "operationId": "googleSession",
+        "description": "Hosted only. Exchange the Google ID credential and challenge nonce for a revocable bearer. The Google subject identifies the account. An existing email never authorizes a link.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoogleSignedIn"
+                },
+                "example": {
+                  "owner": "u-00000000-0000-4000-8000-000000000001",
+                  "expires_at": 2000000000,
+                  "token": "example-only",
+                  "email": "demo@example.invalid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unexpected authorization header or invalid Google credential or challenge"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "400": {
+            "description": "Malformed request or invalid revision query"
+          },
+          "404": {
+            "description": "Google sign-in disabled"
+          },
+          "409": {
+            "description": "Existing account cannot be linked"
+          },
+          "413": {
+            "description": "Request body or resulting signed checkpoint too large"
+          },
+          "415": {
+            "description": "Expected JSON"
+          },
+          "422": {
+            "description": "Invalid document, ID or backup"
+          },
+          "429": {
+            "description": "Sign-in throttled"
+          },
+          "503": {
+            "description": "Catalog or identity store unavailable"
+          },
+          "403": {
+            "description": "Registration disabled for new identities, additional verification required or origin rejected"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoogleCredential"
+              },
+              "example": {
+                "credential": "example-only",
+                "nonce": "0000000000000000000000000000000000000000000000000000000000000000"
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/plan": {
+      "get": {
+        "operationId": "hostedPlan",
+        "description": "Hosted only. Read the current plan and overlay history limits for the authenticated owner. Expiry is a Unix timestamp in seconds for a Pro grant and null for Free.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HostedPlan"
+                },
+                "example": {
+                  "owner": "u-00000000-0000-4000-8000-000000000001",
+                  "email": "demo@example.invalid",
+                  "email_verified": true,
+                  "email_verification_enabled": true,
+                  "beta_available": false,
+                  "plan": "pro",
+                  "source": "beta",
+                  "expires_at": 2000000000,
+                  "overlay_history_limits": {
+                    "free": 32,
+                    "pro": 128
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "403": {
+            "description": "Origin, host or proxy rejected"
+          },
+          "503": {
+            "description": "Service unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/email/verification/request": {
+      "post": {
+        "operationId": "requestEmailVerification",
+        "description": "Hosted only. Send one code to the authenticated user's current email. Wait at least retry_after seconds before requesting a replacement.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailCodeSent"
+                },
+                "example": {
+                  "expires_in": 600,
+                  "retry_after": 60
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "400": {
+            "description": "Invalid address, malformed request or invalid or expired code"
+          },
+          "404": {
+            "description": "Email verification disabled"
+          },
+          "409": {
+            "description": "Address changed or already verified"
+          },
+          "413": {
+            "description": "Request body or resulting signed checkpoint too large"
+          },
+          "415": {
+            "description": "Expected JSON"
+          },
+          "422": {
+            "description": "Unexpected or missing fields"
+          },
+          "429": {
+            "description": "Delivery or code attempt limit reached"
+          },
+          "503": {
+            "description": "Catalog or identity store unavailable"
+          },
+          "403": {
+            "description": "Origin, host or proxy rejected"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [],
+                "properties": {}
+              },
+              "example": {}
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/email/verification/confirm": {
+      "post": {
+        "operationId": "confirmEmailVerification",
+        "description": "Hosted only. Verify the address using the same session and origin. Submit the eight digits as a string within ten minutes. Refresh the plan after success.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailVerified"
+                },
+                "example": {
+                  "email": "demo@example.invalid",
+                  "verified": true,
+                  "enabled": true
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "400": {
+            "description": "Invalid address, malformed request or invalid or expired code"
+          },
+          "404": {
+            "description": "Email verification disabled"
+          },
+          "409": {
+            "description": "Address changed or already verified"
+          },
+          "413": {
+            "description": "Request body or resulting signed checkpoint too large"
+          },
+          "415": {
+            "description": "Expected JSON"
+          },
+          "422": {
+            "description": "Unexpected or missing fields"
+          },
+          "429": {
+            "description": "Delivery or code attempt limit reached"
+          },
+          "503": {
+            "description": "Catalog or identity store unavailable"
+          },
+          "403": {
+            "description": "Origin, host or proxy rejected"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailCode"
+              },
+              "example": {
+                "code": "01234567"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -2710,6 +3077,203 @@
           "viewers": {
             "type": "integer",
             "minimum": 0
+          }
+        }
+      },
+      "AuthProviders": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "google"
+        ],
+        "properties": {
+          "google": {
+            "type": "boolean"
+          }
+        }
+      },
+      "GoogleChallenge": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "client_id",
+          "nonce"
+        ],
+        "properties": {
+          "client_id": {
+            "type": "string"
+          },
+          "nonce": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      },
+      "GoogleCredential": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "credential",
+          "nonce"
+        ],
+        "properties": {
+          "credential": {
+            "type": "string",
+            "writeOnly": true
+          },
+          "nonce": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      },
+      "GoogleSignedIn": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "owner",
+          "expires_at",
+          "token",
+          "email"
+        ],
+        "properties": {
+          "owner": {
+            "pattern": "^[a-z][a-z0-9-]{0,63}$",
+            "type": "string"
+          },
+          "expires_at": {
+            "type": "integer"
+          },
+          "token": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          }
+        }
+      },
+      "EmailCode": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[0-9]{8}$",
+            "writeOnly": true
+          }
+        }
+      },
+      "EmailCodeSent": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "expires_in",
+          "retry_after"
+        ],
+        "properties": {
+          "expires_in": {
+            "type": "integer",
+            "const": 600
+          },
+          "retry_after": {
+            "type": "integer",
+            "const": 60
+          }
+        }
+      },
+      "EmailVerified": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "email",
+          "verified",
+          "enabled"
+        ],
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "verified": {
+            "type": "boolean",
+            "const": true
+          },
+          "enabled": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      },
+      "HostedPlan": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "owner",
+          "email",
+          "email_verified",
+          "email_verification_enabled",
+          "beta_available",
+          "plan",
+          "source",
+          "expires_at",
+          "overlay_history_limits"
+        ],
+        "properties": {
+          "owner": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "email_verified": {
+            "type": "boolean"
+          },
+          "email_verification_enabled": {
+            "type": "boolean"
+          },
+          "beta_available": {
+            "type": "boolean"
+          },
+          "plan": {
+            "type": "string",
+            "enum": [
+              "free",
+              "pro"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "free",
+              "beta",
+              "supporter"
+            ]
+          },
+          "expires_at": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "overlay_history_limits": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "free",
+              "pro"
+            ],
+            "properties": {
+              "free": {
+                "type": "integer",
+                "const": 32
+              },
+              "pro": {
+                "type": "integer",
+                "const": 128
+              }
+            }
           }
         }
       }
