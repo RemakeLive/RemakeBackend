@@ -5,7 +5,8 @@ use super::*;
 pub(super) struct PendingLink {
     pub(super) user_id: String,
     email: String,
-    subject: String,
+    pub(super) subject: String,
+    pub(super) desktop_challenge: Option<String>,
 }
 
 impl PendingLink {
@@ -22,6 +23,7 @@ pub(super) async fn offer(
     subject: &str,
     email: &str,
     origin: Option<HeaderValue>,
+    desktop_challenge: Option<String>,
 ) -> Result<(Code, Json<Value>), Code> {
     let provider = h.google.as_ref().ok_or(Code::NOT_FOUND)?;
     let context = h.auth.context();
@@ -50,6 +52,7 @@ pub(super) async fn offer(
         user_id: user_id.into(),
         email: email.into(),
         subject: subject.into(),
+        desktop_challenge,
     };
     pending.credential(context).await?;
     let token = provider.links.issue(origin, pending)?;
@@ -62,7 +65,7 @@ pub(super) async fn offer(
 pub(super) async fn attach(
     h: &Hosted,
     db: &Database,
-    pending: PendingLink,
+    pending: &PendingLink,
     password: String,
 ) -> Result<User, Code> {
     let credential = pending.credential(h.auth.context()).await?;
@@ -150,7 +153,7 @@ mod tests {
 
     #[test]
     fn link_tickets_are_bounded_expiring_single_use_and_origin_bound() {
-        let tickets = Tickets::new(LINK_LIFETIME, 1);
+        let tickets = Tickets::<_>::new(LINK_LIFETIME, 1);
         let origin = HeaderValue::from_static(ORIGIN);
         let key = tickets.issue(Some(origin.clone()), "first").unwrap();
         assert_eq!(tickets.issue(None, "other"), Err(Code::TOO_MANY_REQUESTS));
@@ -177,6 +180,7 @@ mod tests {
             subject,
             EMAIL,
             Some(HeaderValue::from_static(ORIGIN)),
+            None,
         )
         .await
         .unwrap();
@@ -204,6 +208,131 @@ mod tests {
             })),
         )
         .await
+    }
+
+    async fn redeem(h: &Arc<Hosted>, code: &str, verifier: &str) -> Result<Json<Value>, Code> {
+        let proof = serde_json::from_value(json!({"code":code, "verifier":verifier})).unwrap();
+        desktop::exchange(State(h.clone()), HeaderMap::new(), Ok(Json(proof))).await
+    }
+
+    async fn desktop_code(h: &Hosted, db: &Database, challenge: &str) -> String {
+        let (status, Json(data)) =
+            exchange_verified(h, db, "123", EMAIL, None, Some(challenge.into()))
+                .await
+                .unwrap();
+        assert_eq!(status, Code::OK);
+        assert_eq!(data["email"], EMAIL);
+        assert_eq!(data.as_object().unwrap().len(), 2);
+        data["code"].as_str().unwrap().into()
+    }
+
+    async fn session_count(h: &Hosted, id: &str) -> usize {
+        h.auth
+            .context()
+            .adapter
+            .find_many("session", Query::new().eq("user_id", id))
+            .await
+            .unwrap()
+            .len()
+    }
+
+    #[tokio::test]
+    async fn desktop_link_and_repeat_login_only_issue_sessions_for_the_initiating_client() {
+        let (h, db, root) = test_host().await;
+        let password = Uuid::new_v4().to_string();
+        let user = h
+            .signup(Credentials {
+                email: EMAIL.into(),
+                password: password.clone(),
+            })
+            .await
+            .unwrap()
+            .user;
+        let before = session_count(&h, &user.id).await;
+        let verifier = "ab".repeat(32);
+        let challenge = checksum(verifier.as_bytes());
+        let (status, Json(prompt)) = exchange_verified(
+            &h,
+            &db,
+            "123",
+            EMAIL,
+            Some(HeaderValue::from_static(ORIGIN)),
+            Some(challenge.clone()),
+        )
+        .await
+        .unwrap();
+        assert_eq!(status, Code::CONFLICT);
+        let ticket = prompt["link_token"].as_str().unwrap().into();
+        let Json(issued) = submit(&h, &db, ticket, &password).await.unwrap();
+        assert_eq!(issued["email"], EMAIL);
+        assert_eq!(issued.as_object().unwrap().len(), 2);
+        let code = issued["code"].as_str().unwrap();
+        assert_eq!(code.len(), 32);
+        assert_eq!(session_count(&h, &user.id).await, before);
+
+        let Json(session) = redeem(&h, code, &verifier).await.unwrap();
+        assert_eq!(session["email"], EMAIL);
+        assert_eq!(session["owner"], format!("u-{}", user.id));
+        assert!(session["expires_at"].is_number());
+        let mut headers = HeaderMap::new();
+        headers.insert(
+            header::AUTHORIZATION,
+            HeaderValue::from_str(&format!("Bearer {}", session["token"].as_str().unwrap()))
+                .unwrap(),
+        );
+        let (account, _, _) = h.resolve(&headers).await.unwrap();
+        assert_eq!(account.owner, session["owner"]);
+        assert_eq!(
+            redeem(&h, code, &verifier).await.unwrap_err(),
+            Code::UNAUTHORIZED
+        );
+
+        let wrong = desktop_code(&h, &db, &challenge).await;
+        assert_eq!(
+            redeem(&h, &wrong, &"cd".repeat(32)).await.unwrap_err(),
+            Code::UNAUTHORIZED
+        );
+        assert_eq!(
+            redeem(&h, &wrong, &verifier).await.unwrap_err(),
+            Code::UNAUTHORIZED
+        );
+
+        let provider = h.google.as_ref().unwrap();
+        let expired = desktop_code(&h, &db, &challenge).await;
+        provider
+            .grants
+            .active
+            .lock()
+            .unwrap()
+            .get_mut(&expired)
+            .unwrap()
+            .expires = Instant::now();
+        assert_eq!(
+            redeem(&h, &expired, &verifier).await.unwrap_err(),
+            Code::UNAUTHORIZED
+        );
+
+        let cancelled = desktop_code(&h, &db, &challenge).await;
+        provider.forget(&user.id);
+        assert_eq!(
+            redeem(&h, &cancelled, &verifier).await.unwrap_err(),
+            Code::UNAUTHORIZED
+        );
+
+        let detached = desktop_code(&h, &db, &challenge).await;
+        db.lock()
+            .await
+            .conn()
+            .execute("DELETE FROM account WHERE id='oauth:google:123'", ())
+            .await
+            .unwrap();
+        assert_eq!(
+            redeem(&h, &detached, &verifier).await.unwrap_err(),
+            Code::UNAUTHORIZED
+        );
+        assert_eq!(session_count(&h, &user.id).await, before + 1);
+        drop((db, h));
+        std::fs::remove_dir_all(root).unwrap();
     }
 
     #[tokio::test]
@@ -273,12 +402,12 @@ mod tests {
             Code::CONFLICT
         );
         assert_eq!(
-            exchange_verified(&h, &db, "456", EMAIL, None)
+            exchange_verified(&h, &db, "456", EMAIL, None, None)
                 .await
                 .unwrap_err(),
             Code::CONFLICT
         );
-        let (status, Json(again)) = exchange_verified(&h, &db, "123", EMAIL, None)
+        let (status, Json(again)) = exchange_verified(&h, &db, "123", EMAIL, None, None)
             .await
             .unwrap();
         assert_eq!(status, Code::OK);

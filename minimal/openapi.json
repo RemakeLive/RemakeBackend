@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Remake minimal local API",
-    "version": "1.7.0",
+    "version": "1.8.0",
     "description": "Native clients omit browser headers. Allowlisted web origins may send Origin, Referer, cookies and Fetch metadata. Private local mode requires no credentials and rejects Authorization. Automation requires a 64-hex bearer. Hosted requires the opaque session bearer. /v1/session exists only in hosted mode. Overlay player and read-only overlay tokens are documented separately. Treat errors as status only. No secrets in documents. Text excludes NUL. Notes and task titles require non-whitespace. Versions use SemVer. Integers must use integer JSON syntax. IDs must be unique per owner."
   },
   "security": [
@@ -1661,14 +1661,21 @@
     "/v1/google/session": {
       "post": {
         "operationId": "googleSession",
-        "description": "Hosted only. Exchange the Google ID credential and challenge nonce for a revocable bearer. The Google subject identifies the account. An existing email never authorizes a link.",
+        "description": "Hosted only. Exchange the Google ID credential and challenge nonce for a revocable bearer. The Google subject identifies the account. An existing email never authorizes a link. With desktop_challenge, return a single-use desktop grant instead of a session.",
         "responses": {
           "200": {
             "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GoogleSignedIn"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/GoogleSignedIn"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GoogleDesktopGrant"
+                    }
+                  ]
                 },
                 "example": {
                   "owner": "u-00000000-0000-4000-8000-000000000001",
@@ -1744,14 +1751,21 @@
     "/v1/google/link": {
       "post": {
         "operationId": "googleLink",
-        "description": "Hosted only. Prove the existing account password after a GoogleLinkRequired response. Use the same origin and a fresh link token within two minutes. On failure restart Google sign-in. Never persist the token.",
+        "description": "Hosted only. Prove the existing account password after a GoogleLinkRequired response. Use the same origin and a fresh link token within two minutes. This returns a desktop grant if the original request included a desktop challenge. On failure restart Google sign-in. Never persist the token.",
         "responses": {
           "200": {
             "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GoogleSignedIn"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/GoogleSignedIn"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GoogleDesktopGrant"
+                    }
+                  ]
                 },
                 "example": {
                   "owner": "u-00000000-0000-4000-8000-000000000001",
@@ -1806,6 +1820,75 @@
               "example": {
                 "link_token": "0000000000000000000000000000000000000000000000000000000000000000",
                 "password": "example-only"
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/google/desktop/exchange": {
+      "post": {
+        "operationId": "googleDesktopExchange",
+        "description": "Hosted only. Redeem a single-use browser grant within five minutes from the native client. Send the original 32 random bytes encoded as 64 lowercase hexadecimal characters. Omit Origin and Authorization. On failure restart Google sign-in.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoogleSignedIn"
+                },
+                "example": {
+                  "owner": "u-00000000-0000-4000-8000-000000000001",
+                  "expires_at": 2000000000,
+                  "token": "example-only",
+                  "email": "demo@example.invalid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unexpected authorization header, invalid or expired grant, wrong verifier or changed account"
+          },
+          "500": {
+            "description": "Storage or integrity error"
+          },
+          "400": {
+            "description": "Malformed request or invalid revision query"
+          },
+          "404": {
+            "description": "Google sign-in disabled"
+          },
+          "413": {
+            "description": "Request body or resulting signed checkpoint too large"
+          },
+          "415": {
+            "description": "Expected JSON"
+          },
+          "422": {
+            "description": "Invalid document, ID or backup"
+          },
+          "429": {
+            "description": "Sign-in throttled"
+          },
+          "503": {
+            "description": "Catalog or identity store unavailable"
+          },
+          "403": {
+            "description": "Origin, host or proxy rejected"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoogleDesktopProof"
+              },
+              "example": {
+                "code": "00000000000000000000000000000000",
+                "verifier": "0000000000000000000000000000000000000000000000000000000000000000"
               }
             }
           }
@@ -3365,6 +3448,48 @@
           "nonce": {
             "type": "string",
             "pattern": "^[a-f0-9]{64}$"
+          },
+          "desktop_challenge": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "Optional SHA-256 hex digest of the desktop verifier text. Omit for web sessions."
+          }
+        }
+      },
+      "GoogleDesktopGrant": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "email"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{32}$"
+          },
+          "email": {
+            "type": "string"
+          }
+        }
+      },
+      "GoogleDesktopProof": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "verifier"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{32}$",
+            "writeOnly": true
+          },
+          "verifier": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "writeOnly": true
           }
         }
       },

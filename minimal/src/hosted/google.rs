@@ -1,5 +1,6 @@
 //! Google Identity Services, web client. Identity belongs to the signed subject.
 //! A matching address can prompt for password proof but can never authorize a link.
+pub(super) mod desktop;
 mod linking;
 use super::*;
 use axum::{extract::rejection::JsonRejection, http::HeaderValue};
@@ -29,13 +30,13 @@ struct Ticket<T> {
     payload: T,
 }
 
-struct Tickets<T> {
+struct Tickets<T, const BYTES: usize = 32> {
     active: Mutex<HashMap<String, Ticket<T>>>,
     ttl: Duration,
     capacity: usize,
 }
 
-impl<T> Tickets<T> {
+impl<T, const BYTES: usize> Tickets<T, BYTES> {
     fn new(ttl: Duration, capacity: usize) -> Self {
         Self {
             active: Mutex::default(),
@@ -51,7 +52,10 @@ impl<T> Tickets<T> {
         if active.len() >= self.capacity {
             return Err(Code::TOO_MANY_REQUESTS);
         }
-        let key = format!("{}{}", Uuid::new_v4().simple(), Uuid::new_v4().simple());
+        let mut bytes = [0; BYTES];
+        ring::rand::SecureRandom::fill(&ring::rand::SystemRandom::new(), &mut bytes)
+            .map_err(|_| Code::SERVICE_UNAVAILABLE)?;
+        let key = hex::encode(bytes);
         active.insert(
             key.clone(),
             Ticket {
@@ -81,6 +85,8 @@ pub(super) struct Provider {
     keys: JwksIdTokenVerifier,
     challenges: Tickets<()>,
     links: Tickets<PendingLink>,
+    grants: Tickets<desktop::Grant, 16>,
+    redeem: RateLimitPolicy,
     deletions: Tickets<DeleteChallenge>,
     link_attempt: RateLimitPolicy,
     issue: RateLimitPolicy,
@@ -89,6 +95,9 @@ pub(super) struct Provider {
 
 impl Provider {
     pub(super) fn forget(&self, user_id: &str) {
+        if let Ok(mut grants) = self.grants.active.lock() {
+            grants.retain(|_, ticket| ticket.payload.user_id != user_id);
+        }
         if let Ok(mut links) = self.links.active.lock() {
             links.retain(|_, ticket| ticket.payload.user_id != user_id);
         }
@@ -162,6 +171,8 @@ impl Provider {
             keys: JwksIdTokenVerifier::google(id)?,
             challenges: Tickets::new(LIFETIME, 360),
             links: Tickets::new(LINK_LIFETIME, 32),
+            grants: Tickets::new(LIFETIME, 64),
+            redeem: RateLimitPolicy::new("google-desktop", 60, WINDOW)?,
             deletions: Tickets::new(LINK_LIFETIME, 32),
             link_attempt: RateLimitPolicy::new("google-link", 5, WINDOW)?,
             issue: RateLimitPolicy::new("google-challenge", 60, WINDOW)?,
@@ -179,6 +190,8 @@ pub(super) struct Challenge {}
 pub(super) struct Exchange {
     credential: String,
     nonce: String,
+    #[serde(default, deserialize_with = "desktop::challenge")]
+    desktop_challenge: Option<String>,
 }
 
 pub(super) async fn challenge(
@@ -206,7 +219,7 @@ pub(super) async fn session(
     let (subject, email) = provider
         .verified_identity(&input.credential, &input.nonce)
         .await?;
-    exchange_verified(&h, &db, &subject, &email, origin).await
+    exchange_verified(&h, &db, &subject, &email, origin, input.desktop_challenge).await
 }
 
 async fn exchange_verified(
@@ -215,6 +228,7 @@ async fn exchange_verified(
     subject: &str,
     email: &str,
     origin: Option<HeaderValue>,
+    desktop_challenge: Option<String>,
 ) -> Result<(Code, Json<Value>), Code> {
     let mut user = match identity(
         h.auth.context(),
@@ -225,13 +239,18 @@ async fn exchange_verified(
     .await
     {
         Ok(user) => user,
-        Err(Code::CONFLICT) => return linking::offer(h, subject, email, origin).await,
+        Err(Code::CONFLICT) => {
+            return linking::offer(h, subject, email, origin, desktop_challenge).await;
+        }
         Err(code) => return Err(code),
     };
     h.membership
         .enroll_verified(db.lock().await.conn(), &mut user)
         .await?;
-    Ok((Code::OK, finish(h, user).await?))
+    Ok((
+        Code::OK,
+        desktop::finish_or_issue(h, user, subject, desktop_challenge).await?,
+    ))
 }
 
 #[derive(Deserialize)]
@@ -261,8 +280,8 @@ pub(super) async fn link(
     {
         return Err(Code::TOO_MANY_REQUESTS);
     }
-    let user = linking::attach(&h, &db, pending, input.password).await?;
-    finish(&h, user).await
+    let user = linking::attach(&h, &db, &pending, input.password).await?;
+    desktop::finish_or_issue(&h, user, &pending.subject, pending.desktop_challenge).await
 }
 
 async fn finish(h: &Hosted, user: User) -> Result<Json<Value>, Code> {
@@ -309,15 +328,7 @@ fn verified_email(claims: &OidcClaims) -> Result<String, Code> {
     Ok(email.to_ascii_lowercase())
 }
 
-// Use the adapter's OAuth key and transaction layout. Better Auth's One Tap
-// service uses email as a lookup key, which is unsafe for our unverified
-// password registrations. Never create a password or retain the ID token.
-async fn identity(
-    context: &AuthContext,
-    subject: &str,
-    email: &str,
-    registration: Option<(&RateLimiter, &RateLimitPolicy)>,
-) -> Result<User, Code> {
+async fn linked_user(context: &AuthContext, subject: &str) -> Result<Option<User>, Code> {
     // If MFA is added, a second-factor challenge must precede complete_sign_in.
     if context
         .plugins
@@ -330,7 +341,7 @@ async fn identity(
     let db = &context.adapter;
     let key = format!("oauth:google:{subject}");
     if let Some(account) = db
-        .find_one("account", Query::new().eq("id", key.clone()))
+        .find_one("account", Query::new().eq("id", key))
         .await
         .map_err(unavailable)?
     {
@@ -345,9 +356,27 @@ async fn identity(
             .await
             .map_err(unavailable)?
             .ok_or(Code::UNAUTHORIZED)?;
-        return serde_json::from_value(record).map_err(|_| Code::SERVICE_UNAVAILABLE);
+        return serde_json::from_value(record)
+            .map(Some)
+            .map_err(|_| Code::SERVICE_UNAVAILABLE);
     }
+    Ok(None)
+}
 
+// Use the adapter's OAuth key and transaction layout. Better Auth's One Tap
+// service uses email as a lookup key, which is unsafe for our unverified
+// password registrations. Never create a password or retain the ID token.
+async fn identity(
+    context: &AuthContext,
+    subject: &str,
+    email: &str,
+    registration: Option<(&RateLimiter, &RateLimitPolicy)>,
+) -> Result<User, Code> {
+    if let Some(user) = linked_user(context, subject).await? {
+        return Ok(user);
+    }
+    let db = &context.adapter;
+    let key = format!("oauth:google:{subject}");
     if db
         .find_one("user", Query::new().eq("email", email))
         .await
