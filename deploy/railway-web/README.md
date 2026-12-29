@@ -195,7 +195,13 @@ shell arguments or a user's provider directory. Commissioning ignores Kick setti
    raw body and Kick headers. Keep request, response and query logging disabled.
 3. In Studio web select Connections → Kick and authorize your own channel.
    The server holds the short-lived user grant in memory. Webhook events for
-   chat, follows and KICK gifts use the existing live stream. Open Stage Alerts,
+   chat, follows, KICK gifts, channel reward redemptions and new, renewed or
+   gifted subscriptions use the same stream. Reauthorize after upgrading to
+   subscribe to the additional topics. No reward write permission is needed.
+   A gift message stays on its gift. Redemptions carry a channel point cost
+   and a distinct ID per status (pending, accepted, rejected). Never treat
+   channel points as money or trigger actions on unapproved redemptions.
+   Anonymous senders and gift recipient lists are excluded. Open Stage Alerts,
    choose an event, save, enable live forwarding and test the browser source off air. Keep
    Studio open while forwarding. One KICK gift produces one observation.
 4. Disconnect the grant in Studio when finished. Logout and deletion also revoke

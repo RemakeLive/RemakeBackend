@@ -5,7 +5,7 @@ use reqwest::RequestBuilder;
 use serde_json::{Value, json};
 use url::form_urlencoded::Serializer;
 
-const EVENTS: [&str; 3] = ["chat.message.sent", "channel.followed", "kicks.gifted"];
+use super::super::webhook::EVENTS;
 const SUBSCRIPTIONS: &str = "https://api.kick.com/public/v1/events/subscriptions";
 const INVALID: Code = Code::BAD_GATEWAY;
 
@@ -278,11 +278,20 @@ mod tests {
         let rows = json!([
             {"name":"kicks.gifted","version":1,"subscription_id":"gift","error":""},
             {"name":"channel.followed","version":1,"subscription_id":"follow","error":null},
+            {"name":"channel.reward.redemption.updated","version":1,"subscription_id":"reward"},
+            {"name":"channel.subscription.new","version":1,"subscription_id":"new"},
+            {"name":"channel.subscription.renewal","version":1,"subscription_id":"renewal"},
+            {"name":"channel.subscription.gifts","version":1,"subscription_id":"gifts"},
             {"name":"chat.message.sent","version":1,"subscription_id":"chat"},
         ]);
         let mut owned = Vec::new();
         created(&rows, &EVENTS, &mut grant, &mut owned).unwrap();
-        assert_eq!(owned, ["gift", "follow", "chat"]);
+        assert_eq!(
+            owned,
+            [
+                "gift", "follow", "reward", "new", "renewal", "gifts", "chat"
+            ]
+        );
         assert_eq!(grant.subscriptions["chat"], "chat.message.sent");
         assert_eq!(grant.subscriptions["follow"], "channel.followed");
         assert_eq!(grant.subscriptions["gift"], "kicks.gifted");

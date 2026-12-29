@@ -16,8 +16,14 @@ use tokio::sync::Mutex;
 const CHAT: &str = "chat.message.sent";
 const FOLLOW: &str = "channel.followed";
 const GIFT: &str = "kicks.gifted";
+const REDEMPTION: &str = "channel.reward.redemption.updated";
+const NEW: &str = "channel.subscription.new";
+const RENEW: &str = "channel.subscription.renewal";
+const SUB_GIFTS: &str = "channel.subscription.gifts";
+pub(super) const EVENTS: [&str; 7] = [CHAT, FOLLOW, GIFT, REDEMPTION, NEW, RENEW, SUB_GIFTS];
+
 pub(super) fn supported(name: &str) -> bool {
-    matches!(name, CHAT | FOLLOW | GIFT)
+    EVENTS.contains(&name)
 }
 
 pub(super) struct Event {
@@ -50,10 +56,12 @@ fn map(raw: &[u8], name: &str, subscription: &str, id: &str) -> Option<Event> {
     if !slug(&channel) {
         return None;
     }
-    let actor = if name == FOLLOW {
-        &payload["follower"]
-    } else {
-        &payload["sender"]
+    let actor = match name {
+        FOLLOW => &payload["follower"],
+        REDEMPTION => &payload["redeemer"],
+        NEW | RENEW => &payload["subscriber"],
+        SUB_GIFTS => &payload["gifter"],
+        _ => &payload["sender"],
     };
     let mut data = match name {
         CHAT => {
@@ -66,16 +74,50 @@ fn map(raw: &[u8], name: &str, subscription: &str, id: &str) -> Option<Event> {
             json!({"type":"chat","comment":text(&payload["content"],4096)?,"msgId":msg})
         }
         FOLLOW => json!({"type":"social","action":1,"msgId":id}),
+        REDEMPTION => {
+            let reward = &payload["reward"];
+            let redemption = payload["id"]
+                .as_str()
+                .filter(|s| identifier(s) && *s != "0")?;
+            let status = payload["status"]
+                .as_str()
+                .filter(|s| matches!(*s, "pending" | "accepted" | "rejected"))?;
+            let cost = reward["cost"].as_u64().filter(|n| *n <= u32::MAX as u64)?;
+            // A single redemption can change state in different webhook deliveries.
+            json!({"type":"redemption","msgId":format!("reward-{redemption}-{status}"),
+                "status":status, "rewardTitle":text(&reward["title"],256)?, "cost":cost,
+                "comment":text(&payload["user_input"],2048).unwrap_or_default()})
+        }
+        NEW | RENEW => {
+            let months = payload["duration"]
+                .as_u64()
+                .filter(|n| (1..=u32::MAX as u64).contains(n))?;
+            json!({"type":"subscription","msgId":id,"months":months,
+                "subscriptionKind":if name == NEW { "new" } else { "renewal" }})
+        }
+        SUB_GIFTS => {
+            let count = payload["giftees"].as_array()?.len();
+            if count == 0 {
+                return None;
+            }
+            json!({"type":"subscription","msgId":id,"subscriptionKind":"gifts","memberCount":count})
+        }
         GIFT => {
             let gift = &payload["gift"];
             // Amount is the KICK value, not a multiplier for points or actions.
             let amount = gift["amount"].as_u64().filter(|v| *v > 0)?;
-            json!({"type":"gift","giftAmount":amount.to_string(),"giftName":text(&gift["name"],128)?,"repeatCount":1,"streakable":false,"repeatEnd":true,"msgId":id})
+            let mut gift_event = json!({"type":"gift","giftAmount":amount.to_string(),"giftName":text(&gift["name"],128)?,"repeatCount":1,"streakable":false,"repeatEnd":true,"msgId":id});
+            if let Some(message) = text(&gift["message"], 2048) {
+                gift_event["comment"] = json!(message);
+            }
+            gift_event
         }
         _ => return None,
     };
     let uid = actor["user_id"].as_u64().filter(|n| *n > 0)?;
-    if !(actor["is_anonymous"] == false || (name == GIFT && actor.get("is_anonymous").is_none())) {
+    if !(actor["is_anonymous"] == false
+        || (matches!(name, GIFT | REDEMPTION) && actor.get("is_anonymous").is_none()))
+    {
         return None;
     }
     data["isHistory"] = json!(false);
@@ -321,7 +363,7 @@ mod tests {
     fn follows_and_gifts_use_delivery_id_and_do_not_multiply_kicks() {
         let mut body = payload();
         body["follower"] = body["sender"].clone();
-        body["gift"] = json!({"name":"Rage Quit","amount":500});
+        body["gift"] = json!({"name":"Rage Quit","amount":500,"message":"great stream"});
         body["sender"]
             .as_object_mut()
             .unwrap()
@@ -331,6 +373,7 @@ mod tests {
         assert_eq!(gift["msgId"], "gift1");
         assert_eq!(gift["repeatCount"], 1);
         assert_eq!(gift["giftAmount"], "500");
+        assert_eq!(gift["comment"], "great stream");
         assert_eq!(gift["giftName"], "Rage Quit");
         let follow = map(&data, FOLLOW, "f", "follow1").unwrap().data;
         assert_eq!(follow["msgId"], "follow1");
@@ -340,6 +383,60 @@ mod tests {
         let data = serde_json::to_vec(&body).unwrap();
         assert!(map(&data, GIFT, "g", "gift1").is_none());
         assert!(map(&data, CHAT, "c", "chat1").is_none());
+    }
+
+    #[test]
+    fn redemption_ids_track_state_not_delivery_and_never_credit_currency() {
+        let mut body = payload();
+        body["redeemer"] = json!({"user_id":8,"username":"Viewer"});
+        body["id"] = json!("reward1");
+        body["reward"] = json!({"title":"Wave","cost":250,"description":"private"});
+        body["user_input"] = json!("hello");
+        for status in ["pending", "accepted", "rejected"] {
+            body["status"] = json!(status);
+            let raw = serde_json::to_vec(&body).unwrap();
+            let data = map(&raw, REDEMPTION, "sub", "one").unwrap().data;
+            assert_eq!(data, map(&raw, REDEMPTION, "sub", "two").unwrap().data);
+            assert_eq!(
+                data,
+                json!({"type":"redemption","msgId":format!("reward-reward1-{status}"),
+                "status":status,"cost":250,"rewardTitle":"Wave","comment":"hello",
+                "isHistory":false,"user":{"uniqueId":"kick:8","nickname":"Viewer"}})
+            );
+        }
+        body["status"] = json!("other");
+        assert!(
+            map(
+                &serde_json::to_vec(&body).unwrap(),
+                REDEMPTION,
+                "sub",
+                "one"
+            )
+            .is_none()
+        );
+    }
+
+    #[test]
+    fn subscriptions_report_the_actor_and_only_aggregate_gift_recipients() {
+        let mut body = payload();
+        body["subscriber"] = json!({"user_id":8,"username":"Viewer","is_anonymous":false});
+        body["duration"] = json!(3);
+        body["gifter"] = body["subscriber"].clone();
+        body["giftees"] = json!([{"username":"private1"},{"username":"private2"}]);
+        let raw = serde_json::to_vec(&body).unwrap();
+        for (topic, kind) in [(NEW, "new"), (RENEW, "renewal"), (SUB_GIFTS, "gifts")] {
+            let data = map(&raw, topic, "sub", "one").unwrap().data;
+            assert_eq!(data["subscriptionKind"], kind);
+            assert_eq!(data["user"]["uniqueId"], "kick:8");
+            assert!(!data.to_string().contains("private"));
+            if topic == SUB_GIFTS {
+                assert_eq!(data["memberCount"], 2);
+            } else {
+                assert_eq!(data["months"], 3);
+            }
+        }
+        body["gifter"]["is_anonymous"] = json!(true);
+        assert!(map(&serde_json::to_vec(&body).unwrap(), SUB_GIFTS, "sub", "one").is_none());
     }
 
     #[test]
