@@ -35,7 +35,7 @@ Select the [profile](modes.md) explicitly. The private local owner sends no Auth
 | GET /v1/capabilities | 200 Capabilities | Plugin selection is intent only. No execution or binary distribution. |
 | GET /v1/live | 200 LiveRelay | External LIVE relay origin and overlay SSE paths. |
 | POST /v1/overlays/{id}/tokens | 200 IssuedOverlayToken | Read-only overlay token for a stored overlay/v1 record. |
-| GET /overlay/{token} | 200 HTML | Public player for OBS Browser Source. |
+| GET /overlay/{token} | 200 HTML | Public player for browser sources. |
 
 For document operations, a 409 means stale revision, attempted type change or occupied restore destination. Refetch before presenting a conflict. After a timeout read back state before deciding whether the request succeeded. Never force a retry using a newer revision without reviewing the intervening edit. A 401 requires a valid credential. A 413 means the HTTP body or the resulting compact signed checkpoint exceeds its limit. Each owner's stored checkpoint is capped at 256 KiB, including its signature and JSON encoding. An oversized edit, restore or import leaves stored data intact. Correct malformed requests (400), media type (415) and schema or integrity errors (422) locally. Stop using a listing on 503. On 500 keep local edits and ask the operator to check storage.
 
@@ -53,7 +53,7 @@ Choose a different password of 8–128 Unicode scalar values. A 422 means invali
 or a reused password. A 400 on confirmation indicates a malformed request or invalid,
 replaced or expired code. On successful change or recovery, clear local credentials.
 The server revokes all bearer sessions and pending proofs. Sign in again to access the
-same workspace. Existing OBS read-only URLs are independent and can be rotated separately.
+same workspace. Existing read-only overlay URLs are independent and can be rotated separately.
 
 ## Desktop Google sign-in
 

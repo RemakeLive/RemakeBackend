@@ -249,7 +249,7 @@ paths = {
         ),
         "post": op(
             "issueOverlayToken",
-            "Issue a read-only OBS browser source token. Send {} to use the first scene or name an existing scene.",
+            "Issue a read-only browser source token. Send {} to use the first scene or name an existing scene.",
             result=(
                 ref("IssuedOverlayToken"),
                 dict(
@@ -380,7 +380,7 @@ paths = {
         ],
         "get": op(
             "overlayPlayer",
-            "Public HTML player for OBS Browser Source. Renders the token's selected scene or defaults to the first scene when no selection was supplied.",
+            "Public HTML player for browser sources. Renders the token's selected scene or defaults to the first scene when no selection was supplied.",
             errors=[401, 429],
         ),
     },
