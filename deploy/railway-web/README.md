@@ -83,18 +83,27 @@ verification or verified Google sign-in, including existing eligible users.
 Password registration alone leaves the account on Free. Each account can
 claim once. Remove `beta` to stop enrollment while preserving existing grants.
 
-### Credit a verified Ko-fi payment
+### Credit a confirmed payment
 
-Use one POSIX operator account and process one receipt at a time. Confirm the
-payment and the recipient's Studio owner ID independently. The local tool
-cannot check Ko-fi or publish configuration. Keep its inputs and output
-outside Git, restrict access and avoid logging their contents.
+The beta has no checkout or recurring charges. Keep the app provider-neutral
+until a commercial payment link, price, currency and offer are approved.
+The operator tool neither creates a payment nor contacts a payment provider.
+
+For a one-time purchase, check the provider's dashboard for a completed payment
+to the intended merchant. Compare the amount and currency with the offer and
+confirm the recipient's Studio owner ID privately. A screenshot, an email
+address or a pending order cannot establish eligibility. For PayPal, use the
+completed capture's transaction ID consistently, including on a retry.
+
+Use one POSIX operator account and process one receipt at a time. Keep inputs
+and output outside Git, restrict access and avoid logging their contents.
 
 1. Create a private request JSON file with these fields.
    - `membership` holds the complete latest deployed membership object, or
      `{}` on first use.
    - `owner` is the exact `u-` prefixed UUID from the recipient's plan.
-   - `provider` is `kofi`. Use the same provider slug consistently.
+   - `provider` is a stable lowercase slug, for example `paypal`. Changing it
+     would create a separate receipt namespace.
    - `payment_id` is the stable transaction ID from the confirmed payment.
    - `beta_expires_at` is the account's beta expiry in Unix seconds or
      `null` when no trial remains. If the current plan source is `supporter`,
