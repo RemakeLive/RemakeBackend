@@ -74,7 +74,15 @@ async fn finish(State(host): State<Arc<Hosted>>, request: Request) -> Result<Jso
     let channel = relay
         .oauth
         .finish(&relay.config, &headers, &input.code, &input.state)
-        .await?;
+        .await
+        // Only a rejected Studio session should sign the workspace out.
+        .map_err(|code| {
+            if code == Code::UNAUTHORIZED {
+                Code::FORBIDDEN
+            } else {
+                code
+            }
+        })?;
     // The bearer may have expired or been revoked during the upstream exchange.
     match host.resolve(&headers).await {
         Ok((account, ..)) if account.owner == owner => Ok(Json(json!({"uniqueId":channel}))),

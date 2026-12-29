@@ -176,3 +176,52 @@ Each stream allows 256 KiB/s of NDJSON output with a 512 KiB burst. This counts 
    Verify the persistent service is healthy and the former test account cannot
    sign in. Never enroll real users or upload personal content in commissioning
    mode.
+
+## Kick LIVE pilot
+
+Use one replica. Leave `REMAKE_WEB_KICK_CLIENT_SECRET` unset to disable every Kick route (503).
+Provision it via protected Railway variables on the dedicated web service. The
+default public client ID identifies Studio's Kick app. Set `REMAKE_WEB_KICK_CLIENT_ID`
+when using another app. Never copy the secret into Studio, public build variables,
+shell arguments or a user's provider directory. Commissioning ignores Kick settings.
+
+1. Register `https://<public-host>/v1/live/kick/callback` in Kick. The OAuth popup
+   returns only to the production Studio opener at `https://remakelive.stream`.
+   Allow channel read and event subscriptions. No chat writing, moderation or stream
+   key access is requested.
+2. After deploying, check `GET /v1/live/kick/feed`. It returns up to 25 public
+   channels. It never subscribes to a listed channel. Enable webhooks in the
+   developer app at `https://<public-host>/v1/live/kick/webhook`. Preserve the
+   raw body and Kick headers. Keep request, response and query logging disabled.
+3. In Studio web select Connections → Kick and authorize your own channel.
+   The server holds the short-lived user grant in memory. Webhook events for
+   chat, follows and KICK gifts use the existing live stream. Open Stage Alerts,
+   choose an event, save, enable live forwarding and test OBS off air. Keep
+   Studio open while forwarding. One KICK gift produces one observation.
+4. Disconnect the grant in Studio when finished. Logout and deletion also revoke
+   it. Cleanup only attempts to delete subscriptions created during authorization.
+   Check Kick developer settings after crashes or failed cleanup. Reauthorize after
+   restart or expiry (at most two hours). An interrupted stream does not replay
+   missed chat. Replay suppression is process-local.
+
+### Optional guest rooms
+
+A private authorization never publishes the channel. Only enable a public guest
+room after the broadcaster approves redistribution. Create or verify a dedicated
+webhook subscription via the official Kick API with that broadcaster's ID.
+Set `REMAKE_WEB_KICK_GUESTS` to a JSON array of exact grants, then redeploy.
+Example with fictional identifiers:
+
+```json
+[{"channel":"creator","broadcaster":123,"subscriptions":{"chat-id":"chat.message.sent","follow-id":"channel.followed","gift-id":"kicks.gifted"}}]
+```
+
+Include only the approved subscriptions. All clients can read these rooms with
+`POST /v1/live/kick` and `{"uniqueId":"creator"}`, including clients outside
+Studio. A bad Studio bearer never downgrades to guest. Guest connections have
+a separate process budget of four concurrent readers and 60 starts per minute.
+Use upstream rate limits before opening to wider audiences. Remove the grant and
+the upstream subscription when consent ends. For independent desktop fallback
+use a separate Kick developer app pointing to the local receiver's HTTPS ingress.
+An app has one webhook destination. Redirecting Studio's shared webhook to a
+personal machine would interrupt other users.

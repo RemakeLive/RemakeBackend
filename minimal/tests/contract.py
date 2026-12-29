@@ -762,6 +762,9 @@ paths[kick + "/finish"] = {"post":op(
     body=(obj(code=string,state=string),dict(code="example",state="example")),
     result=(obj(uniqueId=kick_slug),dict(uniqueId="creator")),errors=[400,409,429,502,503]
 )}
+for endpoint in [*paths[kick + "/authorize"].values(),paths[kick + "/finish"]["post"]]:
+    endpoint["security"] = [{"bearer":[]}]
+paths[kick + "/finish"]["post"]["responses"]["403"] = {"description":"Kick consent expired or invalid"}
 paths[kick + "/callback"] = {"get":op(
     "kickCallback","Browser return to the Studio opener. No credentials exchanged.",errors=[503]
 ) | {"security":[]}}

@@ -2597,7 +2597,12 @@
           "503": {
             "description": "Catalog or identity store unavailable"
           }
-        }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       },
       "post": {
         "operationId": "kickAuthorize",
@@ -2657,7 +2662,12 @@
               "example": {}
             }
           }
-        }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       },
       "delete": {
         "operationId": "kickDisconnect",
@@ -2675,7 +2685,12 @@
           "503": {
             "description": "Catalog or identity store unavailable"
           }
-        }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/v1/live/kick/finish": {
@@ -2726,6 +2741,9 @@
           },
           "503": {
             "description": "Catalog or identity store unavailable"
+          },
+          "403": {
+            "description": "Kick consent expired or invalid"
           }
         },
         "requestBody": {
@@ -2754,7 +2772,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
       }
     },
     "/v1/live/kick/callback": {

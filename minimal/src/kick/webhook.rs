@@ -69,8 +69,8 @@ fn map(raw: &[u8], name: &str, subscription: &str, id: &str) -> Option<Event> {
         GIFT => {
             let gift = &payload["gift"];
             // Amount is the KICK value, not a multiplier for points or actions.
-            gift["amount"].as_u64().filter(|v| *v > 0)?;
-            json!({"type":"gift","giftName":text(&gift["name"],128)?,"repeatCount":1,"streakable":false,"repeatEnd":true,"msgId":id})
+            let amount = gift["amount"].as_u64().filter(|v| *v > 0)?;
+            json!({"type":"gift","giftAmount":amount.to_string(),"giftName":text(&gift["name"],128)?,"repeatCount":1,"streakable":false,"repeatEnd":true,"msgId":id})
         }
         _ => return None,
     };
@@ -203,50 +203,63 @@ pub(super) async fn receive(
     raw: Bytes,
 ) -> Result<Code, Code> {
     let relay = enabled(&host)?;
-    let id = single(&headers, "kick-event-message-id")?;
-    let stamp = single(&headers, "kick-event-message-timestamp")?;
-    let subscription = single(&headers, "kick-event-subscription-id")?;
-    let name = single(&headers, "kick-event-type")?;
     let now = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_err(|_| Code::INTERNAL_SERVER_ERROR)?
         .as_secs();
-    let sent = chrono::DateTime::parse_from_rfc3339(stamp)
-        .map_err(|_| Code::BAD_REQUEST)?
-        .timestamp();
-    if !identifier(id)
-        || !identifier(subscription)
-        || sent.abs_diff(now as i64) > 300
-        || !supported(name)
-        || single(&headers, "kick-event-version")? != "1"
+    if let Some(event) = relay
+        .webhook
+        .accept(&relay.config.http, headers, raw, now)
+        .await?
     {
-        return Err(Code::FORBIDDEN);
-    }
-    let sig = STANDARD
-        .decode(single(&headers, "kick-event-signature")?)
-        .map_err(|_| Code::BAD_REQUEST)?;
-    if !(256..=1024).contains(&sig.len()) {
-        return Err(Code::UNAUTHORIZED);
-    }
-    let mut signed = format!("{id}.{stamp}.").into_bytes();
-    signed.extend_from_slice(&raw);
-    time_bound_verify(&relay.webhook.key, &relay.config.http, &signed, &sig).await?;
-    if let Some(event) = map(&raw, name, subscription, id) {
-        let key = format!(
-            "{}:{}:{}",
-            event.broadcaster, event.name, event.data["msgId"]
-        );
-        if relay
-            .webhook
-            .replay
-            .lock()
-            .await
-            .accept(key, Instant::now())?
-        {
-            let _ = relay.events.send(Arc::new(event));
-        }
+        let _ = relay.events.send(Arc::new(event));
     }
     Ok(Code::NO_CONTENT)
+}
+
+impl Receiver {
+    async fn accept(
+        &self,
+        http: &reqwest::Client,
+        headers: HeaderMap,
+        raw: Bytes,
+        now: u64,
+    ) -> Result<Option<Event>, Code> {
+        let id = single(&headers, "kick-event-message-id")?;
+        let stamp = single(&headers, "kick-event-message-timestamp")?;
+        let subscription = single(&headers, "kick-event-subscription-id")?;
+        let name = single(&headers, "kick-event-type")?;
+        let sent = chrono::DateTime::parse_from_rfc3339(stamp)
+            .map_err(|_| Code::BAD_REQUEST)?
+            .timestamp();
+        if !identifier(id)
+            || !identifier(subscription)
+            || sent.abs_diff(now as i64) > 300
+            || !supported(name)
+            || single(&headers, "kick-event-version")? != "1"
+        {
+            return Err(Code::FORBIDDEN);
+        }
+        let sig = STANDARD
+            .decode(single(&headers, "kick-event-signature")?)
+            .map_err(|_| Code::BAD_REQUEST)?;
+        if !(256..=1024).contains(&sig.len()) {
+            return Err(Code::UNAUTHORIZED);
+        }
+        let mut signed = format!("{id}.{stamp}.").into_bytes();
+        signed.extend_from_slice(&raw);
+        time_bound_verify(&self.key, http, &signed, &sig).await?;
+        if let Some(event) = map(&raw, name, subscription, id) {
+            let key = format!(
+                "{}:{}:{}",
+                event.broadcaster, event.name, event.data["msgId"]
+            );
+            if self.replay.lock().await.accept(key, Instant::now())? {
+                return Ok(Some(event));
+            }
+        }
+        Ok(None)
+    }
 }
 
 async fn time_bound_verify(
@@ -260,4 +273,147 @@ async fn time_bound_verify(
     })
     .await
     .map_err(|_| Code::SERVICE_UNAVAILABLE)?
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn payload() -> Value {
+        json!({"broadcaster":{"user_id":42,"channel_slug":"host"},
+                "sender":{"user_id":7,"username":"User","is_anonymous":false,"email":"ignored"},
+                "content":"hello", "message_id":"message-1"})
+    }
+
+    #[test]
+    fn subscription_and_broadcaster_must_both_match_the_signed_message() {
+        let event = map(
+            &serde_json::to_vec(&payload()).unwrap(),
+            CHAT,
+            "sub",
+            "delivery",
+        )
+        .unwrap();
+        let mut grant = Grant {
+            channel: "host".into(),
+            broadcaster: 42,
+            subscriptions: [("sub".into(), CHAT.into())].into(),
+        };
+        assert!(event.matches(&grant));
+        assert_eq!(
+            event.data,
+            json!({"msgId":"message-1","isHistory":false,"type":"chat","comment":"hello",
+            "user":{"uniqueId":"kick:7","nickname":"User"}})
+        );
+        grant.channel = "wrong".into();
+        assert!(!event.matches(&grant));
+        grant.channel = "host".into();
+        grant.broadcaster = 43;
+        assert!(!event.matches(&grant));
+        grant.broadcaster = 42;
+        grant.subscriptions.insert("sub".into(), FOLLOW.into());
+        assert!(!event.matches(&grant));
+        grant.subscriptions.clear();
+        assert!(!event.matches(&grant));
+    }
+
+    #[test]
+    fn follows_and_gifts_use_delivery_id_and_do_not_multiply_kicks() {
+        let mut body = payload();
+        body["follower"] = body["sender"].clone();
+        body["gift"] = json!({"name":"Rage Quit","amount":500});
+        body["sender"]
+            .as_object_mut()
+            .unwrap()
+            .remove("is_anonymous");
+        let data = serde_json::to_vec(&body).unwrap();
+        let gift = map(&data, GIFT, "g", "gift1").unwrap().data;
+        assert_eq!(gift["msgId"], "gift1");
+        assert_eq!(gift["repeatCount"], 1);
+        assert_eq!(gift["giftAmount"], "500");
+        assert_eq!(gift["giftName"], "Rage Quit");
+        let follow = map(&data, FOLLOW, "f", "follow1").unwrap().data;
+        assert_eq!(follow["msgId"], "follow1");
+        assert_eq!(follow["type"], "social");
+        assert_eq!(follow["action"], 1);
+        body["sender"]["is_anonymous"] = true.into();
+        let data = serde_json::to_vec(&body).unwrap();
+        assert!(map(&data, GIFT, "g", "gift1").is_none());
+        assert!(map(&data, CHAT, "c", "chat1").is_none());
+    }
+
+    #[test]
+    fn repeated_observations_are_suppressed_past_the_timestamp_window() {
+        let mut replay = Replay::default();
+        let start = Instant::now();
+        assert_eq!(replay.accept("42:chat:1".into(), start), Ok(true));
+        assert_eq!(
+            replay.accept("42:chat:1".into(), start + Duration::from_secs(600)),
+            Ok(false)
+        );
+        assert_eq!(
+            replay.accept("43:chat:1".into(), start + Duration::from_secs(600)),
+            Ok(true)
+        );
+        assert_eq!(
+            replay.accept("42:chat:1".into(), start + Duration::from_secs(602)),
+            Ok(true)
+        );
+        let mut headers = HeaderMap::new();
+        headers.append("kick-event-type", CHAT.parse().unwrap());
+        headers.append("kick-event-type", GIFT.parse().unwrap());
+        assert_eq!(single(&headers, "kick-event-type"), Err(Code::BAD_REQUEST));
+    }
+
+    #[tokio::test]
+    async fn signed_delivery_rejects_changed_bytes_expired_frames_and_replay() {
+        // Synthetic RSA fixture. Only the test public key and signature are retained.
+        let receiver = Receiver::default();
+        *receiver.key.lock().await=Key{
+            der:STANDARD.decode("MIIBCgKCAQEAgzWrpp202eeACGIU3tOZGFgO14eDhtig5IqD++DrvHDf5z9GF6+SoQx9dj8LrVE8zbLfiflo6zNj+0C98GZGbRFstXT6pBYZvVRMUAeq+ns66c6TKfbIgj+Gpv2VyZf/w1pXHCQGy5p2tiVuE9UdVm3o11xTGzaznRxdil3aIwIk+cFwP6gfaVxIv6wUDPoUU65sGlzV6DyCS8OUBqqBllY3y0DPaop8bWTNLUGGaLolA68AUZy8t6ZxO28bioDihYTtpZfSbDS/cGFIeMajcFrphEiXkR5hs5a1v/FIqUH+hThocnAJIB7Pb5UMjp0Tpd5ytrNK1TltKMF1D0SItwIDAQAB").unwrap(),
+            loaded:Some(Instant::now()),attempt:Some(Instant::now())
+        };
+        let http = reqwest::Client::new();
+        let mut headers = HeaderMap::new();
+        for (key, value) in [
+            ("kick-event-message-id", "delivery"),
+            ("kick-event-subscription-id", "sub"),
+            ("kick-event-message-timestamp", "2025-01-01T00:00:00Z"),
+            ("kick-event-version", "1"),
+            ("kick-event-type", CHAT),
+            (
+                "kick-event-signature",
+                "NwbHcKQao0pOs3A67vQztOkDAI62hc4HEy7i43huqAi6/n+G7cV2Z1BZHfhhLGMJ+ZUNKirkz4F3u3Po+srtgIDVtjl58eUh+1+81EvZ+JbRt50y8dRemy3HN0gDc5GU5r4WJpddPZzD4jjHgm+aq7b665Ep//MGs1Y6G3m6BeFPeQGy+JkXZgqtJePtUapStkJJV2ml7fbfmTJcqe7/aDqbf7olzdPiMv0xiIguUeH6oekdgdHHyivOm60FB6b/rcIiMHDtn4eqg37QMbLk4x1vecNFyKPj16y3Rqv8k8j3+ze3fmB3SWkoqyCyApBgEI+upIoFFByUKPlezaOnuw==",
+            ),
+        ] {
+            headers.insert(key, value.parse().unwrap());
+        }
+        let raw=Bytes::from_static(br#"{"broadcaster":{"user_id":42,"channel_slug":"host"},"sender":{"user_id":7,"username":"User","is_anonymous":false},"content":"hola","message_id":"one"}"#);
+        let now = 1735689600;
+        assert!(matches!(
+            receiver
+                .accept(&http, headers.clone(), raw.clone(), now + 301)
+                .await,
+            Err(Code::FORBIDDEN)
+        ));
+        assert!(matches!(
+            receiver
+                .accept(&http, headers.clone(), Bytes::from_static(b"{}"), now)
+                .await,
+            Err(Code::UNAUTHORIZED)
+        ));
+        let event = receiver
+            .accept(&http, headers.clone(), raw.clone(), now)
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(event.data["comment"], "hola");
+        assert!(
+            receiver
+                .accept(&http, headers, raw, now)
+                .await
+                .unwrap()
+                .is_none()
+        );
+    }
 }
