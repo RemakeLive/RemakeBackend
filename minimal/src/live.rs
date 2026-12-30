@@ -396,7 +396,10 @@ async fn stream(
     let reason = loop {
         tokio::select! {
             biased;
-            _ = tx.closed() => return,
+            _ = tx.closed() => {
+                eprintln!("LIVE stream ended: client-disconnected");
+                return;
+            },
             _ = time::sleep_until(deadline) => break "timeout",
             tick = checks.tick() => {
                 if let Some(headers) = headers.as_ref() {
@@ -412,6 +415,12 @@ async fn stream(
             result = &mut read => break result.unwrap_err(),
         }
     };
+    let diagnostic = if tx.is_closed() {
+        "client-disconnected"
+    } else {
+        reason
+    };
+    eprintln!("LIVE stream ended: {diagnostic}");
     let _ = tx.try_send(format!("{}\n", json!({"type":"closed","reason":reason})));
 }
 

@@ -30,7 +30,5 @@ backend=$!
 unset REMAKE_WEB_SECRET REMAKE_WEB_RECOVERY_KEY
 caddy run --config /app/Caddyfile --adapter caddyfile &
 gateway=$!
-trap 'kill "$backend" "$gateway" 2>/dev/null || true' EXIT
-trap 'exit 0' TERM INT
-wait -n "$backend" "$gateway"
-exit 1
+source "$(dirname "${BASH_SOURCE[0]}")/supervise.sh"
+supervise "$backend" "$gateway"

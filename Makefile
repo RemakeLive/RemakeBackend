@@ -1,4 +1,4 @@
-.PHONY: build test check hosted-check provider-test sqld-test
+.PHONY: build test check hosted-check provider-test sqld-test gateway-test
 MODE ?= sqlite
 ifeq ($(MODE),hosted)
 FLAGS := --no-default-features --features hosted
@@ -10,6 +10,7 @@ build:
 test: build
 ifeq ($(MODE),hosted)
 	bash deploy/railway-web/test-config.sh
+	bash deploy/railway-web/test-supervise.sh
 	bash deploy/railway-web/test-turso.sh
 	python3 deploy/railway-web/test-grant-supporter.py
 endif
@@ -36,3 +37,6 @@ sqld-test:
 	$(MAKE) build MODE=hosted
 	cd minimal && python3 tests/sqld.py "$(SQLD)"
 	cd minimal && python3 tests/sqld.py "$(SQLD)" runtime
+
+gateway-test:
+	cd minimal && python3 tests/gateway.py

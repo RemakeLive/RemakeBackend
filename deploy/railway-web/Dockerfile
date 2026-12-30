@@ -24,7 +24,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends bash ca-certifi
 COPY --from=builder /src/minimal/target/release/minimal-cloud /usr/local/bin/
 COPY --from=builder /src/minimal/target/release/providers/ /usr/local/bin/providers/
 COPY --from=caddy /usr/bin/caddy /usr/local/bin/
-COPY deploy/railway-web/start.sh deploy/railway-web/config.sh deploy/railway-web/Caddyfile /app/
+COPY deploy/railway-web/start.sh deploy/railway-web/config.sh deploy/railway-web/supervise.sh deploy/railway-web/Caddyfile /app/
 WORKDIR /app
 EXPOSE 8080
 ENTRYPOINT ["bash", "/app/start.sh"]
