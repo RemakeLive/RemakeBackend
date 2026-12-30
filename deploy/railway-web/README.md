@@ -2,9 +2,39 @@
 
 Use a separate production service with one replica, a private persistent volume
 mounted at `/data`, and a Railway-generated HTTPS hostname pointing to port
-8080. Deploy this directory's Railway configuration with the repository root
-as build context. Keep the existing native service, database and gateway
+8080. Use the repository root as build context. Keep the existing native service, database and gateway
 independent. The hosted account store does not import native credentials.
+
+## Service settings and deployment readiness
+
+Railway's [legacy config-as-code cutoff](https://docs.railway.com/config-as-code)
+is January 1, 2027. The old TOML is a reference only; do not rely on it to
+configure a new deployment. Save and verify these service settings before the
+next approved deployment:
+
+| Setting | Value |
+| --- | --- |
+| Build context | Repository root |
+| Builder / Dockerfile path | Dockerfile / `deploy/railway-web/Dockerfile` |
+| Healthcheck | `/healthz`, 120 seconds |
+| Restart policy | On failure |
+| Domain target port | 8080 |
+| Volume | Existing private `/data` |
+| Serverless | Keep enabled for the free-tier pilot |
+
+Compare the effective deployment manifest with this table after every change;
+a healthy HTTP response alone does not prove Railway applied the readiness
+settings. Do not recreate the volume or change credential bindings to migrate
+configuration. For a separately reviewed project-wide migration, use
+[Railway infrastructure as code](https://docs.railway.com/config-as-code).
+No periodic external keep-alive is needed.
+
+Run `make gateway-test` after building the hosted lane with Caddy 2.10.2 on
+PATH. The test uses a disposable SQLite store and the real Caddy configuration;
+the local LIVE fixture adapts only the loopback transport, not production
+authentication. It checks readiness, persistence, streamed event/heartbeat
+timing, revocation and disconnect/reconnect. These are local integration
+checks, not a live TikTok/Kick or Railway deployment test.
 
 Set `REMAKE_WEB_SECRET` and `REMAKE_WEB_RECOVERY_KEY` to different high-entropy
 secrets (32 random bytes each, encoded as hex) using protected variables.

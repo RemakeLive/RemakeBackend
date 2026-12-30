@@ -10,5 +10,6 @@
 !deploy/railway-web/
 !deploy/railway-web/start.sh
 !deploy/railway-web/config.sh
+!deploy/railway-web/supervise.sh
 !deploy/railway-web/Caddyfile
 **/.env*

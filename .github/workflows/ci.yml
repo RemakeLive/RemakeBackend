@@ -21,3 +21,14 @@ jobs:
           make check MODE=${{ matrix.mode }}
         env:
           RUSTUP_TOOLCHAIN: 1.101.0
+
+      - name: Verify hosted gateway lifecycle
+        if: matrix.mode == 'hosted'
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 2 --max-time 90 https://github.com/caddyserver/caddy/releases/download/v2.10.2/caddy_2.10.2_linux_amd64.tar.gz -o "$RUNNER_TEMP/caddy.tgz"
+          echo "747df7ee74de188485157a383633a1a963fd9233b71fbb4a69ddcbcc589ce4e2cc82dacf5dbbe136cb51d17e14c59daeb5d9bc92487610b0f3b93680b2646546  $RUNNER_TEMP/caddy.tgz" | sha512sum -c -
+          tar -xzf "$RUNNER_TEMP/caddy.tgz" -C "$RUNNER_TEMP" caddy
+          export CADDY="$RUNNER_TEMP/caddy"
+          source .venv/bin/activate
+          timeout 90 make gateway-test
