@@ -1,6 +1,7 @@
 """Exercise the manual tool with an isolated operator home and fake receipts."""
 
 import json
+import runpy
 import os
 from pathlib import Path
 import subprocess
@@ -17,6 +18,17 @@ DAY = 86_400
 
 
 class Grants(unittest.TestCase):
+    def test_beta_must_be_omitted_or_a_campaign(self):
+        validate = runpy.run_path(str(TOOL))["validate"]
+        request = dict(membership={}, owner=OWNER, provider="paypal",
+                       payment_id=PAYMENT, beta_expires_at=None)
+        validate(request)
+        request["membership"] = {"beta": {"start": 0, "end": 10}}
+        validate(request)
+        request["membership"] = {"beta": None}
+        with self.assertRaises(ValueError):
+            validate(request)
+
     def setUp(self):
         home = tempfile.TemporaryDirectory()
         self.addCleanup(home.cleanup)
