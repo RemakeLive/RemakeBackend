@@ -37,3 +37,19 @@ run_case() {
 run_case backend 1 'backend exited (status 7)'
 run_case gateway 1 'gateway exited (status 0)'
 run_case shutdown 0 'shutdown requested'
+
+# Both services can exit before the supervisor enters wait. Exercise the
+# failed wait path with already reaped children so the result is deterministic.
+status=0
+bash -c '
+  set -euo pipefail
+  source "$1/supervise.sh"
+  (exit 7) & backend=$!
+  (exit 1) & gateway=$!
+  wait "$backend" || :
+  wait "$gateway" || :
+  supervise "$backend" "$gateway"
+' _ "$source_dir" > "$tmp/log" 2>&1 || status=$?
+[[ "$status" == 1 ]]
+grep -Fx 'web supervisor: child wait failed (status 127)' "$tmp/log"
+! grep -F 'unbound variable' "$tmp/log"
