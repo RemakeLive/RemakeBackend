@@ -53,8 +53,9 @@ def validate(data):
     require(type(data.get("days", 60)) is int and data.get("days", 60) > 0)
     policy = data["membership"]
     require(policy.keys() <= {"beta", "supporters"})
-    beta = policy.get("beta")
-    if beta is not None:
+    if "beta" in policy:
+        beta = policy["beta"]
+        require(type(beta) is dict)
         require(beta.keys() == {"start", "end"})
         require(type(beta["start"]) is int and valid_time(beta["end"]))
         require(0 <= beta["start"] < beta["end"] <= MAX_TIME - 30 * DAY)
